@@ -102,7 +102,7 @@ export const FirstGameStep: React.FC<FirstGameStepProps> = ({
 
   if (pendingGame) {
     return (
-      <View style={[styles.wrapper, styles.primerWrapper]}>
+      <View style={styles.wrapper}>
         <NotificationPrimer
           source="first_game"
           primarySportName={sportName}
@@ -160,9 +160,6 @@ export const FirstGameStep: React.FC<FirstGameStepProps> = ({
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
-  },
-  primerWrapper: {
-    paddingTop: spacingPixels[6],
   },
   scroll: {
     flex: 1,

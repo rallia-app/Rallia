@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
 
   // Header section
   headerSection: {
-    paddingTop: spacingPixels[2],
+    paddingTop: spacingPixels[8],
     alignItems: 'center',
   },
   iconContainer: {
