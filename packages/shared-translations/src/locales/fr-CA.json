@@ -1755,7 +1755,8 @@
       "preferences": "Préférences",
       "availability": "Disponibilité",
       "location": "Localisation",
-      "favoriteSites": "Terrains favoris"
+      "favoriteSites": "Terrains favoris",
+      "discovery": "Comment vous nous avez connus"
     },
     "consentStep": {
       "title": "Avant de commencer",
@@ -2050,6 +2051,18 @@
       "createButton": "Créer l'organisation",
       "creating": "Création...",
       "cancel": "Annuler"
+    },
+    "discovery": {
+      "title": "Comment avez-vous entendu parler de nous?",
+      "subtitle": "Facultatif, mais ça nous aide à rejoindre plus de joueurs comme vous.",
+      "options": {
+        "friend": "Ami ou coéquipier",
+        "social": "Réseaux sociaux",
+        "appStore": "App Store / Google Play",
+        "event": "Affiche / Dépliant",
+        "search": "Recherche web",
+        "other": "Autre"
+      }
     }
   },
   "matches": {
@@ -10620,7 +10633,7 @@
         "invalidUS": "Veuillez entrer un code ZIP américain valide (ex. 90210)",
         "notFound": "Nous n'avons pas trouvé ce code postal. Veuillez vérifier et réessayer.",
         "networkError": "Erreur de connexion. Veuillez réessayer.",
-        "outOfCoverage": "Il n'y a pas encore de terrains disponibles près de ce code postal. Nous grandissons — restez à l'affût!",
+        "outOfCoverage": "Il n'y a pas encore de terrains disponibles près de ce code postal. Nous grandissons, restez à l'affût!",
         "coverageCheckFailed": "Impossible de vérifier la couverture. Veuillez réessayer."
       },
       "coverageNote": "La couverture dépend des terrains disponibles près de chez vous."
@@ -10644,23 +10657,6 @@
       },
       "enable": "Continuer",
       "privacyNote": "Vous choisissez à l'écran suivant. Modifiable dans Réglages."
-    },
-    "discovery": {
-      "title": "Comment avez-vous entendu parler de nous?",
-      "subtitle": "Cela nous aide à améliorer Rallia pour des joueurs comme vous.",
-      "options": {
-        "friend": "Ami ou coéquipier",
-        "social": "Réseaux sociaux",
-        "appStore": "App Store / Google Play",
-        "event": "Poster / Flyer",
-        "search": "Recherche web",
-        "other": "Autre"
-      },
-      "skip": "Passer",
-      "friendCodePrompt": "Vous avez son code de parrainage?",
-      "friendCodeSubtitle": "Entrez le code que votre ami vous a partagé pour lui donner crédit.",
-      "applyCode": "Appliquer et continuer",
-      "noCode": "Je n'ai pas de code"
     }
   },
   "notificationPrimer": {

@@ -5,11 +5,10 @@
  * 1. Sports selection (required)
  * 2. Postal code for location (required)
  * 3. iOS only — App Tracking Transparency (ATT) permission
- * 4. Discovery / acquisition channel (skippable) — step 3 on Android,
- *    step 4 on iOS
  *
  * Device location and push permissions are asked later, in context: the
- * court check-in and the notification primer launch prompt.
+ * court check-in and the notification primer launch prompt. "How did you
+ * hear about us?" moved into the signup wizard.
  *
  * On Android the ATT step is omitted entirely (Android doesn't have ATT).
  * Meta SDK tracking is enabled at app launch via `initMeta()` for Android.
@@ -32,7 +31,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { spacingPixels, primary, secondary, neutral } from '@rallia/design-system';
 import { mediumHaptic } from '@rallia/shared-utils';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { PostalCodeLocation } from '@rallia/shared-hooks';
 import { SportService, Logger, makeFallbackSportId } from '@rallia/shared-services';
 import type { Sport as DatabaseSport } from '@rallia/shared-types';
@@ -40,24 +38,20 @@ import type { Sport as DatabaseSport } from '@rallia/shared-types';
 import { useThemeStyles } from '#/hooks';
 import { useOverlay, useSport, useLocationMode } from '#/context';
 import * as Analytics from '#/services/analytics';
-import { ACQUISITION_CHANNEL_KEY } from '#/navigation/deepLinkStore';
 
 import { SportStep, type Sport } from './SportStep';
 import { PostalCodeStep } from './PostalCodeStep';
 import { TrackingPermissionStep } from './TrackingPermissionStep';
-import { DiscoveryStep } from './DiscoveryStep';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-// iOS gets an extra step (ATT prompt) between PostalCode and Discovery.
-// Android skips it entirely — Meta SDK tracking is enabled at launch since
-// Android has no ATT equivalent.
+// iOS ends on the ATT prompt. Android has no ATT equivalent, so it ends on
+// the postal code (Meta SDK tracking is enabled at launch there).
 const IS_IOS = Platform.OS === 'ios';
-const TOTAL_STEPS = IS_IOS ? 4 : 3;
-const ATT_STEP = 3 as const; // iOS only; slot between PostalCode and Discovery
-const DISCOVERY_STEP: 3 | 4 = IS_IOS ? 4 : 3;
+const TOTAL_STEPS = IS_IOS ? 3 : 2;
+const ATT_STEP = 3 as const;
 
-type WizardStep = 1 | 2 | 3 | 4;
+type WizardStep = 1 | 2 | 3;
 
 export function PreOnboardingScreen() {
   const insets = useSafeAreaInsets();
@@ -72,8 +66,6 @@ export function PreOnboardingScreen() {
   const [selectedSports, setSelectedSports] = useState<Sport[]>([]);
   const [postalCode, setPostalCode] = useState('');
   const [geocodeResult, setGeocodeResult] = useState<PostalCodeLocation | null>(null);
-  const [discoveryMode, setDiscoveryMode] = useState<'chips' | 'friendCode'>('chips');
-  const [referralCode, setReferralCode] = useState('');
 
   // Sports catalog — render the local fallback immediately so step 1 has no
   // spinner, then reconcile fallback IDs with real DB IDs in the background.
@@ -243,38 +235,32 @@ export function PreOnboardingScreen() {
     [setSelectedSportsOrdered, animateToStep]
   );
 
-  // Step 2: Postal code complete. Next slot is TrackingPerm (iOS) or
-  // Discovery (Android), both step 3.
+  const finishPreOnboarding = useCallback(async () => {
+    Analytics.preOnboardingCompleted({ sport_count: selectedSports.length });
+    onSportSelectionComplete(selectedSports);
+    await setLocationMode('home');
+  }, [selectedSports, onSportSelectionComplete, setLocationMode]);
+
+  // Step 2: Postal code complete. Last step on Android.
   const handlePostalCodeContinue = useCallback(() => {
     mediumHaptic();
-    animateToStep(3, 'forward');
-  }, [animateToStep]);
+    if (IS_IOS) {
+      animateToStep(ATT_STEP, 'forward');
+    } else {
+      void finishPreOnboarding();
+    }
+  }, [animateToStep, finishPreOnboarding]);
 
-  // Step 3 (iOS only): Tracking permission resolved.
+  // Step 3 (iOS only): Tracking permission resolved. Last step on iOS.
   const handleTrackingContinue = useCallback(
     (_trackingGranted: boolean) => {
       mediumHaptic();
-      animateToStep(4, 'forward');
+      void finishPreOnboarding();
     },
-    [animateToStep]
+    [finishPreOnboarding]
   );
 
-  // Discovery channel selected (or skipped). Final step: 4 on iOS, 3 on Android.
-  const handleDiscoveryContinue = useCallback(
-    async (channel: string | null) => {
-      if (channel) {
-        await AsyncStorage.setItem(ACQUISITION_CHANNEL_KEY, channel);
-        Analytics.acquisitionChannelSelected({ channel });
-      }
-      Analytics.preOnboardingCompleted({ sport_count: selectedSports.length });
-      onSportSelectionComplete(selectedSports);
-      await setLocationMode('home');
-    },
-    [selectedSports, onSportSelectionComplete, setLocationMode]
-  );
-
-  // Back navigation — universal (always go to currentStep - 1). Works on both
-  // platforms because Android simply never reaches step 4.
+  // Back navigation — universal (always go to currentStep - 1).
   const handleBack = useCallback(() => {
     mediumHaptic();
     if (currentStep > 1) {
@@ -378,7 +364,7 @@ export function PreOnboardingScreen() {
       {/* Step Content — horizontal pager. All steps render side-by-side and
           we slide the row via translateX. No display toggling, no
           mid-animation state changes, so no Android flash. The TrackingPerm
-          slot is iOS-only; on Android the row has 3 slots instead of 4. */}
+          slot is iOS-only; on Android the row has 2 slots instead of 3. */}
       <Animated.View style={[styles.stepViewport, { opacity: fadeAnim }]}>
         <Animated.View
           style={[
@@ -413,16 +399,6 @@ export function PreOnboardingScreen() {
               />
             </View>
           )}
-          <View style={styles.stepSlot}>
-            <DiscoveryStep
-              mode={discoveryMode}
-              onModeChange={setDiscoveryMode}
-              code={referralCode}
-              onCodeChange={setReferralCode}
-              onContinue={handleDiscoveryContinue}
-              isActive={currentStep === DISCOVERY_STEP}
-            />
-          </View>
         </Animated.View>
       </Animated.View>
     </View>

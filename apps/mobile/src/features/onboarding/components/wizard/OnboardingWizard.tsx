@@ -89,6 +89,7 @@ import {
 
 import {
   ConsentStep,
+  DiscoveryStep,
   PersonalInfoStep,
   SportsStep,
   LocationStep,
@@ -265,6 +266,7 @@ const WizardHeader: React.FC<WizardHeaderProps> = ({
 const getStepName = (stepId: OnboardingStepId, t: (key: TranslationKey) => string): string => {
   const keys: Record<OnboardingStepId, TranslationKey> = {
     consent: 'onboarding.stepNames.consent',
+    discovery: 'onboarding.stepNames.discovery',
     personal: 'onboarding.stepNames.personal',
     sports: 'onboarding.stepNames.sports',
     location: 'onboarding.stepNames.location',
@@ -630,6 +632,18 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           setIsSaving(false);
           return false;
         }
+      }
+
+      case 'discovery': {
+        // Persisted with the referral at completion, which also fires user_acquired.
+        const channel = formData.acquisitionChannel;
+        if (channel) {
+          await AsyncStorage.setItem(ACQUISITION_CHANNEL_KEY, channel).catch((err: unknown) =>
+            Logger.warn('Failed to store acquisition channel', { error: err })
+          );
+          Analytics.acquisitionChannelSelected({ channel });
+        }
+        return true;
       }
 
       case 'personal': {
@@ -1395,6 +1409,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             isDark={isDark}
           />
         );
+      case 'discovery':
+        return <DiscoveryStep formData={formData} onUpdateFormData={updateFormData} />;
       case 'personal':
         return (
           <PersonalInfoStep

@@ -1755,7 +1755,8 @@
       "preferences": "Preferences",
       "availability": "Availability",
       "location": "Location",
-      "favoriteSites": "Favorite Courts"
+      "favoriteSites": "Favorite Courts",
+      "discovery": "How you found us"
     },
     "consentStep": {
       "title": "Before you get started",
@@ -2050,6 +2051,18 @@
       "createButton": "Create Organization",
       "creating": "Creating...",
       "cancel": "Cancel"
+    },
+    "discovery": {
+      "title": "How did you hear about us?",
+      "subtitle": "Optional, but it helps us reach more players like you.",
+      "options": {
+        "friend": "Friend or teammate",
+        "social": "Social media",
+        "appStore": "App Store / Google Play",
+        "event": "Poster / Flyer",
+        "search": "Web search",
+        "other": "Other"
+      }
     }
   },
   "matches": {
@@ -10586,18 +10599,18 @@
     "step": "Step {current} of {total}",
     "postalCode": {
       "title": "Where do you play?",
-      "subtitle": "Help us find matches and players near you.",
-      "whyNeeded": "We use this to show you matches you can actually get to",
+      "subtitle": "Help us find games and players near you.",
+      "whyNeeded": "We use this to show you games you can actually get to",
       "placeholder": "Enter your postal code",
       "placeholderCA": "e.g., H2X 1Y4",
       "placeholderUS": "e.g., 90210",
       "verifying": "Finding your area...",
       "verified": "Perfect! We found your area",
       "statusHint": "We currently only support Canadian postal codes",
-      "continue": "Find Matches Near Me",
+      "continue": "Find Games Near Me",
       "benefits": {
         "title": "With your postal code, you'll:",
-        "item1": "See matches within your travel distance",
+        "item1": "See games within your travel distance",
         "item2": "Connect with local players",
         "item3": "Get notified about games nearby",
         "findPlayers": {
@@ -10610,7 +10623,7 @@
         },
         "joinEvents": {
           "title": "Never miss a game",
-          "description": "Get alerts about nearby matches"
+          "description": "Get alerts about nearby games"
         }
       },
       "privacy": "We never share your exact address",
@@ -10620,7 +10633,7 @@
         "invalidUS": "Please enter a valid US ZIP code (e.g., 90210)",
         "notFound": "We couldn't find this postal code. Please check and try again.",
         "networkError": "Connection error. Please try again.",
-        "outOfCoverage": "There are no courts with availability near this postal code yet. We're expanding — stay tuned!",
+        "outOfCoverage": "There are no courts with availability near this postal code yet. We're expanding, stay tuned!",
         "coverageCheckFailed": "Couldn't verify coverage. Please try again."
       },
       "coverageNote": "Coverage depends on available courts near you."
@@ -10644,23 +10657,6 @@
       },
       "enable": "Continue",
       "privacyNote": "You choose on the next screen. Change anytime in Settings."
-    },
-    "discovery": {
-      "title": "How did you hear about us?",
-      "subtitle": "This helps us improve Rallia for players like you.",
-      "options": {
-        "friend": "Friend or teammate",
-        "social": "Social media",
-        "appStore": "App Store / Google Play",
-        "event": "Poster / Flyer",
-        "search": "Web search",
-        "other": "Other"
-      },
-      "skip": "Skip",
-      "friendCodePrompt": "Got their referral code?",
-      "friendCodeSubtitle": "Enter the code your friend shared to give them credit.",
-      "applyCode": "Apply & continue",
-      "noCode": "I don't have a code"
     }
   },
   "notificationPrimer": {

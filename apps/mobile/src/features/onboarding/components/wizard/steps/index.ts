@@ -1,4 +1,5 @@
 export { ConsentStep } from './ConsentStep';
+export { DiscoveryStep } from './DiscoveryStep';
 export { PersonalInfoStep } from './PersonalInfoStep';
 export { SportsStep } from './SportsStep';
 export { LocationStep } from './LocationStep';

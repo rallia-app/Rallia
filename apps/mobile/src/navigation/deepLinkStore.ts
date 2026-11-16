@@ -23,7 +23,7 @@ import type { InvitationType } from '@rallia/shared-services';
 export const PENDING_REFERRAL_KEY = 'pending_referral_code';
 export const ACQUISITION_CHANNEL_KEY = '@rallia/acquisition-channel';
 
-/** Chip ids in PreOnboarding/DiscoveryStep — kept in sync with the CHANNELS array there. */
+/** Chip ids in the onboarding wizard's DiscoveryStep; stored in profile.acquisition_channel. */
 export type DiscoveryChannelId = 'friend' | 'social' | 'app_store' | 'event' | 'search' | 'other';
 
 export interface PendingReferral {
@@ -34,7 +34,7 @@ export interface PendingReferral {
   shareToken?: string;
   /** League invites only: the session the sharer wants the recipient to land on. */
   sessionId?: string;
-  /** True when the user typed the code by hand (DiscoveryStep / PersonalInfoStep). Absent for deep-link / install-referrer / clipboard origins. */
+  /** True when the user typed the code by hand (PersonalInfoStep). Absent for deep-link / install-referrer / clipboard origins. */
   enteredManually?: boolean;
 }
 
