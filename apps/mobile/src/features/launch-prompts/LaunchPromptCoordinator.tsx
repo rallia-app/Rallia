@@ -22,6 +22,7 @@ import { Logger } from '@rallia/shared-services';
 import { useAuth, useProfile } from '@rallia/shared-hooks';
 
 import { useActionsSheet, useOverlay } from '#/context';
+import { isWelcomeModalActive } from '#/components/welcomeModalState';
 import { isWeeklyCheckInActive } from '#/features/weekly-checkin/isWizardActive';
 import { navigationRef } from '#/navigation/navigationRef';
 import { IS_E2E } from '#/utils/e2e';
@@ -88,7 +89,7 @@ export const LaunchPromptCoordinator: React.FC<LaunchPromptCoordinatorProps> = (
         // when it's presenting, and any open sheet was either user intent or
         // an opener that got there first. Once-flags stay unset, so the
         // prompt retries on a later launch.
-        if (isWeeklyCheckInActive() || getSheetStack().length > 0) {
+        if (isWeeklyCheckInActive() || isWelcomeModalActive() || getSheetStack().length > 0) {
           Logger.logUserAction('launch_prompt_deferred', {
             promptId: chosen.id,
             openSheets: getSheetStack().length,

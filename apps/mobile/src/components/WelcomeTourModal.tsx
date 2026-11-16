@@ -17,13 +17,34 @@ import { Logger } from '@rallia/shared-services';
 import { base, hexToRgba, radiusPixels, shadowsNative, spacingPixels } from '@rallia/design-system';
 
 import { useActionsSheet } from '#/context/ActionsSheetContext';
+import { isLaunchPromptActive } from '#/features/launch-prompts/registry';
+import { isWeeklyCheckInActive } from '#/features/weekly-checkin/isWizardActive';
+import { navigationRef } from '#/navigation/navigationRef';
 import { useTour } from '#/context/TourContext';
 import { useTranslation } from '#/hooks';
 import { WELCOME_TOUR_ENABLED } from '#/hooks/useTourSequence';
 import * as Analytics from '#/services/analytics';
 import { lightHaptic, mediumHaptic } from '#/utils/haptics';
 
+import { setWelcomeModalVisible } from './welcomeModalState';
+
 type Variant = Analytics.WelcomeScreenVariant;
+
+const isNavigatorModalActive = () => isWeeklyCheckInActive() || isLaunchPromptActive();
+
+/** Re-renders when the focused route changes, so the modal can wait out a navigator modal. */
+function useNavigatorModalActive(): boolean {
+  const [active, setActive] = useState(isNavigatorModalActive);
+  useEffect(() => {
+    const update = () => setActive(isNavigatorModalActive());
+    const unsubscribe = navigationRef.addListener?.('state', update);
+    update();
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
+  }, []);
+  return active;
+}
 
 interface WelcomeTourModalProps {
   /** Whether the splash animation is complete */
@@ -43,6 +64,7 @@ export const WelcomeTourModal: React.FC<WelcomeTourModalProps> = ({
   const { openSheet } = useActionsSheet();
   const { startTour, completeTour, isLoading, tourStatus } = useTour();
   const insets = useSafeAreaInsets();
+  const navigatorModalActive = useNavigatorModalActive();
 
   const [visible, setVisible] = useState(false);
   // Stays mounted after closing so iOS can fire onDismiss.
@@ -52,13 +74,18 @@ export const WelcomeTourModal: React.FC<WelcomeTourModalProps> = ({
   const [slideAnim] = useState(new Animated.Value(50));
   // Runs once the modal is gone, so a sheet never presents over a dismissing modal.
   const afterDismissRef = useRef<(() => void) | null>(null);
+  // The tour status the modal last showed for; only a new status shows it again.
+  const shownForStatusRef = useRef<typeof tourStatus | null>(null);
 
   useEffect(() => {
     if (!WELCOME_TOUR_ENABLED) return;
     if (isLoading || !splashComplete || !permissionsHandled) return;
+    // Presenting an RN Modal over a navigator modal strands a touch-eating layer.
+    if (navigatorModalActive || isNavigatorModalActive()) return;
 
     // Read the reactive tourStatus snapshot, not the ref-backed isTourCompleted:
     // a dismissal re-triggers this effect before the context's ref syncs.
+    if (shownForStatusRef.current === tourStatus) return;
     const welcomeCompleted = tourStatus.welcome === true;
     const mainNavCompleted = tourStatus.main_navigation === true;
     if (welcomeCompleted || mainNavCompleted) return;
@@ -66,7 +93,9 @@ export const WelcomeTourModal: React.FC<WelcomeTourModalProps> = ({
     const isReturning = Object.values(tourStatus).some(completed => completed === true);
     const nextVariant: Variant = isGuest ? 'fork' : isReturning ? 'returning' : 'welcome';
     setVariant(nextVariant);
+    shownForStatusRef.current = tourStatus;
     setVisible(true);
+    setWelcomeModalVisible(true);
     setHasShown(true);
     Analytics.welcomeScreenShown({ variant: nextVariant });
 
@@ -74,7 +103,16 @@ export const WelcomeTourModal: React.FC<WelcomeTourModalProps> = ({
       Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: 0, duration: 300, useNativeDriver: true }),
     ]).start();
-  }, [isLoading, splashComplete, permissionsHandled, tourStatus, isGuest, fadeAnim, slideAnim]);
+  }, [
+    isLoading,
+    splashComplete,
+    permissionsHandled,
+    tourStatus,
+    isGuest,
+    navigatorModalActive,
+    fadeAnim,
+    slideAnim,
+  ]);
 
   const close = (after: () => void) => {
     Animated.parallel([
@@ -86,11 +124,15 @@ export const WelcomeTourModal: React.FC<WelcomeTourModalProps> = ({
         afterDismissRef.current = after;
       }
       setVisible(false);
-      if (Platform.OS !== 'ios') after();
+      if (Platform.OS !== 'ios') {
+        setWelcomeModalVisible(false);
+        after();
+      }
     });
   };
 
   const handleModalDismiss = () => {
+    setWelcomeModalVisible(false);
     const after = afterDismissRef.current;
     afterDismissRef.current = null;
     after?.();
