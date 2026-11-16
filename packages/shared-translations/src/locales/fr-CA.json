@@ -11923,6 +11923,12 @@
       "tip": "Conseil: Vous pouvez rejouer cette visite à tout moment depuis les Paramètres"
     }
   },
+  "welcomeFork": {
+    "title": "Envie de jouer?",
+    "subtitle": "Créez votre compte pour commencer à organiser des parties, ou explorez l'app d'abord.",
+    "createAccount": "Créer mon compte",
+    "explore": "Explorer l'app d'abord"
+  },
   "myBookings": {
     "title": "Mes réservations",
     "tabs": {

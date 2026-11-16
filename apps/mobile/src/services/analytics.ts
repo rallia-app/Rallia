@@ -246,6 +246,20 @@ export function preOnboardingCompleted(props: { sport_count: number }): void {
   capture('pre_onboarding_completed', props);
 }
 
+/** 'fork' = guest after pre-onboarding (create account vs explore); others = tour offer. */
+export type WelcomeScreenVariant = 'fork' | 'welcome' | 'returning';
+
+export function welcomeScreenShown(props: { variant: WelcomeScreenVariant }): void {
+  capture('welcome_screen_shown', props);
+}
+
+export function welcomeScreenChoice(props: {
+  variant: WelcomeScreenVariant;
+  choice: 'create_account' | 'explore' | 'tour' | 'skip';
+}): void {
+  capture('welcome_screen_choice', props);
+}
+
 export function matchShared(props: { sport_id: string; sport_name: string }): void {
   capture('match_shared', props);
 }

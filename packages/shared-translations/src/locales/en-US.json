@@ -11923,6 +11923,12 @@
       "tip": "Tip: You can replay this tour anytime from Settings"
     }
   },
+  "welcomeFork": {
+    "title": "Ready to play?",
+    "subtitle": "Create your account to start setting up games, or look around first.",
+    "createAccount": "Create my account",
+    "explore": "Explore the app first"
+  },
   "myBookings": {
     "title": "My Bookings",
     "tabs": {
