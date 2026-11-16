@@ -649,8 +649,8 @@ export function acquisitionChannelSelected(props: { channel: string }): void {
   capture('acquisition_channel_selected', props);
 }
 
-/** launch_prompt = after the wizard or on a later launch; first_game = right after posting one. */
-export type NotificationPermissionSource = 'launch_prompt' | 'first_game';
+/** launch_prompt = after the wizard or on a later launch; first_game / first_join = right after posting or joining one. */
+export type NotificationPermissionSource = 'launch_prompt' | 'first_game' | 'first_join';
 
 export function notificationPrimerShown(props: { source: NotificationPermissionSource }): void {
   capture('notification_primer_shown', props);

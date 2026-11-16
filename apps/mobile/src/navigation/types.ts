@@ -12,6 +12,7 @@
 
 import type { NavigatorScreenParams, CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { NotificationPermissionSource } from '#/services/analytics';
 import type {
   RatingProofsScreenParams,
   RatingReferencesScreenParams,
@@ -133,8 +134,8 @@ export type RootStackParamList = {
   // 1000-player milestone takeover, presented by the launch-prompt registry.
   Milestone1000: undefined;
 
-  // Notification primer, presented by the launch-prompt registry.
-  NotificationPermission: undefined;
+  // Notification primer: launch-prompt registry, or right after a join.
+  NotificationPermission: { source?: NotificationPermissionSource } | undefined;
 };
 
 // =============================================================================

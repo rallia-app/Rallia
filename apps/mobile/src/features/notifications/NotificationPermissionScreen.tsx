@@ -7,10 +7,12 @@
 import React, { useCallback, useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRoute, type RouteProp } from '@react-navigation/native';
 
 import { useSport } from '#/context';
 import { useThemeStyles } from '#/hooks';
 import { useAppNavigation } from '#/navigation/hooks';
+import type { RootStackParamList } from '#/navigation/types';
 import * as Analytics from '#/services/analytics';
 
 import { NotificationPrimer } from './NotificationPrimer';
@@ -19,10 +21,12 @@ export function NotificationPermissionScreen() {
   const { colors } = useThemeStyles();
   const navigation = useAppNavigation();
   const { selectedSport } = useSport();
+  const route = useRoute<RouteProp<RootStackParamList, 'NotificationPermission'>>();
+  const source = route.params?.source ?? 'launch_prompt';
 
   useEffect(() => {
-    Analytics.notificationPrimerShown({ source: 'launch_prompt' });
-  }, []);
+    Analytics.notificationPrimerShown({ source });
+  }, [source]);
 
   const handleDone = useCallback(() => {
     if (navigation.canGoBack()) navigation.goBack();
@@ -34,7 +38,7 @@ export function NotificationPermissionScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       <NotificationPrimer
-        source="launch_prompt"
+        source={source}
         onDone={handleDone}
         primarySportName={selectedSport?.name}
       />

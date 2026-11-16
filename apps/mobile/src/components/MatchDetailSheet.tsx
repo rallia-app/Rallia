@@ -116,6 +116,7 @@ import { useAppNavigation } from '#/navigation';
 import { shareMatch } from '#/utils';
 import * as Analytics from '#/services/analytics';
 import { MatchAvailableCourtsSection } from '#/features/matches/components/MatchAvailableCourtsSection';
+import { promptNotificationsAfterJoin } from '#/features/notifications/promptNotificationsAfterJoin';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { MatchShareQRModal } from './MatchShareQRModal';
@@ -971,6 +972,7 @@ export const MatchDetailSheet: React.FC = () => {
       }
       successHaptic();
       closeSheet();
+      promptNotificationsAfterJoin();
       if (result.status === 'joined') {
         toast.success(t('matchActions.joinSuccess'));
       } else if (result.status === 'waitlisted') {
