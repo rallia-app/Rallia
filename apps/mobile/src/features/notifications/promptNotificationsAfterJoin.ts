@@ -7,13 +7,9 @@
  * another launch prompt), re-checking the permission before presenting, and
  * gives up after a while; the launch prompt asks again on the next launch.
  */
-import { getSheetStack } from 'react-native-actions-sheet';
 import { Logger } from '@rallia/shared-services';
 
-import { isWelcomeModalActive } from '#/components/welcomeModalState';
-import { isLaunchPromptActive } from '#/features/launch-prompts/registry';
-import { isWeeklyCheckInActive } from '#/features/weekly-checkin/isWizardActive';
-import { navigationRef } from '#/navigation/navigationRef';
+import { isScreenBusy } from '#/features/launch-prompts/isScreenBusy';
 
 import {
   isNotificationPermissionUnasked,
@@ -26,16 +22,6 @@ const GIVE_UP_MS = 2 * 60_000;
 
 let pending = false;
 
-function screenIsBusy(): boolean {
-  return (
-    !navigationRef.isReady() ||
-    getSheetStack().length > 0 ||
-    isWeeklyCheckInActive() ||
-    isLaunchPromptActive() ||
-    isWelcomeModalActive()
-  );
-}
-
 export function promptNotificationsAfterJoin(): void {
   if (pending) return;
   pending = true;
@@ -46,7 +32,7 @@ export function promptNotificationsAfterJoin(): void {
       pending = false;
       return;
     }
-    if (screenIsBusy()) {
+    if (isScreenBusy()) {
       setTimeout(() => void attempt(), POLL_MS);
       return;
     }
@@ -55,7 +41,7 @@ export function promptNotificationsAfterJoin(): void {
       Logger.warn('Notification permission check failed', { error });
       return false;
     });
-    if (unasked && screenIsBusy()) {
+    if (unasked && isScreenBusy()) {
       setTimeout(() => void attempt(), POLL_MS);
       return;
     }

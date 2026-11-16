@@ -12,7 +12,7 @@
 
 import type { NavigatorScreenParams, CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { NotificationPermissionSource } from '#/services/analytics';
+import type { LocationPermissionSource, NotificationPermissionSource } from '#/services/analytics';
 import type {
   RatingProofsScreenParams,
   RatingReferencesScreenParams,
@@ -136,6 +136,9 @@ export type RootStackParamList = {
 
   // Notification primer: launch-prompt registry, or right after a join.
   NotificationPermission: { source?: NotificationPermissionSource } | undefined;
+
+  // Location primer: first visit of the games directory or the Courts tab.
+  LocationPermission: { source?: LocationPermissionSource } | undefined;
 };
 
 // =============================================================================

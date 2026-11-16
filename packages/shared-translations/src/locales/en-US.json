@@ -10696,6 +10696,25 @@
     },
     "privacyNote": "Change anytime in Settings."
   },
+  "locationPrimer": {
+    "title": "See what's around you",
+    "subtitle": "Allow location to see games and courts near where you are, not just near home.",
+    "benefits": {
+      "distance": {
+        "title": "Exact distances",
+        "description": "Know how far each game and court is from you"
+      },
+      "courts": {
+        "title": "Closest courts first",
+        "description": "Courts sorted from where you are"
+      },
+      "away": {
+        "title": "Play anywhere",
+        "description": "Find games near you, even away from home"
+      }
+    },
+    "privacyNote": "We never share your exact location. Change anytime in Settings."
+  },
   "reputation": {
     "tiers": {
       "unknown": "New",

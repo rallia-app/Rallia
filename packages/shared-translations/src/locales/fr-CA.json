@@ -10696,6 +10696,25 @@
     },
     "privacyNote": "Modifiable en tout temps dans les paramètres."
   },
+  "locationPrimer": {
+    "title": "Vois ce qu'il y a autour de toi",
+    "subtitle": "Active la localisation pour voir les parties et les terrains près de toi, pas seulement près de chez toi.",
+    "benefits": {
+      "distance": {
+        "title": "Distances exactes",
+        "description": "Sache à quelle distance se trouve chaque partie et chaque terrain"
+      },
+      "courts": {
+        "title": "Terrains les plus proches d'abord",
+        "description": "Les terrains triés selon où tu es"
+      },
+      "away": {
+        "title": "Joue partout",
+        "description": "Trouve des parties près de toi, même loin de chez toi"
+      }
+    },
+    "privacyNote": "On ne partage jamais ta position exacte. Modifiable en tout temps dans les paramètres."
+  },
   "reputation": {
     "tiers": {
       "unknown": "Nouveau",
