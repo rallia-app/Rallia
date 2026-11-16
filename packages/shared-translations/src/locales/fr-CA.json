@@ -10605,8 +10605,8 @@
     "getStarted": "C'est parti!",
     "selectAtLeastOne": "Sélectionnez un sport pour continuer",
     "selectionHint": "Vous commencerez avec {sport}",
-    "tapToSelect": "Touchez pour ajouter",
-    "tapToRemove": "Touchez pour retirer"
+    "tapToSelect": "Ajouter",
+    "tapToRemove": "Retirer"
   },
   "preOnboarding": {
     "step": "Étape {current} sur {total}",
@@ -10653,11 +10653,11 @@
     },
     "trackingPermission": {
       "title": "Aidez-nous à améliorer Rallia",
-      "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des matchs.",
+      "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des parties.",
       "benefits": {
         "betterMatches": {
-          "title": "Meilleures suggestions de matchs",
-          "description": "On apprend quels appariements deviennent vraiment de bons matchs"
+          "title": "Meilleures suggestions de parties",
+          "description": "On apprend quels appariements deviennent vraiment de bonnes parties"
         },
         "improveApp": {
           "title": "Fonctions plus intelligentes",
@@ -10665,7 +10665,7 @@
         },
         "privacy": {
           "title": "Toujours privé",
-          "description": "On ne vend jamais vos données — uniquement pour améliorer Rallia"
+          "description": "On ne vend jamais vos données. Elles servent uniquement à améliorer Rallia"
         }
       },
       "enable": "Continuer",

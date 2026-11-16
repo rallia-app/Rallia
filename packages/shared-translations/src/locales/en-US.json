@@ -10656,8 +10656,8 @@
       "subtitle": "On the next screen, iOS will ask whether Rallia can track activity. Sharing it helps us suggest better opponents and build features that help players find games.",
       "benefits": {
         "betterMatches": {
-          "title": "Better match suggestions",
-          "description": "We learn which matchups actually convert into great games"
+          "title": "Better game suggestions",
+          "description": "We learn which matchups actually turn into great games"
         },
         "improveApp": {
           "title": "Smarter features over time",
@@ -10665,7 +10665,7 @@
         },
         "privacy": {
           "title": "Always private",
-          "description": "We never sell your data — only use it to make Rallia better"
+          "description": "We never sell your data. We only use it to make Rallia better"
         }
       },
       "enable": "Continue",

@@ -27,6 +27,8 @@ import type { FirstGameInfo, Sport } from './SuccessStep';
 interface FirstGameStepProps {
   onCreated: (game: FirstGameInfo) => void;
   onJoinInstead: () => void;
+  /** False when nothing is joinable, so the button would just close the wizard. */
+  canJoinInstead: boolean;
   onLater: () => void;
   selectedSports: Sport[];
   currentSport: Sport | null;
@@ -36,6 +38,7 @@ interface FirstGameStepProps {
 export const FirstGameStep: React.FC<FirstGameStepProps> = ({
   onCreated,
   onJoinInstead,
+  canJoinInstead,
   onLater,
   selectedSports,
   currentSport,
@@ -141,9 +144,11 @@ export const FirstGameStep: React.FC<FirstGameStepProps> = ({
         >
           {t('onboarding.firstGame.submit')}
         </Button>
-        <Button variant="ghost" size="md" fullWidth onPress={handleJoinInstead}>
-          {t('onboarding.firstGame.joinInstead')}
-        </Button>
+        {canJoinInstead ? (
+          <Button variant="ghost" size="md" fullWidth onPress={handleJoinInstead}>
+            {t('onboarding.firstGame.joinInstead')}
+          </Button>
+        ) : null}
         <Button variant="link" size="sm" onPress={handleLater}>
           {t('onboarding.firstGame.later')}
         </Button>

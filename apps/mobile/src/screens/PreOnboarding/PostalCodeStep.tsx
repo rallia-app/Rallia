@@ -289,7 +289,7 @@ export function PostalCodeStep({
                     {t('preOnboarding.postalCode.verified')}
                   </Text>
                   <Text size="sm" color={colors.textMuted}>
-                    {' — '}
+                    {' · '}
                     {verifiedResult?.formattedAddress}
                   </Text>
                 </View>
