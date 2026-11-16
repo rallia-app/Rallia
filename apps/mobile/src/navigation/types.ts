@@ -132,6 +132,9 @@ export type RootStackParamList = {
 
   // 1000-player milestone takeover, presented by the launch-prompt registry.
   Milestone1000: undefined;
+
+  // Notification primer, presented by the launch-prompt registry.
+  NotificationPermission: undefined;
 };
 
 // =============================================================================

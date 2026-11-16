@@ -27,6 +27,7 @@ import {
   Easing,
   Switch,
   Alert,
+  Linking,
 } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import MapView, { Marker } from 'react-native-maps';
@@ -679,6 +680,25 @@ const CheckInButton: React.FC<CheckInButtonProps> = ({
 
       if (requiresLocation) {
         const Location = await import('expo-location');
+
+        // Asked here, in context, rather than up front in pre-onboarding.
+        const current = await Location.getForegroundPermissionsAsync();
+        const granted =
+          current.granted ||
+          (current.canAskAgain && (await Location.requestForegroundPermissionsAsync()).granted);
+        if (!granted) {
+          errorHaptic();
+          // Alert, not toast: toasts render behind the sheet.
+          Alert.alert(
+            t('matchDetail.checkInLocationDenied.title'),
+            t('matchDetail.checkInLocationDenied.body'),
+            [
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('common.openSettings'), onPress: () => void Linking.openSettings() },
+            ]
+          );
+          return;
+        }
 
         // Try to get high accuracy location with a 5-second timeout
         // If it times out, fall back to last known location

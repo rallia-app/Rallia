@@ -4,15 +4,15 @@
  * Collects essential information before main app access:
  * 1. Sports selection (required)
  * 2. Postal code for location (required)
- * 3. Device location permission (skippable)
- * 4. Push notification permission (skippable)
- * 5. iOS only — App Tracking Transparency (ATT) permission (skippable)
- * 6. Discovery / acquisition channel (skippable) — step 5 on Android,
- *    step 6 on iOS
+ * 3. iOS only — App Tracking Transparency (ATT) permission
+ * 4. Discovery / acquisition channel (skippable) — step 3 on Android,
+ *    step 4 on iOS
  *
- * On Android the ATT step is omitted entirely (Android doesn't have ATT)
- * so the wizard is 5 steps. Meta SDK tracking is enabled at app launch
- * via `initMeta()` for Android.
+ * Device location and push permissions are asked later, in context: the
+ * court check-in and the notification primer launch prompt.
+ *
+ * On Android the ATT step is omitted entirely (Android doesn't have ATT).
+ * Meta SDK tracking is enabled at app launch via `initMeta()` for Android.
  *
  * Data is stored in AsyncStorage and synced to database after sign-up.
  */
@@ -44,22 +44,20 @@ import { ACQUISITION_CHANNEL_KEY } from '#/navigation/deepLinkStore';
 
 import { SportStep, type Sport } from './SportStep';
 import { PostalCodeStep } from './PostalCodeStep';
-import { LocationPermissionStep } from './LocationPermissionStep';
-import { NotificationPermissionStep } from './NotificationPermissionStep';
 import { TrackingPermissionStep } from './TrackingPermissionStep';
 import { DiscoveryStep } from './DiscoveryStep';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-// iOS gets an extra step (ATT prompt) between NotificationPermission and
-// Discovery. Android skips it entirely — Meta SDK tracking is enabled at
-// launch since Android has no ATT equivalent.
+// iOS gets an extra step (ATT prompt) between PostalCode and Discovery.
+// Android skips it entirely — Meta SDK tracking is enabled at launch since
+// Android has no ATT equivalent.
 const IS_IOS = Platform.OS === 'ios';
-const TOTAL_STEPS = IS_IOS ? 6 : 5;
-const ATT_STEP = 5 as const; // iOS only; slot between NotifPerm and Discovery
-const DISCOVERY_STEP: 5 | 6 = IS_IOS ? 6 : 5;
+const TOTAL_STEPS = IS_IOS ? 4 : 3;
+const ATT_STEP = 3 as const; // iOS only; slot between PostalCode and Discovery
+const DISCOVERY_STEP: 3 | 4 = IS_IOS ? 4 : 3;
 
-type WizardStep = 1 | 2 | 3 | 4 | 5 | 6;
+type WizardStep = 1 | 2 | 3 | 4;
 
 export function PreOnboardingScreen() {
   const insets = useSafeAreaInsets();
@@ -135,8 +133,8 @@ export function PreOnboardingScreen() {
 
   // Animation values
   // slideAnim is the horizontal pager offset: 0 for step 1, -SCREEN_WIDTH
-  // for step 2, etc. All four steps live side-by-side in a row that's
-  // SCREEN_WIDTH × 4 wide, so a single translateX animation moves between
+  // for step 2, etc. All steps live side-by-side in a row that's
+  // SCREEN_WIDTH × TOTAL_STEPS wide, so a single translateX animation moves between
   // them — no display toggling, no mid-animation state updates, no flash.
   const slideAnim = useMemo(() => new Animated.Value(0), []);
   const fadeAnim = useMemo(() => new Animated.Value(0), []);
@@ -245,41 +243,23 @@ export function PreOnboardingScreen() {
     [setSelectedSportsOrdered, animateToStep]
   );
 
-  // Step 2: Postal code complete
+  // Step 2: Postal code complete. Next slot is TrackingPerm (iOS) or
+  // Discovery (Android), both step 3.
   const handlePostalCodeContinue = useCallback(() => {
     mediumHaptic();
     animateToStep(3, 'forward');
   }, [animateToStep]);
 
-  // Step 3: Location permission complete (or skipped)
-  const handleLocationContinue = useCallback(
-    (_locationEnabled: boolean) => {
+  // Step 3 (iOS only): Tracking permission resolved.
+  const handleTrackingContinue = useCallback(
+    (_trackingGranted: boolean) => {
       mediumHaptic();
       animateToStep(4, 'forward');
     },
     [animateToStep]
   );
 
-  // Step 4: Notification permission complete (or skipped). Next slot is
-  // either TrackingPerm (iOS, step 5) or Discovery (Android, step 5).
-  const handleNotificationContinue = useCallback(
-    (_notificationsEnabled: boolean) => {
-      mediumHaptic();
-      animateToStep(5, 'forward');
-    },
-    [animateToStep]
-  );
-
-  // Step 5 (iOS only): Tracking permission resolved or skipped.
-  const handleTrackingContinue = useCallback(
-    (_trackingGranted: boolean) => {
-      mediumHaptic();
-      animateToStep(6, 'forward');
-    },
-    [animateToStep]
-  );
-
-  // Discovery channel selected (or skipped). Final step: 6 on iOS, 5 on Android.
+  // Discovery channel selected (or skipped). Final step: 4 on iOS, 3 on Android.
   const handleDiscoveryContinue = useCallback(
     async (channel: string | null) => {
       if (channel) {
@@ -294,7 +274,7 @@ export function PreOnboardingScreen() {
   );
 
   // Back navigation — universal (always go to currentStep - 1). Works on both
-  // platforms because Android simply never reaches step 6.
+  // platforms because Android simply never reaches step 4.
   const handleBack = useCallback(() => {
     mediumHaptic();
     if (currentStep > 1) {
@@ -398,7 +378,7 @@ export function PreOnboardingScreen() {
       {/* Step Content — horizontal pager. All steps render side-by-side and
           we slide the row via translateX. No display toggling, no
           mid-animation state changes, so no Android flash. The TrackingPerm
-          slot is iOS-only; on Android the row has 5 slots instead of 6. */}
+          slot is iOS-only; on Android the row has 3 slots instead of 4. */}
       <Animated.View style={[styles.stepViewport, { opacity: fadeAnim }]}>
         <Animated.View
           style={[
@@ -423,19 +403,6 @@ export function PreOnboardingScreen() {
               onVerifiedResultChange={setGeocodeResult}
               onContinue={handlePostalCodeContinue}
               isActive={currentStep === 2}
-            />
-          </View>
-          <View style={styles.stepSlot}>
-            <LocationPermissionStep
-              onContinue={handleLocationContinue}
-              isActive={currentStep === 3}
-            />
-          </View>
-          <View style={styles.stepSlot}>
-            <NotificationPermissionStep
-              onContinue={handleNotificationContinue}
-              primarySportName={selectedSports[0]?.name}
-              isActive={currentStep === 4}
             />
           </View>
           {IS_IOS && (

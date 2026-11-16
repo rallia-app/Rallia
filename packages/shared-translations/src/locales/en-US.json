@@ -3648,7 +3648,11 @@
     "contestScoreBody": "The result is flagged and the organizer decides it instead of the app. Do this if the score is wrong, not because you would rather it had gone the other way.",
     "contestScoreCta": "Contest it",
     "contestScoreDone": "Contested. The organizer will settle it.",
-    "contestScoreError": "Could not contest this score. Try again."
+    "contestScoreError": "Could not contest this score. Try again.",
+    "checkInLocationDenied": {
+      "title": "Location is off",
+      "body": "Check-in confirms you're at the court, so Rallia needs your location. Turn it on in Settings, then try again."
+    }
   },
   "registerMatchScore": {
     "title": "Register score",
@@ -10621,59 +10625,6 @@
       },
       "coverageNote": "Coverage depends on available courts near you."
     },
-    "locationPermission": {
-      "title": "Get the best match recommendations",
-      "subtitle": "Enable location to see exactly how far matches are and never miss a game nearby",
-      "whyNeeded": "Your device's GPS gives us precise distances so you know exactly how long it takes to get there",
-      "comparison": {
-        "without": "Without GPS",
-        "withoutExample": "~5 km away",
-        "with": "With GPS",
-        "withExample": "2.3 km • 8 min"
-      },
-      "benefits": {
-        "title": "With precise location, you'll:",
-        "preciseDistance": {
-          "title": "Exact distances",
-          "description": "Know how long it takes to get there"
-        },
-        "closestCourts": {
-          "title": "Closest courts first",
-          "description": "Sorted by real travel distance"
-        },
-        "nearbyAlerts": {
-          "title": "Real-time alerts",
-          "description": "Hear about matches forming nearby"
-        }
-      },
-      "enable": "Continue",
-      "privacyNote": "Change anytime in Settings."
-    },
-    "notificationPermission": {
-      "title": "Stay in the game",
-      "subtitle": "Get notified the moment a match needs you so you never miss out.",
-      "preview": {
-        "timestamp": "now",
-        "title": "A spot just opened up",
-        "body": "A spot just opened in a match at Tennis Club Westmount on Saturday at 7:00pm. Join now!"
-      },
-      "benefits": {
-        "matchInvites": {
-          "title": "Match invites",
-          "description": "Be the first to know when a spot opens"
-        },
-        "matchAlerts": {
-          "title": "Real-time alerts",
-          "description": "Hear about matches forming nearby"
-        },
-        "confirmations": {
-          "title": "Score confirmations",
-          "description": "Resolve scores and disputes instantly"
-        }
-      },
-      "enable": "Enable Notifications",
-      "privacyNote": "Change anytime in Settings."
-    },
     "trackingPermission": {
       "title": "Help us improve Rallia",
       "subtitle": "On the next screen, iOS will ask whether Rallia can track activity. Sharing it helps us suggest better opponents and build features that help players find games.",
@@ -10711,6 +10662,30 @@
       "applyCode": "Apply & continue",
       "noCode": "I don't have a code"
     }
+  },
+  "notificationPrimer": {
+    "title": "Stay in the game",
+    "subtitle": "Get a heads-up the moment a game needs you.",
+    "preview": {
+      "timestamp": "now",
+      "title": "A spot just opened up",
+      "body": "A spot just opened in a game at Tennis Club Westmount on Saturday at 7:00 PM. Jump in!"
+    },
+    "benefits": {
+      "gameInvites": {
+        "title": "Game invites",
+        "description": "Be the first to know when a spot opens"
+      },
+      "joinRequests": {
+        "title": "Join requests",
+        "description": "Know right away when someone wants to play with you"
+      },
+      "confirmations": {
+        "title": "Score confirmations",
+        "description": "Settle scores and disputes in a tap"
+      }
+    },
+    "privacyNote": "Change anytime in Settings."
   },
   "reputation": {
     "tiers": {

@@ -3648,7 +3648,11 @@
     "contestScoreBody": "Le résultat est signalé et c'est l'organisateur qui tranche, pas l'app. À faire si le score est faux, pas parce que tu aurais préféré l'autre résultat.",
     "contestScoreCta": "Contester",
     "contestScoreDone": "Contesté. L'organisateur va trancher.",
-    "contestScoreError": "Impossible de contester ce score. Réessaie."
+    "contestScoreError": "Impossible de contester ce score. Réessaie.",
+    "checkInLocationDenied": {
+      "title": "Localisation désactivée",
+      "body": "Pour confirmer ta présence au terrain, Rallia a besoin de ta position. Active-la dans les paramètres, puis réessaie."
+    }
   },
   "registerMatchScore": {
     "title": "Enregistrer le score",
@@ -10621,59 +10625,6 @@
       },
       "coverageNote": "La couverture dépend des terrains disponibles près de chez vous."
     },
-    "locationPermission": {
-      "title": "Obtenez les meilleures recommandations",
-      "subtitle": "Activez la localisation pour voir exactement à quelle distance se trouvent les parties et ne jamais manquer une partie à proximité",
-      "whyNeeded": "Le GPS de votre appareil nous donne des distances précises pour que vous sachiez exactement combien de temps il faut pour vous y rendre",
-      "comparison": {
-        "without": "Sans GPS",
-        "withoutExample": "~5 km",
-        "with": "Avec GPS",
-        "withExample": "2.3 km • 8 min"
-      },
-      "benefits": {
-        "title": "Avec la localisation précise, vous pourrez:",
-        "preciseDistance": {
-          "title": "Distances exactes",
-          "description": "Sachez en combien de temps vous y serez"
-        },
-        "closestCourts": {
-          "title": "Terrains les plus proches",
-          "description": "Triés par distance réelle"
-        },
-        "nearbyAlerts": {
-          "title": "Alertes en temps réel",
-          "description": "Soyez averti des parties à proximité"
-        }
-      },
-      "enable": "Continuer",
-      "privacyNote": "Modifiable dans Réglages."
-    },
-    "notificationPermission": {
-      "title": "Restez dans le match",
-      "subtitle": "Soyez averti dès qu'une partie a besoin de vous, sans rien manquer.",
-      "preview": {
-        "timestamp": "maintenant",
-        "title": "Une place vient de se libérer",
-        "body": "Une place vient de se libérer dans une partie au Club de tennis Westmount samedi à 19h00. Joignez-vous!"
-      },
-      "benefits": {
-        "matchInvites": {
-          "title": "Invitations aux matchs",
-          "description": "Soyez le premier averti quand une place se libère"
-        },
-        "matchAlerts": {
-          "title": "Alertes en temps réel",
-          "description": "Recevez les parties qui se forment près de vous"
-        },
-        "confirmations": {
-          "title": "Confirmations de score",
-          "description": "Réglez scores et litiges instantanément"
-        }
-      },
-      "enable": "Activer les notifications",
-      "privacyNote": "Modifiable dans Réglages."
-    },
     "trackingPermission": {
       "title": "Aidez-nous à améliorer Rallia",
       "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des matchs.",
@@ -10711,6 +10662,30 @@
       "applyCode": "Appliquer et continuer",
       "noCode": "Je n'ai pas de code"
     }
+  },
+  "notificationPrimer": {
+    "title": "Ne manque aucune partie",
+    "subtitle": "Reçois une alerte dès qu'une partie a besoin de toi.",
+    "preview": {
+      "timestamp": "maintenant",
+      "title": "Une place vient de se libérer",
+      "body": "Une place vient de se libérer dans une partie au Club de tennis Westmount samedi à 19 h. Embarque!"
+    },
+    "benefits": {
+      "gameInvites": {
+        "title": "Invitations aux parties",
+        "description": "Sache-le en premier quand une place se libère"
+      },
+      "joinRequests": {
+        "title": "Demandes pour jouer",
+        "description": "Sache tout de suite quand quelqu'un veut jouer avec toi"
+      },
+      "confirmations": {
+        "title": "Confirmations de score",
+        "description": "Règle les scores et les litiges en un instant"
+      }
+    },
+    "privacyNote": "Modifiable en tout temps dans les paramètres."
   },
   "reputation": {
     "tiers": {

@@ -15,12 +15,17 @@
  * No prompt needs to know any other prompt exists.
  */
 import { milestoneLaunchPrompt } from '#/features/milestone/milestoneLaunchPrompt';
+import { notificationPermissionLaunchPrompt } from '#/features/notifications/notificationPermissionLaunchPrompt';
 import { referralInviteLaunchPrompt } from '#/features/referral/referralInviteLaunchPrompt';
 import { navigationRef } from '#/navigation/navigationRef';
 
 import type { LaunchPrompt } from './types';
 
-export const LAUNCH_PROMPTS: LaunchPrompt[] = [milestoneLaunchPrompt, referralInviteLaunchPrompt];
+export const LAUNCH_PROMPTS: LaunchPrompt[] = [
+  notificationPermissionLaunchPrompt,
+  milestoneLaunchPrompt,
+  referralInviteLaunchPrompt,
+];
 
 /**
  * True while a registry prompt's navigator modal is the focused route.

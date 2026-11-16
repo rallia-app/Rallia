@@ -1,5 +1,5 @@
 /**
- * DiscoveryStep - Fourth step of the pre-onboarding wizard
+ * DiscoveryStep - Last step of the pre-onboarding wizard
  *
  * Asks "How did you hear about us?" with tappable chips.
  * Tapping a chip auto-advances — except "Friend", which reveals an inline

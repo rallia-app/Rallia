@@ -628,9 +628,15 @@ export function acquisitionChannelSelected(props: { channel: string }): void {
   capture('acquisition_channel_selected', props);
 }
 
+export type NotificationPermissionSource = 'launch_prompt';
+
+export function notificationPrimerShown(props: { source: NotificationPermissionSource }): void {
+  capture('notification_primer_shown', props);
+}
+
 export function notificationPermissionResult(props: {
   granted: boolean;
-  source: 'pre_onboarding';
+  source: NotificationPermissionSource;
 }): void {
   capture('notification_permission_result', props);
 }
@@ -639,6 +645,7 @@ export function notificationPermissionResult(props: {
  * Why a device ended up without a stored Expo push token.
  *
  * - `not_physical_device` — simulator/emulator, dev only, never fires in prod
+ * - `permission_undetermined` — never asked yet; the primer launch prompt asks
  * - `permission_denied`   — OS notification permission refused (or previously
  *                           refused, so the prompt returns denied immediately)
  * - `token_fetch_failed`  — Expo's token endpoint failed after retries
@@ -648,6 +655,7 @@ export function notificationPermissionResult(props: {
  */
 export type PushTokenFailureReason =
   | 'not_physical_device'
+  | 'permission_undetermined'
   | 'permission_denied'
   | 'token_fetch_failed'
   | 'missing_player_row'

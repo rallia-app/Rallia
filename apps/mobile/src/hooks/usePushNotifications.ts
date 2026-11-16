@@ -167,6 +167,7 @@ async function getExpoPushTokenWithRetry(
 type ExpoTokenResult =
   | { status: 'ok'; token: string }
   | { status: 'not_physical_device' }
+  | { status: 'permission_undetermined' }
   | { status: 'permission_denied' }
   | { status: 'token_fetch_failed'; message: string };
 
@@ -180,16 +181,12 @@ async function getExpoPushToken(): Promise<ExpoTokenResult> {
     return { status: 'not_physical_device' };
   }
 
-  // Check/request permissions
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-
-  if (existingStatus !== 'granted') {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
+  // Check only: the OS prompt belongs to the primer (notificationPermissionLaunchPrompt).
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status === 'undetermined') {
+    return { status: 'permission_undetermined' };
   }
-
-  if (finalStatus !== 'granted') {
+  if (status !== 'granted') {
     Logger.warn('Push notification permission not granted');
     return { status: 'permission_denied' };
   }
