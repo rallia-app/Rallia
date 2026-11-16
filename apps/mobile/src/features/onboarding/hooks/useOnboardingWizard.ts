@@ -54,6 +54,7 @@ export type OnboardingStepId =
   | 'preferences'
   | 'favorite-sites'
   | 'availabilities'
+  | 'first-game'
   | 'success'
   | 'suggestions';
 
@@ -134,6 +135,8 @@ interface UseOnboardingWizardReturn {
   // Navigation
   goToNextStep: () => void;
   goToPrevStep: () => void;
+  /** Move to a step already in the list (post-completion screens). */
+  goToStep: (stepId: OnboardingStepId) => void;
   /** Jump to a step, inserting the sport/location step if it was not in the list. */
   jumpToStep: (stepId: OnboardingStepId) => void;
   canGoNext: boolean;
@@ -177,7 +180,14 @@ export function buildOnboardingSteps(
   if (hasTennis) steps.push('tennis-rating');
   if (hasPickleball) steps.push('pickleball-rating');
   if (extra.location) steps.push('location');
-  steps.push('preferences', 'favorite-sites', 'availabilities', 'success', 'suggestions');
+  steps.push(
+    'preferences',
+    'favorite-sites',
+    'availabilities',
+    'first-game',
+    'success',
+    'suggestions'
+  );
   return steps;
 }
 
@@ -215,6 +225,13 @@ export function resolveOnboardingGapStep(
   if (best === null && candidates.length > 0) return 'sports';
   return best;
 }
+
+/** Shown after availabilities completes onboarding; no header, not counted. */
+export const POST_COMPLETION_STEPS: readonly OnboardingStepId[] = [
+  'first-game',
+  'success',
+  'suggestions',
+];
 
 const INITIAL_FORM_DATA: OnboardingFormData = {
   hasAcceptedPrivacy: false,
@@ -346,6 +363,7 @@ function isStepComplete(stepId: OnboardingStepId, formData: OnboardingFormData):
       return formData.availabilities.size > 0;
 
     case 'discovery':
+    case 'first-game':
     case 'success':
     case 'suggestions':
       return true;
@@ -364,8 +382,8 @@ function findFirstIncompleteStepIndex(
 ): number {
   for (let i = 0; i < steps.length; i++) {
     const stepId = steps[i];
-    // Skip success and suggestions steps - they're not real steps to complete
-    if (stepId === 'success' || stepId === 'suggestions') continue;
+    // The post-completion screens are not steps to complete
+    if (POST_COMPLETION_STEPS.includes(stepId)) continue;
 
     if (!isStepComplete(stepId, formData)) {
       return i;
@@ -788,7 +806,7 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
     [extraSteps, hasTennis, hasPickleball]
   );
 
-  const totalSteps = steps.length - 2; // Don't count success or suggestions as steps
+  const totalSteps = steps.length - POST_COMPLETION_STEPS.length;
   const currentStep = Math.min(currentStepIndex + 1, totalSteps);
   const currentStepId = steps[currentStepIndex] || 'personal';
   const isLastStep = currentStepId === 'availabilities';
@@ -843,6 +861,17 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
       setCurrentStepIndex(prev => prev + 1);
     }
   }, [currentStepIndex, steps]);
+
+  /** Move between the post-completion screens (e.g. first game -> join list). */
+  const goToStep = useCallback(
+    (stepId: OnboardingStepId) => {
+      const index = steps.indexOf(stepId);
+      if (index < 0) return;
+      Logger.logNavigation('onboarding_go_to_step', { from: steps[currentStepIndex], to: stepId });
+      setCurrentStepIndex(index);
+    },
+    [steps, currentStepIndex]
+  );
 
   /**
    * Jump straight to a step (server refused completion and named the gap).
@@ -901,6 +930,7 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
     updateFormData,
     goToNextStep,
     goToPrevStep,
+    goToStep,
     jumpToStep,
     canGoNext,
     canGoBack,

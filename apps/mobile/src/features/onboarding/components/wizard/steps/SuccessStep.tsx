@@ -35,6 +35,9 @@ import { getReferralLink } from '@rallia/shared-services';
 import { lightHaptic, selectionHaptic, successHaptic } from '@rallia/shared-utils';
 
 import * as Analytics from '#/services/analytics';
+import { buildDatePhrase, generateMatchDeepLink } from '#/utils/shareUtils';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
+import { useTranslation } from '#/hooks';
 import { SearchBar } from '#/components/SearchBar';
 import { ContactRow, ContactSelectionCheck } from '#/components/ContactRow';
 import { useDeviceContacts } from '#/hooks/useDeviceContacts';
@@ -66,6 +69,14 @@ export interface Sport {
   icon_url?: string | null;
 }
 
+/** The game posted on the first-game step; the invite then shares it. */
+export interface FirstGameInfo {
+  matchId: string;
+  dateKey: string;
+  startTime: string;
+  timezone: string;
+}
+
 interface SuccessStepProps {
   onComplete: () => void;
   onAdvanceToSuggestions: () => void;
@@ -76,9 +87,11 @@ interface SuccessStepProps {
   currentSport: Sport | null;
   onSelectInitialSport: (sport: Sport) => void | Promise<void>;
   playerId?: string | null;
+  createdGame?: FirstGameInfo | null;
 }
 
 export const SuccessStep: React.FC<SuccessStepProps> = ({
+  onComplete,
   onAdvanceToSuggestions,
   colors,
   t,
@@ -87,8 +100,11 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
   currentSport,
   onSelectInitialSport,
   playerId,
+  createdGame,
 }) => {
   const toast = useToast();
+  // The prop t takes no interpolation options; the share message needs them.
+  const { t: translate, locale } = useTranslation();
   const hasAutoSelected = useRef(false);
 
   // Prefer the live session id over the wizard's async `successPlayerId` prop,
@@ -108,6 +124,17 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
         utm_content: 'success_step',
       })
     : undefined;
+  // Still carries the referral code, so a friend who signs up through the game counts.
+  const gameLink =
+    createdGame && !referralLoading
+      ? generateMatchDeepLink(createdGame.matchId, referralCode ?? undefined, {
+          utm_source: 'app_share',
+          utm_medium: 'referral',
+          utm_campaign: 'onboarding_invite_2026',
+          utm_content: 'first_game',
+        })
+      : undefined;
+  const invitationType = createdGame ? 'match' : 'referral';
 
   const {
     permissionStatus,
@@ -195,13 +222,24 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
   const remainingCount = Math.max(0, filteredContacts.length - visibleContacts.length);
 
   const buildShareMessage = useCallback(() => {
+    if (createdGame) {
+      if (!gameLink) return null;
+      const [h, m] = createdGame.startTime.split(':').map(Number);
+      const at = new Date();
+      at.setHours(h, m, 0, 0);
+      const intro = translate('matchCreation.shareToFacebook.message.introGeneric', {
+        datePhrase: buildDatePhrase(createdGame.dateKey, createdGame.timezone, locale, translate),
+        time: formatTimeOfDay(at, locale),
+      });
+      return `${intro}\n${t('matchCreation.shareToFacebook.message.cta')} ${gameLink}`;
+    }
     if (!referralLink) return null;
     const sportName =
       currentSport?.display_name?.toLowerCase() ??
       selectedSports[0]?.display_name?.toLowerCase() ??
       'sports';
     return t('referral.shareMessage').replace('{sport}', sportName).replace('{link}', referralLink);
-  }, [currentSport, selectedSports, t, referralLink]);
+  }, [createdGame, gameLink, locale, translate, currentSport, selectedSports, t, referralLink]);
 
   const handleNativeShare = useCallback(async () => {
     const message = buildShareMessage();
@@ -214,7 +252,7 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
       });
       if (result.action === Share.sharedAction) {
         Analytics.invitationLinkGenerated({
-          invitation_type: 'referral',
+          invitation_type: invitationType,
           channel: 'share_sheet',
         });
         successHaptic();
@@ -222,7 +260,7 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
     } catch {
       // User cancelled share — no-op
     }
-  }, [buildShareMessage, t]);
+  }, [buildShareMessage, t, invitationType]);
 
   const handleRequestContacts = useCallback(async () => {
     lightHaptic();
@@ -267,7 +305,7 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
       const { result } = await SMS.sendSMSAsync(phones, message);
       if (result === 'sent') {
         Analytics.invitationLinkGenerated({
-          invitation_type: 'referral',
+          invitation_type: invitationType,
           channel: 'sms_contacts',
         });
         successHaptic();
@@ -280,12 +318,23 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
     } finally {
       setIsSendingSms(false);
     }
-  }, [selectedCount, isSendingSms, buildShareMessage, contacts, toast, t, clearSelection]);
+  }, [
+    selectedCount,
+    isSendingSms,
+    buildShareMessage,
+    contacts,
+    toast,
+    t,
+    clearSelection,
+    invitationType,
+  ]);
 
+  // A player who just posted a game is done; the join list is the no-game path.
   const handleContinue = useCallback(() => {
     Analytics.onboardingShareSkipped();
-    onAdvanceToSuggestions();
-  }, [onAdvanceToSuggestions]);
+    if (createdGame) onComplete();
+    else onAdvanceToSuggestions();
+  }, [createdGame, onComplete, onAdvanceToSuggestions]);
 
   const hasInvited = invitesSentCount > 0;
   const showContactList = permissionStatus === 'granted';
@@ -324,10 +373,12 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
         {/* Success Text */}
         <Animated.View style={textAnimatedStyle}>
           <Text size="xl" weight="bold" color={colors.text} style={styles.title}>
-            {t('onboarding.success.title')}
+            {createdGame ? t('onboarding.firstGame.invite.title') : t('onboarding.success.title')}
           </Text>
           <Text size="base" color={colors.textMuted} style={styles.subtitle}>
-            {t('onboarding.success.subtitle')}
+            {createdGame
+              ? t('onboarding.firstGame.invite.subtitle')
+              : t('onboarding.success.subtitle')}
           </Text>
         </Animated.View>
 
@@ -341,10 +392,14 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
           >
             <Ionicons name="people-outline" size={28} color={colors.buttonActive} />
             <Text size="base" weight="semibold" color={colors.text} style={styles.inviteTitle}>
-              {t('onboarding.success.contactsTitle')}
+              {createdGame
+                ? t('onboarding.firstGame.invite.contactsTitle')
+                : t('onboarding.success.contactsTitle')}
             </Text>
             <Text size="sm" color={colors.textMuted} style={styles.inviteSubtitle}>
-              {t('onboarding.success.contactsSubtitle')}
+              {createdGame
+                ? t('onboarding.firstGame.invite.contactsSubtitle')
+                : t('onboarding.success.contactsSubtitle')}
             </Text>
 
             {/* PRE-PERMISSION: persuasive primary CTA */}

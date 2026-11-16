@@ -2063,6 +2063,19 @@
         "search": "Web search",
         "other": "Other"
       }
+    },
+    "firstGame": {
+      "title": "Welcome! Let's set up your first game",
+      "subtitle": "Pick when you want to play. Players at your level nearby can ask to join, and you choose who plays.",
+      "submit": "Post my game",
+      "joinInstead": "I'd rather join a game",
+      "later": "Later",
+      "invite": {
+        "title": "Your game is posted! 🙌",
+        "subtitle": "Invite friends to play with you.",
+        "contactsTitle": "Invite friends to your game",
+        "contactsSubtitle": "Pick from your contacts and we'll text them a link to your game."
+      }
     }
   },
   "matches": {

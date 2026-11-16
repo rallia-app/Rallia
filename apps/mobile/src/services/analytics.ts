@@ -246,6 +246,13 @@ export function preOnboardingCompleted(props: { sport_count: number }): void {
   capture('pre_onboarding_completed', props);
 }
 
+/** The first-game screen at the end of signup. Creation itself is quick_game_created (source onboarding). */
+export function onboardingFirstGameAction(props: {
+  action: 'shown' | 'join_instead' | 'later';
+}): void {
+  capture('onboarding_first_game_action', props);
+}
+
 /** 'fork' = guest after pre-onboarding (create account vs explore); others = tour offer. */
 export type WelcomeScreenVariant = 'fork' | 'welcome' | 'returning';
 
@@ -642,7 +649,8 @@ export function acquisitionChannelSelected(props: { channel: string }): void {
   capture('acquisition_channel_selected', props);
 }
 
-export type NotificationPermissionSource = 'launch_prompt';
+/** launch_prompt = after the wizard or on a later launch; first_game = right after posting one. */
+export type NotificationPermissionSource = 'launch_prompt' | 'first_game';
 
 export function notificationPrimerShown(props: { source: NotificationPermissionSource }): void {
   capture('notification_primer_shown', props);
@@ -1287,6 +1295,9 @@ export function quickGameOpened(props: {
 }
 
 /** An open game was created and announced in the community chat. */
+/** Where a quick game was posted from: a community chat or the signup wizard. */
+export type QuickGameSource = 'community' | 'onboarding';
+
 export function quickGameCreated(props: {
   match_id: string;
   sport_id: string;
@@ -1298,6 +1309,7 @@ export function quickGameCreated(props: {
   has_facility: boolean;
   /** 0 = today. The whole point is measuring how short-notice these are. */
   days_ahead: number;
+  source: QuickGameSource;
 }): void {
   capture('quick_game_created', props);
 }

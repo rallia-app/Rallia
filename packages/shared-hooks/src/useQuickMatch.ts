@@ -22,7 +22,7 @@ export interface CreateQuickMatchInput {
   /** Everything the game itself needs. Defaults are resolved by the caller. */
   match: CreateMatchInput;
   /** The community chat the game is announced in, refreshed after creation. */
-  conversationId: string;
+  conversationId?: string;
 }
 
 export function useCreateQuickMatch() {
@@ -32,7 +32,9 @@ export function useCreateQuickMatch() {
     mutationFn: input => createMatch(input.match),
 
     onSuccess: (match, variables) => {
-      queryClient.invalidateQueries({ queryKey: chatKeys.messages(variables.conversationId) });
+      if (variables.conversationId) {
+        queryClient.invalidateQueries({ queryKey: chatKeys.messages(variables.conversationId) });
+      }
       queryClient.invalidateQueries({ queryKey: matchKeys.lists() });
       queryClient.invalidateQueries({ queryKey: matchKeys.byCreator(match.created_by) });
     },

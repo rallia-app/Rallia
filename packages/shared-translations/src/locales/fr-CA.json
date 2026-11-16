@@ -2063,6 +2063,19 @@
         "search": "Recherche web",
         "other": "Autre"
       }
+    },
+    "firstGame": {
+      "title": "Bienvenue! Crée ta première partie",
+      "subtitle": "Choisis quand tu veux jouer. Les joueurs de ton niveau près de chez toi pourront demander à embarquer, et c'est toi qui choisis.",
+      "submit": "Publier ma partie",
+      "joinInstead": "Je préfère rejoindre une partie",
+      "later": "Plus tard",
+      "invite": {
+        "title": "Ta partie est publiée! 🙌",
+        "subtitle": "Invite des amis à jouer avec toi.",
+        "contactsTitle": "Invite des amis à ta partie",
+        "contactsSubtitle": "Choisis parmi tes contacts et on leur envoie le lien de ta partie par texto."
+      }
     }
   },
   "matches": {

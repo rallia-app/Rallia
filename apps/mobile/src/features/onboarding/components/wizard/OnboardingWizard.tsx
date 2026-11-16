@@ -84,6 +84,7 @@ import {
   useOnboardingWizard,
   computeFavoriteSportCounts,
   resolveOnboardingGapStep,
+  POST_COMPLETION_STEPS,
   type OnboardingStepId,
 } from '#/features/onboarding/hooks/useOnboardingWizard';
 
@@ -97,9 +98,11 @@ import {
   PreferencesStep,
   FavoriteSitesStep,
   AvailabilitiesStep,
+  FirstGameStep,
   SuccessStep,
   SuggestionsStep,
 } from './steps';
+import type { FirstGameInfo } from './steps/SuccessStep';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -275,6 +278,7 @@ const getStepName = (stepId: OnboardingStepId, t: (key: TranslationKey) => strin
     preferences: 'onboarding.stepNames.preferences',
     'favorite-sites': 'onboarding.stepNames.favoriteSites',
     availabilities: 'onboarding.stepNames.availability',
+    'first-game': 'onboarding.complete',
     success: 'onboarding.complete',
     suggestions: 'onboarding.suggestions.title',
   };
@@ -326,6 +330,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     updateFormData,
     goToNextStep,
     goToPrevStep,
+    goToStep,
     jumpToStep,
     isLastStep,
     resetWizard,
@@ -363,6 +368,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
   // Player ID for referral sharing on success step
   const [successPlayerId, setSuccessPlayerId] = useState<string | null>(null);
+  // The game posted on the first-game screen; the invite screen then shares it.
+  const [createdGame, setCreatedGame] = useState<FirstGameInfo | null>(null);
 
   // Real, joinable matches for the post-success step — same RPC the weekly
   // check-in's "Games for you" step uses: PUBLIC matches with open spots that
@@ -388,7 +395,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     queryKey: ['onboarding', 'match-opportunities', opportunitySlots],
     queryFn: () => getCheckInMatchOpportunities({ slots: opportunitySlots, limit: 20 }),
     enabled:
-      (currentStepId === 'success' || currentStepId === 'suggestions') &&
+      (currentStepId === 'first-game' ||
+        currentStepId === 'success' ||
+        currentStepId === 'suggestions') &&
       opportunitySlots.length > 0,
     staleTime: 60_000,
   });
@@ -432,7 +441,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   // Fetch selected sports when reaching success step
   useEffect(() => {
     const fetchSelectedSports = async () => {
-      if (currentStepId === 'success' && formData.selectedSportIds.length > 0) {
+      if (
+        (currentStepId === 'first-game' || currentStepId === 'success') &&
+        formData.selectedSportIds.length > 0
+      ) {
         try {
           // Fetch player ID for referral sharing
           const userId = await DatabaseService.Auth.getCurrentUserId();
@@ -477,14 +489,22 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       onComplete();
       return;
     }
-    goToNextStep();
+    goToStep('suggestions');
   }, [
     opportunitySlots.length,
     opportunitiesLoading,
     matchOpportunities.length,
     onComplete,
-    goToNextStep,
+    goToStep,
   ]);
+
+  const handleFirstGameCreated = useCallback(
+    (game: FirstGameInfo) => {
+      setCreatedGame(game);
+      goToStep('success');
+    },
+    [goToStep]
+  );
 
   // Refresh the "Games for you" list — delegates to the query's refetch
   const handleRefreshSuggestions = useCallback(async () => {
@@ -1557,10 +1577,19 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   }
 
   // If showing success or suggestions screen, render without header/progress/footer
-  if (currentStepId === 'success' || currentStepId === 'suggestions') {
+  if (POST_COMPLETION_STEPS.includes(currentStepId)) {
     return (
       <View style={[styles.container, { backgroundColor: colors.cardBackground }]}>
-        {currentStepId === 'success' ? (
+        {currentStepId === 'first-game' ? (
+          <FirstGameStep
+            onCreated={handleFirstGameCreated}
+            onJoinInstead={handleAdvanceToSuggestions}
+            onLater={onComplete}
+            selectedSports={selectedSportsForSuccess}
+            currentSport={selectedSport}
+            onSelectInitialSport={handleSelectInitialSport}
+          />
+        ) : currentStepId === 'success' ? (
           <SuccessStep
             onComplete={onComplete}
             onAdvanceToSuggestions={handleAdvanceToSuggestions}
@@ -1571,6 +1600,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             currentSport={selectedSport}
             onSelectInitialSport={handleSelectInitialSport}
             playerId={successPlayerId}
+            createdGame={createdGame}
           />
         ) : (
           <SuggestionsStep
