@@ -1898,7 +1898,7 @@
       "maybeLater": "Maybe later",
       "linkCopied": "Link copied!",
       "contactsTitle": "Invite your friends to play",
-      "contactsSubtitle": "Pick from your contacts and we'll text them your invite. Players with friends on Rallia find matches faster.",
+      "contactsSubtitle": "Pick from your contacts and we'll text them your invite. Players with friends on Rallia find games faster.",
       "findFromContacts": "Find friends from contacts",
       "shareLinkInstead": "Share invite link",
       "permissionDenied": "Contacts access denied",
@@ -1913,7 +1913,7 @@
       "showMoreCount": "Show {count} more"
     },
     "suggestions": {
-      "title": "Your Top Matches",
+      "title": "Your Top Games",
       "sheetTitle": "Personalized suggestions",
       "subtitle": "We found players near you that match your level, schedule, and court preferences",
       "gamesSubtitle": "Open games that fit your level, schedule, and favourite courts. Jump in!",
@@ -1924,8 +1924,8 @@
       "cancelButton": "Cancel",
       "inviteSent": "Invite sent!",
       "exploreLater": "Explore Later",
-      "loading": "Finding your best matches...",
-      "emptyTitle": "We're finding matches for you",
+      "loading": "Finding your best games...",
+      "emptyTitle": "We're finding games for you",
       "emptySubtitle": "Check back soon on the home screen!",
       "courtsAvailable": "{count} courts available",
       "reserveCourt": "Reserve a court",

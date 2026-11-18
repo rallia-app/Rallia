@@ -1898,7 +1898,7 @@
       "maybeLater": "Peut-être plus tard",
       "linkCopied": "Lien copié!",
       "contactsTitle": "Invitez vos amis à jouer",
-      "contactsSubtitle": "Choisissez parmi vos contacts et nous leur enverrons votre invitation par texto. Les joueurs avec des amis sur Rallia trouvent des matchs plus vite.",
+      "contactsSubtitle": "Choisissez parmi vos contacts et nous leur enverrons votre invitation par texto. Les joueurs avec des amis sur Rallia trouvent des parties plus vite.",
       "findFromContacts": "Chercher dans mes contacts",
       "shareLinkInstead": "Partager le lien d'invitation",
       "permissionDenied": "Accès aux contacts refusé",
@@ -1913,7 +1913,7 @@
       "showMoreCount": "Afficher {count} de plus"
     },
     "suggestions": {
-      "title": "Vos meilleurs matchs",
+      "title": "Tes meilleures parties",
       "sheetTitle": "Suggestions personnalisées",
       "subtitle": "Des joueurs près de chez vous, sélectionnés selon votre niveau, vos disponibilités et vos terrains préférés",
       "gamesSubtitle": "Des parties ouvertes à ton niveau, tes heures pis tes terrains préférés. Embarque!",
@@ -1924,8 +1924,8 @@
       "cancelButton": "Annuler",
       "inviteSent": "Invitation envoyée!",
       "exploreLater": "Explorer plus tard",
-      "loading": "Recherche de vos meilleurs matchs...",
-      "emptyTitle": "Nous cherchons des matchs pour vous",
+      "loading": "Recherche de tes meilleures parties...",
+      "emptyTitle": "Nous cherchons des parties pour vous",
       "emptySubtitle": "Revenez bientôt sur la page d'accueil!",
       "courtsAvailable": "{count} terrains disponibles",
       "reserveCourt": "Réserver un terrain",
