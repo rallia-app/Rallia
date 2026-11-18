@@ -1,10 +1,11 @@
 /**
  * SuccessStep Component
  *
- * Final success screen of onboarding - animated celebration with invite flow.
+ * Last screen of onboarding on every path - animated celebration with invite flow.
  * Offers an inline contacts picker (multi-select + SMS) and a native share
- * sheet fallback. Once the user has sent at least one batch of invitations,
- * the muted "Maybe later" link is replaced by a primary "Continue" button.
+ * sheet fallback. The close button is always available. Once the user has sent
+ * at least one batch of invitations, the muted "Maybe later" link is replaced by
+ * a primary "Continue" button.
  */
 
 import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react';
@@ -79,7 +80,6 @@ export interface FirstGameInfo {
 
 interface SuccessStepProps {
   onComplete: () => void;
-  onAdvanceToSuggestions: () => void;
   colors: ThemeColors;
   t: (key: TranslationKey) => string;
   isDark: boolean;
@@ -92,7 +92,6 @@ interface SuccessStepProps {
 
 export const SuccessStep: React.FC<SuccessStepProps> = ({
   onComplete,
-  onAdvanceToSuggestions,
   colors,
   t,
   isDark,
@@ -304,7 +303,8 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
         return;
       }
       const { result } = await SMS.sendSMSAsync(phones, message);
-      if (result === 'sent') {
+      // Android always reports 'unknown', even after a send.
+      if (result !== 'cancelled') {
         Analytics.invitationLinkGenerated({
           invitation_type: invitationType,
           channel: 'sms_contacts',
@@ -312,7 +312,7 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
         successHaptic();
         clearSelection();
         setInvitesSentCount(c => c + 1);
-        toast.success(t('onboarding.success.invitesSentToast'));
+        if (result === 'sent') toast.success(t('onboarding.success.invitesSentToast'));
       }
     } catch {
       toast.error(t('referral.contacts.failedToSend'));
@@ -330,13 +330,11 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
     invitationType,
   ]);
 
-  // A player who just posted a game is done; the join list is the no-game path.
   const hasInvited = invitesSentCount > 0;
   const handleContinue = useCallback(() => {
     if (!hasInvited) Analytics.onboardingShareSkipped();
-    if (createdGame) onComplete();
-    else onAdvanceToSuggestions();
-  }, [hasInvited, createdGame, onComplete, onAdvanceToSuggestions]);
+    onComplete();
+  }, [hasInvited, onComplete]);
 
   const showContactList = permissionStatus === 'granted';
   const showDeniedState = permissionStatus === 'denied' || permissionStatus === 'undetermined';
@@ -354,15 +352,13 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
         />
       </View>
 
-      {hasInvited ? (
-        <View style={styles.closeAnchor}>
-          <IconButton
-            accessibilityLabel={t('common.close')}
-            icon={<Ionicons name="close" size={22} color={colors.textMuted} />}
-            onPress={handleContinue}
-          />
-        </View>
-      ) : null}
+      <View style={styles.closeAnchor}>
+        <IconButton
+          accessibilityLabel={t('common.close')}
+          icon={<Ionicons name="close" size={22} color={colors.textMuted} />}
+          onPress={handleContinue}
+        />
+      </View>
 
       <SheetScrollView
         style={styles.scrollContainer}

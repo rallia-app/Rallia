@@ -477,26 +477,22 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     fetchSelectedSports();
   }, [currentStepId, formData.selectedSportIds]);
 
-  // Advance from success step to suggestions step. When there is nothing
-  // joinable to show (no declared availability, or the prefetch settled
-  // empty), finish onboarding directly instead of landing on an empty step.
+  // Every path ends on the invite screen.
+  const handleGoToInvite = useCallback(() => goToStep('success'), [goToStep]);
+
+  // Open the join list. When there is nothing joinable to show (no declared
+  // availability, or the prefetch settled empty), go straight to the invite.
   const handleAdvanceToSuggestions = useCallback(() => {
     if (
       opportunitySlots.length === 0 ||
       (!opportunitiesLoading && matchOpportunities.length === 0)
     ) {
       Analytics.onboardingStepCompleted({ step_name: 'suggestions_skipped_empty', step_index: -1 });
-      onComplete();
+      goToStep('success');
       return;
     }
     goToStep('suggestions');
-  }, [
-    opportunitySlots.length,
-    opportunitiesLoading,
-    matchOpportunities.length,
-    onComplete,
-    goToStep,
-  ]);
+  }, [opportunitySlots.length, opportunitiesLoading, matchOpportunities.length, goToStep]);
 
   const handleFirstGameCreated = useCallback(
     (game: FirstGameInfo) => {
@@ -1529,7 +1525,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         return (
           <SuccessStep
             onComplete={onComplete}
-            onAdvanceToSuggestions={handleAdvanceToSuggestions}
             colors={colors}
             t={t}
             isDark={isDark}
@@ -1545,7 +1540,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             opportunities={matchOpportunities}
             isLoading={opportunitiesLoading}
             isActive={currentStepId === 'suggestions'}
-            onComplete={onComplete}
+            onComplete={handleGoToInvite}
             onRefresh={handleRefreshSuggestions}
             colors={colors}
             t={t}
@@ -1585,7 +1580,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             onCreated={handleFirstGameCreated}
             onJoinInstead={handleAdvanceToSuggestions}
             canJoinInstead={!opportunitiesLoading && matchOpportunities.length > 0}
-            onLater={onComplete}
+            onLater={handleGoToInvite}
             selectedSports={selectedSportsForSuccess}
             currentSport={selectedSport}
             onSelectInitialSport={handleSelectInitialSport}
@@ -1593,7 +1588,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         ) : currentStepId === 'success' ? (
           <SuccessStep
             onComplete={onComplete}
-            onAdvanceToSuggestions={handleAdvanceToSuggestions}
             colors={colors}
             t={t}
             isDark={isDark}
@@ -1608,7 +1602,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             opportunities={matchOpportunities}
             isLoading={opportunitiesLoading}
             isActive
-            onComplete={onComplete}
+            onComplete={handleGoToInvite}
             onRefresh={handleRefreshSuggestions}
             colors={colors}
             t={t}
