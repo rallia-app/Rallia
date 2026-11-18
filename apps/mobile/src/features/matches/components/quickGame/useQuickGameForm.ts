@@ -149,24 +149,28 @@ export function useQuickGameForm({
 
   const { location } = useEffectiveLocation();
 
-  // Courts with a free slot at the hour the player just picked; playerId sorts
-  // the player's own courts first.
+  // A first-time player gets a stable list: their favorites, then the closest
+  // courts. Elsewhere, courts with a free slot at the picked hour lead.
+  const favoritesFirst = source === 'onboarding';
   const selectedHour = useMemo(() => Number(startTime.split(':')[0]), [startTime]);
-  const openFilters = useMemo(
-    () => ({
-      ...DEFAULT_FACILITY_FILTERS,
-      hasOpenSlots: true,
-      slotDate: dateKey,
-      hourRange: { minHour: selectedHour, maxHour: selectedHour },
-    }),
-    [dateKey, selectedHour]
+  const searchFilters = useMemo(
+    () =>
+      favoritesFirst
+        ? DEFAULT_FACILITY_FILTERS
+        : {
+            ...DEFAULT_FACILITY_FILTERS,
+            hasOpenSlots: true,
+            slotDate: dateKey,
+            hourRange: { minHour: selectedHour, maxHour: selectedHour },
+          },
+    [favoritesFirst, dateKey, selectedHour]
   );
-  const { facilities: openAtSlot } = useFacilitySearch({
+  const { facilities: searchedFacilities } = useFacilitySearch({
     sportIds: sportId ? [sportId] : undefined,
     latitude: location?.latitude,
     longitude: location?.longitude,
     searchQuery: '',
-    filters: openFilters,
+    filters: searchFilters,
     playerId,
     pageSize: FACILITY_CHIP_LIMIT,
     enabled: !!location && !!sportId,
@@ -174,32 +178,42 @@ export function useQuickGameForm({
 
   // Their own courts: what most players mean by "where I play", many of them
   // parks with no bookable inventory at all.
-  const { favorites } = useFavoriteFacilities(playerId ?? null, sportId);
+  const { favorites, loading: favoritesLoading } = useFavoriteFacilities(playerId ?? null, sportId);
 
   const facilityOptions = useMemo(() => {
+    const favoriteOptions: QuickFacility[] = favorites.map(fav => ({
+      id: fav.facilityId,
+      name: fav.facility.name,
+      timezone: fav.facility.timezone ?? null,
+    }));
+    // Held back until favorites land, so the chips never reshuffle under a finger.
+    const searchedOptions: QuickFacility[] =
+      favoritesFirst && favoritesLoading
+        ? []
+        : searchedFacilities.map(f => ({
+            id: f.id,
+            name: f.name,
+            timezone: f.timezone ?? null,
+          }));
+
+    const ranked = favoritesFirst
+      ? [...favoriteOptions, ...searchedOptions]
+      : [...(selectedFacility ? [selectedFacility] : []), ...searchedOptions, ...favoriteOptions];
     const seen = new Set<string>();
-    const out: QuickFacility[] = [];
-    // The player's own pick always leads and always renders.
-    if (selectedFacility) {
-      seen.add(selectedFacility.id);
-      out.push(selectedFacility);
+    const out = ranked
+      .filter(option => {
+        if (seen.has(option.id)) return false;
+        seen.add(option.id);
+        return true;
+      })
+      .slice(0, FACILITY_CHIP_LIMIT);
+
+    // The player's own pick always renders.
+    if (selectedFacility && !out.some(option => option.id === selectedFacility.id)) {
+      return [selectedFacility, ...out].slice(0, FACILITY_CHIP_LIMIT);
     }
-    for (const f of openAtSlot) {
-      if (seen.has(f.id)) continue;
-      seen.add(f.id);
-      out.push({ id: f.id, name: f.name, timezone: f.timezone ?? null });
-    }
-    for (const fav of favorites) {
-      if (seen.has(fav.facilityId)) continue;
-      seen.add(fav.facilityId);
-      out.push({
-        id: fav.facilityId,
-        name: fav.facility.name,
-        timezone: fav.facility.timezone ?? null,
-      });
-    }
-    return out.slice(0, FACILITY_CHIP_LIMIT);
-  }, [selectedFacility, openAtSlot, favorites]);
+    return out;
+  }, [favoritesFirst, favoritesLoading, selectedFacility, searchedFacilities, favorites]);
 
   const dayOptions = useMemo(() => {
     const base0 = startOfToday();

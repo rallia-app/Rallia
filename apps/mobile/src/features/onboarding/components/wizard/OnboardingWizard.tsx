@@ -1584,9 +1584,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           <FirstGameStep
             onCreated={handleFirstGameCreated}
             onJoinInstead={handleAdvanceToSuggestions}
-            canJoinInstead={
-              opportunitySlots.length > 0 && (opportunitiesLoading || matchOpportunities.length > 0)
-            }
+            canJoinInstead={!opportunitiesLoading && matchOpportunities.length > 0}
             onLater={onComplete}
             selectedSports={selectedSportsForSuccess}
             currentSport={selectedSport}

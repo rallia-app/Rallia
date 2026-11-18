@@ -28,7 +28,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import LottieView from 'lottie-react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, EmptyState, useToast } from '@rallia/shared-components';
+import { Text, EmptyState, IconButton, useToast } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
 import { useReferral, useAuth } from '@rallia/shared-hooks';
 import { getReferralLink } from '@rallia/shared-services';
@@ -256,6 +256,7 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
           channel: 'share_sheet',
         });
         successHaptic();
+        setInvitesSentCount(c => c + 1);
       }
     } catch {
       // User cancelled share — no-op
@@ -330,13 +331,13 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
   ]);
 
   // A player who just posted a game is done; the join list is the no-game path.
+  const hasInvited = invitesSentCount > 0;
   const handleContinue = useCallback(() => {
-    Analytics.onboardingShareSkipped();
+    if (!hasInvited) Analytics.onboardingShareSkipped();
     if (createdGame) onComplete();
     else onAdvanceToSuggestions();
-  }, [createdGame, onComplete, onAdvanceToSuggestions]);
+  }, [hasInvited, createdGame, onComplete, onAdvanceToSuggestions]);
 
-  const hasInvited = invitesSentCount > 0;
   const showContactList = permissionStatus === 'granted';
   const showDeniedState = permissionStatus === 'denied' || permissionStatus === 'undetermined';
 
@@ -352,6 +353,16 @@ export const SuccessStep: React.FC<SuccessStepProps> = ({
           style={StyleSheet.absoluteFill}
         />
       </View>
+
+      {hasInvited ? (
+        <View style={styles.closeAnchor}>
+          <IconButton
+            accessibilityLabel={t('common.close')}
+            icon={<Ionicons name="close" size={22} color={colors.textMuted} />}
+            onPress={handleContinue}
+          />
+        </View>
+      ) : null}
 
       <SheetScrollView
         style={styles.scrollContainer}
@@ -687,6 +698,12 @@ const styles = StyleSheet.create({
   confetti: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 1,
+  },
+  closeAnchor: {
+    position: 'absolute',
+    top: spacingPixels[2],
+    right: spacingPixels[2],
+    zIndex: 2,
   },
   scrollContainer: {
     flex: 1,
