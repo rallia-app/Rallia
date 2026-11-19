@@ -23,6 +23,7 @@ import {
   type HourGrid,
 } from '#/features/onboarding/components/HourlyAvailabilityGrid';
 import * as Analytics from '#/services/analytics';
+import { ACQUISITION_CHANNEL_KEY, PENDING_REFERRAL_KEY } from '#/navigation/deepLinkStore';
 
 /**
  * AsyncStorage key written by pre-onboarding's SportStep (via SportContext).
@@ -44,6 +45,7 @@ interface GuestSportEntry {
 
 export type OnboardingStepId =
   | 'consent'
+  | 'discovery'
   | 'personal'
   | 'sports'
   | 'location'
@@ -52,6 +54,7 @@ export type OnboardingStepId =
   | 'preferences'
   | 'favorite-sites'
   | 'availabilities'
+  | 'first-game'
   | 'success'
   | 'suggestions';
 
@@ -59,6 +62,9 @@ export interface OnboardingFormData {
   // Consent (signup only — existing users signing in never see this step)
   hasAcceptedPrivacy: boolean;
   hasAcceptedTerms: boolean;
+
+  // "How did you hear about us?" (optional; null = skipped)
+  acquisitionChannel: string | null;
 
   // Personal Info
   firstName: string;
@@ -129,6 +135,8 @@ interface UseOnboardingWizardReturn {
   // Navigation
   goToNextStep: () => void;
   goToPrevStep: () => void;
+  /** Move to a step already in the list (post-completion screens). */
+  goToStep: (stepId: OnboardingStepId) => void;
   /** Jump to a step, inserting the sport/location step if it was not in the list. */
   jumpToStep: (stepId: OnboardingStepId) => void;
   canGoNext: boolean;
@@ -156,6 +164,8 @@ const DEFAULT_AVAILABILITIES: HourGrid = emptyGrid();
 export interface OnboardingExtraSteps {
   sports: boolean;
   location: boolean;
+  /** False when the channel is already known or a referral link brought them. */
+  discovery: boolean;
 }
 
 export function buildOnboardingSteps(
@@ -163,12 +173,21 @@ export function buildOnboardingSteps(
   hasTennis: boolean,
   hasPickleball: boolean
 ): OnboardingStepId[] {
-  const steps: OnboardingStepId[] = ['consent', 'personal'];
+  const steps: OnboardingStepId[] = ['consent'];
+  if (extra.discovery) steps.push('discovery');
+  steps.push('personal');
   if (extra.sports) steps.push('sports');
   if (hasTennis) steps.push('tennis-rating');
   if (hasPickleball) steps.push('pickleball-rating');
   if (extra.location) steps.push('location');
-  steps.push('preferences', 'favorite-sites', 'availabilities', 'success', 'suggestions');
+  steps.push(
+    'preferences',
+    'favorite-sites',
+    'availabilities',
+    'first-game',
+    'success',
+    'suggestions'
+  );
   return steps;
 }
 
@@ -196,7 +215,7 @@ export function resolveOnboardingGapStep(
 
   // The sport and location steps may be absent from the list; they are
   // inserted on demand, so order them by where they would sit.
-  const order = buildOnboardingSteps({ sports: true, location: true }, true, true);
+  const order = buildOnboardingSteps({ sports: true, location: true, discovery: true }, true, true);
   let best: OnboardingStepId | null = null;
   for (const candidate of candidates) {
     if (!steps.includes(candidate) && candidate !== 'sports' && candidate !== 'location') continue;
@@ -207,9 +226,17 @@ export function resolveOnboardingGapStep(
   return best;
 }
 
+/** Shown after availabilities completes onboarding; no header, not counted. */
+export const POST_COMPLETION_STEPS: readonly OnboardingStepId[] = [
+  'first-game',
+  'success',
+  'suggestions',
+];
+
 const INITIAL_FORM_DATA: OnboardingFormData = {
   hasAcceptedPrivacy: false,
   hasAcceptedTerms: false,
+  acquisitionChannel: null,
   firstName: '',
   lastName: '',
   dateOfBirth: null,
@@ -335,6 +362,8 @@ function isStepComplete(stepId: OnboardingStepId, formData: OnboardingFormData):
       // Availabilities have defaults, check if at least one cell is selected
       return formData.availabilities.size > 0;
 
+    case 'discovery':
+    case 'first-game':
     case 'success':
     case 'suggestions':
       return true;
@@ -353,8 +382,8 @@ function findFirstIncompleteStepIndex(
 ): number {
   for (let i = 0; i < steps.length; i++) {
     const stepId = steps[i];
-    // Skip success and suggestions steps - they're not real steps to complete
-    if (stepId === 'success' || stepId === 'suggestions') continue;
+    // The post-completion screens are not steps to complete
+    if (POST_COMPLETION_STEPS.includes(stepId)) continue;
 
     if (!isStepComplete(stepId, formData)) {
       return i;
@@ -417,12 +446,29 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
         Logger.warn('Failed to read pre-onboarding home location', { error: homeError });
       }
 
+      // Ask "how did you hear" only when nothing already answers it.
+      let hasDeviceAttribution = false;
+      try {
+        const [channelRaw, referralRaw] = await Promise.all([
+          AsyncStorage.getItem(ACQUISITION_CHANNEL_KEY),
+          AsyncStorage.getItem(PENDING_REFERRAL_KEY),
+        ]);
+        hasDeviceAttribution = !!channelRaw || !!referralRaw;
+      } catch (attributionError) {
+        Logger.warn('Failed to read stored acquisition signals', { error: attributionError });
+      }
+
       // Decide the recovery steps once. Frozen afterwards so picking a sport in
       // the sport step does not remove the step out from under the user.
-      const decideExtraSteps = (sportCount: number, playerHasLocation: boolean) => {
+      const decideExtraSteps = (
+        sportCount: number,
+        playerHasLocation: boolean,
+        profileHasChannel = false
+      ) => {
         const next: OnboardingExtraSteps = {
           sports: sportCount === 0,
           location: !playerHasLocation && !hasDeviceHomeLocation,
+          discovery: !hasDeviceAttribution && !profileHasChannel,
         };
         if (next.sports || next.location) {
           Logger.info('Onboarding wizard inserting recovery steps', { ...next });
@@ -727,7 +773,8 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
 
         decideExtraSteps(
           updates.selectedSportIds?.length ?? 0,
-          !!(updates.postalCode && updates.latitude != null && updates.longitude != null)
+          !!(updates.postalCode && updates.latitude != null && updates.longitude != null),
+          !!profileRes.data?.acquisition_channel
         );
 
         Logger.debug('Loaded existing onboarding data', { updates });
@@ -752,14 +799,14 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
   const steps = useMemo<OnboardingStepId[]>(
     () =>
       buildOnboardingSteps(
-        extraSteps ?? { sports: false, location: false },
+        extraSteps ?? { sports: false, location: false, discovery: false },
         hasTennis,
         hasPickleball
       ),
     [extraSteps, hasTennis, hasPickleball]
   );
 
-  const totalSteps = steps.length - 2; // Don't count success or suggestions as steps
+  const totalSteps = steps.length - POST_COMPLETION_STEPS.length;
   const currentStep = Math.min(currentStepIndex + 1, totalSteps);
   const currentStepId = steps[currentStepIndex] || 'personal';
   const isLastStep = currentStepId === 'availabilities';
@@ -815,6 +862,17 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
     }
   }, [currentStepIndex, steps]);
 
+  /** Move between the post-completion screens (e.g. first game -> join list). */
+  const goToStep = useCallback(
+    (stepId: OnboardingStepId) => {
+      const index = steps.indexOf(stepId);
+      if (index < 0) return;
+      Logger.logNavigation('onboarding_go_to_step', { from: steps[currentStepIndex], to: stepId });
+      setCurrentStepIndex(index);
+    },
+    [steps, currentStepIndex]
+  );
+
   /**
    * Jump straight to a step (server refused completion and named the gap).
    * Inserts the sport/location step when it was not part of the list.
@@ -824,6 +882,7 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
       const nextExtra: OnboardingExtraSteps = {
         sports: (extraSteps?.sports ?? false) || stepId === 'sports',
         location: (extraSteps?.location ?? false) || stepId === 'location',
+        discovery: extraSteps?.discovery ?? false,
       };
       const nextSteps = buildOnboardingSteps(nextExtra, hasTennis, hasPickleball);
       const index = nextSteps.indexOf(stepId);
@@ -871,6 +930,7 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
     updateFormData,
     goToNextStep,
     goToPrevStep,
+    goToStep,
     jumpToStep,
     canGoNext,
     canGoBack,

@@ -31,6 +31,7 @@ import { useAuth, useProfile } from '@rallia/shared-hooks';
 
 import { useActionsSheet, useOverlay, useSport } from '#/context';
 import { navigationRef } from '#/navigation';
+import { isWelcomeModalActive } from '#/components/welcomeModalState';
 import { isLaunchPromptActive } from '#/features/launch-prompts/registry';
 import { IS_E2E } from '#/utils/e2e';
 
@@ -150,6 +151,8 @@ export const WeeklyCheckInAutoOpener: React.FC<WeeklyCheckInAutoOpenerProps> = (
         // this guard chain exists to prevent. Yield; nothing is marked, so
         // the pending check-in re-fires on a later evaluation.
         if (isLaunchPromptActive()) return;
+        // Same freeze with the welcome RN Modal; it re-fires on a later evaluation.
+        if (isWelcomeModalActive()) return;
         autoOpenedSportsRef.current.add(sportKey);
         // Stamp before navigating so a crash mid-wizard still counts as shown.
         AsyncStorage.setItem(WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY, Date.now().toString()).catch(err =>

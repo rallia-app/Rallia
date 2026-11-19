@@ -42,6 +42,7 @@ import {
 import { useAuth } from '#/hooks';
 import { useSport, useUserHomeLocation, useActionsSheet } from '#/context';
 import { useCourtsNavigation, useAppNavigation } from '#/navigation/hooks';
+import { useLocationPrimerOnFocus } from '#/features/location/useLocationPrimerOnFocus';
 import {
   FacilityCard,
   FacilityCardSkeleton,
@@ -93,6 +94,8 @@ export default function FacilitiesDirectory() {
   // Location and preferences
   const { location, locationMode, setLocationMode, hasHomeLocation, hasBothLocationOptions } =
     useEffectiveLocation();
+  // First visit with location never asked: explain it, then the OS prompt.
+  useLocationPrimerOnFocus('courts');
   const { homeLocation } = useUserHomeLocation();
   const { player } = usePlayer();
   const { selectedSport, isLoading: sportLoading } = useSport();

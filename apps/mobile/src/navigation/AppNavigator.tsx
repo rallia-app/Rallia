@@ -130,6 +130,8 @@ import { MyBookingsScreen, BookingDetailScreen } from '#/features/bookings';
 import { InviteReferralScreen } from '#/screens/InviteReferralScreen';
 import { WeeklyCheckInScreen } from '#/features/weekly-checkin/WeeklyCheckInScreen';
 import { MilestoneScreen } from '#/features/milestone/MilestoneScreen';
+import { NotificationPermissionScreen } from '#/features/notifications/NotificationPermissionScreen';
+import { LocationPermissionScreen } from '#/features/location/LocationPermissionScreen';
 
 import TennisCourtIcon from '../../assets/icons/tennis-court.svg';
 import PickleballIcon from '../../assets/icons/pickleball.svg';
@@ -1731,6 +1733,26 @@ export default function AppNavigator() {
           headerShown: false,
           presentation: 'modal',
           // Celebration, not a flow: swipe-to-dismiss stays available.
+        }}
+      />
+
+      <RootStack.Screen
+        name="NotificationPermission"
+        getComponent={() => NotificationPermissionScreen}
+        options={{
+          headerShown: false,
+          presentation: 'modal',
+          gestureEnabled: false, // Apple 5.1.1(iv): the primer has no skip
+        }}
+      />
+
+      <RootStack.Screen
+        name="LocationPermission"
+        getComponent={() => LocationPermissionScreen}
+        options={{
+          headerShown: false,
+          presentation: 'modal',
+          gestureEnabled: false, // Apple 5.1.1(iv): the primer has no skip
         }}
       />
     </RootStack.Navigator>

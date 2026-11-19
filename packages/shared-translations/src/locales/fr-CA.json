@@ -1755,7 +1755,8 @@
       "preferences": "Préférences",
       "availability": "Disponibilité",
       "location": "Localisation",
-      "favoriteSites": "Terrains favoris"
+      "favoriteSites": "Terrains favoris",
+      "discovery": "Comment vous nous avez connus"
     },
     "consentStep": {
       "title": "Avant de commencer",
@@ -1897,7 +1898,7 @@
       "maybeLater": "Peut-être plus tard",
       "linkCopied": "Lien copié!",
       "contactsTitle": "Invitez vos amis à jouer",
-      "contactsSubtitle": "Choisissez parmi vos contacts et nous leur enverrons votre invitation par texto. Les joueurs avec des amis sur Rallia trouvent des matchs plus vite.",
+      "contactsSubtitle": "Choisissez parmi vos contacts et nous leur enverrons votre invitation par texto. Les joueurs avec des amis sur Rallia trouvent des parties plus vite.",
       "findFromContacts": "Chercher dans mes contacts",
       "shareLinkInstead": "Partager le lien d'invitation",
       "permissionDenied": "Accès aux contacts refusé",
@@ -1912,7 +1913,7 @@
       "showMoreCount": "Afficher {count} de plus"
     },
     "suggestions": {
-      "title": "Vos meilleurs matchs",
+      "title": "Tes meilleures parties",
       "sheetTitle": "Suggestions personnalisées",
       "subtitle": "Des joueurs près de chez vous, sélectionnés selon votre niveau, vos disponibilités et vos terrains préférés",
       "gamesSubtitle": "Des parties ouvertes à ton niveau, tes heures pis tes terrains préférés. Embarque!",
@@ -1923,8 +1924,8 @@
       "cancelButton": "Annuler",
       "inviteSent": "Invitation envoyée!",
       "exploreLater": "Explorer plus tard",
-      "loading": "Recherche de vos meilleurs matchs...",
-      "emptyTitle": "Nous cherchons des matchs pour vous",
+      "loading": "Recherche de tes meilleures parties...",
+      "emptyTitle": "Nous cherchons des parties pour vous",
       "emptySubtitle": "Revenez bientôt sur la page d'accueil!",
       "courtsAvailable": "{count} terrains disponibles",
       "reserveCourt": "Réserver un terrain",
@@ -2050,6 +2051,31 @@
       "createButton": "Créer l'organisation",
       "creating": "Création...",
       "cancel": "Annuler"
+    },
+    "discovery": {
+      "title": "Comment avez-vous entendu parler de nous?",
+      "subtitle": "Facultatif, mais ça nous aide à rejoindre plus de joueurs comme vous.",
+      "options": {
+        "friend": "Ami ou coéquipier",
+        "social": "Réseaux sociaux",
+        "appStore": "App Store / Google Play",
+        "event": "Affiche / Dépliant",
+        "search": "Recherche web",
+        "other": "Autre"
+      }
+    },
+    "firstGame": {
+      "title": "Bienvenue! Crée ta première partie",
+      "subtitle": "Choisis quand tu veux jouer. Les joueurs de ton niveau près de chez toi pourront demander à embarquer, et c'est toi qui choisis.",
+      "submit": "Publier ma partie",
+      "joinInstead": "Je préfère rejoindre une partie",
+      "later": "Plus tard",
+      "invite": {
+        "title": "Ta partie est publiée! 🙌",
+        "subtitle": "Invite des amis à jouer avec toi.",
+        "contactsTitle": "Invite des amis à ta partie",
+        "contactsSubtitle": "Choisis parmi tes contacts et on leur envoie le lien de ta partie par texto."
+      }
     }
   },
   "matches": {
@@ -3648,7 +3674,11 @@
     "contestScoreBody": "Le résultat est signalé et c'est l'organisateur qui tranche, pas l'app. À faire si le score est faux, pas parce que tu aurais préféré l'autre résultat.",
     "contestScoreCta": "Contester",
     "contestScoreDone": "Contesté. L'organisateur va trancher.",
-    "contestScoreError": "Impossible de contester ce score. Réessaie."
+    "contestScoreError": "Impossible de contester ce score. Réessaie.",
+    "checkInLocationDenied": {
+      "title": "Localisation désactivée",
+      "body": "Pour confirmer ta présence au terrain, Rallia a besoin de ta position. Active-la dans les paramètres, puis réessaie."
+    }
   },
   "registerMatchScore": {
     "title": "Enregistrer le score",
@@ -10575,8 +10605,8 @@
     "getStarted": "C'est parti!",
     "selectAtLeastOne": "Sélectionnez un sport pour continuer",
     "selectionHint": "Vous commencerez avec {sport}",
-    "tapToSelect": "Touchez pour ajouter",
-    "tapToRemove": "Touchez pour retirer"
+    "tapToSelect": "Ajouter",
+    "tapToRemove": "Retirer"
   },
   "preOnboarding": {
     "step": "Étape {current} sur {total}",
@@ -10616,71 +10646,18 @@
         "invalidUS": "Veuillez entrer un code ZIP américain valide (ex. 90210)",
         "notFound": "Nous n'avons pas trouvé ce code postal. Veuillez vérifier et réessayer.",
         "networkError": "Erreur de connexion. Veuillez réessayer.",
-        "outOfCoverage": "Il n'y a pas encore de terrains disponibles près de ce code postal. Nous grandissons — restez à l'affût!",
+        "outOfCoverage": "Il n'y a pas encore de terrains disponibles près de ce code postal. Nous grandissons, restez à l'affût!",
         "coverageCheckFailed": "Impossible de vérifier la couverture. Veuillez réessayer."
       },
       "coverageNote": "La couverture dépend des terrains disponibles près de chez vous."
     },
-    "locationPermission": {
-      "title": "Obtenez les meilleures recommandations",
-      "subtitle": "Activez la localisation pour voir exactement à quelle distance se trouvent les parties et ne jamais manquer une partie à proximité",
-      "whyNeeded": "Le GPS de votre appareil nous donne des distances précises pour que vous sachiez exactement combien de temps il faut pour vous y rendre",
-      "comparison": {
-        "without": "Sans GPS",
-        "withoutExample": "~5 km",
-        "with": "Avec GPS",
-        "withExample": "2.3 km • 8 min"
-      },
-      "benefits": {
-        "title": "Avec la localisation précise, vous pourrez:",
-        "preciseDistance": {
-          "title": "Distances exactes",
-          "description": "Sachez en combien de temps vous y serez"
-        },
-        "closestCourts": {
-          "title": "Terrains les plus proches",
-          "description": "Triés par distance réelle"
-        },
-        "nearbyAlerts": {
-          "title": "Alertes en temps réel",
-          "description": "Soyez averti des parties à proximité"
-        }
-      },
-      "enable": "Continuer",
-      "privacyNote": "Modifiable dans Réglages."
-    },
-    "notificationPermission": {
-      "title": "Restez dans le match",
-      "subtitle": "Soyez averti dès qu'une partie a besoin de vous, sans rien manquer.",
-      "preview": {
-        "timestamp": "maintenant",
-        "title": "Une place vient de se libérer",
-        "body": "Une place vient de se libérer dans une partie au Club de tennis Westmount samedi à 19h00. Joignez-vous!"
-      },
-      "benefits": {
-        "matchInvites": {
-          "title": "Invitations aux matchs",
-          "description": "Soyez le premier averti quand une place se libère"
-        },
-        "matchAlerts": {
-          "title": "Alertes en temps réel",
-          "description": "Recevez les parties qui se forment près de vous"
-        },
-        "confirmations": {
-          "title": "Confirmations de score",
-          "description": "Réglez scores et litiges instantanément"
-        }
-      },
-      "enable": "Activer les notifications",
-      "privacyNote": "Modifiable dans Réglages."
-    },
     "trackingPermission": {
       "title": "Aidez-nous à améliorer Rallia",
-      "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des matchs.",
+      "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des parties.",
       "benefits": {
         "betterMatches": {
-          "title": "Meilleures suggestions de matchs",
-          "description": "On apprend quels appariements deviennent vraiment de bons matchs"
+          "title": "Meilleures suggestions de parties",
+          "description": "On apprend quels appariements deviennent vraiment de bonnes parties"
         },
         "improveApp": {
           "title": "Fonctions plus intelligentes",
@@ -10688,29 +10665,55 @@
         },
         "privacy": {
           "title": "Toujours privé",
-          "description": "On ne vend jamais vos données — uniquement pour améliorer Rallia"
+          "description": "On ne vend jamais vos données. Elles servent uniquement à améliorer Rallia"
         }
       },
       "enable": "Continuer",
       "privacyNote": "Vous choisissez à l'écran suivant. Modifiable dans Réglages."
-    },
-    "discovery": {
-      "title": "Comment avez-vous entendu parler de nous?",
-      "subtitle": "Cela nous aide à améliorer Rallia pour des joueurs comme vous.",
-      "options": {
-        "friend": "Ami ou coéquipier",
-        "social": "Réseaux sociaux",
-        "appStore": "App Store / Google Play",
-        "event": "Poster / Flyer",
-        "search": "Recherche web",
-        "other": "Autre"
-      },
-      "skip": "Passer",
-      "friendCodePrompt": "Vous avez son code de parrainage?",
-      "friendCodeSubtitle": "Entrez le code que votre ami vous a partagé pour lui donner crédit.",
-      "applyCode": "Appliquer et continuer",
-      "noCode": "Je n'ai pas de code"
     }
+  },
+  "notificationPrimer": {
+    "title": "Ne manque aucune partie",
+    "subtitle": "Reçois une alerte dès qu'une partie a besoin de toi.",
+    "preview": {
+      "timestamp": "maintenant",
+      "title": "Une place vient de se libérer",
+      "body": "Une place vient de se libérer dans une partie au Club de tennis Westmount samedi à 19 h. Embarque!"
+    },
+    "benefits": {
+      "gameInvites": {
+        "title": "Invitations aux parties",
+        "description": "Sache-le en premier quand une place se libère"
+      },
+      "joinRequests": {
+        "title": "Demandes pour jouer",
+        "description": "Sache tout de suite quand quelqu'un veut jouer avec toi"
+      },
+      "confirmations": {
+        "title": "Confirmations de score",
+        "description": "Règle les scores et les litiges en un instant"
+      }
+    },
+    "privacyNote": "Modifiable en tout temps dans les paramètres."
+  },
+  "locationPrimer": {
+    "title": "Vois ce qu'il y a autour de toi",
+    "subtitle": "Active la localisation pour voir les parties et les terrains près de toi, pas seulement près de chez toi.",
+    "benefits": {
+      "distance": {
+        "title": "Distances exactes",
+        "description": "Sache à quelle distance se trouve chaque partie et chaque terrain"
+      },
+      "courts": {
+        "title": "Terrains les plus proches d'abord",
+        "description": "Les terrains triés selon où tu es"
+      },
+      "away": {
+        "title": "Joue partout",
+        "description": "Trouve des parties près de toi, même loin de chez toi"
+      }
+    },
+    "privacyNote": "On ne partage jamais ta position exacte. Modifiable en tout temps dans les paramètres."
   },
   "reputation": {
     "tiers": {
@@ -11951,6 +11954,12 @@
       "button": "Commencer à explorer",
       "tip": "Conseil: Vous pouvez rejouer cette visite à tout moment depuis les Paramètres"
     }
+  },
+  "welcomeFork": {
+    "title": "Envie de jouer?",
+    "subtitle": "Créez votre compte pour commencer à organiser des parties, ou explorez l'app d'abord.",
+    "createAccount": "Créer mon compte",
+    "explore": "Explorer l'app d'abord"
   },
   "myBookings": {
     "title": "Mes réservations",

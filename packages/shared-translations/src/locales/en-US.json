@@ -1755,7 +1755,8 @@
       "preferences": "Preferences",
       "availability": "Availability",
       "location": "Location",
-      "favoriteSites": "Favorite Courts"
+      "favoriteSites": "Favorite Courts",
+      "discovery": "How you found us"
     },
     "consentStep": {
       "title": "Before you get started",
@@ -1897,7 +1898,7 @@
       "maybeLater": "Maybe later",
       "linkCopied": "Link copied!",
       "contactsTitle": "Invite your friends to play",
-      "contactsSubtitle": "Pick from your contacts and we'll text them your invite. Players with friends on Rallia find matches faster.",
+      "contactsSubtitle": "Pick from your contacts and we'll text them your invite. Players with friends on Rallia find games faster.",
       "findFromContacts": "Find friends from contacts",
       "shareLinkInstead": "Share invite link",
       "permissionDenied": "Contacts access denied",
@@ -1912,7 +1913,7 @@
       "showMoreCount": "Show {count} more"
     },
     "suggestions": {
-      "title": "Your Top Matches",
+      "title": "Your Top Games",
       "sheetTitle": "Personalized suggestions",
       "subtitle": "We found players near you that match your level, schedule, and court preferences",
       "gamesSubtitle": "Open games that fit your level, schedule, and favourite courts. Jump in!",
@@ -1923,8 +1924,8 @@
       "cancelButton": "Cancel",
       "inviteSent": "Invite sent!",
       "exploreLater": "Explore Later",
-      "loading": "Finding your best matches...",
-      "emptyTitle": "We're finding matches for you",
+      "loading": "Finding your best games...",
+      "emptyTitle": "We're finding games for you",
       "emptySubtitle": "Check back soon on the home screen!",
       "courtsAvailable": "{count} courts available",
       "reserveCourt": "Reserve a court",
@@ -2050,6 +2051,31 @@
       "createButton": "Create Organization",
       "creating": "Creating...",
       "cancel": "Cancel"
+    },
+    "discovery": {
+      "title": "How did you hear about us?",
+      "subtitle": "Optional, but it helps us reach more players like you.",
+      "options": {
+        "friend": "Friend or teammate",
+        "social": "Social media",
+        "appStore": "App Store / Google Play",
+        "event": "Poster / Flyer",
+        "search": "Web search",
+        "other": "Other"
+      }
+    },
+    "firstGame": {
+      "title": "Welcome! Let's set up your first game",
+      "subtitle": "Pick when you want to play. Players at your level nearby can ask to join, and you choose who plays.",
+      "submit": "Post my game",
+      "joinInstead": "I'd rather join a game",
+      "later": "Later",
+      "invite": {
+        "title": "Your game is posted! 🙌",
+        "subtitle": "Invite friends to play with you.",
+        "contactsTitle": "Invite friends to your game",
+        "contactsSubtitle": "Pick from your contacts and we'll text them a link to your game."
+      }
     }
   },
   "matches": {
@@ -3648,7 +3674,11 @@
     "contestScoreBody": "The result is flagged and the organizer decides it instead of the app. Do this if the score is wrong, not because you would rather it had gone the other way.",
     "contestScoreCta": "Contest it",
     "contestScoreDone": "Contested. The organizer will settle it.",
-    "contestScoreError": "Could not contest this score. Try again."
+    "contestScoreError": "Could not contest this score. Try again.",
+    "checkInLocationDenied": {
+      "title": "Location is off",
+      "body": "Check-in confirms you're at the court, so Rallia needs your location. Turn it on in Settings, then try again."
+    }
   },
   "registerMatchScore": {
     "title": "Register score",
@@ -10582,18 +10612,18 @@
     "step": "Step {current} of {total}",
     "postalCode": {
       "title": "Where do you play?",
-      "subtitle": "Help us find matches and players near you.",
-      "whyNeeded": "We use this to show you matches you can actually get to",
+      "subtitle": "Help us find games and players near you.",
+      "whyNeeded": "We use this to show you games you can actually get to",
       "placeholder": "Enter your postal code",
       "placeholderCA": "e.g., H2X 1Y4",
       "placeholderUS": "e.g., 90210",
       "verifying": "Finding your area...",
       "verified": "Perfect! We found your area",
       "statusHint": "We currently only support Canadian postal codes",
-      "continue": "Find Matches Near Me",
+      "continue": "Find Games Near Me",
       "benefits": {
         "title": "With your postal code, you'll:",
-        "item1": "See matches within your travel distance",
+        "item1": "See games within your travel distance",
         "item2": "Connect with local players",
         "item3": "Get notified about games nearby",
         "findPlayers": {
@@ -10606,7 +10636,7 @@
         },
         "joinEvents": {
           "title": "Never miss a game",
-          "description": "Get alerts about nearby matches"
+          "description": "Get alerts about nearby games"
         }
       },
       "privacy": "We never share your exact address",
@@ -10616,71 +10646,18 @@
         "invalidUS": "Please enter a valid US ZIP code (e.g., 90210)",
         "notFound": "We couldn't find this postal code. Please check and try again.",
         "networkError": "Connection error. Please try again.",
-        "outOfCoverage": "There are no courts with availability near this postal code yet. We're expanding — stay tuned!",
+        "outOfCoverage": "There are no courts with availability near this postal code yet. We're expanding, stay tuned!",
         "coverageCheckFailed": "Couldn't verify coverage. Please try again."
       },
       "coverageNote": "Coverage depends on available courts near you."
-    },
-    "locationPermission": {
-      "title": "Get the best match recommendations",
-      "subtitle": "Enable location to see exactly how far matches are and never miss a game nearby",
-      "whyNeeded": "Your device's GPS gives us precise distances so you know exactly how long it takes to get there",
-      "comparison": {
-        "without": "Without GPS",
-        "withoutExample": "~5 km away",
-        "with": "With GPS",
-        "withExample": "2.3 km • 8 min"
-      },
-      "benefits": {
-        "title": "With precise location, you'll:",
-        "preciseDistance": {
-          "title": "Exact distances",
-          "description": "Know how long it takes to get there"
-        },
-        "closestCourts": {
-          "title": "Closest courts first",
-          "description": "Sorted by real travel distance"
-        },
-        "nearbyAlerts": {
-          "title": "Real-time alerts",
-          "description": "Hear about matches forming nearby"
-        }
-      },
-      "enable": "Continue",
-      "privacyNote": "Change anytime in Settings."
-    },
-    "notificationPermission": {
-      "title": "Stay in the game",
-      "subtitle": "Get notified the moment a match needs you so you never miss out.",
-      "preview": {
-        "timestamp": "now",
-        "title": "A spot just opened up",
-        "body": "A spot just opened in a match at Tennis Club Westmount on Saturday at 7:00pm. Join now!"
-      },
-      "benefits": {
-        "matchInvites": {
-          "title": "Match invites",
-          "description": "Be the first to know when a spot opens"
-        },
-        "matchAlerts": {
-          "title": "Real-time alerts",
-          "description": "Hear about matches forming nearby"
-        },
-        "confirmations": {
-          "title": "Score confirmations",
-          "description": "Resolve scores and disputes instantly"
-        }
-      },
-      "enable": "Enable Notifications",
-      "privacyNote": "Change anytime in Settings."
     },
     "trackingPermission": {
       "title": "Help us improve Rallia",
       "subtitle": "On the next screen, iOS will ask whether Rallia can track activity. Sharing it helps us suggest better opponents and build features that help players find games.",
       "benefits": {
         "betterMatches": {
-          "title": "Better match suggestions",
-          "description": "We learn which matchups actually convert into great games"
+          "title": "Better game suggestions",
+          "description": "We learn which matchups actually turn into great games"
         },
         "improveApp": {
           "title": "Smarter features over time",
@@ -10688,29 +10665,55 @@
         },
         "privacy": {
           "title": "Always private",
-          "description": "We never sell your data — only use it to make Rallia better"
+          "description": "We never sell your data. We only use it to make Rallia better"
         }
       },
       "enable": "Continue",
       "privacyNote": "You choose on the next screen. Change anytime in Settings."
-    },
-    "discovery": {
-      "title": "How did you hear about us?",
-      "subtitle": "This helps us improve Rallia for players like you.",
-      "options": {
-        "friend": "Friend or teammate",
-        "social": "Social media",
-        "appStore": "App Store / Google Play",
-        "event": "Poster / Flyer",
-        "search": "Web search",
-        "other": "Other"
-      },
-      "skip": "Skip",
-      "friendCodePrompt": "Got their referral code?",
-      "friendCodeSubtitle": "Enter the code your friend shared to give them credit.",
-      "applyCode": "Apply & continue",
-      "noCode": "I don't have a code"
     }
+  },
+  "notificationPrimer": {
+    "title": "Stay in the game",
+    "subtitle": "Get a heads-up the moment a game needs you.",
+    "preview": {
+      "timestamp": "now",
+      "title": "A spot just opened up",
+      "body": "A spot just opened in a game at Tennis Club Westmount on Saturday at 7:00 PM. Jump in!"
+    },
+    "benefits": {
+      "gameInvites": {
+        "title": "Game invites",
+        "description": "Be the first to know when a spot opens"
+      },
+      "joinRequests": {
+        "title": "Join requests",
+        "description": "Know right away when someone wants to play with you"
+      },
+      "confirmations": {
+        "title": "Score confirmations",
+        "description": "Settle scores and disputes in a tap"
+      }
+    },
+    "privacyNote": "Change anytime in Settings."
+  },
+  "locationPrimer": {
+    "title": "See what's around you",
+    "subtitle": "Allow location to see games and courts near where you are, not just near home.",
+    "benefits": {
+      "distance": {
+        "title": "Exact distances",
+        "description": "Know how far each game and court is from you"
+      },
+      "courts": {
+        "title": "Closest courts first",
+        "description": "Courts sorted from where you are"
+      },
+      "away": {
+        "title": "Play anywhere",
+        "description": "Find games near you, even away from home"
+      }
+    },
+    "privacyNote": "We never share your exact location. Change anytime in Settings."
   },
   "reputation": {
     "tiers": {
@@ -11951,6 +11954,12 @@
       "button": "Start Exploring",
       "tip": "Tip: You can replay this tour anytime from Settings"
     }
+  },
+  "welcomeFork": {
+    "title": "Ready to play?",
+    "subtitle": "Create your account to start setting up games, or look around first.",
+    "createAccount": "Create my account",
+    "explore": "Explore the app first"
   },
   "myBookings": {
     "title": "My Bookings",

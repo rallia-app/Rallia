@@ -22,7 +22,11 @@ import Animated, {
   withSpring,
   interpolate,
 } from 'react-native-reanimated';
-import ActionSheet, { ScrollView as SheetScrollView } from 'react-native-actions-sheet';
+import ActionSheet, {
+  ScrollView as SheetScrollView,
+  SheetManager,
+} from 'react-native-actions-sheet';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, Skeleton, ToastOverlay } from '@rallia/shared-components';
 import {
@@ -38,7 +42,7 @@ import {
 const BASE_WHITE = '#ffffff';
 import { lightHaptic, successHaptic } from '@rallia/shared-utils';
 import { useTheme, useAdminStatus } from '@rallia/shared-hooks';
-import { getMatchWithDetails } from '@rallia/shared-services';
+import { getMatchWithDetails, Logger } from '@rallia/shared-services';
 
 import { useTranslation, type TranslationKey } from '#/hooks';
 import { useActionsSheet, useMatchDetailSheet, useSport } from '#/context';
@@ -49,6 +53,7 @@ import { InvitePlayersWizard } from '#/features/referral';
 import { CreateCommunityWizard } from '#/features/communities';
 import { AuthWizard } from '#/features/auth';
 import { OnboardingWizard } from '#/features/onboarding/components/wizard';
+import { WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY } from '#/features/weekly-checkin/useWeeklyCheckInWizard';
 import { navigateFromOutside, navigationRef } from '#/navigation';
 import * as Analytics from '#/services/analytics';
 
@@ -397,8 +402,14 @@ export const ActionsBottomSheet: React.FC = () => {
     // Refresh profile to update onboarding_completed status before closing
     // This ensures the next openSheet() call computes the correct mode
     await refreshProfile();
-    closeSheet();
-  }, [closeSheet, refreshProfile]);
+    // A new player gets no check-in wizard on day one: counts as a fresh auto-open.
+    await AsyncStorage.setItem(WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY, Date.now().toString()).catch(
+      (err: unknown) => Logger.error('Weekly check-in signup hold failed', err as Error)
+    );
+    await SheetManager.hide('main-actions');
+    // Leaving 'onboarding' ungates the launch prompts (notification primer).
+    setContentMode('actions');
+  }, [refreshProfile, setContentMode]);
 
   // Handle going back from auth/onboarding - closes sheet
   const handleBackToActionsLanding = useCallback(() => {

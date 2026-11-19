@@ -1,19 +1,25 @@
 /**
  * SuggestionsStep Component
  *
- * Final onboarding step: real PUBLIC matches with open spots that fit what the
+ * Join list before the invite screen: real PUBLIC matches with open spots that fit what the
  * player just set up (favorite courts, rating, declared availability). Same
  * MatchCard + one-click join used by the weekly check-in's "Games for you"
  * step — Join / Ask to join fires the join directly (no MatchDetailSheet) and
  * the card CTA flips to a disabled Joined / Requested state on success.
  *
- * Joining is optional: the footer always lets the player continue (or skip)
- * into the app. When no open game fits, the empty state nudges them to the home
- * screen.
+ * Joining is optional: the pinned footer always lets the player continue (or
+ * skip) to the invite screen. When no open game fits, the step skips itself.
  */
 
 import React, { useEffect, useCallback, useMemo, useRef } from 'react';
-import { Alert, StyleSheet, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import {
+  Alert,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  ActivityIndicator,
+  type ScrollView as RNScrollView,
+} from 'react-native';
 import { ScrollView as SheetScrollView } from 'react-native-actions-sheet';
 import Animated, {
   useSharedValue,
@@ -22,7 +28,7 @@ import Animated, {
   withDelay,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { MatchCard, Text, EmptyState } from '@rallia/shared-components';
+import { Button, MatchCard, Text, EmptyState } from '@rallia/shared-components';
 import { useAuth } from '@rallia/shared-hooks';
 import { base, primary, spacingPixels, radiusPixels } from '@rallia/design-system';
 import type { MatchWithDetails } from '@rallia/shared-types';
@@ -34,6 +40,7 @@ import { useJoinOpportunity, type JoinOutcome } from '#/features/weekly-checkin/
 const BASE_WHITE = '#ffffff';
 const MAX_CARDS = 5;
 const NOOP = () => {};
+const SCROLL_HINT_DELAY_MS = 600;
 
 interface ThemeColors {
   background: string;
@@ -104,8 +111,8 @@ export const SuggestionsStep: React.FC<SuggestionsStepProps> = ({
     notifyError: handleJoinError,
   });
 
-  // When the fetch settles with nothing joinable, complete onboarding instead
-  // of stranding the player on an empty step. The wizard already skips this
+  // When the fetch settles with nothing joinable, move on instead of stranding
+  // the player on an empty step. The wizard already skips this
   // step when the prefetch settled empty before advancing; this covers the
   // race where the player advanced while the query was still in flight.
   const autoSkippedRef = useRef(false);
@@ -122,6 +129,18 @@ export const SuggestionsStep: React.FC<SuggestionsStepProps> = ({
     () => opportunities.slice(0, MAX_CARDS),
     [opportunities]
   );
+
+  // iOS hides the scrollbar at rest, so show it once to signal more games below.
+  const scrollRef = useRef<RNScrollView>(null);
+  const hasCards = previewOpportunities.length > 0;
+  useEffect(() => {
+    if (!isActive || !hasCards) return;
+    const timer = setTimeout(
+      () => scrollRef.current?.flashScrollIndicators(),
+      SCROLL_HINT_DELAY_MS
+    );
+    return () => clearTimeout(timer);
+  }, [isActive, hasCards]);
 
   // Header + footer fade-in. The cards themselves render unwrapped (see below):
   // a per-card Animated.View wrapper memoizes the MatchCard subtree under the
@@ -175,9 +194,11 @@ export const SuggestionsStep: React.FC<SuggestionsStepProps> = ({
   return (
     <View style={styles.wrapper}>
       <SheetScrollView
+        ref={scrollRef}
         style={styles.scrollContainer}
         contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator
+        persistentScrollbar
       >
         {/* Header */}
         <Animated.View style={[styles.headerContainer, headerAnimatedStyle]}>
@@ -225,34 +246,25 @@ export const SuggestionsStep: React.FC<SuggestionsStepProps> = ({
             ))}
           </View>
         )}
-
-        {/* Skip / Continue button */}
-        <Animated.View style={skipAnimatedStyle}>
-          {hasJoined ? (
-            <TouchableOpacity
-              onPress={handleSkip}
-              activeOpacity={0.8}
-              style={[styles.continueButton, { backgroundColor: colors.buttonActive }]}
-            >
-              <Text
-                size="base"
-                weight="semibold"
-                color={colors.buttonTextActive}
-                style={styles.continueText}
-              >
-                {t('common.continue')}
-              </Text>
-              <Ionicons name="arrow-forward" size={18} color={colors.buttonTextActive} />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity onPress={handleSkip} activeOpacity={0.6} style={styles.skipButton}>
-              <Text size="sm" color={colors.textMuted} style={styles.skipText}>
-                {t('onboarding.suggestions.exploreLater')}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Animated.View>
       </SheetScrollView>
+
+      <Animated.View style={[styles.footer, { borderTopColor: colors.border }, skipAnimatedStyle]}>
+        {hasJoined ? (
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            onPress={handleSkip}
+            rightIcon={<Ionicons name="arrow-forward" size={18} color={base.white} />}
+          >
+            {t('common.continue')}
+          </Button>
+        ) : (
+          <Button variant="link" size="sm" onPress={handleSkip}>
+            {t('onboarding.suggestions.exploreLater')}
+          </Button>
+        )}
+      </Animated.View>
     </View>
   );
 };
@@ -396,26 +408,12 @@ const styles = StyleSheet.create({
     marginRight: spacingPixels[1],
   },
 
-  // Skip
-  skipButton: {
-    paddingVertical: spacingPixels[4],
+  footer: {
+    paddingHorizontal: spacingPixels[4],
+    paddingTop: spacingPixels[3],
+    paddingBottom: spacingPixels[4],
+    borderTopWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
-  },
-  skipText: {
-    textAlign: 'center',
-  },
-  continueButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacingPixels[4],
-    borderRadius: radiusPixels.lg,
-    marginHorizontal: spacingPixels[1],
-    marginTop: spacingPixels[2],
-    gap: spacingPixels[2],
-  },
-  continueText: {
-    textAlign: 'center',
   },
 });
 

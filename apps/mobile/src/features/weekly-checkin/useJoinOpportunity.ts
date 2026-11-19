@@ -22,6 +22,7 @@ import type { MatchWithDetails } from '@rallia/shared-types';
 import * as Analytics from '#/services/analytics';
 import { useTranslation } from '#/hooks';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
+import { promptNotificationsAfterJoin } from '#/features/notifications/promptNotificationsAfterJoin';
 
 export type JoinOutcome = 'joined' | 'requested' | 'waitlisted';
 
@@ -71,6 +72,7 @@ export function useJoinOpportunity(
         const result = await joinMatch(match.id, playerId);
         setOutcomes(prev => ({ ...prev, [match.id]: result.status }));
         successHaptic();
+        promptNotificationsAfterJoin();
 
         if (result.status === 'joined') {
           Analytics.matchJoined({

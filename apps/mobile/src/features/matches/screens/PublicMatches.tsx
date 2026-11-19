@@ -53,6 +53,7 @@ import { PrimaryEntryButton, RowEntryButton } from '#/components/HubEntryButton'
 import { SegmentBar, type SegmentOption } from '#/components/SegmentBar';
 import Leaderboard from '#/screens/Leaderboard';
 import { SearchBar, MatchFiltersBar, MatchCardSkeleton } from '#/features/matches/components';
+import { useLocationPrimerOnFocus } from '#/features/location/useLocationPrimerOnFocus';
 
 // A card counts as shown once it's ≥50% visible for 500ms. Module constant so
 // the FlatList viewability config never changes identity (a runtime crash).
@@ -86,6 +87,8 @@ export default function PublicMatches() {
   // Get user location and preferences
   const { location, locationMode, setLocationMode, hasHomeLocation, hasBothLocationOptions } =
     useEffectiveLocation();
+  // First visit with location never asked: explain it, then the OS prompt.
+  useLocationPrimerOnFocus('games_directory');
   const { homeLocation } = useUserHomeLocation();
   const { player, maxTravelDistanceKm, loading: playerLoading } = usePlayer();
   const { selectedSport, isLoading: sportLoading } = useSport();
