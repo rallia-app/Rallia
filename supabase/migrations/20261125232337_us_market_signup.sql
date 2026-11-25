@@ -51,6 +51,8 @@ COMMENT ON COLUMN public.us_market_signup.answer IS
   'Free text: "How do you find people to play with today?", asked after the reveal.';
 
 -- Grants (service role only; written through the web route handler) ----------
+-- Default privileges hand new public tables to anon/authenticated; take them back.
+REVOKE ALL ON public.us_market_signup FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.us_market_signup TO service_role;
 
 -- RLS: enabled with no policies, so anon and authenticated see nothing -------
