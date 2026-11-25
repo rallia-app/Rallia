@@ -13216,6 +13216,12 @@
       "description": "Rallia turns intent into actual matches. Meet the team behind the app and the mission to make finding tennis and pickleball partners simple again.",
       "ogTitle": "About Rallia — Built by Players, for Players",
       "ogDescription": "The mission and the team behind Rallia — turning intent into actual matches."
+    },
+    "usTest": {
+      "title": "Find tennis players at your level",
+      "description": "Tell Rallia your level and when you can play. We line up singles or doubles with players at your level, near you.",
+      "ogTitle": "Rallia: find tennis players at your level",
+      "ogDescription": "Tell us when you can play. We find the players."
     }
   },
   "about": {
@@ -13350,6 +13356,123 @@
       "pastTitle": "That time has passed",
       "pastBody": "We moved you to the next open slot. Pick another if you prefer.",
       "createFailed": "Couldn't post the game. Please try again."
+    }
+  },
+  "usTest": {
+    "footer": {
+      "privacy": "Privacy policy",
+      "terms": "Terms"
+    },
+    "landing": {
+      "kicker": "For tennis players in {city}",
+      "cta": "Find my first game",
+      "sampleLabel": "Your game this week",
+      "howTitle": "How it works",
+      "how1": "Tell us your level, your neighborhood and when you can play. Two minutes.",
+      "how2": "We line up singles or doubles with players at your level, near you.",
+      "courtsTitle": "Courts near {hood}",
+      "courtsMetaLights": "{count} courts · lights · public",
+      "courtsMetaNoLights": "{count} courts · public",
+      "fine": "Free to join. Singles or doubles. Tennis only for now. No app download needed to get started.",
+      "title": "Play more. Meet more people. Stay in shape without trying.",
+      "body": "Tell us how often you want to play and we line up singles or doubles at your level, on courts near you. Every week you meet a few more of the people who play in your neighborhood.",
+      "tail": "Miss a week and a joker saves your streak. Lose a game and nothing happens, except you have someone new to beat next week.",
+      "how3": "Show up and play. Every week you meet someone new.",
+      "trust1Title": "Your weekly goal",
+      "trust1Body": "Pick how often you want to play. We keep you on it.",
+      "trust2Title": "New people every week",
+      "trust2Body": "Different players at your level, a few blocks away.",
+      "sampleFormat": "Doubles",
+      "sampleLine1": "Sat 9:00 AM · 4 players",
+      "sampleLine2": "Everyone at level 3.5 · {court}"
+    },
+    "wizard": {
+      "stepOf": "Step {current} of {total}",
+      "continue": "Continue",
+      "back": "Back",
+      "steps": {
+        "format": "Format",
+        "level": "Level",
+        "where": "Where",
+        "when": "When",
+        "account": "Account"
+      },
+      "format": {
+        "title": "Singles, doubles or both?",
+        "lead": "You can change this anytime.",
+        "singles": "Singles",
+        "doubles": "Doubles",
+        "both": "Both"
+      },
+      "level": {
+        "title": "What's your level?",
+        "lead": "NTRP scale. Be honest, your first opponents will be at exactly this level.",
+        "error": "Pick the level that matches how you play today."
+      },
+      "where": {
+        "title": "Where do you play?",
+        "lead": "We match you with players and courts within a short drive of home.",
+        "zipLabel": "ZIP code",
+        "near": "Near {zip}: {courts}.",
+        "error": "Enter a 5-digit ZIP code."
+      },
+      "when": {
+        "title": "When can you play?",
+        "lead": "Tap every slot that usually works. More slots, faster games.",
+        "morning": "Morning",
+        "day": "Day",
+        "evening": "Evening",
+        "countOne": "1 slot selected",
+        "countOther": "{count} slots selected",
+        "error": "Tap at least one slot that usually works."
+      },
+      "account": {
+        "title": "Almost there",
+        "lead": "Where should we send your first game?",
+        "nameLabel": "First name",
+        "namePlaceholder": "Jordan",
+        "emailLabel": "Email",
+        "emailPlaceholder": "you@example.com",
+        "submit": "Find players at my level",
+        "consentPrefix": "By continuing you agree to Rallia's ",
+        "consentTerms": "terms",
+        "consentAnd": " and ",
+        "consentPrivacy": "privacy policy",
+        "consentSuffix": ". We never share your email.",
+        "errorName": "Enter your first name.",
+        "errorEmail": "Enter an email address so we can send your first game.",
+        "errorSubmit": "Something went wrong on our side. Try again."
+      },
+      "finding": {
+        "title": "Looking for players at {level} near {zip}",
+        "body": "Checking levels, schedules and courts in {hood}."
+      },
+      "reveal": {
+        "title": "We're not open in {city} yet.",
+        "lead": "You're on the list, and {city} opens when enough players at your level are ready. Here's what we can give you today.",
+        "leadNamed": "{name}, you're on the list, and {city} opens when enough players at your level are ready. Here's what we can give you today.",
+        "position": "on the {city} list at level {level}. First access when we open.",
+        "courtsTitle": "Courts near {zip}",
+        "notifyTitle": "Tell me when Rallia opens in {city}",
+        "notifyYes": "Yes, tell me first",
+        "notifyYesDone": "You're first on the list",
+        "notifyNo": "No thanks",
+        "notifyNoDone": "Okay",
+        "inviteTitle": "Know someone who'd want this?",
+        "inviteBody": "{city} opens sooner when your hitting partners are on the list too.",
+        "copy": "Copy link",
+        "copied": "Copied",
+        "questionTitle": "One last question",
+        "questionLabel": "How do you find people to play with today?",
+        "questionPlaceholder": "Facebook group, my club, USTA league, I don't...",
+        "done": "Done",
+        "errorNotify": "Let us know if you want to hear when we open."
+      },
+      "done": {
+        "title": "Thanks. You'll hear from us first.",
+        "body": "We'll email you the day Rallia opens in {city}, and nothing before that except one update a month.",
+        "courts": "Your courts near {zip} are in the email too."
+      }
     }
   }
 }
