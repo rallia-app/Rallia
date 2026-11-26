@@ -56,7 +56,7 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
       <section className="relative overflow-hidden bg-[var(--primary-600)] px-6 pb-8 pt-10 text-white">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-[8%] inset-y-[10%] rounded-sm border-2 border-white/50"
+          className="pointer-events-none absolute inset-x-[8%] bottom-4 top-5 rounded-sm border-2 border-white/50"
         />
         <div
           aria-hidden

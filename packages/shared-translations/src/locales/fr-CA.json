@@ -7145,7 +7145,11 @@
         "title": "Marketing et attribution",
         "description": "Permet de mesurer quelles campagnes et quels référents vous amènent sur Rallia (témoin UTM de première visite, identifiant visiteur PostHog). Désactivés tant que vous n'avez pas consenti."
       }
-    }
+    },
+    "compactBody": "On utilise des témoins pour mesurer nos pubs et améliorer le site.",
+    "compactLearnMore": "Politique de confidentialité",
+    "compactCustomize": "Réglages",
+    "compactReject": "Refuser"
   },
   "signIn": {
     "title": "Connexion Organisation",
@@ -13452,7 +13456,7 @@
         "lead": "T'es sur la liste, et {city} ouvre quand assez de joueurs de ton calibre sont prêts. Voici ce qu'on peut te donner aujourd'hui.",
         "leadNamed": "{name}, t'es sur la liste, et {city} ouvre quand assez de joueurs de ton calibre sont prêts. Voici ce qu'on peut te donner aujourd'hui.",
         "position": "sur la liste de {city} au calibre {level}. Accès en priorité à l'ouverture.",
-        "courtsTitle": "Terrains près de {zip}",
+        "courtsTitle": "Terrains près de {hood}",
         "notifyTitle": "Préviens-moi quand Rallia ouvre à {city}",
         "notifyYes": "Oui, préviens-moi en premier",
         "notifyYesDone": "T'es en tête de liste",
@@ -13469,9 +13473,10 @@
         "errorNotify": "Dis-nous si tu veux qu'on te prévienne à l'ouverture."
       },
       "done": {
-        "title": "Merci. Tu seras le premier au courant.",
-        "body": "On t'écrit le jour où Rallia ouvre à {city}, et rien avant, sauf une mise à jour par mois.",
-        "courts": "Tes terrains près de {zip} seront aussi dans le courriel."
+        "title": "Merci. Tu vas le savoir en premier.",
+        "body": "On t'écrit le jour où Rallia ouvre à {city}.",
+        "titleNoNotify": "Merci pour tes réponses.",
+        "bodyNoNotify": "On ne t'écrira pas au sujet de {city}."
       }
     }
   }

@@ -7145,7 +7145,11 @@
         "title": "Marketing & attribution",
         "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID). Off until you opt in."
       }
-    }
+    },
+    "compactBody": "We use cookies to measure our ads and improve the site.",
+    "compactLearnMore": "Privacy policy",
+    "compactCustomize": "Settings",
+    "compactReject": "Refuse"
   },
   "signIn": {
     "title": "Organization Sign In",
@@ -13452,7 +13456,7 @@
         "lead": "You're on the list, and {city} opens when enough players at your level are ready. Here's what we can give you today.",
         "leadNamed": "{name}, you're on the list, and {city} opens when enough players at your level are ready. Here's what we can give you today.",
         "position": "on the {city} list at level {level}. First access when we open.",
-        "courtsTitle": "Courts near {zip}",
+        "courtsTitle": "Courts near {hood}",
         "notifyTitle": "Tell me when Rallia opens in {city}",
         "notifyYes": "Yes, tell me first",
         "notifyYesDone": "You're first on the list",
@@ -13470,8 +13474,9 @@
       },
       "done": {
         "title": "Thanks. You'll hear from us first.",
-        "body": "We'll email you the day Rallia opens in {city}, and nothing before that except one update a month.",
-        "courts": "Your courts near {zip} are in the email too."
+        "body": "We'll email you the day Rallia opens in {city}.",
+        "titleNoNotify": "Thanks for your answers.",
+        "bodyNoNotify": "We won't email you about {city}."
       }
     }
   }

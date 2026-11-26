@@ -486,7 +486,7 @@ export function UsFunnelWizard({
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-base">{t('reveal.courtsTitle', { zip: displayZip })}</h2>
+            <h2 className="text-base">{t('reveal.courtsTitle', { hood: cityConfig.hood })}</h2>
             <ul className="space-y-2">
               {cityConfig.courts.map(court => (
                 <li key={court.name} className="rounded-xl border px-3.5 py-2.5">
@@ -574,11 +574,10 @@ export function UsFunnelWizard({
 
       {step === 'done' ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16 text-center">
-          <h1 className="text-2xl">{t('done.title')}</h1>
+          <h1 className="text-2xl">{t(notify ? 'done.title' : 'done.titleNoNotify')}</h1>
           <p className="text-sm text-muted-foreground">
-            {t('done.body', { city: cityConfig.name })}
+            {t(notify ? 'done.body' : 'done.bodyNoNotify', { city: cityConfig.name })}
           </p>
-          <p className="text-xs text-muted-foreground">{t('done.courts', { zip: displayZip })}</p>
         </div>
       ) : null}
     </div>
