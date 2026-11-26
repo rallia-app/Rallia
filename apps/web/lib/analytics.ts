@@ -199,7 +199,9 @@ export function usTestRegistered(props: UsTestProps): void {
   posthog.register({ us_test_city: props.city });
 }
 
-export function usTestCtaClicked(props: UsTestProps & { placement: 'hero' | 'foot' }): void {
+export function usTestCtaClicked(
+  props: UsTestProps & { placement: 'hero' | 'foot' | 'sticky' }
+): void {
   capture('us_test_cta_clicked', props);
 }
 

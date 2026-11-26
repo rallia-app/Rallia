@@ -13418,7 +13418,8 @@
         "lead": "On te jumelle avec des joueurs et des terrains à quelques minutes de chez toi.",
         "zipLabel": "Code ZIP",
         "near": "Près de {zip} : {courts}.",
-        "error": "Entre un code ZIP à 5 chiffres."
+        "error": "Entre un code ZIP à 5 chiffres.",
+        "zipPlaceholder": "ex. {zip}"
       },
       "when": {
         "title": "Quand peux-tu jouer?",
@@ -13470,7 +13471,9 @@
         "questionLabel": "Comment trouves-tu des gens avec qui jouer aujourd'hui?",
         "questionPlaceholder": "Groupe Facebook, mon club, ligue USTA, je n'en trouve pas...",
         "done": "Terminer",
-        "errorNotify": "Dis-nous si tu veux qu'on te prévienne à l'ouverture."
+        "errorNotify": "Dis-nous si tu veux qu'on te prévienne à l'ouverture.",
+        "share": "Partager",
+        "shareText": "Viens sur Rallia trouver des joueurs de tennis à ton calibre à {city}."
       },
       "done": {
         "title": "Merci. Tu vas le savoir en premier.",

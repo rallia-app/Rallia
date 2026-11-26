@@ -13418,7 +13418,8 @@
         "lead": "We match you with players and courts within a short drive of home.",
         "zipLabel": "ZIP code",
         "near": "Near {zip}: {courts}.",
-        "error": "Enter a 5-digit ZIP code."
+        "error": "Enter a 5-digit ZIP code.",
+        "zipPlaceholder": "e.g. {zip}"
       },
       "when": {
         "title": "When can you play?",
@@ -13470,7 +13471,9 @@
         "questionLabel": "How do you find people to play with today?",
         "questionPlaceholder": "Facebook group, my club, USTA league, I don't...",
         "done": "Done",
-        "errorNotify": "Let us know if you want to hear when we open."
+        "errorNotify": "Let us know if you want to hear when we open.",
+        "share": "Share",
+        "shareText": "Join me on Rallia and find tennis players at your level in {city}."
       },
       "done": {
         "title": "Thanks. You'll hear from us first.",

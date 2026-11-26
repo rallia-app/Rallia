@@ -45,7 +45,7 @@ export default async function UsTestJoinPage({ params, searchParams }: Props) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md animate-fade-in">
+    <div className="mx-auto w-full max-w-md">
       <UsFunnelWizard
         locale={locale}
         cityConfig={US_TEST_CITY_CONFIG[city]}

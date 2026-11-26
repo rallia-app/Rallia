@@ -5,7 +5,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 
-import { UsTestCta } from './us-test-cta';
+import { UsTestCta, UsTestStickyCta } from './us-test-cta';
 
 import { captureServerEvent, isLikelyBot } from '@/lib/posthog-server';
 import { buildPageMetadata } from '@/lib/seo';
@@ -53,18 +53,18 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col">
-      <section className="relative overflow-hidden bg-[var(--primary-600)] px-6 pb-8 pt-10 text-white">
+      <section className="relative overflow-hidden bg-[var(--primary-600)] px-6 pb-8 pt-10 text-white dark:bg-[var(--primary-950)]">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-[8%] bottom-4 top-5 rounded-sm border-2 border-white/50"
+          className="pointer-events-none absolute inset-x-[8%] bottom-4 top-5 rounded-sm border-2 border-white/20"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-[8%] top-1/2 border-t-2 border-white/50"
+          className="pointer-events-none absolute inset-x-[8%] top-1/2 border-t-2 border-white/20"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-[30%] left-1/2 top-[30%] border-l-2 border-white/50"
+          className="pointer-events-none absolute bottom-[30%] left-1/2 top-[30%] border-l-2 border-white/20"
         />
         <div className="relative space-y-4">
           <p className="text-xs font-medium uppercase tracking-wider text-white/80">
@@ -76,8 +76,9 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
           <UsTestCta
             city={city}
             placement="hero"
+            id="us-test-cta-hero"
             label={t('cta')}
-            className="bg-white text-[var(--primary-600)] hover:bg-white/90"
+            className="bg-white text-[var(--primary-600)] hover:bg-white/90 dark:text-[var(--primary-950)]"
           />
         </div>
       </section>
@@ -135,9 +136,14 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
       </section>
 
       <section className="space-y-3 px-6 pb-4 pt-8">
-        <UsTestCta city={city} placement="foot" label={t('cta')} />
+        <UsTestCta city={city} placement="foot" id="us-test-cta-foot" label={t('cta')} />
         <p className="text-[11.5px] leading-relaxed text-muted-foreground">{t('fine')}</p>
       </section>
+      <UsTestStickyCta
+        city={city}
+        label={t('cta')}
+        watchIds={['us-test-cta-hero', 'us-test-cta-foot']}
+      />
     </div>
   );
 }
