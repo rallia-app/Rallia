@@ -10,6 +10,7 @@ import type { NotificationRecord, DeliveryResult, OrganizationInfo } from '../ty
 import { renderOrgEmail } from '../templates/organization.ts';
 import { generateEmailHtml, generateEmailSubject } from '../templates/match.ts';
 import { isFakeSeedEmail } from '../../_shared/email-guards.ts';
+import { createSendThrottle, sendWithRateLimitRetry } from '../../_shared/send-throttle.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const FROM_EMAIL = Deno.env.get('FROM_EMAIL') || 'Rallia <no-reply@updates.rallia.ca>';
@@ -21,6 +22,10 @@ const SITE_URL = Deno.env.get('NEXT_PUBLIC_BASE_URL') || 'https://rallia.app';
 // across Vercel and the Supabase function secrets.
 const JWT_SECRET = Deno.env.get('JWT_SECRET') ?? Deno.env.get('SUPABASE_JWT_SECRET');
 const ENC = new TextEncoder();
+// One send per invocation, but invitation bursts run many at once: pace per isolate and retry 429s with jitter.
+const throttle = createSendThrottle(4);
+const jitteredSleep = (ms: number) =>
+  new Promise<void>(resolve => setTimeout(resolve, ms + Math.random() * 1000));
 
 /**
  * Build a signed one-click unsubscribe URL for a user. Returns null when no
@@ -67,18 +72,23 @@ export async function sendEmail(
     const subject = generateEmailSubject(notification);
 
     const resend = new Resend(RESEND_API_KEY);
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: recipientEmail,
-      subject,
-      html: htmlContent,
-      ...(unsubscribeUrl && {
-        headers: {
-          'List-Unsubscribe': `<${unsubscribeUrl}>`,
-          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        },
-      }),
-    });
+    const { data, error } = await sendWithRateLimitRetry(
+      throttle,
+      () =>
+        resend.emails.send({
+          from: FROM_EMAIL,
+          to: recipientEmail,
+          subject,
+          html: htmlContent,
+          ...(unsubscribeUrl && {
+            headers: {
+              'List-Unsubscribe': `<${unsubscribeUrl}>`,
+              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+            },
+          }),
+        }),
+      jitteredSleep
+    );
 
     if (error) {
       return {
@@ -135,12 +145,11 @@ export async function sendOrgEmail(
     const fromEmail = organization.email || FROM_EMAIL;
 
     const resend = new Resend(RESEND_API_KEY);
-    const { data, error } = await resend.emails.send({
-      from: fromEmail,
-      to: recipientEmail,
-      subject,
-      html,
-    });
+    const { data, error } = await sendWithRateLimitRetry(
+      throttle,
+      () => resend.emails.send({ from: fromEmail, to: recipientEmail, subject, html }),
+      jitteredSleep
+    );
 
     if (error) {
       return {
