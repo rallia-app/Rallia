@@ -78,6 +78,12 @@ export type NotificationType =
   | 'tournament_registration_closing_soon'
   | 'tournament_match_completed'
   | 'tournament_match_ready'
+  | 'tournament_deadline_changed'
+  | 'tournament_round_deadline_soon'
+  | 'tournament_deadline_extended'
+  | 'tournament_match_walkover'
+  | 'tournament_match_cancelled'
+  | 'tournament_dispute_escalated'
   | 'tournament_updated'
   | 'tournament_cancelled'
   | 'tournament_completed'
@@ -280,6 +286,12 @@ export const DEFAULT_PREFERENCES: Record<NotificationType, Record<DeliveryChanne
   tournament_registration_closing_soon: { email: false, push: true, sms: false },
   tournament_match_completed: { email: false, push: true, sms: false },
   tournament_match_ready: { email: false, push: true, sms: false },
+  tournament_deadline_changed: { email: false, push: true, sms: false },
+  tournament_round_deadline_soon: { email: false, push: true, sms: false },
+  tournament_deadline_extended: { email: false, push: true, sms: false },
+  tournament_match_walkover: { email: false, push: true, sms: false },
+  tournament_match_cancelled: { email: false, push: true, sms: false },
+  tournament_dispute_escalated: { email: false, push: true, sms: false },
   tournament_updated: { email: false, push: true, sms: false },
   tournament_cancelled: { email: true, push: true, sms: false },
   tournament_completed: { email: false, push: true, sms: false },
