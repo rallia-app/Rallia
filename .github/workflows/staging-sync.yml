@@ -35,18 +35,18 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_STAGING_ACCESS_TOKEN }}
         run: |
-          npx supabase link --project-ref ${{ vars.SUPABASE_STAGING_PROJECT_REF }}
-          npx supabase db push --include-all --dry-run
+          npx supabase@2.122.1 link --project-ref ${{ vars.SUPABASE_STAGING_PROJECT_REF }}
+          npx supabase@2.122.1 db push --include-all --dry-run
 
       - name: Push database migrations
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_STAGING_ACCESS_TOKEN }}
-        run: npx supabase db push --include-all
+        run: npx supabase@2.122.1 db push --include-all
 
       - name: Deploy edge functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_STAGING_ACCESS_TOKEN }}
-        run: npx supabase functions deploy --use-api
+        run: npx supabase@2.122.1 functions deploy --use-api
 
       - name: Notify Discord on failure
         if: failure()
