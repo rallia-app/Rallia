@@ -9269,6 +9269,66 @@ export type Database = {
           },
         ]
       }
+      tennis_survey_response: {
+        Row: {
+          answers: Json
+          call_ok: boolean
+          comment: string | null
+          contact_consent: boolean
+          created_at: string
+          duration_seconds: number | null
+          email: string | null
+          email_normalized: string | null
+          id: string
+          ip_address: string | null
+          locale: string | null
+          referrer_host: string | null
+          source: string | null
+          survey_slug: string
+          survey_version: number
+          user_agent: string | null
+          utm: Json | null
+        }
+        Insert: {
+          answers: Json
+          call_ok?: boolean
+          comment?: string | null
+          contact_consent?: boolean
+          created_at?: string
+          duration_seconds?: number | null
+          email?: string | null
+          email_normalized?: string | null
+          id?: string
+          ip_address?: string | null
+          locale?: string | null
+          referrer_host?: string | null
+          source?: string | null
+          survey_slug: string
+          survey_version: number
+          user_agent?: string | null
+          utm?: Json | null
+        }
+        Update: {
+          answers?: Json
+          call_ok?: boolean
+          comment?: string | null
+          contact_consent?: boolean
+          created_at?: string
+          duration_seconds?: number | null
+          email?: string | null
+          email_normalized?: string | null
+          id?: string
+          ip_address?: string | null
+          locale?: string | null
+          referrer_host?: string | null
+          source?: string | null
+          survey_slug?: string
+          survey_version?: number
+          user_agent?: string | null
+          utm?: Json | null
+        }
+        Relationships: []
+      }
       tournament_closing_fanout_job: {
         Row: {
           attempts: number
