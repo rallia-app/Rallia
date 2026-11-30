@@ -13241,6 +13241,234 @@
       "body": "Rallia est disponible sur iOS et Android. Inscris ton niveau, choisis tes terrains habituels, et commence à trouver des parties près de chez toi."
     }
   },
+  "tennisSurvey": {
+    "seo": {
+      "title": "Étude sur le tennis récréatif à Montréal",
+      "description": "Trois minutes pour nous aider à comprendre comment on joue et on prend des cours de tennis dans le Grand Montréal."
+    },
+    "footer": {
+      "privacy": "Politique de confidentialité"
+    },
+    "intro": {
+      "kicker": "Étude 2026",
+      "title": "Le tennis récréatif à Montréal",
+      "body": "Aidez-nous à comprendre comment les joueurs du Grand Montréal jouent au tennis et prennent des cours.",
+      "point1": "Environ 3 minutes, surtout des choix à cocher",
+      "point2": "Vos réponses restent confidentielles",
+      "point3": "Une étude de Rallia, une application montréalaise pour trouver des partenaires de tennis",
+      "start": "Commencer"
+    },
+    "nav": {
+      "continue": "Continuer",
+      "back": "Retour",
+      "submit": "Envoyer mes réponses",
+      "sending": "Envoi…",
+      "progress": "Progression du sondage"
+    },
+    "errors": {
+      "pickOne": "Choisissez au moins une réponse.",
+      "fsa": "Entrez les 3 premiers caractères de votre code postal, par exemple H2T.",
+      "priceBoth": "Choisissez un prix sur chaque ligne.",
+      "priceOrder": "Le prix trop cher devrait être au moins égal au bon prix.",
+      "email": "Entrez une adresse courriel valide.",
+      "consent": "Cochez la case pour qu'on puisse vous écrire.",
+      "submit": "L'envoi n'a pas fonctionné. Réessayez dans un instant."
+    },
+    "q": {
+      "played": {
+        "title": "Avez-vous joué au tennis dans le Grand Montréal en 2026?",
+        "options": {
+          "yes": "Oui",
+          "no": "Non"
+        }
+      },
+      "startInterest": {
+        "title": "Aimeriez-vous commencer ou reprendre le tennis la saison prochaine?",
+        "options": {
+          "yes": "Oui",
+          "maybe": "Peut-être",
+          "no": "Non, pas pour l'instant"
+        }
+      },
+      "area": {
+        "title": "Dans quel secteur jouez-vous, ou aimeriez-vous jouer?",
+        "lead": "Les 3 premiers caractères du code postal suffisent.",
+        "label": "Début du code postal",
+        "placeholder": "H2T",
+        "skip": "Je préfère ne pas répondre"
+      },
+      "level": {
+        "title": "Quel est votre niveau approximatif?",
+        "options": {
+          "new": "Je n'ai jamais joué, ou presque",
+          "beginner": "Débutant",
+          "intermediate": "Intermédiaire",
+          "advancedIntermediate": "Intermédiaire avancé",
+          "advanced": "Avancé ou compétitif"
+        },
+        "hints": {
+          "new": "On part de zéro.",
+          "beginner": "NTRP 1.5 à 2.5. Je travaille encore à garder la balle en jeu.",
+          "intermediate": "NTRP 3.0 à 3.5. Je tiens des échanges, mais les balles rapides me causent problème.",
+          "advancedIntermediate": "NTRP 4.0. Coups fiables, je monte au filet et je varie mon jeu.",
+          "advanced": "NTRP 4.5 et plus. Puissance, effets et expérience en tournoi."
+        }
+      },
+      "frequency": {
+        "title": "Pendant l'été 2026, à quelle fréquence jouiez-vous?",
+        "options": {
+          "lt1": "Moins d'une fois par semaine",
+          "once": "Une fois par semaine",
+          "twice": "Deux fois par semaine",
+          "threePlus": "Trois fois par semaine ou plus"
+        }
+      },
+      "paidLessons": {
+        "title": "En 2026, avez-vous payé pour des cours ou de l'entraînement de tennis, pour vous-même?",
+        "options": {
+          "yes": "Oui",
+          "no": "Non"
+        }
+      },
+      "lessonTypes": {
+        "title": "Quels types de cours avez-vous pris?",
+        "lead": "Plusieurs choix possibles.",
+        "options": {
+          "private": "Privé (seul avec le coach)",
+          "semi": "Semi-privé (à deux)",
+          "group": "Petit groupe ou clinique (3 à 8 joueurs)",
+          "camp": "Camp intensif"
+        }
+      },
+      "spend": {
+        "title": "Environ combien avez-vous dépensé en cours en 2026, pour vous-même?",
+        "options": {
+          "lt100": "Moins de 100 $",
+          "s100": "100 à 249 $",
+          "s250": "250 à 499 $",
+          "s500": "500 à 999 $",
+          "s1000": "1 000 à 2 499 $",
+          "s2500": "2 500 $ ou plus"
+        }
+      },
+      "foundVia": {
+        "title": "Comment avez-vous trouvé votre coach ou votre cours principal?",
+        "options": {
+          "club": "Par mon club",
+          "municipal": "Tennis Montréal ou un programme municipal",
+          "friend": "Un ami me l'a recommandé",
+          "social": "Un groupe Facebook ou un autre réseau social",
+          "search": "Une recherche Google ou un site web",
+          "knownCoach": "Je connaissais déjà le coach",
+          "other": "Autrement"
+        }
+      },
+      "difficulties": {
+        "title": "Qu'est-ce qui a été difficile pour trouver ou réserver vos cours?",
+        "lead": "Plusieurs choix possibles.",
+        "options": {
+          "schedule": "Trouver un coach libre à mes heures",
+          "area": "Trouver un coach dans mon secteur",
+          "level": "Trouver un coach adapté à mon niveau",
+          "price": "Trouver un prix abordable",
+          "compare": "Comparer les coachs (prix, avis, qualifications)",
+          "partners": "Trouver d'autres joueurs pour un semi-privé ou un groupe",
+          "response": "Avoir une réponse rapide",
+          "none": "Rien de particulier"
+        }
+      },
+      "noLessonReason": {
+        "title": "Pourquoi surtout n'avez-vous pas pris de cours en 2026?",
+        "options": {
+          "noNeed": "Je n'en ressens pas le besoin",
+          "tooExpensive": "C'est trop cher",
+          "noFit": "Je n'ai pas trouvé de coach qui me convient (horaire, secteur ou niveau)",
+          "noPartners": "Je n'ai pas trouvé de partenaires pour partager un cours",
+          "noTime": "Je n'ai pas eu le temps",
+          "didntKnow": "Je ne savais pas où chercher",
+          "other": "Une autre raison"
+        }
+      },
+      "kids": {
+        "title": "Vos enfants de moins de 18 ans ont-ils suivi des cours de tennis payants en 2026?",
+        "options": {
+          "yes": "Oui",
+          "no": "Non",
+          "na": "Pas d'enfant concerné"
+        }
+      },
+      "groupInterest": {
+        "title": "Des cours en semi-privé ou en petit groupe, ça vous intéresserait la saison prochaine?",
+        "lead": "De 2 à 4 joueurs de votre niveau, près de chez vous, avec un coach certifié.",
+        "options": {
+          "definitely": "Certainement",
+          "probably": "Probablement",
+          "maybe": "Peut-être",
+          "unlikely": "Peu probable",
+          "notAtAll": "Pas du tout"
+        }
+      },
+      "priceSemi": {
+        "title": "Semi-privé (2 joueurs), 1 heure avec un coach",
+        "lead": "Prix par personne pour une séance, en dollars."
+      },
+      "priceGroup": {
+        "title": "Petit groupe (3 ou 4 joueurs), 1 heure avec un coach",
+        "lead": "Prix par personne pour une séance, en dollars."
+      },
+      "price": {
+        "fair": "Un bon prix pour moi",
+        "tooHigh": "Trop cher pour que je m'inscrive",
+        "buckets": {
+          "lt20": "< 20",
+          "p20": "20-29",
+          "p30": "30-39",
+          "p40": "40-49",
+          "p50": "50 +"
+        }
+      },
+      "bestOption": {
+        "title": "Si une seule de ces options existait, laquelle vous serait la plus utile?",
+        "options": {
+          "privateCoach": "Trouver facilement un coach privé qui me convient",
+          "partnerShare": "Trouver un partenaire de mon niveau pour partager un coach",
+          "joinGroup": "Rejoindre un petit groupe déjà formé, à mon niveau",
+          "none": "Aucune ne m'intéresse"
+        }
+      },
+      "notify": {
+        "title": "Voulez-vous recevoir les détails en priorité?",
+        "lead": "Rallia prépare une offre de semi-privés et de petits groupes pour la saison 2027.",
+        "options": {
+          "yes": "Oui, tenez-moi au courant",
+          "no": "Non merci"
+        }
+      },
+      "contact": {
+        "title": "Où peut-on vous écrire?",
+        "lead": "On vous écrira seulement au sujet de cette offre.",
+        "emailLabel": "Courriel",
+        "emailPlaceholder": "vous@exemple.com",
+        "consent": "J'accepte que Rallia m'écrive par courriel au sujet de cette offre. Je peux me désabonner en tout temps.",
+        "privacy": "Politique de confidentialité",
+        "call": "Je veux bien faire un appel de 15 minutes pour en dire plus.",
+        "decline": "Finalement, non merci"
+      },
+      "comment": {
+        "title": "Un commentaire sur les cours de tennis à Montréal?",
+        "lead": "Facultatif.",
+        "placeholder": "Écrivez ici…"
+      }
+    },
+    "done": {
+      "title": "Merci beaucoup!",
+      "body": "Vos réponses vont nous aider à mieux comprendre le tennis récréatif à Montréal. Vous connaissez d'autres joueurs? Envoyez-leur le sondage.",
+      "shareText": "Un court sondage sur le tennis récréatif à Montréal (3 minutes)",
+      "share": "Partager le sondage",
+      "copy": "Copier le lien",
+      "copied": "C'est fait, merci!"
+    }
+  },
   "update": {
     "required": {
       "title": "Mise à jour requise",

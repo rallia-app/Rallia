@@ -82,12 +82,15 @@ export function OptionButton({
   onClick,
   children,
   compact = false,
+  align = 'center',
   ariaLabel,
 }: {
   selected: boolean;
   onClick: () => void;
   children: React.ReactNode;
   compact?: boolean;
+  /** `start` left-aligns long answers in a full-width list. */
+  align?: 'center' | 'start';
   /** Needed when `children` is markup rather than a plain string. */
   ariaLabel?: string;
 }) {
@@ -98,7 +101,8 @@ export function OptionButton({
       aria-pressed={selected}
       aria-label={ariaLabel}
       className={cn(
-        'flex items-center justify-center rounded-xl border text-center font-medium transition-all duration-150 outline-none',
+        'flex items-center rounded-xl border font-medium transition-all duration-150 outline-none',
+        align === 'start' ? 'w-full justify-start text-left' : 'justify-center text-center',
         'focus-visible:ring-[3px] focus-visible:ring-ring/50',
         compact ? 'px-2 py-2.5 text-xs' : 'px-3 py-3 text-sm',
         selected

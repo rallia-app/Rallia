@@ -13241,6 +13241,234 @@
       "body": "Rallia is available on iOS and Android. Set your level, pick your home courts, and start finding games near you."
     }
   },
+  "tennisSurvey": {
+    "seo": {
+      "title": "Recreational tennis in Montreal: a short study",
+      "description": "Three minutes to help us understand how people play and take tennis lessons in Greater Montreal."
+    },
+    "footer": {
+      "privacy": "Privacy policy"
+    },
+    "intro": {
+      "kicker": "2026 study",
+      "title": "Recreational tennis in Montreal",
+      "body": "Help us understand how players in Greater Montreal play tennis and take lessons.",
+      "point1": "About 3 minutes, mostly tap to answer",
+      "point2": "Your answers stay confidential",
+      "point3": "A study by Rallia, a Montreal app for finding tennis partners",
+      "start": "Start"
+    },
+    "nav": {
+      "continue": "Continue",
+      "back": "Back",
+      "submit": "Send my answers",
+      "sending": "Sending…",
+      "progress": "Survey progress"
+    },
+    "errors": {
+      "pickOne": "Pick at least one answer.",
+      "fsa": "Enter the first 3 characters of your postal code, like H2T.",
+      "priceBoth": "Pick a price on each row.",
+      "priceOrder": "The too-expensive price should be at least the good price.",
+      "email": "Enter a valid email address.",
+      "consent": "Check the box so we can email you.",
+      "submit": "That didn't go through. Try again in a moment."
+    },
+    "q": {
+      "played": {
+        "title": "Did you play tennis in Greater Montreal in 2026?",
+        "options": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "startInterest": {
+        "title": "Would you like to start or get back into tennis next season?",
+        "options": {
+          "yes": "Yes",
+          "maybe": "Maybe",
+          "no": "No, not right now"
+        }
+      },
+      "area": {
+        "title": "Where do you play, or where would you like to play?",
+        "lead": "The first 3 characters of the postal code are enough.",
+        "label": "Start of postal code",
+        "placeholder": "H2T",
+        "skip": "I'd rather not say"
+      },
+      "level": {
+        "title": "What's your approximate level?",
+        "options": {
+          "new": "I've never played, or barely",
+          "beginner": "Beginner",
+          "intermediate": "Intermediate",
+          "advancedIntermediate": "Advanced intermediate",
+          "advanced": "Advanced or competitive"
+        },
+        "hints": {
+          "new": "Starting from scratch.",
+          "beginner": "NTRP 1.5 to 2.5. Still working on keeping the ball in play.",
+          "intermediate": "NTRP 3.0 to 3.5. I can rally, but fast balls give me trouble.",
+          "advancedIntermediate": "NTRP 4.0. Reliable strokes, I come to the net and mix it up.",
+          "advanced": "NTRP 4.5 and up. Power, spin and tournament experience."
+        }
+      },
+      "frequency": {
+        "title": "During summer 2026, how often did you play?",
+        "options": {
+          "lt1": "Less than once a week",
+          "once": "Once a week",
+          "twice": "Twice a week",
+          "threePlus": "Three times a week or more"
+        }
+      },
+      "paidLessons": {
+        "title": "In 2026, did you pay for tennis lessons or training for yourself?",
+        "options": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "lessonTypes": {
+        "title": "What kinds of lessons did you take?",
+        "lead": "Pick all that apply.",
+        "options": {
+          "private": "Private (just you and the coach)",
+          "semi": "Semi-private (two players)",
+          "group": "Small group or clinic (3 to 8 players)",
+          "camp": "Intensive camp"
+        }
+      },
+      "spend": {
+        "title": "Roughly how much did you spend on lessons in 2026, for yourself?",
+        "options": {
+          "lt100": "Under $100",
+          "s100": "$100 to $249",
+          "s250": "$250 to $499",
+          "s500": "$500 to $999",
+          "s1000": "$1,000 to $2,499",
+          "s2500": "$2,500 or more"
+        }
+      },
+      "foundVia": {
+        "title": "How did you find your coach or main lesson?",
+        "options": {
+          "club": "Through my club",
+          "municipal": "Tennis Montréal or a city program",
+          "friend": "A friend recommended it",
+          "social": "A Facebook group or other social network",
+          "search": "A Google search or a website",
+          "knownCoach": "I already knew the coach",
+          "other": "Some other way"
+        }
+      },
+      "difficulties": {
+        "title": "What was hard about finding or booking lessons?",
+        "lead": "Pick all that apply.",
+        "options": {
+          "schedule": "Finding a coach free when I am",
+          "area": "Finding a coach in my area",
+          "level": "Finding a coach for my level",
+          "price": "Finding an affordable price",
+          "compare": "Comparing coaches (price, reviews, credentials)",
+          "partners": "Finding other players for a semi-private or group",
+          "response": "Getting a quick reply",
+          "none": "Nothing in particular"
+        }
+      },
+      "noLessonReason": {
+        "title": "What's the main reason you didn't take lessons in 2026?",
+        "options": {
+          "noNeed": "I don't feel I need them",
+          "tooExpensive": "It's too expensive",
+          "noFit": "I couldn't find a coach that fits (schedule, area or level)",
+          "noPartners": "I couldn't find partners to share a lesson",
+          "noTime": "I didn't have time",
+          "didntKnow": "I didn't know where to look",
+          "other": "Another reason"
+        }
+      },
+      "kids": {
+        "title": "Did your kids under 18 take paid tennis lessons in 2026?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "na": "Doesn't apply"
+        }
+      },
+      "groupInterest": {
+        "title": "Would semi-private or small-group lessons interest you next season?",
+        "lead": "2 to 4 players at your level, near you, with a certified coach.",
+        "options": {
+          "definitely": "Definitely",
+          "probably": "Probably",
+          "maybe": "Maybe",
+          "unlikely": "Unlikely",
+          "notAtAll": "Not at all"
+        }
+      },
+      "priceSemi": {
+        "title": "Semi-private (2 players), 1 hour with a coach",
+        "lead": "Price per person per session, in dollars."
+      },
+      "priceGroup": {
+        "title": "Small group (3 or 4 players), 1 hour with a coach",
+        "lead": "Price per person per session, in dollars."
+      },
+      "price": {
+        "fair": "A good price for me",
+        "tooHigh": "Too expensive for me to sign up",
+        "buckets": {
+          "lt20": "< 20",
+          "p20": "20-29",
+          "p30": "30-39",
+          "p40": "40-49",
+          "p50": "50+"
+        }
+      },
+      "bestOption": {
+        "title": "If only one of these existed, which would help you most?",
+        "options": {
+          "privateCoach": "Easily finding a private coach that fits me",
+          "partnerShare": "Finding a partner at my level to share a coach",
+          "joinGroup": "Joining a small group already formed at my level",
+          "none": "None of these interest me"
+        }
+      },
+      "notify": {
+        "title": "Want to hear about it first?",
+        "lead": "Rallia is putting together semi-private and small-group lessons for the 2027 season.",
+        "options": {
+          "yes": "Yes, keep me posted",
+          "no": "No thanks"
+        }
+      },
+      "contact": {
+        "title": "Where can we reach you?",
+        "lead": "We'll only email you about this offer.",
+        "emailLabel": "Email",
+        "emailPlaceholder": "you@example.com",
+        "consent": "I agree that Rallia can email me about this offer. I can unsubscribe at any time.",
+        "privacy": "Privacy policy",
+        "call": "I'm happy to do a 15-minute call to tell you more.",
+        "decline": "Actually, no thanks"
+      },
+      "comment": {
+        "title": "Any thoughts on tennis lessons in Montreal?",
+        "lead": "Optional.",
+        "placeholder": "Write here…"
+      }
+    },
+    "done": {
+      "title": "Thank you!",
+      "body": "Your answers will help us understand recreational tennis in Montreal. Know other players? Send them the survey.",
+      "shareText": "A short survey on recreational tennis in Montreal (3 minutes)",
+      "share": "Share the survey",
+      "copy": "Copy the link",
+      "copied": "Done, thanks!"
+    }
+  },
   "update": {
     "required": {
       "title": "Update Required",
