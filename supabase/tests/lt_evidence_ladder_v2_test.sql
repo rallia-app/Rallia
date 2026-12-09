@@ -136,6 +136,25 @@ BEGIN
         RAISE EXCEPTION 'a non-funnel event should still be audited';
     END IF;
 
+    -- 5b. Later passes log the decision again only when its evidence changed.
+    PERFORM public.lt_resolve_due_tournament_matches(false);
+    PERFORM public.lt_resolve_due_tournament_matches(false);
+    SELECT count(*) INTO v_after FROM leagues_tournaments_audit
+     WHERE entity_id = v_tm.id AND action LIKE 'dryrun_%';
+    IF v_after <> 1 THEN
+        RAISE EXCEPTION 'an unchanged decision must be logged once, got % rows', v_after;
+    END IF;
+    UPDATE tournament_phase_availability SET hours_in_window = 3
+     WHERE tournament_id = v_t.id AND round_number = v_round AND player_id = ANY (v_u1);
+    PERFORM public.lt_resolve_due_tournament_matches(false);
+    SELECT count(*) INTO v_after FROM leagues_tournaments_audit
+     WHERE entity_id = v_tm.id AND action LIKE 'dryrun_%';
+    IF v_after <> 2 THEN
+        RAISE EXCEPTION 'a changed decision must be logged again, got % rows', v_after;
+    END IF;
+    UPDATE tournament_phase_availability SET hours_in_window = 20
+     WHERE tournament_id = v_t.id AND round_number = v_round AND player_id = ANY (v_u1);
+
     -- 6. On the funnel: E beats P, with the format forfeit score.
     UPDATE tournaments SET scheduling_funnel_enabled = true WHERE id = v_t.id;
     DELETE FROM leagues_tournaments_audit
