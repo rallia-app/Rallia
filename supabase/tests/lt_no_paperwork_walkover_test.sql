@@ -116,6 +116,11 @@ BEGIN
     IF v_cnt <> 1 THEN
         RAISE EXCEPTION 'escalation must be idempotent, got % rows', v_cnt;
     END IF;
+    SELECT count(*) INTO v_cnt FROM leagues_tournaments_audit
+     WHERE scope = 'tournament_match' AND entity_id = v_m1.id AND action = 'auto_cancel';
+    IF v_cnt <> 1 THEN
+        RAISE EXCEPTION 'an unchanged decision must be logged once, got % rows', v_cnt;
+    END IF;
 
     -- m2 keeps the gap rule: someone did reach out, so the signals may decide.
     SELECT * INTO v_row FROM tournament_matches WHERE id = v_m2.id;
