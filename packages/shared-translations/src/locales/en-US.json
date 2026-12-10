@@ -13443,7 +13443,7 @@
         "consentTerms": "terms",
         "consentAnd": " and ",
         "consentPrivacy": "privacy policy",
-        "consentSuffix": ". We never share your email.",
+        "consentSuffix": ". We never sell your email.",
         "errorName": "Enter your first name.",
         "errorEmail": "Enter an email address so we can send your first game.",
         "errorSubmit": "Something went wrong on our side. Try again."
