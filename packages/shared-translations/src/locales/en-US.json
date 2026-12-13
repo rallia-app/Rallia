@@ -362,24 +362,24 @@
         "body": "{playerName} asked to join your game on {matchDate}. Review and approve."
       },
       "match_join_accepted": {
-        "title": "You're in — your {sportName} game is confirmed",
+        "title": "You're in! Your {sportName} game is confirmed",
         "body": "Your game on {matchDate}{locationName} is confirmed. Add it to your calendar so you don't forget."
       },
       "match_join_rejected": {
         "title": "Request not approved this time",
-        "body": "Your request for the {sportName} game on {matchDate} wasn't approved. Plenty of other games are open near you — tap to browse."
+        "body": "Your request for the {sportName} game on {matchDate} wasn't approved. Plenty of other games are open near you. Tap to browse."
       },
       "match_player_joined": {
         "title": "{playerName} joined your game",
-        "body": "{playerName} is in for {sportName} on {matchDate} — {spotsLeft} to go.",
-        "body_full": "{playerName} took the last spot — your {sportName} game on {matchDate} is full."
+        "body": "{playerName} is in for {sportName} on {matchDate}. {spotsLeft} to go.",
+        "body_full": "{playerName} took the last spot. Your {sportName} game on {matchDate} is full."
       },
       "match_cancelled": {
         "title": "Your {sportName} game was cancelled",
         "body": "The {sportName} game on {matchDate}{locationName} was cancelled. Tap to find another game near you."
       },
       "match_updated": {
-        "title": "Heads up — your game changed",
+        "title": "Heads up: your game changed",
         "body": "Your {sportName} game on {matchDate} was updated. Tap to see the new details."
       },
       "match_starting_soon": {
@@ -400,7 +400,7 @@
       },
       "player_left": {
         "title": "{playerName} left your game",
-        "body": "{playerName} dropped out of your {sportName} game — {spotsLeft} now open. Invite a friend?"
+        "body": "{playerName} dropped out of your {sportName} game. {spotsLeft} now open. Invite a friend?"
       },
       "new_message": {
         "title": "Message from {senderName}",
@@ -580,7 +580,7 @@
       },
       "payouts_released": {
         "title": "{amount} on the way",
-        "body": "Your reimbursement is heading to your bank — arrives in 1–2 business days."
+        "body": "Your reimbursement is heading to your bank and arrives in 1–2 business days."
       },
       "payouts_expired_refunded": {
         "title": "Reimbursement could not be completed",
@@ -596,7 +596,7 @@
       },
       "match_time_suggested": {
         "title": "{playerName} suggested {suggestedStartTime}",
-        "body": "{playerName} can't make {sportName} on {matchDate} at the current time — they suggested {suggestedStartTime} instead. Tap to accept or decline."
+        "body": "{playerName} can't make {sportName} on {matchDate} at the current time and suggested {suggestedStartTime} instead. Tap to accept or decline."
       },
       "match_time_suggestion_accepted": {
         "title": "Your time change was accepted",
@@ -1675,6 +1675,7 @@
   "notificationsUnsubscribe": {
     "successTitle": "You're unsubscribed",
     "successMessage": "You won't receive notification emails from Rallia anymore. You can re-enable specific emails anytime in the app under Settings → Notifications.",
+    "successMessageScoped": "You won't get these emails anymore. Other Rallia emails, like join requests, will keep coming. You can change this anytime in the app under Settings → Notifications.",
     "errorTitle": "Couldn't unsubscribe",
     "errorMessage": "This unsubscribe link looks invalid or expired. You can still turn off emails in the app under Settings → Notifications."
   },

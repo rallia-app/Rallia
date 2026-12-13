@@ -4,31 +4,52 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSiteOrigin } from '@/lib/site-origin';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { getUnsubscribeTokenSecret } from '@/lib/unsubscribe-token';
+import type { Database } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
 const JWT_AUDIENCE = 'notification_email_unsub';
 
-async function verifyToken(token: string, secret: string): Promise<{ userId: string } | null> {
+type NotificationType = Database['public']['Enums']['notification_type_enum'];
+
+type VerifiedToken = { userId: string; notificationType: string | null };
+
+async function verifyToken(token: string, secret: string): Promise<VerifiedToken | null> {
   try {
     const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
       audience: JWT_AUDIENCE,
     });
     if (typeof payload.sub !== 'string') return null;
-    return { userId: payload.sub };
+    // ntype: the token came from a fallback email and only covers that type.
+    const notificationType = typeof payload.ntype === 'string' ? payload.ntype : null;
+    return { userId: payload.sub, notificationType };
   } catch {
     return null;
   }
 }
 
 /**
- * Disable the email channel for every notification type — a true "stop emailing
- * me" unsubscribe. Delegates to the disable_all_email_notifications RPC, which
- * enumerates notification_type_enum so new types are covered automatically.
+ * Disable email for one notification type when the token is scoped, otherwise
+ * for every type: a true "stop emailing me" unsubscribe. The all-types path
+ * delegates to disable_all_email_notifications, which enumerates
+ * notification_type_enum so new types are covered automatically.
  */
-async function unsubscribe(userId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+async function unsubscribe({
+  userId,
+  notificationType,
+}: VerifiedToken): Promise<{ ok: true } | { ok: false; error: string }> {
   const supabase = createServiceRoleClient();
-  const { error } = await supabase.rpc('disable_all_email_notifications', { p_user_id: userId });
+  const { error } = notificationType
+    ? await supabase.from('notification_preference').upsert(
+        {
+          user_id: userId,
+          notification_type: notificationType as NotificationType,
+          channel: 'email',
+          enabled: false,
+        },
+        { onConflict: 'user_id,notification_type,channel' }
+      )
+    : await supabase.rpc('disable_all_email_notifications', { p_user_id: userId });
   if (error) {
     return { ok: false, error: error.message };
   }
@@ -57,9 +78,10 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(`${origin}/notifications/unsubscribe?status=error`);
   }
 
-  const result = await unsubscribe(verified.userId);
+  const result = await unsubscribe(verified);
+  const scope = result.ok && verified.notificationType ? '&scope=type' : '';
   return NextResponse.redirect(
-    `${origin}/notifications/unsubscribe?status=${result.ok ? 'success' : 'error'}`
+    `${origin}/notifications/unsubscribe?status=${result.ok ? 'success' : 'error'}${scope}`
   );
 }
 
@@ -80,7 +102,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ ok: false, error: 'Invalid token' }, { status: 401 });
   }
 
-  const result = await unsubscribe(verified.userId);
+  const result = await unsubscribe(verified);
   if (!result.ok) {
     return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
   }
