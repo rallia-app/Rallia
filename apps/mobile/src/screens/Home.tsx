@@ -191,7 +191,9 @@ const jfyItemKey = (item: JustForYouItem): string =>
     : `suggestion:${item.data.opponentId}:${item.data.slot.datetime.getTime?.() ?? 0}`;
 
 const SECOND_SPORT_BANNER_COOLDOWN_KEY = '@rallia/second-sport-banner-cooldown';
-const SECOND_SPORT_BANNER_COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 hours
+const SECOND_SPORT_BANNER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+// Set when the player closes the banner with its X: never shown again.
+const SECOND_SPORT_BANNER_CLOSED_KEY = '@rallia/second-sport-banner-closed';
 const SECOND_SPORT_BANNER_FADE_MS = 10 * 60 * 1000; // 10 minutes
 
 // Weekly check-in banner cooldown — shared key with the wizard's exit-confirm
@@ -750,7 +752,11 @@ const Home = () => {
 
     const checkCooldownAndShow = async () => {
       try {
-        const lastShown = await AsyncStorage.getItem(SECOND_SPORT_BANNER_COOLDOWN_KEY);
+        const [lastShown, closed] = await Promise.all([
+          AsyncStorage.getItem(SECOND_SPORT_BANNER_COOLDOWN_KEY),
+          AsyncStorage.getItem(SECOND_SPORT_BANNER_CLOSED_KEY),
+        ]);
+        if (closed) return;
         const now = Date.now();
 
         if (!lastShown || now - parseInt(lastShown, 10) >= SECOND_SPORT_BANNER_COOLDOWN_MS) {
@@ -796,6 +802,11 @@ const Home = () => {
       setSecondSportBannerDismissed(true);
     });
   }, [secondSportFadeAnim]);
+
+  const handleCloseSecondSportBanner = useCallback(() => {
+    AsyncStorage.setItem(SECOND_SPORT_BANNER_CLOSED_KEY, Date.now().toString()).catch(() => {});
+    handleDismissSecondSportBanner();
+  }, [handleDismissSecondSportBanner]);
 
   // Weekly check-in banner state. Data signal is `checkInContext.isPendingCheckIn`
   // (true iff no player_weekly_checkin row exists for the current local week).
@@ -1774,7 +1785,7 @@ const Home = () => {
             sportName={sportToActivate.name}
             displayName={sportToActivate.display_name.toLowerCase()}
             onActivate={handleActivateSecondSport}
-            onDismiss={handleDismissSecondSportBanner}
+            onDismiss={handleCloseSecondSportBanner}
             fadeAnim={secondSportFadeAnim}
             t={t as (key: string, options?: Record<string, string | number | boolean>) => string}
           />
@@ -2000,7 +2011,7 @@ const Home = () => {
     shouldShowSecondSportBanner,
     inactiveSports,
     handleActivateSecondSport,
-    handleDismissSecondSportBanner,
+    handleCloseSecondSportBanner,
     secondSportFadeAnim,
     profileCompleteness.isComplete,
     profileCompleteness.loading,

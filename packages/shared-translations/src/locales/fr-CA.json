@@ -6472,7 +6472,7 @@
     "secondSportBanner": {
       "message": "Prêt à élargir vos horizons? Activez votre profil {sportName}!",
       "bannerTitle": "Essayez {sportName} aussi",
-      "bannerDescription": "Activez {sportName} pour trouver plus de matchs et de joueurs près de chez vous.",
+      "bannerDescription": "Activez {sportName} pour trouver plus de parties et de joueurs près de chez vous.",
       "activate": "Activer"
     },
     "availabilityRefreshBanner": {
