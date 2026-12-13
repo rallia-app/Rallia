@@ -118,6 +118,7 @@ import { SuggestionCard } from '#/components/SuggestionCard';
 import BillingIssueBanner from '#/components/BillingIssueBanner';
 import ReferenceRequestsBanner from '#/components/ReferenceRequestsBanner';
 import HomeBanner, { HomeBannerLayoutProvider } from '#/components/HomeBanner';
+import { useNotificationsOffBanner } from '#/features/notifications/useNotificationsOffBanner';
 import { runWhenIdle } from '#/utils/runWhenIdle';
 
 import TennisIcon from '../../assets/icons/tennis.svg';
@@ -674,6 +675,7 @@ const Home = () => {
   // whether it will actually render, which keeps the carousel/full-width
   // switch in sync with the number of *visible* banners.
   const [billingBannerDismissed, setBillingBannerDismissed] = useState(false);
+  const notificationsOffBanner = useNotificationsOffBanner(!!isOnboarded);
 
   // Tournament action banners are dismissible per tournament (in-session). They
   // still clear themselves once a game is linked; this just lets the player mute
@@ -1549,8 +1551,8 @@ const Home = () => {
 
     // Banners go first so they sit above everything else on the home screen.
     // Only signed-in + onboarded users see them. Bucket order IS priority
-    // order (billing > competitive actions > weekly check-in > references >
-    // profile completion > cross-sport > second sport) — only the first card
+    // order (billing > competitive actions > weekly check-in > notifications
+    // off > references > profile completion > cross-sport > second sport) — only the first card
     // renders.
     const bannerCards: React.ReactNode[] = [];
 
@@ -1706,6 +1708,23 @@ const Home = () => {
               onPress: handleAvailabilityBannerAction,
             }}
             onDismiss={handleDismissAvailabilityBanner}
+          />
+        );
+      }
+
+      if (notificationsOffBanner.visible) {
+        bannerCards.push(
+          <HomeBanner
+            key="notifications-off"
+            variant="warning"
+            icon="notifications-off-outline"
+            title={t('home.notificationsOffBanner.title')}
+            description={t('home.notificationsOffBanner.description')}
+            primaryAction={{
+              label: t('home.notificationsOffBanner.cta'),
+              onPress: notificationsOffBanner.enable,
+            }}
+            onDismiss={notificationsOffBanner.dismiss}
           />
         );
       }
@@ -2023,6 +2042,9 @@ const Home = () => {
     weeklyCheckinCooldownActive,
     handleAvailabilityBannerAction,
     handleDismissAvailabilityBanner,
+    notificationsOffBanner.visible,
+    notificationsOffBanner.enable,
+    notificationsOffBanner.dismiss,
     isAdmin,
     navigation,
     myLeaderboardRank,

@@ -6481,6 +6481,11 @@
       "descriptionStreak": "Tu es sur une streak de {count} semaines 🔥 Confirme tes prochains jours.",
       "cta": "Commencer"
     },
+    "notificationsOffBanner": {
+      "title": "Tes notifications sont désactivées",
+      "description": "Tu ne sauras pas quand des joueurs rejoignent tes parties ou t'écrivent.",
+      "cta": "Activer"
+    },
     "header": {
       "ctaButton": "Télécharger",
       "nav": {

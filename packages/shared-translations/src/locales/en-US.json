@@ -6481,6 +6481,11 @@
       "descriptionStreak": "You're on a {count}-week streak 🔥 Confirm your next few days.",
       "cta": "Start"
     },
+    "notificationsOffBanner": {
+      "title": "Notifications are off",
+      "description": "You won't know when players join your games or message you.",
+      "cta": "Turn on"
+    },
     "header": {
       "ctaButton": "Download",
       "nav": {
