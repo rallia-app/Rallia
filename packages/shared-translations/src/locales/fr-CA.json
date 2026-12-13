@@ -4603,7 +4603,8 @@
       "closed": "Fermée"
     },
     "hero": {
-      "membersCount": "{count} membres"
+      "membersCount": "{count} membres",
+      "membersCount_one": "{count} membre"
     },
     "labels": {
       "visibility": "Visibilité",
@@ -5037,7 +5038,7 @@
       "title": "Tu embarques?",
       "confirmedTitle": "Ta place est confirmée",
       "waitlistedTitle": "Tu es sur la liste d'attente",
-      "declinedTitle": "Tu as décliné — tu changes d'idée?",
+      "declinedTitle": "Tu as décliné. Tu changes d'idée?",
       "confirm": "J'embarque",
       "decline": "Pas dispo"
     },
@@ -5092,13 +5093,13 @@
       }
     },
     "sheet": {
-      "title": "Feuille de match",
-      "empty": "Aucune feuille de match générée",
+      "title": "Feuille de parties",
+      "empty": "Aucune feuille de parties générée",
       "generate": "Générer la feuille",
       "regenerate": "Régénérer la feuille",
       "regenerateHint": "Refait les pairages, sauf les parties que t'as verrouillées. Ça ne marche plus dès qu'un score est entré.",
       "generating": "Génération...",
-      "ready": "Feuille de match prête 🙌",
+      "ready": "Feuille de parties prête 🙌",
       "round": "Ronde {n}",
       "vs": "vs",
       "bye": "Bye : {names}",

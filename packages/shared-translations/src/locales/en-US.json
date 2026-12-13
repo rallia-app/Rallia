@@ -4603,7 +4603,8 @@
       "closed": "Closed"
     },
     "hero": {
-      "membersCount": "{count} members"
+      "membersCount": "{count} members",
+      "membersCount_one": "{count} member"
     },
     "labels": {
       "visibility": "Visibility",
@@ -5037,7 +5038,7 @@
       "title": "Are you in?",
       "confirmedTitle": "You're confirmed",
       "waitlistedTitle": "You're on the waitlist",
-      "declinedTitle": "You declined — changed your mind?",
+      "declinedTitle": "You declined. Changed your mind?",
       "confirm": "I'm in",
       "decline": "Can't make it"
     },
@@ -5092,13 +5093,13 @@
       }
     },
     "sheet": {
-      "title": "Match sheet",
-      "empty": "No match sheet generated yet",
+      "title": "Game sheet",
+      "empty": "No game sheet generated yet",
       "generate": "Generate sheet",
       "regenerate": "Regenerate sheet",
       "regenerateHint": "Re-pairs everyone except the games you locked. Stops working once a score is in.",
       "generating": "Generating...",
-      "ready": "Match sheet ready 🙌",
+      "ready": "Game sheet ready 🙌",
       "round": "Round {n}",
       "vs": "vs",
       "bye": "Bye: {names}",
