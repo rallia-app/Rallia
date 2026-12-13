@@ -22,6 +22,8 @@
  *      does NOT read this key: the player can still open the wizard themselves
  *      as often as they like.
  *   8. Per-session ref `autoOpenedThisSession` is false (fire at most once)
+ *   9. The player has not closed the last WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS
+ *      auto-opened wizards in a row; after that only the Home banner remains
  */
 import React, { useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -39,7 +41,9 @@ import { useCheckInContext } from './api';
 import { isWeeklyCheckInActive } from './isWizardActive';
 import {
   WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY,
+  WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS,
   WEEKLY_CHECKIN_COOLDOWN_KEY,
+  readAutoOpenSkipCount,
 } from './useWeeklyCheckInWizard';
 // This component is rendered OUTSIDE the NavigationContainer (next to
 // WelcomeTourModal in AppContent), so we use the container-ref-based API
@@ -108,10 +112,12 @@ export const WeeklyCheckInAutoOpener: React.FC<WeeklyCheckInAutoOpenerProps> = (
     let cancelled = false;
     (async () => {
       try {
-        const [cooldownRaw, lastAutoOpenRaw] = await Promise.all([
+        const [cooldownRaw, lastAutoOpenRaw, skipCount] = await Promise.all([
           AsyncStorage.getItem(WEEKLY_CHECKIN_COOLDOWN_KEY),
           AsyncStorage.getItem(WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY),
+          readAutoOpenSkipCount(),
         ]);
+        if (skipCount >= WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS) return;
         if (cooldownRaw) {
           const dismissedAt = parseInt(cooldownRaw, 10);
           if (Number.isFinite(dismissedAt) && Date.now() - dismissedAt < COOLDOWN_MS) {
