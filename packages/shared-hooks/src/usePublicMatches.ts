@@ -51,8 +51,6 @@ export interface UsePublicMatchesOptions {
   userGender?: string | null;
   /** Optional facility ID to filter matches to a specific facility */
   facilityId?: string;
-  /** Favorite player IDs for client-side favorites filtering */
-  favoritePlayerIds?: string[];
   /** Maximum number of matches to fetch per page */
   limit?: number;
   /** Enable/disable the query */
@@ -99,7 +97,6 @@ export function usePublicMatches(options: UsePublicMatchesOptions) {
     debouncedSearchQuery,
     userGender,
     facilityId,
-    favoritePlayerIds,
     limit = DEFAULT_PAGE_SIZE,
     enabled = true,
   } = options;
@@ -137,7 +134,7 @@ export function usePublicMatches(options: UsePublicMatchesOptions) {
       specificTime: filters.specificTime,
       reputation: filters.reputation,
       rating: filters.rating,
-      favoritePlayerIds,
+      favoritesOnly: filters.favoritesOnly,
       userGender,
       limit,
     }),
@@ -169,6 +166,7 @@ export function usePublicMatches(options: UsePublicMatchesOptions) {
         specificTime: filters.specificTime,
         reputation: filters.reputation,
         ratingScoreIds: filters.rating.length > 0 ? filters.rating : undefined,
+        favoritesOnly: filters.favoritesOnly,
         userGender,
         limit,
         offset: pageParam as number,
