@@ -232,8 +232,7 @@ export default function PublicMatches() {
 
   // "For you" preset: rating and joinability as real server-side filters;
   // location is an OR (travel range OR favorite facility) the server distance
-  // filter can't express, so it runs client-side on the fetched pages — the
-  // same trade-off favoritesOnly makes above.
+  // filter can't express, so it runs client-side on the fetched pages.
   const forYouPreset = useMemo(
     () => buildForYouPreset({ playerRatingScoreId, maxTravelDistanceKm }),
     [playerRatingScoreId, maxTravelDistanceKm]
