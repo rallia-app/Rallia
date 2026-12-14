@@ -146,7 +146,8 @@
     "welcomeBack": "Bon retour!",
     "createAccount": "Créez un compte pour commencer",
     "enterCode": "Entrer le code",
-    "codeSentTo": "Nous avons envoyé un code de vérification à",
+    "codeSentTo": "On t'a envoyé un code à 6 chiffres par courriel à",
+    "codeHint": "Tu ne le trouves pas? Jette un œil dans tes courriels indésirables ou promotions.",
     "termsText": "En continuant, vous acceptez les Conditions d'utilisation et la Politique de confidentialité de Rallia.",
     "termsPrefix": "En continuant, vous acceptez les ",
     "termsLink": "Conditions d'utilisation",
@@ -1774,6 +1775,8 @@
       "gender": "Genre",
       "genderPlaceholder": "Sélectionnez votre genre",
       "phoneNumber": "Numéro de téléphone",
+      "phoneNumberOptional": "Numéro de téléphone (facultatif)",
+      "phoneNumberPlaceholder": "Tu peux laisser ce champ vide",
       "required": "*"
     },
     "sportSelectionStep": {
