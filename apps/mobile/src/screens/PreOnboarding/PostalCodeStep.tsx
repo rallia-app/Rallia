@@ -254,7 +254,10 @@ export function PostalCodeStep({
                 autoCorrect={false}
                 maxLength={7}
                 returnKeyType="done"
-                onSubmitEditing={Keyboard.dismiss}
+                onSubmitEditing={() => {
+                  Keyboard.dismiss();
+                  if (hasValidInput) void handleContinue();
+                }}
               />
               {isLoading && <Spinner size="sm" style={styles.inputSpinner} />}
               {hasValidInput && !isLoading && (

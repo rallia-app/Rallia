@@ -8,8 +8,16 @@
  * Uses useFacilitySearch hook for searching facilities by name and location.
  */
 
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { View, StyleSheet, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  TextInput,
+  Platform,
+  type ScrollView,
+} from 'react-native';
 import { ScrollView as SheetScrollView } from 'react-native-actions-sheet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -491,6 +499,21 @@ export const FavoriteSitesStep: React.FC<FavoriteSitesStepProps> = ({
     return searchResults.filter(f => !selectedFacilityIds.includes(f.id));
   }, [searchResults, selectedFacilityIds]);
 
+  // Lift the search field to the top on focus so results stay visible above the keyboard.
+  const scrollViewRef = useRef<ScrollView>(null);
+  const searchSectionY = useRef(0);
+  const handleSearchFocus = useCallback(() => {
+    setTimeout(
+      () => {
+        scrollViewRef.current?.scrollTo({
+          y: Math.max(0, searchSectionY.current - spacingPixels[2]),
+          animated: true,
+        });
+      },
+      Platform.OS === 'ios' ? 300 : 100
+    );
+  }, []);
+
   // Handle scroll to load more
   const handleScroll = useCallback(
     (event: {
@@ -574,6 +597,7 @@ export const FavoriteSitesStep: React.FC<FavoriteSitesStepProps> = ({
 
   return (
     <SheetScrollView
+      ref={scrollViewRef}
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
       showsVerticalScrollIndicator={false}
@@ -647,7 +671,12 @@ export const FavoriteSitesStep: React.FC<FavoriteSitesStepProps> = ({
       )}
 
       {/* Search input */}
-      <View style={styles.searchSection}>
+      <View
+        style={styles.searchSection}
+        onLayout={e => {
+          searchSectionY.current = e.nativeEvent.layout.y;
+        }}
+      >
         <Text size="sm" weight="semibold" color={colors.textSecondary} style={styles.label}>
           {t('onboarding.favoriteSitesStep.searchLabel')}
         </Text>
@@ -657,6 +686,7 @@ export const FavoriteSitesStep: React.FC<FavoriteSitesStepProps> = ({
           placeholder={t('onboarding.favoriteSitesStep.searchPlaceholder')}
           colors={colors}
           InputComponent={TextInput}
+          onFocus={handleSearchFocus}
         />
       </View>
 
