@@ -2,8 +2,8 @@
 -- profile.is_demo exclusion test
 -- ============================================
 -- A player cannot flag (or unflag) themselves, and a flagged profile drops
--- out of the milestone count, broadcast audiences, the monthly board and the
--- admin user counts.
+-- out of the milestone count, broadcast audiences, the monthly board, the
+-- admin user counts and player search.
 --
 --   psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
 --        -v ON_ERROR_STOP=1 -f supabase/tests/profile_is_demo_test.sql
@@ -72,6 +72,18 @@ BEGIN
         UPDATE profile SET is_demo = true WHERE id = v_b;
         ASSERT NOT EXISTS (SELECT 1 FROM public.sport_ranked_board(v_sport, v_month) r WHERE r.player_id = v_b),
             'demo player still on the monthly board';
+    END IF;
+
+    -- ── 6. Player search ────────────────────────────────────────────────────
+    v_b := NULL;
+    FOR v_sport IN SELECT id FROM sport LOOP
+        SELECT s.id INTO v_b FROM public.search_players_nearby(v_sport) s LIMIT 1;
+        EXIT WHEN v_b IS NOT NULL;
+    END LOOP;
+    IF v_b IS NOT NULL THEN
+        UPDATE profile SET is_demo = true WHERE id = v_b;
+        ASSERT NOT EXISTS (SELECT 1 FROM public.search_players_nearby(v_sport) s WHERE s.id = v_b),
+            'demo player still in player search';
     END IF;
 
     RAISE NOTICE 'profile_is_demo_test: all assertions passed';

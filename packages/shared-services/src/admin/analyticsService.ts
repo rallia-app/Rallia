@@ -229,19 +229,22 @@ async function getFallbackUserStats(): Promise<RealtimeUserStats> {
     // Active users today (using player.last_seen_at)
     const { count: activeToday } = await supabase
       .from('player')
-      .select('id', { count: 'exact', head: true })
+      .select('id, profile!player_id_fkey!inner(is_demo)', { count: 'exact', head: true })
+      .eq('profile.is_demo', false)
       .gte('last_seen_at', todayStart);
 
     // Active users this week
     const { count: activeWeek } = await supabase
       .from('player')
-      .select('id', { count: 'exact', head: true })
+      .select('id, profile!player_id_fkey!inner(is_demo)', { count: 'exact', head: true })
+      .eq('profile.is_demo', false)
       .gte('last_seen_at', weekAgo);
 
     // Active users this month
     const { count: activeMonth } = await supabase
       .from('player')
-      .select('id', { count: 'exact', head: true })
+      .select('id, profile!player_id_fkey!inner(is_demo)', { count: 'exact', head: true })
+      .eq('profile.is_demo', false)
       .gte('last_seen_at', monthAgo);
 
     return {
@@ -816,7 +819,8 @@ async function getActiveUsersTrend(days: number): Promise<MetricTrendPoint[]> {
       // Count unique users active on that day (via match participation, messages, etc.)
       const { count } = await supabase
         .from('player')
-        .select('id', { count: 'exact', head: true })
+        .select('id, profile!player_id_fkey!inner(is_demo)', { count: 'exact', head: true })
+        .eq('profile.is_demo', false)
         .gte('last_seen_at', `${dateStr}T00:00:00.000Z`)
         .lt('last_seen_at', `${nextDate.toISOString().split('T')[0]}T00:00:00.000Z`);
 
