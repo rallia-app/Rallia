@@ -209,18 +209,21 @@ async function getFallbackUserStats(): Promise<RealtimeUserStats> {
     // Total users
     const { count: totalUsers } = await supabase
       .from('profile')
-      .select('id', { count: 'exact', head: true });
+      .select('id', { count: 'exact', head: true })
+      .eq('is_demo', false);
 
     // New users today
     const { count: newToday } = await supabase
       .from('profile')
       .select('id', { count: 'exact', head: true })
+      .eq('is_demo', false)
       .gte('created_at', todayStart);
 
     // New users this week
     const { count: newWeek } = await supabase
       .from('profile')
       .select('id', { count: 'exact', head: true })
+      .eq('is_demo', false)
       .gte('created_at', weekAgo);
 
     // Active users today (using player.last_seen_at)
@@ -479,7 +482,11 @@ export async function getSportStatistics(): Promise<SportStatistics[]> {
       // Get player count for sport
       const { count: playerCount } = await supabase
         .from('player_sport')
-        .select('id', { count: 'exact', head: true })
+        .select('id, player!inner(profile!player_id_fkey!inner(is_demo))', {
+          count: 'exact',
+          head: true,
+        })
+        .eq('player.profile.is_demo', false)
         .eq('sport_id', sport.id);
 
       // Get matches created
@@ -775,6 +782,7 @@ async function getUserGrowthTrendInternal(days: number): Promise<MetricTrendPoin
       const { count } = await supabase
         .from('profile')
         .select('id', { count: 'exact', head: true })
+        .eq('is_demo', false)
         .lte('created_at', `${dateStr}T23:59:59.999Z`);
 
       points.push({
@@ -843,6 +851,7 @@ async function getNewUsersTrend(days: number): Promise<MetricTrendPoint[]> {
       const { count } = await supabase
         .from('profile')
         .select('id', { count: 'exact', head: true })
+        .eq('is_demo', false)
         .gte('created_at', `${dateStr}T00:00:00.000Z`)
         .lt('created_at', `${nextDate.toISOString().split('T')[0]}T00:00:00.000Z`);
 

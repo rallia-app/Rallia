@@ -6829,6 +6829,7 @@ export type Database = {
           first_name: string | null
           id: string
           is_active: boolean | null
+          is_demo: boolean
           is_house_organizer: boolean
           last_active_at: string | null
           last_availability_refresh_sent_at: string | null
@@ -6863,6 +6864,7 @@ export type Database = {
           first_name?: string | null
           id: string
           is_active?: boolean | null
+          is_demo?: boolean
           is_house_organizer?: boolean
           last_active_at?: string | null
           last_availability_refresh_sent_at?: string | null
@@ -6897,6 +6899,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           is_active?: boolean | null
+          is_demo?: boolean
           is_house_organizer?: boolean
           last_active_at?: string | null
           last_availability_refresh_sent_at?: string | null

@@ -192,6 +192,7 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
       `,
       { count: 'exact' }
     );
+    query = query.eq('is_demo', false);
 
     // Apply search filter
     if (filters.searchQuery && filters.searchQuery.trim()) {
