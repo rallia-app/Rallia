@@ -1539,6 +1539,7 @@ export type Database = {
           latitude: number | null
           location: unknown
           longitude: number | null
+          market_id: string | null
           membership_required: boolean
           name: string
           organization_id: string
@@ -1566,6 +1567,7 @@ export type Database = {
           latitude?: number | null
           location?: unknown
           longitude?: number | null
+          market_id?: string | null
           membership_required?: boolean
           name: string
           organization_id: string
@@ -1593,6 +1595,7 @@ export type Database = {
           latitude?: number | null
           location?: unknown
           longitude?: number | null
+          market_id?: string | null
           membership_required?: boolean
           name?: string
           organization_id?: string
@@ -1607,6 +1610,13 @@ export type Database = {
             columns: ["data_provider_id"]
             isOneToOne: false
             referencedRelation: "data_provider"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "facility_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "market"
             referencedColumns: ["id"]
           },
           {
@@ -2582,6 +2592,7 @@ export type Database = {
           join_mode: Database["public"]["Enums"]["tournament_registration_mode"]
           level: string | null
           logo_url: string | null
+          market_id: string | null
           max_rating: number | null
           member_capacity: number | null
           min_rating: number | null
@@ -2610,6 +2621,7 @@ export type Database = {
           join_mode?: Database["public"]["Enums"]["tournament_registration_mode"]
           level?: string | null
           logo_url?: string | null
+          market_id?: string | null
           max_rating?: number | null
           member_capacity?: number | null
           min_rating?: number | null
@@ -2638,6 +2650,7 @@ export type Database = {
           join_mode?: Database["public"]["Enums"]["tournament_registration_mode"]
           level?: string | null
           logo_url?: string | null
+          market_id?: string | null
           max_rating?: number | null
           member_capacity?: number | null
           min_rating?: number | null
@@ -2660,6 +2673,13 @@ export type Database = {
             columns: ["facility_id"]
             isOneToOne: false
             referencedRelation: "facility"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leagues_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "market"
             referencedColumns: ["id"]
           },
           {
@@ -2937,6 +2957,57 @@ export type Database = {
           },
         ]
       }
+      market: {
+        Row: {
+          boundary: unknown
+          center: unknown
+          country: Database["public"]["Enums"]["country_enum"]
+          created_at: string
+          currency: string
+          default_locale: Database["public"]["Enums"]["locale_enum"]
+          distance_unit: Database["public"]["Enums"]["distance_unit_enum"]
+          id: string
+          launched_at: string | null
+          name: string
+          slug: string
+          status: Database["public"]["Enums"]["market_status_enum"]
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          boundary: unknown
+          center: unknown
+          country: Database["public"]["Enums"]["country_enum"]
+          created_at?: string
+          currency: string
+          default_locale: Database["public"]["Enums"]["locale_enum"]
+          distance_unit: Database["public"]["Enums"]["distance_unit_enum"]
+          id?: string
+          launched_at?: string | null
+          name: string
+          slug: string
+          status?: Database["public"]["Enums"]["market_status_enum"]
+          timezone: string
+          updated_at?: string
+        }
+        Update: {
+          boundary?: unknown
+          center?: unknown
+          country?: Database["public"]["Enums"]["country_enum"]
+          created_at?: string
+          currency?: string
+          default_locale?: Database["public"]["Enums"]["locale_enum"]
+          distance_unit?: Database["public"]["Enums"]["distance_unit_enum"]
+          id?: string
+          launched_at?: string | null
+          name?: string
+          slug?: string
+          status?: Database["public"]["Enums"]["market_status_enum"]
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       match: {
         Row: {
           booking_captain_id: string | null
@@ -2972,6 +3043,7 @@ export type Database = {
           location_type:
             | Database["public"]["Enums"]["location_type_enum"]
             | null
+          market_id: string | null
           match_date: string
           min_rating_score_id: string | null
           mutually_cancelled: boolean | null
@@ -3027,6 +3099,7 @@ export type Database = {
           location_type?:
             | Database["public"]["Enums"]["location_type_enum"]
             | null
+          market_id?: string | null
           match_date: string
           min_rating_score_id?: string | null
           mutually_cancelled?: boolean | null
@@ -3082,6 +3155,7 @@ export type Database = {
           location_type?:
             | Database["public"]["Enums"]["location_type_enum"]
             | null
+          market_id?: string | null
           match_date?: string
           min_rating_score_id?: string | null
           mutually_cancelled?: boolean | null
@@ -3137,6 +3211,13 @@ export type Database = {
             columns: ["facility_id"]
             isOneToOne: false
             referencedRelation: "facility"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "market"
             referencedColumns: ["id"]
           },
           {
@@ -4291,6 +4372,7 @@ export type Database = {
           invite_code: string | null
           is_certified: boolean | null
           is_private: boolean | null
+          market_id: string | null
           max_members: number | null
           member_count: number | null
           min_rating_score_id: string | null
@@ -4318,6 +4400,7 @@ export type Database = {
           invite_code?: string | null
           is_certified?: boolean | null
           is_private?: boolean | null
+          market_id?: string | null
           max_members?: number | null
           member_count?: number | null
           min_rating_score_id?: string | null
@@ -4345,6 +4428,7 @@ export type Database = {
           invite_code?: string | null
           is_certified?: boolean | null
           is_private?: boolean | null
+          market_id?: string | null
           max_members?: number | null
           member_count?: number | null
           min_rating_score_id?: string | null
@@ -4378,6 +4462,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "player"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "network_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "market"
             referencedColumns: ["id"]
           },
           {
@@ -5349,6 +5440,7 @@ export type Database = {
           latitude: number | null
           location: unknown
           longitude: number | null
+          market_id: string | null
           max_travel_distance: number | null
           notification_match_requests: boolean | null
           notification_messages: boolean | null
@@ -5383,6 +5475,7 @@ export type Database = {
           latitude?: number | null
           location?: unknown
           longitude?: number | null
+          market_id?: string | null
           max_travel_distance?: number | null
           notification_match_requests?: boolean | null
           notification_messages?: boolean | null
@@ -5417,6 +5510,7 @@ export type Database = {
           latitude?: number | null
           location?: unknown
           longitude?: number | null
+          market_id?: string | null
           max_travel_distance?: number | null
           notification_match_requests?: boolean | null
           notification_messages?: boolean | null
@@ -5440,6 +5534,13 @@ export type Database = {
             columns: ["id"]
             isOneToOne: true
             referencedRelation: "profile"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "market"
             referencedColumns: ["id"]
           },
         ]
@@ -10086,6 +10187,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -10157,6 +10259,7 @@ export type Database = {
           level?: string | null
           logo_url?: string | null
           longitude?: number | null
+          market_id?: string | null
           match_format?: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating?: number | null
@@ -10228,6 +10331,7 @@ export type Database = {
           level?: string | null
           logo_url?: string | null
           longitude?: number | null
+          market_id?: string | null
           match_format?: Database["public"]["Enums"]["match_format"]
           max_participants?: number
           max_rating?: number | null
@@ -10275,6 +10379,13 @@ export type Database = {
             columns: ["facility_id"]
             isOneToOne: false
             referencedRelation: "facility"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournaments_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "market"
             referencedColumns: ["id"]
           },
           {
@@ -10855,6 +10966,7 @@ export type Database = {
         Args: { p_avail: number; p_floor: number; p_total: number }
         Returns: number
       }
+      derive_market_id: { Args: { p_location: unknown }; Returns: string }
       derive_zone_from_location: {
         Args: { p_location: unknown }
         Returns: string
@@ -12803,6 +12915,7 @@ export type Database = {
           join_mode: Database["public"]["Enums"]["tournament_registration_mode"]
           level: string | null
           logo_url: string | null
+          market_id: string | null
           max_rating: number | null
           member_capacity: number | null
           min_rating: number | null
@@ -12854,6 +12967,7 @@ export type Database = {
           join_mode: Database["public"]["Enums"]["tournament_registration_mode"]
           level: string | null
           logo_url: string | null
+          market_id: string | null
           max_rating: number | null
           member_capacity: number | null
           min_rating: number | null
@@ -13022,6 +13136,7 @@ export type Database = {
           join_mode: Database["public"]["Enums"]["tournament_registration_mode"]
           level: string | null
           logo_url: string | null
+          market_id: string | null
           max_rating: number | null
           member_capacity: number | null
           min_rating: number | null
@@ -13113,6 +13228,7 @@ export type Database = {
           join_mode: Database["public"]["Enums"]["tournament_registration_mode"]
           level: string | null
           logo_url: string | null
+          market_id: string | null
           max_rating: number | null
           member_capacity: number | null
           min_rating: number | null
@@ -13209,6 +13325,7 @@ export type Database = {
           join_mode: Database["public"]["Enums"]["tournament_registration_mode"]
           level: string | null
           logo_url: string | null
+          market_id: string | null
           max_rating: number | null
           member_capacity: number | null
           min_rating: number | null
@@ -15362,6 +15479,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -15511,6 +15629,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -15591,6 +15710,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -15699,6 +15819,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -16096,6 +16217,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -16355,6 +16477,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -16544,6 +16667,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -16686,6 +16810,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -16766,6 +16891,7 @@ export type Database = {
           level: string | null
           logo_url: string | null
           longitude: number | null
+          market_id: string | null
           match_format: Database["public"]["Enums"]["match_format"]
           max_participants: number
           max_rating: number | null
@@ -16999,6 +17125,7 @@ export type Database = {
         | "failed"
         | "skipped_preference"
         | "skipped_missing_contact"
+      distance_unit_enum: "km" | "mi"
       entry_format: "singles" | "doubles" | "mixed_doubles"
       entry_tax_mode_enum: "none" | "included" | "added"
       facility_contact_type_enum:
@@ -17054,6 +17181,7 @@ export type Database = {
         | "partially_refunded"
         | "failed"
         | "cancelled"
+      market_status_enum: "waitlist" | "beta" | "live"
       match_duration_enum: "30" | "60" | "90" | "120" | "custom"
       match_format:
         | "one_set"
@@ -17689,6 +17817,7 @@ export const Constants = {
         "skipped_preference",
         "skipped_missing_contact",
       ],
+      distance_unit_enum: ["km", "mi"],
       entry_format: ["singles", "doubles", "mixed_doubles"],
       entry_tax_mode_enum: ["none", "included", "added"],
       facility_contact_type_enum: [
@@ -17750,6 +17879,7 @@ export const Constants = {
         "failed",
         "cancelled",
       ],
+      market_status_enum: ["waitlist", "beta", "live"],
       match_duration_enum: ["30", "60", "90", "120", "custom"],
       match_format: [
         "one_set",
