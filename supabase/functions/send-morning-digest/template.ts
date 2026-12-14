@@ -6,7 +6,9 @@ import {
   EMAIL_TOKENS,
 } from '../_shared/email-layout.ts';
 import { t } from '../_shared/email-translations.ts';
-import { formatIntuitiveDate, timezoneForLocale } from '../_shared/intuitive-date.ts';
+import { formatIntuitiveDate } from '../_shared/intuitive-date.ts';
+
+const DEFAULT_TIME_ZONE = 'America/Toronto';
 
 export interface DigestMatch {
   id: string;
@@ -64,6 +66,8 @@ export interface DigestSection {
 export interface DigestEmailPayload {
   firstName: string | null;
   locale: string;
+  /** Recipient's IANA time zone, for the Today / Tomorrow labels. */
+  timeZone?: string;
   sections: DigestSection[];
   appUrl: string;
   /** Signed one-click unsubscribe URL — also wired into the
@@ -92,9 +96,9 @@ function formatMatchDateTime(
   matchDate: string,
   startTime: string,
   endTime: string,
-  locale: string
+  locale: string,
+  tz: string
 ): string {
-  const tz = timezoneForLocale(locale);
   const dateLabel = formatIntuitiveDate(matchDate, tz, locale, {
     today: t(locale, 'digest.dateLabel.today'),
     tomorrow: t(locale, 'digest.dateLabel.tomorrow'),
@@ -112,11 +116,17 @@ function formatMatchDateTime(
   return `${dateLabel} · ${timeStr} · ${duration}`;
 }
 
-function renderMatchCard(match: DigestMatch, locale: string, appUrl: string): string {
+function renderMatchCard(match: DigestMatch, locale: string, appUrl: string, tz: string): string {
   const T = EMAIL_TOKENS;
   const urlLocale = locale.startsWith('fr') ? 'fr-CA' : 'en-US';
   const matchUrl = `${appUrl}/${urlLocale}/match/${match.id}?src=email_digest`;
-  const dateTime = formatMatchDateTime(match.match_date, match.start_time, match.end_time, locale);
+  const dateTime = formatMatchDateTime(
+    match.match_date,
+    match.start_time,
+    match.end_time,
+    locale,
+    tz
+  );
   const location = [match.facility_name, match.facility_city].filter(Boolean).join(', ');
 
   const ctaLabel =
@@ -223,7 +233,12 @@ function renderMatchCard(match: DigestMatch, locale: string, appUrl: string): st
                 </table>`;
 }
 
-function renderSuggestionCard(s: DigestSuggestion, locale: string, appUrl: string): string {
+function renderSuggestionCard(
+  s: DigestSuggestion,
+  locale: string,
+  appUrl: string,
+  tz: string
+): string {
   const T = EMAIL_TOKENS;
   const urlLocale = locale.startsWith('fr') ? 'fr-CA' : 'en-US';
   const params = new URLSearchParams({
@@ -237,7 +252,7 @@ function renderSuggestionCard(s: DigestSuggestion, locale: string, appUrl: strin
   });
   const inviteUrl = `${appUrl}/${urlLocale}/match-invite/confirm?${params.toString()}`;
 
-  const dateTime = formatMatchDateTime(s.match_date, s.start_time, s.end_time, locale);
+  const dateTime = formatMatchDateTime(s.match_date, s.start_time, s.end_time, locale, tz);
   const location = [s.facility_name, s.facility_city].filter(Boolean).join(', ');
   const name = `${escapeHtml(s.opponent_first_name)} ${escapeHtml(s.opponent_last_name.charAt(0))}.`;
   const ctaLabel = t(locale, 'digest.suggestionInviteButton');
@@ -290,10 +305,10 @@ function renderSuggestionCard(s: DigestSuggestion, locale: string, appUrl: strin
                 </table>`;
 }
 
-function renderFeedItem(item: DigestFeedItem, locale: string, appUrl: string): string {
+function renderFeedItem(item: DigestFeedItem, locale: string, appUrl: string, tz: string): string {
   return item.kind === 'match'
-    ? renderMatchCard(item.data, locale, appUrl)
-    : renderSuggestionCard(item.data, locale, appUrl);
+    ? renderMatchCard(item.data, locale, appUrl, tz)
+    : renderSuggestionCard(item.data, locale, appUrl, tz);
 }
 
 function renderSectionHeading(text: string): string {
@@ -309,6 +324,7 @@ export function renderMorningDigestEmail(payload: DigestEmailPayload): {
   html: string;
 } {
   const { firstName, locale, sections, appUrl, unsubscribeUrl } = payload;
+  const tz = payload.timeZone ?? DEFAULT_TIME_ZONE;
   const T = EMAIL_TOKENS;
 
   const subject = t(locale, 'digest.subject');
@@ -330,7 +346,7 @@ export function renderMorningDigestEmail(payload: DigestEmailPayload): {
       const s = sections[0];
       sectionsHtml +=
         renderSectionHeading(t(locale, 'digest.feedSection')) +
-        s.items.map(item => renderFeedItem(item, locale, appUrl)).join('');
+        s.items.map(item => renderFeedItem(item, locale, appUrl, tz)).join('');
     } else {
       for (const s of sections) {
         const headingKey =
@@ -341,7 +357,7 @@ export function renderMorningDigestEmail(payload: DigestEmailPayload): {
               : 'digest.feedSection';
         sectionsHtml +=
           renderSectionHeading(t(locale, headingKey)) +
-          s.items.map(item => renderFeedItem(item, locale, appUrl)).join('');
+          s.items.map(item => renderFeedItem(item, locale, appUrl, tz)).join('');
       }
     }
     sectionsHtml += renderCtaButton(t(locale, 'digest.browseAllGames'), browseGamesUrl);

@@ -11687,7 +11687,7 @@ export type Database = {
         }[]
       }
       get_morning_digest_eligible_users: {
-        Args: never
+        Args: { p_local_hour?: number }
         Returns: {
           email: string
           first_name: string
@@ -11697,6 +11697,7 @@ export type Database = {
           preferred_locale: string
           sport_id: string
           sport_name: string
+          timezone: string
           user_id: string
         }[]
       }
@@ -14033,6 +14034,7 @@ export type Database = {
         Args: { p_player_id: string; p_window_days?: number }
         Returns: number
       }
+      player_timezone: { Args: { p_player_id: string }; Returns: string }
       players_needing_checkin_reminder: {
         Args: { p_dedupe_hours?: number; p_target_local_hour?: number }
         Returns: {
@@ -14215,6 +14217,10 @@ export type Database = {
           pct_bps: number
         }[]
       }
+      resolve_timezone: {
+        Args: { p_market_id: string; p_timezone: string }
+        Returns: string
+      }
       review_player_report: {
         Args: {
           p_action_taken?: string
@@ -14227,6 +14233,10 @@ export type Database = {
         Returns: boolean
       }
       review_prompt_eligibility: { Args: never; Returns: Json }
+      schedule_morning_digest: {
+        Args: { p_local_hour?: number; p_shard_count?: number }
+        Returns: number
+      }
       search_conversation_messages: {
         Args: { p_conversation_id: string; p_limit?: number; p_query: string }
         Returns: {
@@ -14782,7 +14792,10 @@ export type Database = {
       send_court_booking_nudges: { Args: never; Returns: number }
       send_last_minute_spot_pushes: { Args: never; Returns: number }
       send_pending_invite_reminders: { Args: never; Returns: number }
-      send_play_rhythm_nudges: { Args: never; Returns: number }
+      send_play_rhythm_nudges: {
+        Args: { p_local_hour?: number }
+        Returns: number
+      }
       send_recurring_court_open_alerts: { Args: never; Returns: number }
       send_unfilled_host_recovery: { Args: never; Returns: number }
       session_attach_match: {
