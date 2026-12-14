@@ -5143,7 +5143,7 @@
       "sessionPast": "This session is already over.",
       "notCancellable": "This session can't be cancelled anymore.",
       "notWithdrawable": "This member can't be withdrawn at this point.",
-      "notEnoughConfirmed": "Not enough confirmed players to build the match sheet.",
+      "notEnoughConfirmed": "Not enough confirmed players to build the game sheet.",
       "sheetLocked": "Some games are locked or already scored, so the sheet can't be regenerated.",
       "sheetEmpty": "There is no sheet to publish yet."
     },

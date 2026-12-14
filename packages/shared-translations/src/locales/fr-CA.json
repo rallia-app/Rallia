@@ -5143,7 +5143,7 @@
       "sessionPast": "Cette séance est déjà terminée.",
       "notCancellable": "Cette séance ne peut plus être annulée.",
       "notWithdrawable": "Ce membre ne peut plus être retiré à ce stade-ci.",
-      "notEnoughConfirmed": "Pas assez de joueurs confirmés pour générer la feuille de match.",
+      "notEnoughConfirmed": "Pas assez de joueurs confirmés pour générer la feuille de parties.",
       "sheetLocked": "Des parties sont verrouillées ou déjà comptées, la feuille ne peut pas être régénérée.",
       "sheetEmpty": "Il n'y a pas encore de feuille à publier."
     },
