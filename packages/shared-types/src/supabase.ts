@@ -10300,6 +10300,72 @@ export type Database = {
           },
         ]
       }
+      us_market_signup: {
+        Row: {
+          answer: string | null
+          availability: Json
+          city: string
+          created_at: string
+          email: string
+          email_normalized: string | null
+          first_name: string
+          format: string
+          id: string
+          invite_copied_at: string | null
+          ip_address: string | null
+          level: number
+          locale: string | null
+          notify: boolean | null
+          postal_code: string
+          referrer_host: string | null
+          updated_at: string
+          user_agent: string | null
+          utm: Json | null
+        }
+        Insert: {
+          answer?: string | null
+          availability?: Json
+          city: string
+          created_at?: string
+          email: string
+          email_normalized?: string | null
+          first_name: string
+          format: string
+          id?: string
+          invite_copied_at?: string | null
+          ip_address?: string | null
+          level: number
+          locale?: string | null
+          notify?: boolean | null
+          postal_code: string
+          referrer_host?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          utm?: Json | null
+        }
+        Update: {
+          answer?: string | null
+          availability?: Json
+          city?: string
+          created_at?: string
+          email?: string
+          email_normalized?: string | null
+          first_name?: string
+          format?: string
+          id?: string
+          invite_copied_at?: string | null
+          ip_address?: string | null
+          level?: number
+          locale?: string | null
+          notify?: boolean | null
+          postal_code?: string
+          referrer_host?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          utm?: Json | null
+        }
+        Relationships: []
+      }
       utm_campaign: {
         Row: {
           archived_at: string | null

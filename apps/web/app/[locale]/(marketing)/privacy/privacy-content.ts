@@ -19,7 +19,7 @@ export const privacyPolicy: Record<Locale, string> = {
 
 **Rallia inc.**
 
-Last updated: May 14, 2026
+Last updated: December 9, 2026
 
 Rallia inc. (hereinafter "**Rallia**") operates a digital platform that connects tennis and pickleball enthusiasts, helping them find players at their level and organize matches. Rallia is committed to protecting your personal information. This policy clearly and accessibly describes how we collect, use, disclose, retain, and destroy personal information about you, in compliance with the Act.
 
@@ -113,7 +113,7 @@ A list of our main service providers, including their role and location, is avai
 
 Yes. Some of our service providers process personal information on our behalf. Any contract entered into with a service provider includes provisions requiring that provider to take measures to ensure the protection and confidentiality of the information entrusted to it, a commitment that such information will only be used within the scope of its mandate, an obligation not to retain it after the end of the mandate, an obligation to immediately notify Rallia of any breach or attempted breach of its confidentiality obligations, and authorization for Rallia to carry out any verification related to such confidentiality.
 
-Our main service providers are currently Supabase (storage and database), Sentry (technical error monitoring), and Vercel (web application hosting).
+Our main service providers are currently Supabase (storage and database), Sentry (technical error monitoring), and Vercel (web application hosting). For our advertising campaigns, we also use Meta Platforms (measurement of our ads, see section 11).
 
 ### 10. Is your information disclosed outside of Quebec?
 
@@ -128,6 +128,8 @@ Yes. We use tracking technologies to ensure the proper functioning of our platfo
 We also use PostHog to track user behaviour within the application (time spent on each screen, actions performed, and usage rates of the application's various features).
 
 We also use Sentry to monitor technical errors in the application. This tool may collect data about your device and your interactions with the application to help us identify and correct issues.
+
+On certain pages of our website used for our advertising campaigns, and only if you accept marketing cookies, we use the Meta Pixel (Meta Platforms, Inc.) to measure the effectiveness of our ads. If you sign up on one of these pages, our servers also send Meta a notice of the sign-up containing your email address in hashed form (irreversibly encoded), your IP address and your browser type, so that Meta can link the sign-up to an ad. Meta may use this information in accordance with its own privacy policy. You can refuse or withdraw your consent to marketing cookies at any time through our cookie banner.
 
 ### 12. Do we build profiles about you?
 
@@ -220,7 +222,7 @@ Person Responsible for the Protection of Personal Information (Privacy Officer)
 
 **Rallia inc.**
 
-Dernière mise à jour : 14 mai 2026
+Dernière mise à jour : 9 décembre 2026
 
 Rallia inc. (ci-après « **Rallia** ») exploite une plateforme numérique permettant aux amateurs de tennis et de pickleball de se connecter, de trouver des joueurs de leur niveau et d'organiser des parties. Rallia accorde une grande importance à la protection de vos renseignements personnels. La présente politique décrit de façon claire et accessible la manière dont nous recueillons, utilisons, communiquons, conservons et détruisons les renseignements personnels vous concernant, en conformité avec la Loi.
 
@@ -314,7 +316,7 @@ La liste de nos principaux fournisseurs de services, incluant leur rôle et leur
 
 Oui. Certains de nos fournisseurs de services traitent des renseignements personnels pour notre compte. Tout contrat conclu avec un sous-traitant prévoit les mesures que ce dernier doit prendre pour assurer la protection et la confidentialité des renseignements qui lui sont confiés, l'engagement que ces renseignements ne seront utilisés que dans le cadre de son mandat, l'obligation de ne pas les conserver après la fin du mandat, l'obligation d'aviser immédiatement Rallia de toute violation ou tentative de violation de ses obligations de confidentialité, et l'autorisation pour Rallia d'effectuer toute vérification relative à cette confidentialité.
 
-Nos principaux sous-traitants sont actuellement Supabase (stockage et base de données), Sentry (surveillance technique des erreurs) et Vercel (hébergement de l'application web).
+Nos principaux sous-traitants sont actuellement Supabase (stockage et base de données), Sentry (surveillance technique des erreurs) et Vercel (hébergement de l'application web). Pour nos campagnes publicitaires, nous faisons aussi appel à Meta Platforms (mesure de nos publicités, voir la section 11).
 
 ### 10. Vos renseignements sont-ils communiqués à l'extérieur du Québec ?
 
@@ -329,6 +331,8 @@ Oui. Nous utilisons des technologies de suivi pour assurer le bon fonctionnement
 Nous utilisons aussi PostHog pour le suivi du comportement des utilisateurs dans l'application (le temps passé sur chaque écran, les actions effectuées et les taux d'utilisation des différentes fonctionnalités de l’application).
 
 Nous utilisons également Sentry pour surveiller les erreurs techniques de l'application. Cet outil peut collecter des données sur votre appareil et vos interactions avec l'application afin de nous permettre d'identifier et de corriger les défaillances.
+
+Sur certaines pages de notre site Web utilisées pour nos campagnes publicitaires, et seulement si vous acceptez les témoins marketing, nous utilisons le pixel Meta (Meta Platforms, Inc.) pour mesurer l'efficacité de nos publicités. Si vous vous inscrivez sur l'une de ces pages, nos serveurs transmettent aussi à Meta un avis d'inscription contenant votre adresse courriel sous forme hachée (codée de façon irréversible), votre adresse IP et le type de votre navigateur, afin que Meta puisse relier l'inscription à une publicité. Meta peut utiliser ces renseignements conformément à sa propre politique de confidentialité. Vous pouvez refuser ou retirer votre consentement aux témoins marketing en tout temps au moyen de notre bannière de témoins.
 
 ### 12. Constituons-nous des profils à votre sujet ?
 

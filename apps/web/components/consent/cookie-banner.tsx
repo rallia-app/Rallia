@@ -2,6 +2,7 @@
 
 import { Cookie } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -9,12 +10,16 @@ import { Link } from '@/i18n/navigation';
 
 import { useConsent } from './consent-provider';
 
+// Paid-ad landing pages get a short banner so it doesn't bury the page on a phone.
+const COMPACT_PATH = /^\/(?:[a-z]{2}-[A-Z]{2}\/)?us\//;
+
 export function CookieBanner() {
   const t = useTranslations('cookieConsent');
   const { consent, ready, acceptAll, rejectAll, openPreferences } = useConsent();
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const compact = COMPACT_PATH.test(usePathname() ?? '');
 
   // Mount the node once we know the user hasn't decided; then on the next
   // frame flip `visible` so the CSS transition runs. Without the double rAF
@@ -47,6 +52,15 @@ export function CookieBanner() {
 
   if (!mounted) return null;
 
+  const privacyLink = (label: string) => (
+    <Link
+      href="/privacy"
+      className="font-medium text-foreground/90 underline underline-offset-2 hover:text-foreground"
+    >
+      {label}
+    </Link>
+  );
+
   return (
     <div
       role="dialog"
@@ -72,56 +86,69 @@ export function CookieBanner() {
           visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6',
         ].join(' ')}
       >
-        <div className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-start md:gap-5">
-          <div className="hidden sm:flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--secondary-500)]/10 text-[var(--secondary-500)] dark:bg-[var(--secondary-500)]/15">
-            <Cookie className="size-5" aria-hidden="true" />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <p id="cookie-banner-title" className="text-sm font-semibold leading-tight">
-              {t('title')}
+        {compact ? (
+          <div className="p-3">
+            <p id="cookie-banner-body" className="text-[13px] leading-snug text-muted-foreground">
+              <span id="cookie-banner-title">{t('compactBody')}</span>{' '}
+              {privacyLink(t('compactLearnMore'))}
             </p>
-            <p
-              id="cookie-banner-body"
-              className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground"
-            >
-              {t('body')}{' '}
-              <Link
-                href="/privacy"
-                className="font-medium text-foreground/90 underline underline-offset-2 hover:text-foreground"
-              >
-                {t('learnMore')}
-              </Link>
-              .
-            </p>
-
-            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 md:flex md:flex-wrap md:items-center md:justify-end">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="sm:order-2 md:order-none"
-                onClick={openPreferences}
-              >
-                {t('customize')}
+            <div className="mt-2.5 grid grid-cols-3 gap-2">
+              <Button variant="ghost" size="sm" onClick={openPreferences}>
+                {t('compactCustomize')}
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="sm:order-1 md:order-none"
-                onClick={() => close(rejectAll)}
-              >
-                {t('rejectAll')}
+              <Button variant="outline" size="sm" onClick={() => close(rejectAll)}>
+                {t('compactReject')}
               </Button>
-              <Button
-                size="sm"
-                className="sm:order-3 md:order-none shadow-sm"
-                onClick={() => close(acceptAll)}
-              >
+              <Button size="sm" className="shadow-sm" onClick={() => close(acceptAll)}>
                 {t('acceptAll')}
               </Button>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-start md:gap-5">
+            <div className="hidden sm:flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--secondary-500)]/10 text-[var(--secondary-500)] dark:bg-[var(--secondary-500)]/15">
+              <Cookie className="size-5" aria-hidden="true" />
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <p id="cookie-banner-title" className="text-sm font-semibold leading-tight">
+                {t('title')}
+              </p>
+              <p
+                id="cookie-banner-body"
+                className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground"
+              >
+                {t('body')} {privacyLink(t('learnMore'))}.
+              </p>
+
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 md:flex md:flex-wrap md:items-center md:justify-end">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="sm:order-2 md:order-none"
+                  onClick={openPreferences}
+                >
+                  {t('customize')}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="sm:order-1 md:order-none"
+                  onClick={() => close(rejectAll)}
+                >
+                  {t('rejectAll')}
+                </Button>
+                <Button
+                  size="sm"
+                  className="sm:order-3 md:order-none shadow-sm"
+                  onClick={() => close(acceptAll)}
+                >
+                  {t('acceptAll')}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
