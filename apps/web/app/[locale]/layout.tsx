@@ -5,7 +5,7 @@ import { getTranslations, type Locale as SharedLocale } from '@rallia/shared-tra
 import type { Metadata } from 'next';
 import { getTranslations as getServerTranslations, setRequestLocale } from 'next-intl/server';
 import { Locale, NextIntlClientProvider } from 'next-intl';
-import { Barlow_Semi_Condensed, Inter, Outfit, Poppins, Space_Grotesk } from 'next/font/google';
+import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import './globals.css';
 
@@ -31,38 +31,46 @@ import {
   ogLocale,
 } from '@/lib/seo';
 
+// Self-hosted (latin subset): Google Fonts fetches flake Turbopack builds on Vercel.
 // Theme A: Court Classic - Outfit for headlines
-const outfit = Outfit({
-  weight: ['400', '500', '600', '700', '800'],
-  subsets: ['latin'],
+const outfit = localFont({
+  src: '../fonts/outfit-400-800.woff2',
+  weight: '400 800',
   variable: '--font-outfit',
 });
 
 // Theme B: Energy & Trust - Poppins for headlines
-const poppins = Poppins({
-  weight: ['400', '500', '600', '700', '800'],
-  subsets: ['latin'],
+const poppins = localFont({
+  src: [
+    { path: '../fonts/poppins-400.woff2', weight: '400' },
+    { path: '../fonts/poppins-500.woff2', weight: '500' },
+    { path: '../fonts/poppins-600.woff2', weight: '600' },
+    { path: '../fonts/poppins-700.woff2', weight: '700' },
+    { path: '../fonts/poppins-800.woff2', weight: '800' },
+  ],
   variable: '--font-poppins',
 });
 
 // Theme v2 - Barlow Semi Condensed for stat numerals
-const barlow = Barlow_Semi_Condensed({
-  weight: ['600', '700'],
-  subsets: ['latin'],
+const barlow = localFont({
+  src: [
+    { path: '../fonts/barlow-semi-condensed-600.woff2', weight: '600' },
+    { path: '../fonts/barlow-semi-condensed-700.woff2', weight: '700' },
+  ],
   variable: '--font-stat',
 });
 
 // Theme C: Minimal Sport - Space Grotesk for headlines
-const spaceGrotesk = Space_Grotesk({
-  weight: ['400', '500', '600', '700'],
-  subsets: ['latin'],
+const spaceGrotesk = localFont({
+  src: '../fonts/space-grotesk-400-700.woff2',
+  weight: '400 700',
   variable: '--font-space-grotesk',
 });
 
 // All themes use Inter for body text
-const inter = Inter({
-  weight: ['400', '500', '600', '700'],
-  subsets: ['latin'],
+const inter = localFont({
+  src: '../fonts/inter-400-700.woff2',
+  weight: '400 700',
   variable: '--font-inter',
 });
 

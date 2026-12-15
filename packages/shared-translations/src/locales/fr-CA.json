@@ -146,7 +146,8 @@
     "welcomeBack": "Bon retour!",
     "createAccount": "Créez un compte pour commencer",
     "enterCode": "Entrer le code",
-    "codeSentTo": "Nous avons envoyé un code de vérification à",
+    "codeSentTo": "On t'a envoyé un code à 6 chiffres par courriel à",
+    "codeHint": "Tu ne le trouves pas? Jette un œil dans tes courriels indésirables ou promotions.",
     "termsText": "En continuant, vous acceptez les Conditions d'utilisation et la Politique de confidentialité de Rallia.",
     "termsPrefix": "En continuant, vous acceptez les ",
     "termsLink": "Conditions d'utilisation",
@@ -1774,6 +1775,8 @@
       "gender": "Genre",
       "genderPlaceholder": "Sélectionnez votre genre",
       "phoneNumber": "Numéro de téléphone",
+      "phoneNumberOptional": "Numéro de téléphone (facultatif)",
+      "phoneNumberPlaceholder": "Tu peux laisser ce champ vide",
       "required": "*"
     },
     "sportSelectionStep": {
@@ -4603,7 +4606,8 @@
       "closed": "Fermée"
     },
     "hero": {
-      "membersCount": "{count} membres"
+      "membersCount": "{count} membres",
+      "membersCount_one": "{count} membre"
     },
     "labels": {
       "visibility": "Visibilité",
@@ -5037,7 +5041,7 @@
       "title": "Tu embarques?",
       "confirmedTitle": "Ta place est confirmée",
       "waitlistedTitle": "Tu es sur la liste d'attente",
-      "declinedTitle": "Tu as décliné — tu changes d'idée?",
+      "declinedTitle": "Tu as décliné. Tu changes d'idée?",
       "confirm": "J'embarque",
       "decline": "Pas dispo"
     },
@@ -5092,13 +5096,13 @@
       }
     },
     "sheet": {
-      "title": "Feuille de match",
-      "empty": "Aucune feuille de match générée",
+      "title": "Feuille de parties",
+      "empty": "Aucune feuille de parties générée",
       "generate": "Générer la feuille",
       "regenerate": "Régénérer la feuille",
       "regenerateHint": "Refait les pairages, sauf les parties que t'as verrouillées. Ça ne marche plus dès qu'un score est entré.",
       "generating": "Génération...",
-      "ready": "Feuille de match prête 🙌",
+      "ready": "Feuille de parties prête 🙌",
       "round": "Ronde {n}",
       "vs": "vs",
       "bye": "Bye : {names}",
@@ -5142,7 +5146,7 @@
       "sessionPast": "Cette séance est déjà terminée.",
       "notCancellable": "Cette séance ne peut plus être annulée.",
       "notWithdrawable": "Ce membre ne peut plus être retiré à ce stade-ci.",
-      "notEnoughConfirmed": "Pas assez de joueurs confirmés pour générer la feuille de match.",
+      "notEnoughConfirmed": "Pas assez de joueurs confirmés pour générer la feuille de parties.",
       "sheetLocked": "Des parties sont verrouillées ou déjà comptées, la feuille ne peut pas être régénérée.",
       "sheetEmpty": "Il n'y a pas encore de feuille à publier."
     },

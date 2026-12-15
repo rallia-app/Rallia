@@ -532,8 +532,8 @@ export const PersonalInfoStep: React.FC<PersonalInfoStepProps> = ({
         <PhoneInput
           value={formData.phoneNumber}
           onChangePhone={handlePhoneNumberChange}
-          label={t('onboarding.personalInfoStep.phoneNumber')}
-          placeholder={t('onboarding.personalInfoStep.phoneNumber')}
+          label={t('onboarding.personalInfoStep.phoneNumberOptional')}
+          placeholder={t('onboarding.personalInfoStep.phoneNumberPlaceholder')}
           required={false}
           colors={{
             text: colors.text,
