@@ -10,6 +10,7 @@ import {
   PLAYER_COUNTS,
   SPORTS,
 } from '@/lib/organizer-demo/options';
+import { notifyDemoRequest } from '@/lib/organizer-demo/notify';
 
 const shortText = z.string().trim().min(1).max(200);
 const optionalText = (max: number) =>
@@ -99,6 +100,28 @@ export async function POST(request: NextRequest) {
   }
 
   after(async () => {
+    try {
+      await notifyDemoRequest({
+        id: data.id,
+        fullName: body.fullName,
+        email: body.email,
+        phone: body.phone,
+        organization: body.organization,
+        city: body.city,
+        organizerType: body.organizerType,
+        formats: [...new Set(body.formats)],
+        sports: [...new Set(body.sports)],
+        playerCount: body.playerCount,
+        paidEvents: body.paidEvents,
+        currentTools: body.currentTools,
+        message: body.message,
+        locale: body.locale,
+        source: body.source,
+        utmCampaign: body.utm?.campaign,
+      });
+    } catch (err) {
+      console.error('[organizer-demo-request] notification threw:', err);
+    }
     if (isLikelyBot(userAgent)) return;
     await captureServerEvent('organizer_demo_requested', {
       organizer_type: body.organizerType,
