@@ -5698,7 +5698,8 @@
       "playerTabs": {
         "confirmed": "Confirmés",
         "requests": "Demandes",
-        "invited": "Invités"
+        "invited": "Invités",
+        "withdrawn": "Retirés"
       },
       "manageTitle": "Gérer"
     },
