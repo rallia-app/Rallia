@@ -111,7 +111,7 @@ export interface MatchOrganizerOption {
    * nothing is free; 'untracked' = facility not covered, or closed that hour.
    * Absent on cards snapshotted before migration 20260812270000.
    */
-  court_state?: 'confirmed' | 'not_published_yet' | 'booked' | 'untracked' | null;
+  court_state?: 'confirmed' | 'not_published_yet' | 'booked' | 'untracked' | 'first_come' | null;
   /**
    * How many of the card's participants are recurring-free at this slot. NULL on
    * a custom option: the engine never vetted it, so the card must not claim

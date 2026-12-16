@@ -3441,7 +3441,8 @@
       "courtAvailable": "Terrain libre",
       "courtsOne": "1 terrain libre",
       "courtsMany": "{count} terrains libres",
-      "courtUnknown": "À confirmer"
+      "courtUnknown": "À confirmer",
+      "firstCome": "Sans réservation"
     },
     "cost": {
       "free": "Gratuit"

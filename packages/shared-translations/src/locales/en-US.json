@@ -3441,7 +3441,8 @@
       "courtAvailable": "Court open",
       "courtsOne": "1 court open",
       "courtsMany": "{count} courts open",
-      "courtUnknown": "To confirm"
+      "courtUnknown": "To confirm",
+      "firstCome": "No reservation"
     },
     "cost": {
       "free": "Free"
