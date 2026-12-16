@@ -372,7 +372,7 @@ export const PreferencesStep: React.FC<PreferencesStepProps> = ({
       {/* First-come courts cannot be reserved, so say so instead of asking */}
       {isFirstComeFacility && (
         <View style={styles.fieldGroup}>
-          <Callout message={t('matchCreation.booking.firstComeFirstServe')} />
+          <Callout message={t('matchCreation.booking.firstComeFirstServeNote')} />
         </View>
       )}
 
