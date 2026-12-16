@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { View, StyleSheet, Image, Animated, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Animated, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { type DistanceUnit, formatDistance, getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text } from '@rallia/shared-components';
+import { type DistanceUnit, formatDistance } from '@rallia/shared-utils';
 import {
   spacingPixels,
   radiusPixels,
   primary,
-  neutral,
   status,
   lightTheme,
   darkTheme,
@@ -213,25 +212,12 @@ const PlayerCard: React.FC<PlayerCardProps> = ({
                 },
               ]}
             >
-              {player.profile_picture_url ? (
-                <Image
-                  source={{ uri: getProfilePictureUrl(player.profile_picture_url) ?? '' }}
-                  style={styles.avatar}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.avatarPlaceholder,
-                    { backgroundColor: isDark ? neutral[700] : neutral[200] },
-                  ]}
-                >
-                  <Ionicons
-                    name="person-outline"
-                    size={26}
-                    color={isDark ? neutral[400] : neutral[500]}
-                  />
-                </View>
-              )}
+              <Avatar
+                uri={player.profile_picture_url}
+                name={`${player.first_name ?? ''} ${player.last_name ?? ''}`}
+                seed={player.id}
+                size={AVATAR_SIZE}
+              />
             </View>
           </View>
 
@@ -375,18 +361,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-  },
-  avatarPlaceholder: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   infoContainer: {
     flex: 1,

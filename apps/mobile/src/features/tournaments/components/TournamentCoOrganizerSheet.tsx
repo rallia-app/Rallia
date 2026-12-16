@@ -8,18 +8,12 @@
  */
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SheetManager, SheetProps, FlatList } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, EmptyState, useToast } from '@rallia/shared-components';
+import { Avatar, Text, EmptyState, useToast } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
-import {
-  lightHaptic,
-  successHaptic,
-  warningHaptic,
-  getHumanName,
-  getProfilePictureUrl,
-} from '@rallia/shared-utils';
+import { lightHaptic, successHaptic, warningHaptic, getHumanName } from '@rallia/shared-utils';
 import {
   usePlayerSearch,
   useProfilesByIds,
@@ -49,7 +43,7 @@ export function TournamentCoOrganizerActionSheet({
   const sportId = payload?.sportId ?? '';
   const organizerId = payload?.organizerId ?? '';
 
-  const { colors, isDark } = useThemeStyles();
+  const { colors } = useThemeStyles();
   const { t } = useTranslation();
   const { session } = useAuth();
   const toast = useToast();
@@ -123,7 +117,6 @@ export function TournamentCoOrganizerActionSheet({
 
   const renderResult = useCallback(
     ({ item }: { item: PickerRow }) => {
-      const url = getProfilePictureUrl(item.profile_picture_url);
       return (
         <TouchableOpacity
           onPress={() => handleAdd(item)}
@@ -134,13 +127,12 @@ export function TournamentCoOrganizerActionSheet({
             { backgroundColor: colors.cardBackground, borderColor: colors.border },
           ]}
         >
-          <View style={[styles.avatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}>
-            {url ? (
-              <Image source={{ uri: url }} style={styles.avatarImage} />
-            ) : (
-              <Ionicons name="person-outline" size={22} color={colors.textMuted} />
-            )}
-          </View>
+          <Avatar
+            uri={item.profile_picture_url}
+            name={getHumanName(item, '')}
+            seed={item.id}
+            size={44}
+          />
           <Text weight="medium" color={colors.text} numberOfLines={1} style={styles.name}>
             {getHumanName(item, '')}
           </Text>
@@ -148,7 +140,7 @@ export function TournamentCoOrganizerActionSheet({
         </TouchableOpacity>
       );
     },
-    [handleAdd, colors, isDark]
+    [handleAdd, colors]
   );
 
   return (
@@ -167,7 +159,6 @@ export function TournamentCoOrganizerActionSheet({
           <View style={styles.rosterList}>
             {coOrganizers.map(c => {
               const p = profiles?.[c.user_id];
-              const url = getProfilePictureUrl(p?.profile_picture_url ?? null);
               return (
                 <View
                   key={c.user_id}
@@ -176,15 +167,12 @@ export function TournamentCoOrganizerActionSheet({
                     { backgroundColor: colors.cardBackground, borderColor: colors.border },
                   ]}
                 >
-                  <View
-                    style={[styles.avatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}
-                  >
-                    {url ? (
-                      <Image source={{ uri: url }} style={styles.avatarImage} />
-                    ) : (
-                      <Ionicons name="person-outline" size={22} color={colors.textMuted} />
-                    )}
-                  </View>
+                  <Avatar
+                    uri={p?.profile_picture_url}
+                    name={p ? getHumanName(p, '') : null}
+                    seed={c.user_id}
+                    size={44}
+                  />
                   <Text weight="medium" color={colors.text} numberOfLines={1} style={styles.name}>
                     {p ? getHumanName(p, '') : '—'}
                   </Text>
@@ -257,15 +245,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: spacingPixels[3],
   },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: { width: 44, height: 44 },
   name: { flex: 1 },
   stateContainer: {
     alignItems: 'center',

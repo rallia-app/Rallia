@@ -4,11 +4,10 @@
  */
 
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, TouchableOpacity, StyleSheet, Image, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import ActionSheet, { SheetManager, SheetProps, FlatList } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Button, Skeleton, EmptyState } from '@rallia/shared-components';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { Text, Button, Skeleton, EmptyState, Avatar } from '@rallia/shared-components';
 import { usePlayerSearch } from '@rallia/shared-hooks';
 import type { PlayerSearchResult } from '@rallia/shared-services';
 import { spacingPixels, fontSizePixels, primary, radiusPixels } from '@rallia/design-system';
@@ -92,21 +91,12 @@ export function AddMembersToChatActionSheet({ payload }: SheetProps<'add-members
             onPress={() => handleToggleSelect(player.id)}
           >
             <View style={styles.selectedChipAvatarContainer}>
-              <View
-                style={[
-                  styles.selectedChipAvatar,
-                  { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' },
-                ]}
-              >
-                {player.profile_picture_url ? (
-                  <Image
-                    source={{ uri: getProfilePictureUrl(player.profile_picture_url) ?? '' }}
-                    style={styles.selectedChipAvatarImage}
-                  />
-                ) : (
-                  <Ionicons name="person-outline" size={16} color={colors.textMuted} />
-                )}
-              </View>
+              <Avatar
+                uri={player.profile_picture_url}
+                name={`${player.first_name} ${player.last_name || ''}`.trim()}
+                seed={player.id}
+                size={40}
+              />
               <View style={[styles.removeChipBadge, { backgroundColor: primary[500] }]}>
                 <Ionicons name="close-outline" size={10} color="#fff" />
               </View>
@@ -187,16 +177,7 @@ export function AddMembersToChatActionSheet({ payload }: SheetProps<'add-members
           activeOpacity={0.7}
         >
           {/* Avatar */}
-          <View style={[styles.playerAvatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}>
-            {item.profile_picture_url ? (
-              <Image
-                source={{ uri: getProfilePictureUrl(item.profile_picture_url) ?? '' }}
-                style={styles.avatarImage}
-              />
-            ) : (
-              <Ionicons name="person-outline" size={24} color={colors.textMuted} />
-            )}
-          </View>
+          <Avatar uri={item.profile_picture_url} name={displayName} seed={item.id} size={48} />
 
           {/* Name */}
           <View style={styles.playerInfo}>
@@ -210,7 +191,7 @@ export function AddMembersToChatActionSheet({ payload }: SheetProps<'add-members
         </TouchableOpacity>
       );
     },
-    [colors, isDark, selectedIds, handleToggleSelect]
+    [colors, selectedIds, handleToggleSelect]
   );
 
   return (
@@ -343,19 +324,6 @@ const styles = StyleSheet.create({
   selectedChipAvatarContainer: {
     position: 'relative',
   },
-  selectedChipAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  selectedChipAvatarImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
   removeChipBadge: {
     position: 'absolute',
     top: -2,
@@ -391,19 +359,6 @@ const styles = StyleSheet.create({
     padding: spacingPixels[3],
     borderRadius: 12,
     borderWidth: 1,
-  },
-  playerAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
   },
   playerInfo: {
     flex: 1,

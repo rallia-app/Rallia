@@ -6,11 +6,10 @@
  */
 
 import React from 'react';
-import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { neutral, primary, radiusPixels, spacingPixels } from '@rallia/design-system';
-import { getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Avatar, Text } from '@rallia/shared-components';
+import { primary, radiusPixels, spacingPixels } from '@rallia/design-system';
+import { getHumanName } from '@rallia/shared-utils';
 import type { NetworkPulseSettlingInEntry } from '@rallia/shared-hooks';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
@@ -49,18 +48,12 @@ export const NewFacesCard = React.forwardRef<View, NewFacesCardProps>(
                 { backgroundColor: colors.cardBackground, borderColor: colors.border },
               ]}
             >
-              <View
-                style={[styles.avatar, { backgroundColor: isDark ? neutral[800] : neutral[200] }]}
-              >
-                {m.profile_picture_url ? (
-                  <Image
-                    source={{ uri: getProfilePictureUrl(m.profile_picture_url) ?? '' }}
-                    style={styles.avatarImage}
-                  />
-                ) : (
-                  <Ionicons name="person-outline" size={22} color={colors.textMuted} />
-                )}
-              </View>
+              <Avatar
+                uri={m.profile_picture_url}
+                name={getHumanName(m, '')}
+                seed={m.player_id}
+                size={48}
+              />
               <Text
                 size="sm"
                 weight="semibold"
@@ -123,18 +116,6 @@ const styles = StyleSheet.create({
     borderRadius: radiusPixels.lg,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: radiusPixels.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
   },
   cta: {
     marginTop: spacingPixels[3],

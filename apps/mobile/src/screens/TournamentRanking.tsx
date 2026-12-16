@@ -122,6 +122,7 @@ export const TournamentRanking: React.FC = () => {
         item.userId === userId
           ? `${item.fullName} ${t('tournamentRanking.youSuffix')}`
           : item.fullName,
+      avatarName: item.fullName,
       avatarUrl: item.avatarUrl,
       value: item.points,
       subtitle: t('tournamentRanking.events', { count: item.eventsPlayed }),

@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import ActionSheet, { SheetManager, SheetProps, ScrollView } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, EmptyState } from '@rallia/shared-components';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text, EmptyState } from '@rallia/shared-components';
 import { supabase, Logger } from '@rallia/shared-services';
 import { radiusPixels, spacingPixels } from '@rallia/design-system';
 
@@ -247,18 +246,12 @@ function PeerRatingRequestOverlayComponent({ payload }: SheetProps<'peer-rating-
       >
         {/* Avatar */}
         <View style={styles.avatarContainer}>
-          {player.profile_picture_url ? (
-            <Image
-              source={{ uri: getProfilePictureUrl(player.profile_picture_url) ?? '' }}
-              style={styles.avatar}
-            />
-          ) : (
-            <View
-              style={[styles.avatar, styles.avatarPlaceholder, { backgroundColor: colors.divider }]}
-            >
-              <Ionicons name="person-outline" size={24} color={colors.textMuted} />
-            </View>
-          )}
+          <Avatar
+            uri={player.profile_picture_url}
+            name={`${player.first_name ?? ''} ${player.last_name ?? ''}`}
+            seed={player.id}
+            size={48}
+          />
           {isSelected && (
             <View style={[styles.checkmarkContainer, { backgroundColor: colors.card }]}>
               <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
@@ -456,15 +449,6 @@ const styles = StyleSheet.create({
   avatarContainer: {
     position: 'relative',
     marginRight: 12,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-  },
-  avatarPlaceholder: {
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   checkmarkContainer: {
     position: 'absolute',

@@ -12,11 +12,10 @@
  * players left selected get invited when the game is confirmed.
  */
 import React, { useMemo } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Skeleton, Text } from '@rallia/shared-components';
+import { Avatar, Skeleton, Text } from '@rallia/shared-components';
 import { useThemeStyles } from '@rallia/shared-hooks';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
 import { getTierConfig } from '@rallia/shared-services';
 import type { ReputationDisplay, ReputationTier } from '@rallia/shared-services';
 import { neutral, primary, radiusPixels, secondary, spacingPixels } from '@rallia/design-system';
@@ -31,7 +30,6 @@ import {
   type PlanProposal,
 } from '#/features/weekly-checkin/api';
 import { useTranslation, useNavigateToPlayerProfile } from '#/hooks';
-import { getAvatarColor, getContactInitials } from '#/utils/contactDisplay';
 
 const WATERMARK_SIZE = 180;
 const AVATAR_SIZE = 40;
@@ -211,7 +209,6 @@ function InviteeRow({
   const displayName = invitee.lastName
     ? `${invitee.firstName} ${invitee.lastName.charAt(0).toUpperCase()}.`
     : invitee.firstName;
-  const avatarUri = getProfilePictureUrl(invitee.avatarUrl);
 
   // Selected rows read as lit-up mini cards: accent tint + border + avatar
   // ring; unselected rows stay quiet behind a hairline outline, slightly dimmed.
@@ -260,13 +257,12 @@ function InviteeRow({
           accessibilityLabel={fullName}
           style={[styles.avatarRing, { borderColor: selected ? accentColor : 'transparent' }]}
         >
-          {avatarUri ? (
-            <Image source={{ uri: avatarUri }} style={styles.avatar} />
-          ) : (
-            <View style={[styles.avatar, { backgroundColor: getAvatarColor(fullName) }]}>
-              <Text style={styles.avatarInitials}>{getContactInitials(fullName)}</Text>
-            </View>
-          )}
+          <Avatar
+            uri={invitee.avatarUrl}
+            name={fullName}
+            seed={invitee.playerId}
+            size={AVATAR_SIZE}
+          />
         </Pressable>
         <View style={styles.inviteeText}>
           <Text style={[styles.inviteeName, { color: colors.text }]} numberOfLines={1}>
@@ -475,18 +471,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitials: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#ffffff',
   },
   inviteeText: {
     flexShrink: 1,

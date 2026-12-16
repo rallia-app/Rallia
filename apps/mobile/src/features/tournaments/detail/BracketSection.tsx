@@ -6,9 +6,9 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { View, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
+import { Avatar, Text } from '@rallia/shared-components';
 import type { PlayerSearchResult, TournamentMatch } from '@rallia/shared-services';
 import { getHumanName, getProfilePictureUrl, lightHaptic } from '@rallia/shared-utils';
 import type { Tables } from '@rallia/shared-types';
@@ -16,7 +16,7 @@ import type { Tables } from '@rallia/shared-types';
 import type { TranslationKey } from '../../../hooks';
 import { isOrganizerActionable, isSettled } from '../matchStatus';
 import { seedFallbackLabel, type ScreenColors } from './components';
-import { styles } from './detailStyles';
+import { BM_AVATAR_SIZE, BM_STACKED_BORDER, styles } from './detailStyles';
 
 export type MatchRow = Tables<'tournament_matches'>;
 
@@ -77,7 +77,7 @@ export const BracketSection: React.FC<{
   seedByRegId: Map<string, number>;
   nameByRegId: Map<string, string>;
   membersByRegId: Map<string, string[]>;
-  slotPlayersByRegId: Map<string, Array<{ id: string; avatarUrl: string | null }>>;
+  slotPlayersByRegId: Map<string, Array<{ id: string; avatarUrl: string | null; name?: string }>>;
   currentUserId: string | undefined;
   isOrganizer: boolean;
   onMatchPress: (tournamentMatchId: string, p1RegId: string, p2RegId: string) => void;
@@ -518,7 +518,7 @@ export const BracketPlayerRow: React.FC<{
   decided: boolean;
   cells: Array<{ value: number; won: boolean }>;
   showCheck: boolean;
-  players: Array<{ id: string; avatarUrl: string | null }>;
+  players: Array<{ id: string; avatarUrl: string | null; name?: string }>;
   onPlayerPress: (playerId: string) => void;
   colors: ScreenColors;
 }> = ({
@@ -562,11 +562,12 @@ export const BracketPlayerRow: React.FC<{
                 i > 0 && [styles.bmAvatarStacked, { borderColor: colors.cardBackground }],
               ]}
             >
-              {p.avatarUrl ? (
-                <Image source={{ uri: p.avatarUrl }} style={styles.bmAvatarImg} />
-              ) : (
-                <Ionicons name="person" size={13} color={colors.textMuted} />
-              )}
+              <Avatar
+                uri={p.avatarUrl}
+                name={p.name}
+                seed={p.id}
+                size={i > 0 ? BM_AVATAR_SIZE - 2 * BM_STACKED_BORDER : BM_AVATAR_SIZE}
+              />
             </TouchableOpacity>
           ))}
         </View>

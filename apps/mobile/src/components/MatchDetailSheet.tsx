@@ -35,6 +35,7 @@ import { WebView } from 'react-native-webview';
 import { ScrollView as SheetScrollView, SheetManager } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  Avatar,
   Text,
   Button,
   useToast,
@@ -181,7 +182,6 @@ interface ThemeColors {
   slotEmptyBorder: string;
   icon: string;
   iconMuted: string;
-  avatarPlaceholder: string;
   // Tier-aware accent colors (set based on match tier)
   tierAccent: string;
   tierAccentLight: string;
@@ -478,13 +478,14 @@ const Badge: React.FC<BadgeProps> = ({ label, bgColor, textColor, icon }) => (
 
 interface ParticipantAvatarProps {
   avatarUrl?: string | null;
+  name?: string;
+  playerId?: string;
   isHost?: boolean;
   isEmpty?: boolean;
   isCheckedIn?: boolean;
   isMostWanted?: boolean;
   certificationStatus?: 'self_declared' | 'certified' | 'disputed';
   colors: ThemeColors;
-  isDark: boolean;
   /** Tier accent color for host badge and filled avatar borders */
   tierAccent?: string;
   /** Tier accent light color for non-host filled avatar borders */
@@ -512,16 +513,21 @@ const BADGE_STACK: Array<{ top: number; left: number }> = [
 ];
 
 const BADGE_SIZE = 18;
+const PARTICIPANT_AVATAR_SIZE = 52;
+const PARTICIPANT_RING_WIDTH = 1.5;
+/** Pending request / invitation avatars: 36px ring with a 2px border. */
+const PENDING_AVATAR_INNER_SIZE = 32;
 
 const ParticipantAvatar: React.FC<ParticipantAvatarProps> = ({
   avatarUrl,
+  name,
+  playerId,
   isHost,
   isEmpty,
   isCheckedIn,
   isMostWanted,
   certificationStatus,
   colors,
-  isDark,
   tierAccent,
   tierAccentLight: _tierAccentLight,
 }) => {
@@ -576,8 +582,7 @@ const ParticipantAvatar: React.FC<ParticipantAvatarProps> = ({
                 borderColor: colors.slotEmptyBorder,
               }
             : {
-                backgroundColor: avatarUrl ? hostBorderColor : colors.avatarPlaceholder,
-                borderWidth: 1.5,
+                borderWidth: PARTICIPANT_RING_WIDTH,
                 borderColor: primary[500],
                 shadowColor: hostBorderColor,
                 shadowOffset: { width: 0, height: 2 },
@@ -587,10 +592,13 @@ const ParticipantAvatar: React.FC<ParticipantAvatarProps> = ({
               },
         ]}
       >
-        {!isEmpty && avatarUrl ? (
-          <Image source={{ uri: avatarUrl }} style={styles.participantAvatarImage} />
-        ) : !isEmpty ? (
-          <Ionicons name="person-outline" size={18} color={isDark ? neutral[400] : neutral[500]} />
+        {!isEmpty ? (
+          <Avatar
+            uri={avatarUrl}
+            name={name}
+            seed={playerId}
+            size={PARTICIPANT_AVATAR_SIZE - PARTICIPANT_RING_WIDTH * 2}
+          />
         ) : (
           <Ionicons name="add-outline" size={20} color={colors.slotEmptyBorder} />
         )}
@@ -1188,7 +1196,6 @@ export const MatchDetailSheet: React.FC = () => {
       slotEmptyBorder: isDark ? neutral[600] : neutral[300],
       icon: themeColors.foreground,
       iconMuted: themeColors.mutedForeground,
-      avatarPlaceholder: isDark ? neutral[700] : neutral[200],
       // Default tier accent colors (will be overridden by actual tier after early return)
       tierAccent: isDark ? primary[400] : primary[500],
       tierAccentLight: isDark ? primary[700] : primary[200],
@@ -2252,6 +2259,7 @@ export const MatchDetailSheet: React.FC = () => {
     isHost: boolean;
     isEmpty: boolean;
     name?: string;
+    fullName?: string;
     isCheckedIn?: boolean;
     isMostWanted?: boolean;
     certificationStatus?: 'self_declared' | 'certified' | 'disputed';
@@ -2288,6 +2296,7 @@ export const MatchDetailSheet: React.FC = () => {
     isHost: true,
     isEmpty: false,
     name: hostName,
+    fullName: getHumanName(hostProfile, ''),
     isCheckedIn: !!hostParticipant?.checked_in_at,
     isMostWanted: getIsMostWanted(hostPlayer),
     certificationStatus: getCertificationStatus(hostPlayer),
@@ -2305,6 +2314,7 @@ export const MatchDetailSheet: React.FC = () => {
       isHost: false,
       isEmpty: false,
       name: participantFirstName,
+      fullName: getHumanName(p.player?.profile, ''),
       isCheckedIn: !!p.checked_in_at,
       isMostWanted: getIsMostWanted(p.player),
       certificationStatus: getCertificationStatus(p.player),
@@ -2361,6 +2371,7 @@ export const MatchDetailSheet: React.FC = () => {
           id: p.id,
           playerId: p.player_id,
           name: fullName.split(' ')[0], // Show only first name
+          fullName,
           avatarUrl: getProfilePictureUrl(p.player?.profile?.profile_picture_url),
           ratingLabel,
           ratingValue,
@@ -3993,13 +4004,14 @@ export const MatchDetailSheet: React.FC = () => {
                   >
                     <ParticipantAvatar
                       avatarUrl={p.avatarUrl}
+                      name={p.fullName}
+                      playerId={p.playerId}
                       isHost={p.isHost}
                       isEmpty={p.isEmpty}
                       isCheckedIn={p.isCheckedIn}
                       isMostWanted={p.isMostWanted}
                       certificationStatus={p.certificationStatus}
                       colors={colors}
-                      isDark={isDark}
                       tierAccent={tierAccent}
                       tierAccentLight={tierAccentLight}
                     />
@@ -4221,20 +4233,15 @@ export const MatchDetailSheet: React.FC = () => {
                       <View
                         style={[
                           styles.pendingRequestAvatar,
-                          {
-                            backgroundColor: colors.primary,
-                            borderColor: isDark ? primary[400] : primary[500],
-                          },
+                          { borderColor: isDark ? primary[400] : primary[500] },
                         ]}
                       >
-                        {request.avatarUrl ? (
-                          <Image
-                            source={{ uri: request.avatarUrl }}
-                            style={styles.pendingRequestAvatarImage}
-                          />
-                        ) : (
-                          <Ionicons name="person-outline" size={16} color={base.white} />
-                        )}
+                        <Avatar
+                          uri={request.avatarUrl}
+                          name={request.fullName}
+                          seed={request.playerId}
+                          size={PENDING_AVATAR_INNER_SIZE}
+                        />
                       </View>
                     </TouchableOpacity>
                     <View style={styles.pendingRequestNameContainer}>
@@ -4501,20 +4508,15 @@ export const MatchDetailSheet: React.FC = () => {
                           <View
                             style={[
                               styles.pendingRequestAvatar,
-                              {
-                                backgroundColor: colors.primary,
-                                borderColor: isDark ? primary[400] : primary[500],
-                              },
+                              { borderColor: isDark ? primary[400] : primary[500] },
                             ]}
                           >
-                            {invitation.avatarUrl ? (
-                              <Image
-                                source={{ uri: invitation.avatarUrl }}
-                                style={styles.pendingRequestAvatarImage}
-                              />
-                            ) : (
-                              <Ionicons name="person-outline" size={16} color={base.white} />
-                            )}
+                            <Avatar
+                              uri={invitation.avatarUrl}
+                              name={invitation.fullName}
+                              seed={invitation.playerId}
+                              size={PENDING_AVATAR_INNER_SIZE}
+                            />
                           </View>
                         </TouchableOpacity>
                         <View style={styles.pendingRequestNameContainer}>
@@ -4670,25 +4672,12 @@ export const MatchDetailSheet: React.FC = () => {
           >
             <View style={styles.hostedByRow}>
               <View style={[styles.hostedByAvatar, { borderColor: tierAccent }]}>
-                {getProfilePictureUrl(creatorProfile?.profile_picture_url) ? (
-                  <Image
-                    source={{ uri: getProfilePictureUrl(creatorProfile?.profile_picture_url)! }}
-                    style={styles.hostedByAvatarImage}
-                  />
-                ) : (
-                  <View
-                    style={[
-                      styles.hostedByAvatarPlaceholder,
-                      { backgroundColor: colors.avatarPlaceholder },
-                    ]}
-                  >
-                    <Ionicons
-                      name="person-outline"
-                      size={20}
-                      color={isDark ? neutral[400] : neutral[500]}
-                    />
-                  </View>
-                )}
+                <Avatar
+                  uri={creatorProfile?.profile_picture_url}
+                  name={getHumanName(creatorProfile, '')}
+                  seed={match.created_by}
+                  size={40}
+                />
               </View>
               <View style={styles.hostedByInfo}>
                 <Text size="base" weight="semibold" color={colors.text}>
@@ -5668,17 +5657,12 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   participantAvatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: PARTICIPANT_AVATAR_SIZE,
+    height: PARTICIPANT_AVATAR_SIZE,
+    borderRadius: PARTICIPANT_AVATAR_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  participantAvatarImage: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
   },
   avatarBadge: {
     position: 'absolute',
@@ -6201,18 +6185,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 2,
     overflow: 'hidden',
-  },
-  hostedByAvatarImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
-  hostedByAvatarPlaceholder: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   hostedByInfo: {
     flex: 1,

@@ -12,9 +12,10 @@
  */
 
 import React, { useMemo, useEffect } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, Animated, Easing } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './foundation/Text';
+import { Avatar } from './foundation/Avatar';
 import {
   lightTheme,
   darkTheme,
@@ -33,7 +34,7 @@ import {
   formatTimeInTimezone,
   getTimeDifferenceFromNow,
   formatIntuitiveDateInTimezone,
-  getProfilePictureUrl,
+  getHumanName,
   deriveMatchStatus,
   type MatchTier,
   getMatchTier,
@@ -125,7 +126,6 @@ interface ThemeColors {
   border: string;
   primary: string;
   secondary: string;
-  avatarPlaceholder: string;
   // Tier-aware accent colors (set based on match tier)
   tierAccent: string;
   tierAccentLight: string;
@@ -279,11 +279,10 @@ const ParticipantStatusPill: React.FC<ParticipantStatusPillProps> = ({ kind, isD
 interface ParticipantAvatarsProps {
   match: MatchWithDetails;
   colors: ThemeColors;
-  isDark: boolean;
   t: (key: TranslationKey, options?: TranslationOptions) => string;
 }
 
-const ParticipantAvatars: React.FC<ParticipantAvatarsProps> = ({ match, colors, isDark, t }) => {
+const ParticipantAvatars: React.FC<ParticipantAvatarsProps> = ({ match, colors, t }) => {
   const participants = match.participants?.filter(p => p.status === 'joined') ?? [];
 
   // Identify host and other participants using is_host flag
@@ -311,28 +310,25 @@ const ParticipantAvatars: React.FC<ParticipantAvatarsProps> = ({ match, colors, 
     );
   }
 
-  // Build avatars list (host first, then other participants)
-  // Normalize URLs to use current environment's Supabase URL
-  const avatars: Array<{ url?: string }> = [];
-
-  // Add host (using is_host flag to identify)
-  if (hostParticipant) {
-    avatars.push({
-      url: getProfilePictureUrl(hostParticipant.player?.profile?.profile_picture_url) ?? undefined,
-    });
-  } else {
-    // Fallback to created_by_player for backwards compatibility
-    avatars.push({
-      url: getProfilePictureUrl(match.created_by_player?.profile?.profile_picture_url) ?? undefined,
-    });
-  }
-
-  // Add other participants
-  for (const participant of otherParticipants) {
-    avatars.push({
-      url: getProfilePictureUrl(participant.player?.profile?.profile_picture_url) ?? undefined,
-    });
-  }
+  // Host first (created_by_player for pre-is_host matches), then other participants
+  type AvatarProfile =
+    | { profile_picture_url?: string | null; first_name?: string | null; last_name?: string | null }
+    | null
+    | undefined;
+  const toAvatar = (id: string | null | undefined, profile: AvatarProfile) => ({
+    id: id ?? undefined,
+    uri: profile?.profile_picture_url ?? undefined,
+    name: getHumanName(profile, ''),
+  });
+  const avatars = [
+    hostParticipant
+      ? toAvatar(
+          hostParticipant.player?.id ?? hostParticipant.player_id,
+          hostParticipant.player?.profile
+        )
+      : toAvatar(match.created_by_player?.id ?? match.created_by, match.created_by_player?.profile),
+    ...otherParticipants.map(p => toAvatar(p.player?.id ?? p.player_id, p.player?.profile)),
+  ];
 
   const visibleAvatars = avatars.slice(0, MAX_VISIBLE_AVATARS);
   const extraCount = avatars.length - MAX_VISIBLE_AVATARS;
@@ -348,7 +344,7 @@ const ParticipantAvatars: React.FC<ParticipantAvatarsProps> = ({ match, colors, 
                 styles.avatar,
                 index > 0 && { marginLeft: -8 },
                 {
-                  backgroundColor: avatar.url ? colors.tierAccent : colors.avatarPlaceholder,
+                  backgroundColor: colors.tierAccent,
                   borderWidth: 2,
                   borderColor: primary[500],
                   shadowColor: colors.tierAccent,
@@ -359,11 +355,7 @@ const ParticipantAvatars: React.FC<ParticipantAvatarsProps> = ({ match, colors, 
                 },
               ]}
             >
-              {avatar.url ? (
-                <Image source={{ uri: avatar.url }} style={styles.avatarImage} />
-              ) : (
-                <Ionicons name="person" size={12} color={isDark ? neutral[400] : neutral[500]} />
-              )}
+              <Avatar uri={avatar.uri} name={avatar.name} seed={avatar.id} size={AVATAR_SIZE - 4} />
             </View>
             {isHost && (
               <View style={[styles.hostBadge, { backgroundColor: colors.tierAccent }]}>
@@ -479,7 +471,6 @@ const MyMatchCard: React.FC<MyMatchCardProps> = ({
       border: themeColors.border,
       primary: isDark ? primary[400] : primary[600],
       secondary: isDark ? secondary[400] : secondary[500],
-      avatarPlaceholder: isDark ? neutral[700] : neutral[200],
       // Tier-aware accent colors for consistent theming
       tierAccent: tierAccentColors.accent,
       tierAccentLight: tierAccentColors.accentLight,
@@ -711,7 +702,7 @@ const MyMatchCard: React.FC<MyMatchCardProps> = ({
 
         {/* Bottom row: Participants */}
         <View style={styles.bottomRow}>
-          <ParticipantAvatars match={match} colors={colors} isDark={isDark} t={t} />
+          <ParticipantAvatars match={match} colors={colors} t={t} />
         </View>
       </View>
     </TouchableOpacity>
@@ -853,12 +844,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3,
     elevation: 4,
-  },
-
-  avatarImage: {
-    width: '100%',
-    height: '100%',
-    borderRadius: AVATAR_SIZE / 2,
   },
 
   extraCount: {

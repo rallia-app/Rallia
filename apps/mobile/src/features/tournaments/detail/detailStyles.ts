@@ -8,6 +8,9 @@
 import { StyleSheet } from 'react-native';
 import { spacingPixels, radiusPixels, secondary, accent } from '@rallia/design-system';
 
+export const BM_AVATAR_SIZE = 26;
+export const BM_STACKED_BORDER = 1.5;
+
 export const styles = StyleSheet.create({
   root: { flex: 1 },
   centered: {
@@ -217,10 +220,6 @@ export const styles = StyleSheet.create({
   },
   playersPreviewAvatarOverlap: {
     marginLeft: -10,
-  },
-  playersPreviewAvatarImg: {
-    width: '100%',
-    height: '100%',
   },
   dockedBar: {
     paddingHorizontal: spacingPixels[4],
@@ -753,20 +752,16 @@ export const styles = StyleSheet.create({
     opacity: 0.6,
   },
   bmAvatar: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: BM_AVATAR_SIZE,
+    height: BM_AVATAR_SIZE,
+    borderRadius: BM_AVATAR_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   bmAvatarStacked: {
     marginLeft: -8,
-    borderWidth: 1.5,
-  },
-  bmAvatarImg: {
-    width: '100%',
-    height: '100%',
+    borderWidth: BM_STACKED_BORDER,
   },
   bmRowDivider: {
     height: StyleSheet.hairlineWidth,

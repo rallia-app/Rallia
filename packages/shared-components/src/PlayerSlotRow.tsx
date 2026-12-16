@@ -8,10 +8,11 @@
  */
 
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { base, neutral, primary } from '@rallia/design-system';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar } from './foundation/Avatar';
 import type { MatchWithDetails } from '@rallia/shared-types';
 
 const SLOT_SIZE = 32;
@@ -20,6 +21,7 @@ const SLOT_OVERLAP = -8;
 export interface PlayerSlot {
   filled: boolean;
   avatarUrl?: string | null;
+  name?: string | null;
   isHost: boolean;
   playerId?: string | null;
 }
@@ -39,6 +41,7 @@ export function buildPlayerSlots(match: MatchWithDetails, total: number): Player
     {
       filled: true,
       avatarUrl: getProfilePictureUrl(hostProfile?.profile_picture_url),
+      name: getHumanName(hostProfile, ''),
       isHost: true,
       playerId:
         host?.player?.id ?? host?.player_id ?? match.created_by_player?.id ?? match.created_by,
@@ -50,6 +53,7 @@ export function buildPlayerSlots(match: MatchWithDetails, total: number): Player
     slots.push({
       filled: !!participant,
       avatarUrl: getProfilePictureUrl(participant?.player?.profile?.profile_picture_url),
+      name: participant ? getHumanName(participant.player?.profile, '') : null,
       isHost: false,
       playerId: participant?.player?.id ?? participant?.player_id,
     });
@@ -81,8 +85,6 @@ export const PlayerSlotRow: React.FC<PlayerSlotRowProps> = ({
       : isDark
         ? primary[400]
         : primary[500];
-  const avatarPlaceholder = isDark ? neutral[700] : neutral[200];
-  const placeholderIcon = isDark ? neutral[400] : neutral[500];
   const slotEmpty = isDark ? neutral[800] : neutral[100];
   const slotEmptyBorder = isDark ? neutral[600] : neutral[300];
   const hostBadge = isDark ? primary[400] : primary[500];
@@ -109,7 +111,7 @@ export const PlayerSlotRow: React.FC<PlayerSlotRowProps> = ({
                 index > 0 && styles.slotOverlap,
                 slot.filled
                   ? {
-                      backgroundColor: slot.avatarUrl ? accent : avatarPlaceholder,
+                      backgroundColor: accent,
                       borderWidth: 2,
                       borderColor: accent,
                       shadowColor: accent,
@@ -127,11 +129,12 @@ export const PlayerSlotRow: React.FC<PlayerSlotRowProps> = ({
               ]}
             >
               {slot.filled ? (
-                slot.avatarUrl ? (
-                  <Image source={{ uri: slot.avatarUrl }} style={styles.avatar} />
-                ) : (
-                  <Ionicons name="person-outline" size={14} color={placeholderIcon} />
-                )
+                <Avatar
+                  uri={slot.avatarUrl}
+                  name={slot.name}
+                  seed={slot.playerId}
+                  size={SLOT_SIZE - 4}
+                />
               ) : (
                 <Ionicons name="add-outline" size={16} color={slotEmptyBorder} />
               )}
@@ -167,11 +170,6 @@ const styles = StyleSheet.create({
   },
   slotOverlap: {
     marginLeft: SLOT_OVERLAP,
-  },
-  avatar: {
-    width: SLOT_SIZE,
-    height: SLOT_SIZE,
-    borderRadius: SLOT_SIZE / 2,
   },
   hostIndicator: {
     position: 'absolute',

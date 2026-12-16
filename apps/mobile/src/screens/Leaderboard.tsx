@@ -78,6 +78,7 @@ export const Leaderboard: React.FC = () => {
         item.playerId === userId
           ? `${item.displayName} ${t('leaderboard.youSuffix')}`
           : item.displayName,
+      avatarName: item.displayName,
       avatarUrl: item.avatarUrl,
       value: item.games,
       isMe: item.playerId === userId,

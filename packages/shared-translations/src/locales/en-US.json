@@ -8318,7 +8318,8 @@
       "settings": "Settings",
       "map": "Map",
       "broadcasts": "Broadcasts",
-      "referralContests": "Referral Contests"
+      "referralContests": "Referral Contests",
+      "facilityReports": "Facility Reports"
     },
     "emails": {
       "titleMeta": "Emails - Admin - Rallia",
@@ -10626,6 +10627,91 @@
       "version": "Version",
       "environment": "Environment",
       "adminRole": "Admin Role"
+    },
+    "facilityReports": {
+      "title": "Facility Reports",
+      "subtitle": "Inaccuracies players flagged on facilities. Apply the simple fixes in one click, or fix the facility by hand and mark it fixed.",
+      "loadError": "Couldn't load facility reports. Try again in a moment.",
+      "empty": "No facility reports for these filters.",
+      "unknownReporter": "Unknown player",
+      "unknownFacility": "Deleted facility",
+      "facilityHidden": "Hidden from players",
+      "status": {
+        "pending": "Pending",
+        "under_review": "Under review",
+        "escalated": "Escalated",
+        "action_taken": "Fixed",
+        "dismissed": "Dismissed"
+      },
+      "reason": {
+        "wrong_address": "Wrong address",
+        "incorrect_hours": "Incorrect hours",
+        "wrong_court_count": "Wrong court count",
+        "wrong_surface_types": "Wrong surface types",
+        "outdated_contact_info": "Outdated contact info",
+        "wrong_amenities": "Wrong amenities",
+        "booking_rules": "Booking rules",
+        "permanently_closed": "Permanently closed",
+        "other": "Other"
+      },
+      "table": {
+        "facility": "Facility",
+        "reason": "Reason",
+        "change": "Current vs suggested",
+        "description": "Details",
+        "reporter": "Reported by",
+        "reportedOn": "Reported on",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "change": {
+        "yes": "Yes",
+        "no": "No",
+        "unknown": "Unknown",
+        "firstCome": "First come, first served:",
+        "membership": "Membership required:",
+        "activeNow": "Visible to players now:",
+        "suggestedCourts": "Suggested:",
+        "courtCount": "{count, plural, one {# court} other {# courts}}",
+        "currentAddress": "Now:",
+        "suggestedAddress": "Suggested:"
+      },
+      "actions": {
+        "apply": "Apply",
+        "resolve": "Mark fixed",
+        "dismiss": "Dismiss"
+      },
+      "dialog": {
+        "applyTitle": "Apply this suggestion?",
+        "applyDescription": "The suggested booking rules will be saved on {facility} and the report marked as fixed.",
+        "closeTitle": "Hide this facility?",
+        "closeDescription": "{facility} will be marked as inactive and hidden from players everywhere in the app. You can turn it back on from the facility page.",
+        "closeConfirm": "Hide facility",
+        "resolveTitle": "Mark as fixed?",
+        "resolveDescription": "Use this once you've corrected {facility} by hand. The report moves out of the open queue.",
+        "dismissTitle": "Dismiss this report?",
+        "dismissDescription": "Nothing changes on {facility}. The report moves out of the open queue.",
+        "notesLabel": "Note (optional)",
+        "notesPlaceholder": "What did you check or change?",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "ALREADY_RESOLVED": "Someone already handled this report. Refresh to see the latest.",
+        "REPORT_NOT_FOUND": "This report no longer exists.",
+        "NOT_APPLICABLE": "This report can't be applied automatically. Fix the facility by hand, then mark it fixed.",
+        "NOTHING_TO_APPLY": "This report has no suggested value to apply.",
+        "NOTES_TOO_LONG": "The note is too long (2000 characters max).",
+        "generic": "Something went wrong. Try again."
+      },
+      "filters": {
+        "open": "Open",
+        "all": "All statuses",
+        "clearFilters": "Clear"
+      },
+      "pagination": {
+        "showing": "Showing {start} to {end} of {total} reports",
+        "page": "Page {current} of {total}"
+      }
     }
   },
   "sportSelectionOverlay": {
@@ -11749,6 +11835,14 @@
       "title": "Report Inaccuracy",
       "description": "Help us keep facility information accurate. Select the type of inaccuracy you've noticed.",
       "selectReason": "What's incorrect?",
+      "correction": "What's correct?",
+      "firstComeQuestion": "Can you play without a reservation (first come, first served)?",
+      "membershipQuestion": "Do you need a membership to play here?",
+      "yes": "Yes",
+      "no": "No",
+      "courtCountLabel": "How many courts are there?",
+      "addressLabel": "Correct address",
+      "addressPlaceholder": "Street, city",
       "reasons": {
         "wrong_address": "Wrong address",
         "incorrect_hours": "Incorrect hours",
@@ -11756,6 +11850,8 @@
         "wrong_surface_types": "Wrong surface types",
         "outdated_contact_info": "Outdated contact info",
         "wrong_amenities": "Wrong amenities",
+        "booking_rules": "Booking or access rules",
+        "permanently_closed": "Permanently closed",
         "other": "Other"
       },
       "additionalDetails": "Additional details (optional)",

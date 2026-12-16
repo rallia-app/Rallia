@@ -6,10 +6,9 @@
  */
 
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Button } from '@rallia/shared-components';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text, Button } from '@rallia/shared-components';
 import { primary } from '@rallia/design-system';
 
 import { useThemeStyles, useTranslation, type TranslationKey } from '#/hooks';
@@ -72,18 +71,12 @@ export function CreateTeamsStep({ onContinue }: CreateTeamsStepProps) {
         onPress={() => handleSelectPartner(player)}
         activeOpacity={0.7}
       >
-        <View style={[styles.playerAvatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}>
-          {player.profilePictureUrl ? (
-            <Image
-              source={{ uri: getProfilePictureUrl(player.profilePictureUrl) ?? '' }}
-              style={styles.avatarImage}
-            />
-          ) : (
-            <Text weight="bold" size="lg" style={{ color: colors.primary }}>
-              {(player.firstName || 'P')[0].toUpperCase()}
-            </Text>
-          )}
-        </View>
+        <Avatar
+          uri={player.profilePictureUrl}
+          name={`${player.firstName} ${player.lastName ?? ''}`}
+          seed={player.id}
+          size={48}
+        />
         <Text weight="medium" style={[styles.playerName, { color: colors.text }]}>
           {`${player.firstName} ${player.lastName || ''}`.trim()}
         </Text>
@@ -136,24 +129,13 @@ export function CreateTeamsStep({ onContinue }: CreateTeamsStepProps) {
               >
                 <Ionicons name="person-outline" size={20} color={colors.primary} />
               </View>
-              <View
-                style={[
-                  styles.previewAvatar,
-                  styles.previewAvatarOverlap,
-                  { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' },
-                ]}
-              >
-                {selectedPartner.profilePictureUrl ? (
-                  <Image
-                    source={{ uri: getProfilePictureUrl(selectedPartner.profilePictureUrl) ?? '' }}
-                    style={styles.previewAvatarImage}
-                  />
-                ) : (
-                  <Text weight="semibold" style={{ color: colors.primary }}>
-                    {(selectedPartner.firstName || 'P')[0].toUpperCase()}
-                  </Text>
-                )}
-              </View>
+              <Avatar
+                uri={selectedPartner.profilePictureUrl}
+                name={`${selectedPartner.firstName} ${selectedPartner.lastName ?? ''}`}
+                seed={selectedPartner.id}
+                size={40}
+                style={[styles.previewAvatar, styles.previewAvatarOverlap]}
+              />
             </View>
             <Text size="sm" style={{ color: colors.textSecondary }}>
               {t('addScore.createTeams.youAnd', {
@@ -180,25 +162,14 @@ export function CreateTeamsStep({ onContinue }: CreateTeamsStepProps) {
               {opponents
                 .filter(p => p.id !== selectedPartner.id)
                 .map((player, index) => (
-                  <View
+                  <Avatar
                     key={player.id}
-                    style={[
-                      styles.previewAvatar,
-                      index > 0 && styles.previewAvatarOverlap,
-                      { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' },
-                    ]}
-                  >
-                    {player.profilePictureUrl ? (
-                      <Image
-                        source={{ uri: getProfilePictureUrl(player.profilePictureUrl) ?? '' }}
-                        style={styles.previewAvatarImage}
-                      />
-                    ) : (
-                      <Text weight="semibold" style={{ color: colors.textMuted }}>
-                        {(player.firstName || 'P')[0].toUpperCase()}
-                      </Text>
-                    )}
-                  </View>
+                    uri={player.profilePictureUrl}
+                    name={`${player.firstName} ${player.lastName ?? ''}`}
+                    seed={player.id}
+                    size={40}
+                    style={[styles.previewAvatar, index > 0 && styles.previewAvatarOverlap]}
+                  />
                 ))}
             </View>
             <Text size="sm" style={{ color: colors.textSecondary }}>
@@ -251,19 +222,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 2,
   },
-  playerAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-  },
   playerName: {
     flex: 1,
     marginLeft: 12,
@@ -309,11 +267,6 @@ const styles = StyleSheet.create({
   },
   previewAvatarOverlap: {
     marginLeft: -12,
-  },
-  previewAvatarImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
   },
   bottomButton: {
     marginTop: 'auto',

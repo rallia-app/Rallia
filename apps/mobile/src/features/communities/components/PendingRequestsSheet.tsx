@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Image, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { SheetManager, SheetProps } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, EmptyState } from '@rallia/shared-components';
+import { Avatar, Text, EmptyState } from '@rallia/shared-components';
 import { spacingPixels } from '@rallia/design-system';
-import { mediumHaptic, getProfilePictureUrl } from '@rallia/shared-utils';
+import { mediumHaptic } from '@rallia/shared-utils';
 import {
   useApproveCommunityMember,
   useRejectCommunityMember,
@@ -113,16 +113,14 @@ export function PendingRequestsActionSheet({ payload }: SheetProps<'pending-requ
               onPress={() => handleNavigateToPlayer(request.player_id)}
               activeOpacity={0.7}
             >
-              <View style={[styles.avatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}>
-                {request.player_profile_picture ? (
-                  <Image
-                    source={{ uri: getProfilePictureUrl(request.player_profile_picture) ?? '' }}
-                    style={styles.avatarImage}
-                  />
-                ) : (
-                  <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-                )}
-              </View>
+              <Avatar
+                uri={request.player_profile_picture}
+                name={[request.player_first_name, request.player_last_name]
+                  .filter(Boolean)
+                  .join(' ')}
+                seed={request.player_id}
+                size={36}
+              />
               <View style={styles.info}>
                 <Text size="sm" weight="medium" style={{ color: colors.text }} numberOfLines={1}>
                   {[request.player_first_name, request.player_last_name]
@@ -183,19 +181,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: spacingPixels[3],
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
   },
   info: {
     flex: 1,
