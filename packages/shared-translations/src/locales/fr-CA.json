@@ -8619,16 +8619,26 @@
     "announcements": {
       "titleMeta": "Annonces - Admin - Rallia",
       "title": "Annonces",
-      "description": "Publie une annonce à tous les joueurs de Rallia. Elle apparaît dans leur clavardage et envoie une notification push.",
+      "description": "Publie une annonce aux joueurs de Rallia, ou seulement à une langue ou un sport. Elle apparaît dans leur clavardage et envoie une notification push.",
       "form": {
         "messageLabel": "Annonce",
         "messagePlaceholder": "Qu'est-ce que tu veux dire aux joueurs?",
         "charCount": "{count} caractères",
         "pushHint": "La notification push montre les 178 premiers caractères environ.",
         "submit": "Publier l'annonce",
-        "confirmWarning": "Ceci publie à tous les joueurs de Rallia et leur envoie une notification push. Continuer?",
+        "confirmWarning": "Ceci publie à {count, plural, one {# joueur} other {# joueurs}} et leur envoie une notification push. Continuer?",
         "confirm": "Publier",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "languageLabel": "Langue",
+        "languageAll": "Tout le monde",
+        "language_en": "Anglais",
+        "language_fr": "Français",
+        "languageHint": "Selon la langue que chaque joueur utilise dans l'app.",
+        "sportLabel": "Sport",
+        "sportAll": "Tous les sports",
+        "audienceCount": "Rejoint {count, plural, one {# joueur} other {# joueurs}}",
+        "audienceUnknown": "Calcul du nombre de joueurs...",
+        "confirmWarningUnknown": "Ceci publie aux joueurs choisis et leur envoie une notification push. Continuer?"
       },
       "preview": {
         "heading": "Aperçu",
@@ -8645,6 +8655,8 @@
         "EMPTY_CONTENT": "Écris un message avant de publier.",
         "NOT_AUTHORIZED": "Tu n'as pas la permission de publier des annonces.",
         "CHANNEL_NOT_FOUND": "Le canal d'annonces est introuvable.",
+        "INVALID_LANGUAGE": "Choisis anglais, français ou tout le monde.",
+        "INVALID_SPORT": "Ce sport n'existe plus. Recharge la page.",
         "generic": "Une erreur est survenue. Réessaie."
       }
     },
