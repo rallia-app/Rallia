@@ -88,7 +88,10 @@ CREATE POLICY "Anyone can view markets" ON public.market
 
 -- 4. Seed ----------------------------------------------------------------------
 -- Montreal: the GMA zones (montreal_borough) widened by 15 km so the outer
--- suburbs count. SF and SD: rough metro outlines, refine before launch.
+-- suburbs count. SF: the Bay Area core (SF, Marin to Novato, East Bay to
+-- Vallejo and Antioch, Peninsula, South Bay). SD: the county's urban area
+-- from Oceanside to the border, east to Alpine. Outlines are generous on
+-- purpose: matching uses each player's travel distance, not the market.
 INSERT INTO public.market
   (slug, name, country, timezone, currency, default_locale, distance_unit,
    status, center, boundary)
@@ -111,15 +114,15 @@ VALUES
    'waitlist',
    extensions.ST_SetSRID(extensions.ST_MakePoint(-122.4194, 37.7749), 4326)::extensions.geography,
    extensions.ST_GeomFromText(
-     'MULTIPOLYGON(((-122.62 37.95, -122.20 38.02, -121.95 37.98, -121.75 37.70, -121.75 37.20, '
-     || '-122.05 37.20, -122.30 37.45, -122.55 37.55, -122.58 37.78, -122.62 37.95)))', 4326
+     'MULTIPOLYGON(((-122.62 38.15, -122.15 38.15, -121.70 38.05, -121.70 37.20, -122.05 37.20, '
+     || '-122.30 37.35, -122.45 37.40, -122.55 37.55, -122.58 37.78, -122.70 37.95, -122.62 38.15)))', 4326
    )::extensions.geography),
   ('san-diego', 'San Diego', 'United States', 'America/Los_Angeles', 'USD', 'en-US', 'mi',
    'waitlist',
    extensions.ST_SetSRID(extensions.ST_MakePoint(-117.1611, 32.7157), 4326)::extensions.geography,
    extensions.ST_GeomFromText(
-     'MULTIPOLYGON(((-117.40 33.25, -117.05 33.25, -116.85 33.05, -116.85 32.70, -116.95 32.54, '
-     || '-117.13 32.53, -117.30 32.65, -117.32 32.90, -117.45 33.15, -117.40 33.25)))', 4326
+     'MULTIPOLYGON(((-117.45 33.30, -117.05 33.30, -116.70 33.05, -116.70 32.70, -116.95 32.57, '
+     || '-117.13 32.535, -117.30 32.65, -117.32 32.90, -117.45 33.15, -117.45 33.30)))', 4326
    )::extensions.geography)
 ON CONFLICT (slug) DO NOTHING;
 

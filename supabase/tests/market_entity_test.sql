@@ -29,6 +29,14 @@ INSERT INTO _pt VALUES
   (37.34, -121.89, 'san-francisco'),  -- San Jose
   (32.84, -117.27, 'san-diego'),      -- La Jolla
   (33.20, -117.38, 'san-diego'),      -- Oceanside
+  (37.97, -122.53, 'san-francisco'),  -- San Rafael
+  (38.10, -122.26, 'san-francisco'),  -- Vallejo
+  (37.46, -122.43, 'san-francisco'),  -- Half Moon Bay
+  (32.84, -116.77, 'san-diego'),      -- Alpine
+  (32.58, -117.11, 'san-diego'),      -- Imperial Beach
+  (38.30, -122.29, NULL),             -- Napa
+  (36.97, -122.03, NULL),             -- Santa Cruz
+  (33.49, -117.15, NULL),             -- Temecula
   (46.81, -71.21, NULL),              -- Quebec City
   (43.65, -79.38, NULL),              -- Toronto
   (34.05, -118.24, NULL),             -- Los Angeles
