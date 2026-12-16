@@ -68,6 +68,8 @@ export interface DigestEmailPayload {
   locale: string;
   /** Recipient's IANA time zone, for the Today / Tomorrow labels. */
   timeZone?: string;
+  /** Unit of the recipient's market; km when they are outside every market. */
+  distanceUnit?: 'km' | 'mi';
   sections: DigestSection[];
   appUrl: string;
   /** Signed one-click unsubscribe URL — also wired into the
@@ -116,7 +118,13 @@ function formatMatchDateTime(
   return `${dateLabel} · ${timeStr} · ${duration}`;
 }
 
-function renderMatchCard(match: DigestMatch, locale: string, appUrl: string, tz: string): string {
+function renderMatchCard(
+  match: DigestMatch,
+  locale: string,
+  appUrl: string,
+  tz: string,
+  unit: 'km' | 'mi'
+): string {
   const T = EMAIL_TOKENS;
   const urlLocale = locale.startsWith('fr') ? 'fr-CA' : 'en-US';
   const matchUrl = `${appUrl}/${urlLocale}/match/${match.id}?src=email_digest`;
@@ -134,7 +142,12 @@ function renderMatchCard(match: DigestMatch, locale: string, appUrl: string, tz:
       ? t(locale, 'digest.askToJoinButton')
       : t(locale, 'digest.joinButton');
 
-  const distanceStr = match.distance_km != null ? `${match.distance_km.toFixed(1)} km` : '';
+  const distanceStr =
+    match.distance_km == null
+      ? ''
+      : unit === 'mi'
+        ? `${(match.distance_km / 1.609344).toFixed(1)} mi`
+        : `${match.distance_km.toFixed(1)} km`;
 
   const spotsLeft = match.total_spots - match.joined_count;
   let spotsLabel: string;
@@ -305,9 +318,15 @@ function renderSuggestionCard(
                 </table>`;
 }
 
-function renderFeedItem(item: DigestFeedItem, locale: string, appUrl: string, tz: string): string {
+function renderFeedItem(
+  item: DigestFeedItem,
+  locale: string,
+  appUrl: string,
+  tz: string,
+  unit: 'km' | 'mi'
+): string {
   return item.kind === 'match'
-    ? renderMatchCard(item.data, locale, appUrl, tz)
+    ? renderMatchCard(item.data, locale, appUrl, tz, unit)
     : renderSuggestionCard(item.data, locale, appUrl, tz);
 }
 
@@ -325,6 +344,7 @@ export function renderMorningDigestEmail(payload: DigestEmailPayload): {
 } {
   const { firstName, locale, sections, appUrl, unsubscribeUrl } = payload;
   const tz = payload.timeZone ?? DEFAULT_TIME_ZONE;
+  const unit = payload.distanceUnit ?? 'km';
   const T = EMAIL_TOKENS;
 
   const subject = t(locale, 'digest.subject');
@@ -346,7 +366,7 @@ export function renderMorningDigestEmail(payload: DigestEmailPayload): {
       const s = sections[0];
       sectionsHtml +=
         renderSectionHeading(t(locale, 'digest.feedSection')) +
-        s.items.map(item => renderFeedItem(item, locale, appUrl, tz)).join('');
+        s.items.map(item => renderFeedItem(item, locale, appUrl, tz, unit)).join('');
     } else {
       for (const s of sections) {
         const headingKey =
@@ -357,7 +377,7 @@ export function renderMorningDigestEmail(payload: DigestEmailPayload): {
               : 'digest.feedSection';
         sectionsHtml +=
           renderSectionHeading(t(locale, headingKey)) +
-          s.items.map(item => renderFeedItem(item, locale, appUrl, tz)).join('');
+          s.items.map(item => renderFeedItem(item, locale, appUrl, tz, unit)).join('');
       }
     }
     sectionsHtml += renderCtaButton(t(locale, 'digest.browseAllGames'), browseGamesUrl);
