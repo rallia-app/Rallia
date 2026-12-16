@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
   try {
-    const { input, scope } = await request.json();
+    const { input, scope, near } = await request.json();
 
     if (!input || typeof input !== 'string') {
       return NextResponse.json({ error: 'Input is required' }, { status: 400 });
@@ -13,9 +13,13 @@ export async function POST(request: NextRequest) {
 
     const trimmed = input.trim();
     const resolvedScope = scope === 'worldwide' ? 'worldwide' : 'gma';
+    const resolvedNear =
+      near && Number.isFinite(near.latitude) && Number.isFinite(near.longitude)
+        ? { latitude: Number(near.latitude), longitude: Number(near.longitude) }
+        : null;
     const predictions = shouldUseApiMocks()
       ? await mockPlacePredictions(trimmed)
-      : await autocompletePlaces(trimmed, resolvedScope);
+      : await autocompletePlaces(trimmed, resolvedScope, resolvedNear);
 
     return NextResponse.json({ predictions });
   } catch (error) {

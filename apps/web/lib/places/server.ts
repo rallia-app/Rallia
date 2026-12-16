@@ -1,18 +1,11 @@
 import type { PlacePrediction } from '@rallia/shared-types';
 import type { PlaceDetails, PlacesScope, PostalCodeLocation } from '@rallia/shared-hooks';
+import { buildPlacesRestriction, type LatLng } from '@rallia/shared-utils';
 
 const AUTOCOMPLETE_URL = 'https://places.googleapis.com/v1/places:autocomplete';
 const PLACE_DETAILS_URL = 'https://places.googleapis.com/v1/places';
 const TIMEZONE_URL = 'https://maps.googleapis.com/maps/api/timezone/json';
 const GEOCODING_URL = 'https://maps.googleapis.com/maps/api/geocode/json';
-
-/** GMA bounding box — matches usePlacesAutocomplete client restriction. */
-const GMA_LOCATION_RESTRICTION = {
-  rectangle: {
-    low: { latitude: 45.25, longitude: -74.2 },
-    high: { latitude: 45.75, longitude: -73.1 },
-  },
-};
 
 function getApiKey(): string | null {
   return process.env.GOOGLE_PLACES_API_KEY ?? null;
@@ -20,17 +13,15 @@ function getApiKey(): string | null {
 
 export async function autocompletePlaces(
   input: string,
-  scope: PlacesScope = 'gma'
+  scope: PlacesScope = 'gma',
+  near: LatLng | null = null
 ): Promise<PlacePrediction[]> {
   const apiKey = getApiKey();
   if (!apiKey) {
     throw new Error('Google Places API not configured');
   }
 
-  const restrictions =
-    scope === 'worldwide'
-      ? {}
-      : { includedRegionCodes: ['ca'], locationRestriction: GMA_LOCATION_RESTRICTION };
+  const restrictions = buildPlacesRestriction(scope, near);
 
   const response = await fetch(AUTOCOMPLETE_URL, {
     method: 'POST',

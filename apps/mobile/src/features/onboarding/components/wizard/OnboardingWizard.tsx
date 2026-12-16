@@ -37,6 +37,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
 import {
+  detectPostalCodeCountry,
   lightHaptic,
   mediumHaptic,
   successHaptic,
@@ -861,7 +862,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
           const location = {
             postalCode: formData.postalCode,
-            country: 'CA' as const,
+            country: detectPostalCodeCountry(formData.postalCode) ?? 'CA',
             latitude: formData.latitude,
             longitude: formData.longitude,
           };

@@ -11,6 +11,12 @@ export {
   formatPostalCodeInput,
 } from './coverageZones';
 
+export {
+  buildPlacesRestriction,
+  type PlacesRestrictionScope,
+  type LatLng,
+} from './placesRestriction';
+
 /**
  * Earth's radius in meters
  */
