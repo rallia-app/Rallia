@@ -6,7 +6,8 @@ import { useMemo } from 'react';
 import { formatInlineSnapshotSlots } from '@rallia/shared-hooks';
 import type { FacilitySearchResult } from '@rallia/shared-types';
 
-import { displayableKm, getRelativeDateLabel } from './utils';
+import { useFormatDistanceKm } from './distance-unit';
+import { getRelativeDateLabel } from './utils';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,8 @@ export default function FacilityCard({ facility, onBook }: FacilityCardProps) {
   const locale = useLocale();
 
   const addressLine = [facility.address, facility.city].filter(Boolean).join(', ');
-  const distanceKm = displayableKm(
+  const formatDistanceKm = useFormatDistanceKm();
+  const distance = formatDistanceKm(
     facility.distance_meters != null ? facility.distance_meters / 1000 : null
   );
 
@@ -70,14 +72,12 @@ export default function FacilityCard({ facility, onBook }: FacilityCardProps) {
         </h3>
 
         {/* Address + distance */}
-        {(addressLine || distanceKm != null) && (
+        {(addressLine || distance) && (
           <div className="flex items-start gap-1.5 text-sm text-muted-foreground">
             <MapPin className="mt-0.5 size-4 shrink-0" />
             <div className="min-w-0">
               {addressLine && <span className="block truncate">{addressLine}</span>}
-              {distanceKm != null && (
-                <span className="text-xs">{t('kmAway', { distance: distanceKm.toFixed(1) })}</span>
-              )}
+              {distance && <span className="text-xs">{t('distanceAway', { distance })}</span>}
             </div>
           </div>
         )}
