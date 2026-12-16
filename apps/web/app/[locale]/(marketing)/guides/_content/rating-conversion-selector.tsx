@@ -246,7 +246,7 @@ export function RatingConversionSelector({
           >
             {COUNTRIES.map(c => (
               <option key={c.code} value={c.code}>
-                {c.flag} {c.names[locale]} — {c.systemShort}
+                {c.flag} {c.names[locale]} · {c.systemShort}
               </option>
             ))}
           </select>
