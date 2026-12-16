@@ -78,6 +78,7 @@ interface DigestUser {
   lat: number;
   lng: number;
   maxTravelKm: number;
+  distanceUnit: 'km' | 'mi';
   sports: Array<{ sportId: string; sportName: string }>;
 }
 
@@ -117,6 +118,7 @@ async function getEligibleUsers(
         lat: row.lat,
         lng: row.lng,
         maxTravelKm: row.max_travel_distance_km,
+        distanceUnit: 'km',
         sports: [],
       });
     }
@@ -126,7 +128,41 @@ async function getEligibleUsers(
     });
   }
 
+  await applyMarketDistanceUnits(supabase, userMap);
   return Array.from(userMap.values());
+}
+
+async function applyMarketDistanceUnits(
+  supabase: SupabaseClient,
+  userMap: Map<string, DigestUser>
+): Promise<void> {
+  const { data: markets, error: marketError } = await supabase
+    .from('market')
+    .select('id')
+    .eq('distance_unit', 'mi');
+  if (marketError) {
+    console.warn(`[send-morning-digest] market units lookup failed: ${marketError.message}`);
+    return;
+  }
+  const mileMarketIds = (markets ?? []).map((m: { id: string }) => m.id);
+  if (mileMarketIds.length === 0) return;
+
+  const ids = Array.from(userMap.keys());
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await supabase
+      .from('player')
+      .select('id')
+      .in('id', ids.slice(i, i + 200))
+      .in('market_id', mileMarketIds);
+    if (error) {
+      console.warn(`[send-morning-digest] player market lookup failed: ${error.message}`);
+      return;
+    }
+    for (const row of (data ?? []) as Array<{ id: string }>) {
+      const user = userMap.get(row.id);
+      if (user) user.distanceUnit = 'mi';
+    }
+  }
 }
 
 /**
@@ -343,6 +379,7 @@ async function sendDigestEmail(
     firstName: user.firstName,
     locale: user.locale,
     timeZone: user.timeZone ?? undefined,
+    distanceUnit: user.distanceUnit,
     sections,
     appUrl,
     unsubscribeUrl,
