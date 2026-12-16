@@ -1910,6 +1910,7 @@ export type Database = {
           reviewed_at: string | null
           reviewed_by: string | null
           status: Database["public"]["Enums"]["report_status_enum"]
+          suggested_value: Json | null
           updated_at: string
         }
         Insert: {
@@ -1924,6 +1925,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["report_status_enum"]
+          suggested_value?: Json | null
           updated_at?: string
         }
         Update: {
@@ -1938,6 +1940,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["report_status_enum"]
+          suggested_value?: Json | null
           updated_at?: string
         }
         Relationships: [
@@ -14027,6 +14030,35 @@ export type Database = {
           timezone: string
         }[]
       }
+      resolve_facility_report: {
+        Args: {
+          p_action: string
+          p_admin_id: string
+          p_notes?: string
+          p_report_id: string
+        }
+        Returns: {
+          admin_notes: string | null
+          created_at: string
+          description: string | null
+          facility_id: string
+          id: string
+          priority: string | null
+          reason: Database["public"]["Enums"]["facility_report_reason_enum"]
+          reporter_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["report_status_enum"]
+          suggested_value: Json | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "facility_report"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       resolve_invitation_targets: {
         Args: { p_invitation_type: string; p_target_ids: string[] }
         Returns: {
@@ -16962,6 +16994,8 @@ export type Database = {
         | "wrong_surface_types"
         | "outdated_contact_info"
         | "wrong_amenities"
+        | "booking_rules"
+        | "permanently_closed"
         | "other"
       facility_type_enum:
         | "park"
@@ -17653,6 +17687,8 @@ export const Constants = {
         "wrong_surface_types",
         "outdated_contact_info",
         "wrong_amenities",
+        "booking_rules",
+        "permanently_closed",
         "other",
       ],
       facility_type_enum: [

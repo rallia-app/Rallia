@@ -8306,7 +8306,8 @@
       "settings": "Paramètres",
       "map": "Carte",
       "broadcasts": "Diffusions",
-      "referralContests": "Concours de parrainage"
+      "referralContests": "Concours de parrainage",
+      "facilityReports": "Signalements de lieux"
     },
     "emails": {
       "titleMeta": "Courriels - Admin - Rallia",
@@ -10614,6 +10615,91 @@
       "version": "Version",
       "environment": "Environnement",
       "adminRole": "Rôle admin"
+    },
+    "facilityReports": {
+      "title": "Signalements de lieux",
+      "subtitle": "Les erreurs que les joueurs ont signalées sur les lieux. Applique les corrections simples en un clic, ou corrige le lieu à la main et marque-le comme réglé.",
+      "loadError": "Impossible de charger les signalements. Réessaie dans un instant.",
+      "empty": "Aucun signalement pour ces filtres.",
+      "unknownReporter": "Joueur inconnu",
+      "unknownFacility": "Lieu supprimé",
+      "facilityHidden": "Masqué aux joueurs",
+      "status": {
+        "pending": "En attente",
+        "under_review": "En révision",
+        "escalated": "Escaladé",
+        "action_taken": "Réglé",
+        "dismissed": "Rejeté"
+      },
+      "reason": {
+        "wrong_address": "Mauvaise adresse",
+        "incorrect_hours": "Heures inexactes",
+        "wrong_court_count": "Mauvais nombre de terrains",
+        "wrong_surface_types": "Mauvais types de surface",
+        "outdated_contact_info": "Coordonnées pas à jour",
+        "wrong_amenities": "Mauvaises commodités",
+        "booking_rules": "Règles de réservation",
+        "permanently_closed": "Fermé pour de bon",
+        "other": "Autre"
+      },
+      "table": {
+        "facility": "Lieu",
+        "reason": "Raison",
+        "change": "Actuel vs suggéré",
+        "description": "Détails",
+        "reporter": "Signalé par",
+        "reportedOn": "Signalé le",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "change": {
+        "yes": "Oui",
+        "no": "Non",
+        "unknown": "Inconnu",
+        "firstCome": "Premier arrivé, premier servi :",
+        "membership": "Abonnement requis :",
+        "activeNow": "Visible aux joueurs en ce moment :",
+        "suggestedCourts": "Suggéré :",
+        "courtCount": "{count, plural, one {# terrain} other {# terrains}}",
+        "currentAddress": "Actuelle :",
+        "suggestedAddress": "Suggérée :"
+      },
+      "actions": {
+        "apply": "Appliquer",
+        "resolve": "Marquer réglé",
+        "dismiss": "Rejeter"
+      },
+      "dialog": {
+        "applyTitle": "Appliquer cette suggestion?",
+        "applyDescription": "Les règles de réservation suggérées seront enregistrées pour {facility} et le signalement sera marqué comme réglé.",
+        "closeTitle": "Masquer ce lieu?",
+        "closeDescription": "{facility} sera marqué comme inactif et masqué aux joueurs partout dans l'app. Tu pourras le réactiver à partir de la page du lieu.",
+        "closeConfirm": "Masquer le lieu",
+        "resolveTitle": "Marquer comme réglé?",
+        "resolveDescription": "À utiliser une fois que tu as corrigé {facility} à la main. Le signalement sort de la file ouverte.",
+        "dismissTitle": "Rejeter ce signalement?",
+        "dismissDescription": "Rien ne change pour {facility}. Le signalement sort de la file ouverte.",
+        "notesLabel": "Note (facultatif)",
+        "notesPlaceholder": "Qu'est-ce que tu as vérifié ou changé?",
+        "cancel": "Annuler"
+      },
+      "errors": {
+        "ALREADY_RESOLVED": "Quelqu'un a déjà traité ce signalement. Rafraîchis la page pour voir la dernière version.",
+        "REPORT_NOT_FOUND": "Ce signalement n'existe plus.",
+        "NOT_APPLICABLE": "Ce signalement ne peut pas être appliqué automatiquement. Corrige le lieu à la main, puis marque-le comme réglé.",
+        "NOTHING_TO_APPLY": "Ce signalement n'a aucune valeur suggérée à appliquer.",
+        "NOTES_TOO_LONG": "La note est trop longue (2000 caractères max).",
+        "generic": "Oups, quelque chose n'a pas marché. Réessaie."
+      },
+      "filters": {
+        "open": "Ouverts",
+        "all": "Tous les statuts",
+        "clearFilters": "Effacer"
+      },
+      "pagination": {
+        "showing": "Affichage de {start} à {end} sur {total} signalements",
+        "page": "Page {current} sur {total}"
+      }
     }
   },
   "sportSelectionOverlay": {
@@ -11731,6 +11817,14 @@
       "title": "Signaler une inexactitude",
       "description": "Aidez-nous à garder les informations des sites de jeu à jour. Sélectionnez le type d'inexactitude que vous avez remarqué.",
       "selectReason": "Qu'est-ce qui est incorrect?",
+      "correction": "Qu'est-ce qui est exact?",
+      "firstComeQuestion": "Peut-on jouer sans réservation (premier arrivé, premier servi)?",
+      "membershipQuestion": "Faut-il être membre pour jouer ici?",
+      "yes": "Oui",
+      "no": "Non",
+      "courtCountLabel": "Combien y a-t-il de terrains?",
+      "addressLabel": "Adresse exacte",
+      "addressPlaceholder": "Rue, ville",
       "reasons": {
         "wrong_address": "Mauvaise adresse",
         "incorrect_hours": "Horaires incorrects",
@@ -11738,6 +11832,8 @@
         "wrong_surface_types": "Types de surface incorrects",
         "outdated_contact_info": "Coordonnées obsolètes",
         "wrong_amenities": "Équipements incorrects",
+        "booking_rules": "Règles de réservation ou d'accès",
+        "permanently_closed": "Fermé définitivement",
         "other": "Autre"
       },
       "additionalDetails": "Détails supplémentaires (optionnel)",

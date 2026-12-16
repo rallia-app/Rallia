@@ -4,6 +4,7 @@
  */
 
 import { supabase } from '../supabase';
+import { Logger } from '../logger';
 
 export type FacilityReportReason =
   | 'wrong_address'
@@ -12,13 +13,24 @@ export type FacilityReportReason =
   | 'wrong_surface_types'
   | 'outdated_contact_info'
   | 'wrong_amenities'
+  | 'booking_rules'
+  | 'permanently_closed'
   | 'other';
+
+/** What the reporter says is correct, by reason. */
+export interface FacilityReportSuggestion {
+  first_come?: boolean | null;
+  membership_required?: boolean | null;
+  court_count?: number | null;
+  address?: string | null;
+}
 
 export interface CreateFacilityReportParams {
   reporterId: string;
   facilityId: string;
   reason: FacilityReportReason;
   description?: string;
+  suggestedValue?: FacilityReportSuggestion;
 }
 
 // Priority assignment based on report reason
@@ -29,6 +41,8 @@ const FACILITY_REPORT_PRIORITY: Record<FacilityReportReason, 'low' | 'normal' | 
   wrong_surface_types: 'low',
   outdated_contact_info: 'low',
   wrong_amenities: 'low',
+  booking_rules: 'normal',
+  permanently_closed: 'high',
   other: 'normal',
 };
 
@@ -36,7 +50,7 @@ const FACILITY_REPORT_PRIORITY: Record<FacilityReportReason, 'low' | 'normal' | 
  * Submit a facility inaccuracy report
  */
 export async function createFacilityReport(params: CreateFacilityReportParams): Promise<void> {
-  const { reporterId, facilityId, reason, description } = params;
+  const { reporterId, facilityId, reason, description, suggestedValue } = params;
 
   // Check for duplicate report within 24 hours (same reporter + facility + reason)
   const oneDayAgo = new Date();
@@ -62,12 +76,13 @@ export async function createFacilityReport(params: CreateFacilityReportParams): 
     facility_id: facilityId,
     reason,
     description: description || null,
+    suggested_value: suggestedValue ? { ...suggestedValue } : null,
     status: 'pending',
     priority,
   });
 
   if (error) {
-    console.error('Error creating facility report:', error);
+    Logger.error('Error creating facility report', error);
     throw new Error('Failed to submit report. Please try again.');
   }
 }
