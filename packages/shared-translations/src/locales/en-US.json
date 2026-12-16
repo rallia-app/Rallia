@@ -3441,7 +3441,8 @@
       "courtAvailable": "Court open",
       "courtsOne": "1 court open",
       "courtsMany": "{count} courts open",
-      "courtUnknown": "To confirm"
+      "courtUnknown": "To confirm",
+      "firstCome": "No reservation"
     },
     "cost": {
       "free": "Free"
@@ -4318,6 +4319,7 @@
       "availableSlots": "Available slots",
       "noSlotsAvailable": "No upcoming slots available",
       "firstComeFirstServe": "First come, first served, no reservation",
+      "firstComeFirstServeNote": "First come, first served, no reservation. The site's operator sets the rules and can change them at any time.",
       "loadingSlots": "Loading availability...",
       "tapToBook": "Tap a slot to book",
       "externalBooking": "You'll be redirected to the booking site",
@@ -11660,7 +11662,7 @@
     "loadingAvailability": "Loading available time slots...",
     "courtsAvailable": "{count} courts available",
     "paymentsNotAvailable": "This facility hasn't set up online payments yet. Please contact them directly to book paid slots.",
-    "firstComeFirstServe": "This facility operates on a first-come, first-served basis, no reservation required.",
+    "firstComeFirstServe": "This facility operates on a first-come, first-served basis, no reservation required. The site's operator sets the rules and can change them at any time.",
     "paidSlotsDisabled": "Some paid courts are unavailable for online booking. Contact the facility directly.",
     "contactFacilityToBook": "Contact facility to book",
     "unavailable": "Unavailable",
@@ -12415,6 +12417,7 @@
     "badgePublic": "Public",
     "badgePrivate": "Private",
     "badgeFirstCome": "First come, first served",
+    "firstComeNote": "First come, first served: the site's operator sets the rules and can change them at any time.",
     "badgeBookable": "Bookable",
     "bookableOnly": "Bookable",
     "badgeMembership": "Members only",
