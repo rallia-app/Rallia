@@ -218,7 +218,7 @@ export function ShareToFacebookActionSheet({ payload }: SheetProps<'share-to-fac
               textAlignVertical="top"
               accessibilityLabel={
                 sportName
-                  ? `${t('matchCreation.shareToFacebook.previewLabel')} — ${sportName}`
+                  ? `${t('matchCreation.shareToFacebook.previewLabel')} · ${sportName}`
                   : t('matchCreation.shareToFacebook.previewLabel')
               }
             />

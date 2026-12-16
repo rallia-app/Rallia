@@ -30,6 +30,7 @@ interface PlayersTabProps {
   playersSegmentTabs: UnderlineTabItem<PlayersSegment>[];
   activePlayersSegment: PlayersSegment;
   registeredParticipantPlayers: PlayerSearchResult[];
+  withdrawnParticipantPlayers: PlayerSearchResult[];
   pendingRequestRows: PendingRequestRow[];
   invitedPendingRows: PendingRequestRow[];
   /** Organizer capability flags for the current lifecycle stage. */
@@ -53,6 +54,7 @@ export const PlayersTab: React.FC<PlayersTabProps> = ({
   playersSegmentTabs,
   activePlayersSegment,
   registeredParticipantPlayers,
+  withdrawnParticipantPlayers,
   pendingRequestRows,
   invitedPendingRows,
   adminActions,
@@ -103,6 +105,15 @@ export const PlayersTab: React.FC<PlayersTabProps> = ({
         rows={invitedPendingRows}
         onPlayerPress={handlePlayerPress}
         onRevoke={handleRevokeInvite}
+        colors={colors}
+        t={t}
+      />
+    ) : activePlayersSegment === 'withdrawn' ? (
+      <ParticipantsSection
+        players={withdrawnParticipantPlayers}
+        onPlayerPress={handlePlayerPress}
+        currentUserId={userId}
+        maxParticipants={tournament.max_participants}
         colors={colors}
         t={t}
       />

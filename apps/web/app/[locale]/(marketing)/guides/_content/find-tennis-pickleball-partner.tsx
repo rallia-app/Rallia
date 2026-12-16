@@ -123,7 +123,7 @@ export const findTennisPickleballPartner: Guide = {
       title: 'How to Find a Tennis or Pickleball Partner (Without the Group Chat Chaos)',
       description:
         'Four real ways to find a tennis or pickleball partner: bulletin boards, club leagues, social media, and matchmaking apps. Tradeoffs, red flags, and how to build a regular rotation.',
-      ogTitle: 'How to Find a Tennis or Pickleball Partner — A Practical Guide',
+      ogTitle: 'How to Find a Tennis or Pickleball Partner: A Practical Guide',
       ogDescription:
         'The four channels that actually work, their tradeoffs, and the red flags that signal a no-show before you book the court.',
       heading: 'How to Find a Tennis or Pickleball Partner (Without the Group Chat Chaos)',
@@ -144,7 +144,7 @@ export const findTennisPickleballPartner: Guide = {
           <p>
             Most public tennis and pickleball courts have a physical or digital bulletin board where
             players post their level and availability. Drop-in sessions at municipal centers are the
-            same idea — show up, get matched at the front desk, play.
+            same idea: show up, get matched at the front desk, play.
           </p>
           <p>
             <strong>When this works:</strong> you live near an active court, you have a flexible
@@ -152,13 +152,13 @@ export const findTennisPickleballPartner: Guide = {
           </p>
           <p>
             <strong>When it doesn’t:</strong> if your local courts are quiet, you’ll spend more time
-            at the board than on the court. Drop-in level matching is also weakly enforced — you’ll
-            often end up paired with someone half a level off.
+            at the board than on the court. Drop-in level matching is also weakly enforced, so
+            you’ll often end up paired with someone half a level off.
           </p>
 
           <h2>2. Local Club Leagues</h2>
           <p>
-            Clubs, racquet clubs, and rec centers run organized leagues at fixed levels — usually 6
+            Clubs, racquet clubs, and rec centers run organized leagues at fixed levels, usually 6
             to 10 weeks long, with the club doing the matchmaking and scheduling.
           </p>
           <p>
@@ -168,7 +168,7 @@ export const findTennisPickleballPartner: Guide = {
           </p>
           <p>
             <strong>Weaknesses:</strong> cost. League fees run $80–$300+ per season. Many leagues
-            are also full by the time you ask — sign-ups typically open 4–6 weeks before the season
+            are also full by the time you ask: sign-ups typically open 4–6 weeks before the season
             starts and the good ones close quickly.
           </p>
           <p>
@@ -189,8 +189,8 @@ export const findTennisPickleballPartner: Guide = {
           </p>
           <p>
             <strong>Weaknesses:</strong> coordinating through comments and DMs is brutal. Posts get
-            buried, people flake, and there’s no built-in level verification — everyone claims to be
-            a 3.5. Expect to send 5–10 messages to lock down one actual game.
+            buried, people flake, and there’s no built-in level verification, and everyone claims to
+            be a 3.5. Expect to send 5–10 messages to lock down one actual game.
           </p>
           <p>
             <strong>How to make it work:</strong> post a specific time, court, and level. “Looking
@@ -262,7 +262,7 @@ export const findTennisPickleballPartner: Guide = {
 
           <h2>Building From One Game to a Regular Rotation</h2>
           <p>
-            The endgame isn’t finding one good partner — it’s having three or four reliable ones so
+            The endgame isn’t finding one good partner. It’s having three or four reliable ones so
             you can always find a game. The fastest path:
           </p>
           <ol>
@@ -276,7 +276,7 @@ export const findTennisPickleballPartner: Guide = {
             </li>
             <li>
               <strong>After 5–10 sessions, branch out.</strong> Ask your regular for someone of
-              similar level. Tennis players are usually generous with intros — it’s a small world.
+              similar level. Tennis players are usually generous with intros. It’s a small world.
             </li>
             <li>
               <strong>Stack a doubles rotation.</strong> Four players who agree to be each other’s
@@ -287,7 +287,7 @@ export const findTennisPickleballPartner: Guide = {
           <h2>The Rallia Way</h2>
           <p>
             Rallia is designed for the regular-rotation problem. Set your level, your home courts,
-            and your usual times — and you’ll see matched players posting open games near you. Join
+            and your usual times, and you’ll see matched players posting open games near you. Join
             with a tap. Every player has a reliability score from past games, so you can see who
             tends to show up before you book. Over a few games, you can start building a rotation
             without coordinating a group chat.
@@ -300,7 +300,7 @@ export const findTennisPickleballPartner: Guide = {
         'Comment trouver un partenaire de tennis ou de pickleball (sans le chaos des groupes de discussion)',
       description:
         'Quatre vraies façons de trouver un partenaire de tennis ou de pickleball : babillards de terrains, ligues de club, médias sociaux et applications de jumelage. Compromis, signaux d’alarme et comment bâtir une rotation régulière.',
-      ogTitle: 'Comment trouver un partenaire de tennis ou de pickleball — guide pratique',
+      ogTitle: 'Comment trouver un partenaire de tennis ou de pickleball : guide pratique',
       ogDescription:
         'Les quatre canaux qui fonctionnent vraiment, leurs compromis et les signaux d’alarme qui annoncent un désistement.',
       heading:
@@ -322,7 +322,7 @@ export const findTennisPickleballPartner: Guide = {
           <p>
             La plupart des terrains publics de tennis et de pickleball ont un babillard physique ou
             numérique où les joueurs affichent leur niveau et leurs disponibilités. Les séances
-            libres dans les centres municipaux fonctionnent de la même façon — vous arrivez, on vous
+            libres dans les centres municipaux fonctionnent de la même façon : vous arrivez, on vous
             jumelle à l’accueil, vous jouez.
           </p>
           <p>
@@ -332,14 +332,14 @@ export const findTennisPickleballPartner: Guide = {
           <p>
             <strong>Quand ça ne marche pas&nbsp;:</strong> si vos terrains locaux sont tranquilles,
             vous passerez plus de temps au babillard que sur le terrain. Le filtrage de niveau en
-            séance libre est aussi faiblement appliqué — vous risquez de jouer avec quelqu’un d’un
+            séance libre est aussi faiblement appliqué, vous risquez de jouer avec quelqu’un d’un
             demi-niveau en dehors du vôtre.
           </p>
 
           <h2>2. Ligues de club locales</h2>
           <p>
             Les clubs, clubs de raquette et centres récréatifs organisent des ligues à des niveaux
-            fixes — généralement de 6 à 10&nbsp;semaines, le club s’occupant du jumelage et de
+            fixes, généralement de 6 à 10&nbsp;semaines, le club s’occupant du jumelage et de
             l’horaire.
           </p>
           <p>
@@ -349,14 +349,14 @@ export const findTennisPickleballPartner: Guide = {
           </p>
           <p>
             <strong>Faiblesses&nbsp;:</strong> le coût. Les frais de ligue vont de 100&nbsp;$ à
-            400&nbsp;$+ par saison. Beaucoup de ligues sont complètes au moment où vous demandez —
+            400&nbsp;$+ par saison. Beaucoup de ligues sont complètes au moment où vous demandez :
             les inscriptions ouvrent généralement 4 à 6&nbsp;semaines avant le début, et les
             meilleures ferment vite.
           </p>
           <p>
             <strong>Truc&nbsp;:</strong> si vous êtes nouveau dans un club, demandez au
             coordonnateur de ligue d’être sur la liste d’attente pour le niveau{' '}
-            <em>au-dessus et en dessous</em> du vôtre. Les remplacements arrivent toute la saison —
+            <em>au-dessus et en dessous</em> du vôtre. Les remplacements arrivent toute la saison,
             on vous appellera.
           </p>
 
@@ -374,7 +374,7 @@ export const findTennisPickleballPartner: Guide = {
           <p>
             <strong>Faiblesses&nbsp;:</strong> la coordination par commentaires et messages privés
             est pénible. Les publications se font enterrer, les gens se désistent, et il n’y a
-            aucune vérification de niveau — tout le monde se déclare 3,5. Prévoyez 5 à
+            aucune vérification de niveau, et tout le monde se déclare 3,5. Prévoyez 5 à
             10&nbsp;messages pour bloquer une seule vraie partie.
           </p>
           <p>
@@ -455,7 +455,7 @@ export const findTennisPickleballPartner: Guide = {
 
           <h2>Passer d’une partie à une rotation régulière</h2>
           <p>
-            L’objectif final n’est pas de trouver un bon partenaire — c’est d’en avoir trois ou
+            L’objectif final n’est pas de trouver un bon partenaire, c’est d’en avoir trois ou
             quatre fiables pour toujours pouvoir trouver une partie. Le chemin le plus rapide&nbsp;:
           </p>
           <ol>
@@ -464,18 +464,18 @@ export const findTennisPickleballPartner: Guide = {
               avec le premier partenaire fiable que vous trouvez. Une fois par semaine suffit.
             </li>
             <li>
-              <strong>Quand cette partie tombe, échangez — ne l’annulez pas.</strong> Ayez un
+              <strong>Quand cette partie tombe, échangez, ne l’annulez pas.</strong> Ayez un
               partenaire de secours à qui écrire. Le créneau est sacré, le partenaire est
               interchangeable.
             </li>
             <li>
               <strong>Après 5 à 10&nbsp;séances, élargissez.</strong> Demandez à votre régulier de
               vous présenter quelqu’un de niveau similaire. Les joueurs de tennis sont généralement
-              généreux pour les présentations — c’est un petit monde.
+              généreux pour les présentations, c’est un petit monde.
             </li>
             <li>
               <strong>Bâtissez une rotation de double.</strong> Quatre joueurs qui acceptent d’être
-              le quatrième de service de chacun — et une partie de double est à un message de
+              le quatrième de service de chacun, et une partie de double est à un message de
               distance, n’importe quand.
             </li>
           </ol>
@@ -483,7 +483,7 @@ export const findTennisPickleballPartner: Guide = {
           <h2>L’approche Rallia</h2>
           <p>
             Rallia est conçu pour le problème de la rotation régulière. Inscrivez votre niveau, vos
-            terrains habituels et vos horaires — et vous verrez les joueurs apparentés publier des
+            terrains habituels et vos horaires, et vous verrez les joueurs apparentés publier des
             parties ouvertes près de chez vous. Joignez en une touche. Chaque joueur a un score de
             fiabilité basé sur ses parties passées, pour voir qui tend à se présenter avant de
             réserver. Au fil des parties, vous pouvez bâtir une rotation sans coordonner de groupe

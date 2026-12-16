@@ -664,7 +664,7 @@ const BODY_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   feedback_request:
     "Submit your score and rate your {sportName} game with {opponentNames} while it's fresh!",
   feedback_reminder:
-    'Your {sportName} score and rating with {opponentNames} are still pending — complete them before the deadline.',
+    'Your {sportName} score and rating with {opponentNames} are still pending. Complete them before the deadline.',
   score_confirmation:
     '{playerName} submitted a score for your {sportName} game. Please confirm or correct.',
 
@@ -715,7 +715,7 @@ const BODY_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   // formats from amountCents via Intl.NumberFormat for the recipient's locale.
   payouts_setup_required:
     'You have {amount} ready to receive. Verify your bank to get paid (5 min).',
-  payouts_released: '{amount} is heading to your bank — arrives in 1–2 business days.',
+  payouts_released: '{amount} is heading to your bank. It arrives in 1–2 business days.',
   payouts_expired_refunded:
     'A reimbursement of {amount} could not be completed and has been refunded.',
   reimbursement_received: 'A player paid {amount} toward your court cost. ✓',

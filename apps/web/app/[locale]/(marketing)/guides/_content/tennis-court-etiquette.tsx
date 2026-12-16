@@ -21,8 +21,8 @@ export const tennisCourtEtiquette: Guide = {
     'en-US': {
       title: 'Tennis Court Etiquette: The Unwritten Rules Every Player Should Know',
       description:
-        'The unwritten rules of tennis — how to enter and leave a court, return balls properly, call your own lines, and not be the player everyone groans about. A practical guide for club and public courts.',
-      ogTitle: 'Tennis Court Etiquette — The Unwritten Rules',
+        'The unwritten rules of tennis: how to enter and leave a court, return balls properly, call your own lines, and not be the player everyone groans about. A practical guide for club and public courts.',
+      ogTitle: 'Tennis Court Etiquette: The Unwritten Rules',
       ogDescription:
         'Court entry, ball returns, line calls, pace of play, and the small things that separate a good hitting partner from a bad one.',
       heading: 'Tennis Court Etiquette: The Unwritten Rules Every Player Should Know',
@@ -33,10 +33,10 @@ export const tennisCourtEtiquette: Guide = {
         <>
           <h2>The Five Habits That Define a Good Court Partner</h2>
           <p>
-            Tennis is a quiet, fast, projectile-based sport played in a confined space — etiquette
-            exists to keep it that way. Most of it isn’t written in the official rules. You pick it
-            up by playing with people who have it, or by being told off once or twice. Here’s the
-            shortcut.
+            Tennis is a quiet, fast, projectile-based sport played in a confined space, and
+            etiquette exists to keep it that way. Most of it isn’t written in the official rules.
+            You pick it up by playing with people who have it, or by being told off once or twice.
+            Here’s the shortcut.
           </p>
           <ol>
             <li>
@@ -45,7 +45,7 @@ export const tennisCourtEtiquette: Guide = {
               at the fence and wait.
             </li>
             <li>
-              <strong>Call your own lines honestly — and give close ones to your opponent.</strong>{' '}
+              <strong>Call your own lines honestly, and give close ones to your opponent.</strong>{' '}
               In recreational tennis, you are the line judge for balls landing on your side. If a
               ball is genuinely too close to call, the point is your opponent’s.
             </li>
@@ -137,7 +137,7 @@ export const tennisCourtEtiquette: Guide = {
             </li>
             <li>
               <strong>Call “out” immediately and loudly.</strong> A delayed call after you’ve
-              already hit the return is unfair — by the time you decide, your opponent has committed
+              already hit the return is unfair: by the time you decide, your opponent has committed
               to position. If you played the ball, you can’t then call it out.
             </li>
             <li>
@@ -196,15 +196,15 @@ export const tennisCourtEtiquette: Guide = {
           <ol>
             <li>
               <strong>Stop the point immediately</strong> by calling “let” or holding up your hand.
-              Don’t play through — it’s a safety hazard.
+              Don’t play through. It’s a safety hazard.
             </li>
             <li>
               <strong>Wait until the ball stops rolling</strong> before picking it up and returning
               it.
             </li>
             <li>
-              <strong>Return it to the source court at the next break</strong> — not in the middle
-              of their point. Roll it along the back fence or hand it through the gate.
+              <strong>Return it to the source court at the next break</strong>, not in the middle of
+              their point. Roll it along the back fence or hand it through the gate.
             </li>
             <li>
               <strong>If your ball goes onto someone else’s court, call “thank you, please”</strong>{' '}
@@ -214,13 +214,13 @@ export const tennisCourtEtiquette: Guide = {
           </ol>
           <p>
             If a ball from another court interferes with a point you were already playing, you
-            replay that point. There’s no need to debate it — both sides know the rule.
+            replay that point. There’s no need to debate it: both sides know the rule.
           </p>
 
           <h2>Pace of Play</h2>
           <p>
             Recreational tennis runs on a rhythm of about 20–25 seconds between points and 90
-            seconds on the changeover. You don’t need a stopwatch — just stay aware.
+            seconds on the changeover. You don’t need a stopwatch, just stay aware.
           </p>
           <ul>
             <li>
@@ -235,7 +235,7 @@ export const tennisCourtEtiquette: Guide = {
             <li>
               <strong>Take a real changeover at the right time.</strong> Sit (or stand) for about 90
               seconds when you change ends on odd games. Drink water. Don’t conduct a five-minute
-              tactical conversation with your partner — your opponent is waiting.
+              tactical conversation with your partner. Your opponent is waiting.
             </li>
           </ul>
 
@@ -244,8 +244,7 @@ export const tennisCourtEtiquette: Guide = {
           <ul>
             <li>
               <strong>If you hit your partner with a ball, apologize.</strong> A quick raised hand,
-              a “sorry,” and move on. Same if you hit your opponent — a stray body shot isn’t a
-              flex.
+              a “sorry,” and move on. Same if you hit your opponent: a stray body shot isn’t a flex.
             </li>
             <li>
               <strong>Don’t coach loudly between points.</strong> Quick tactical adjustments with
@@ -266,7 +265,7 @@ export const tennisCourtEtiquette: Guide = {
           <ul>
             <li>
               <strong>Respect time limits.</strong> Most public courts have a 60-minute limit when
-              others are waiting. If nobody is waiting, keep playing — but check at the hour mark.
+              others are waiting. If nobody is waiting, keep playing, but check at the hour mark.
             </li>
             <li>
               <strong>If players are waiting, finish your current set and yield.</strong> Don’t
@@ -283,7 +282,7 @@ export const tennisCourtEtiquette: Guide = {
           </ul>
 
           <h2>What Not to Do</h2>
-          <p>The negative list — habits that mark you as the player nobody wants to hit with.</p>
+          <p>The negative list: habits that mark you as the player nobody wants to hit with.</p>
           <ul>
             <li>Excessive grunting. A sound on contact is fine. A scream on every shot is not.</li>
             <li>Smashing your racquet. It’s not intimidating; it just looks expensive.</li>
@@ -322,8 +321,8 @@ export const tennisCourtEtiquette: Guide = {
     'fr-CA': {
       title: 'Étiquette au tennis : les règles non écrites que tout joueur devrait connaître',
       description:
-        'Les règles non écrites du tennis — comment entrer et sortir d’un terrain, renvoyer les balles correctement, appeler ses propres lignes, et ne pas devenir le joueur que tout le monde évite. Guide pratique pour les terrains de club et publics.',
-      ogTitle: 'Étiquette au tennis — les règles non écrites',
+        'Les règles non écrites du tennis : comment entrer et sortir d’un terrain, renvoyer les balles correctement, appeler ses propres lignes, et ne pas devenir le joueur que tout le monde évite. Guide pratique pour les terrains de club et publics.',
+      ogTitle: 'Étiquette au tennis : les règles non écrites',
       ogDescription:
         'Entrée sur le terrain, renvoi des balles, appels de ligne, rythme de jeu : les petits détails qui séparent un bon partenaire d’un mauvais.',
       heading: 'Étiquette au tennis : les règles non écrites que tout joueur devrait connaître',
@@ -336,7 +335,7 @@ export const tennisCourtEtiquette: Guide = {
           <h2>Les cinq habitudes d’un bon partenaire de jeu</h2>
           <p>
             Le tennis est un sport rapide, silencieux et avec des projectiles, joué dans un espace
-            restreint — l’étiquette existe pour que ça reste comme ça. La plupart de ces règles ne
+            restreint, et l’étiquette existe pour que ça reste comme ça. La plupart de ces règles ne
             sont pas dans le règlement officiel. On les apprend en jouant avec des gens qui les
             connaissent, ou en se faisant remettre à sa place une fois ou deux. Voici le raccourci.
           </p>
@@ -348,7 +347,7 @@ export const tennisCourtEtiquette: Guide = {
             </li>
             <li>
               <strong>
-                Appelle tes propres lignes honnêtement — et donne les balles douteuses à ton
+                Appelle tes propres lignes honnêtement, et donne les balles douteuses à ton
                 adversaire.
               </strong>{' '}
               En tennis récréatif, c’est toi le juge de ligne pour les balles qui tombent de ton
@@ -451,7 +450,7 @@ export const tennisCourtEtiquette: Guide = {
             </li>
             <li>
               <strong>Appelle « dehors » immédiatement et fort.</strong> Un appel tardif après avoir
-              joué le retour, c’est injuste — le temps que tu décides, ton adversaire s’est déjà
+              joué le retour, c’est injuste : le temps que tu décides, ton adversaire s’est déjà
               placé. Si tu as joué la balle, tu ne peux plus l’appeler dehors.
             </li>
             <li>
@@ -513,14 +512,14 @@ export const tennisCourtEtiquette: Guide = {
           <ol>
             <li>
               <strong>Arrête le point tout de suite</strong> en disant « let » ou en levant la main.
-              Ne joue pas par-dessus — c’est dangereux.
+              Ne joue pas par-dessus, c’est dangereux.
             </li>
             <li>
               <strong>Attends que la balle s’immobilise</strong> avant de la ramasser et de la
               renvoyer.
             </li>
             <li>
-              <strong>Renvoie-la à son terrain d’origine au prochain arrêt</strong> — pas en plein
+              <strong>Renvoie-la à son terrain d’origine au prochain arrêt</strong>, pas en plein
               milieu de leur point. Fais-la rouler le long de la clôture du fond ou passe-la par la
               porte.
             </li>
@@ -534,13 +533,13 @@ export const tennisCourtEtiquette: Guide = {
           </ol>
           <p>
             Si une balle venue d’un autre terrain interfère avec un point que tu jouais déjà, on
-            rejoue ce point. Pas besoin d’en débattre — les deux côtés connaissent la règle.
+            rejoue ce point. Pas besoin d’en débattre : les deux côtés connaissent la règle.
           </p>
 
           <h2>Rythme de jeu</h2>
           <p>
             Le tennis récréatif fonctionne sur un rythme d’environ 20 à 25 secondes entre les points
-            et 90 secondes au changement de côté. Pas besoin de chronomètre — reste juste conscient.
+            et 90 secondes au changement de côté. Pas besoin de chronomètre, reste juste conscient.
           </p>
           <ul>
             <li>
@@ -555,7 +554,7 @@ export const tennisCourtEtiquette: Guide = {
             <li>
               <strong>Prends un vrai changement de côté au bon moment.</strong> Assis-toi (ou reste
               debout) environ 90 secondes en changeant de côté aux jeux impairs. Bois de l’eau. Ne
-              fais pas une conversation tactique de cinq minutes avec ton partenaire — ton
+              fais pas une conversation tactique de cinq minutes avec ton partenaire : ton
               adversaire attend.
             </li>
           </ul>
@@ -568,7 +567,7 @@ export const tennisCourtEtiquette: Guide = {
           <ul>
             <li>
               <strong>Si tu touches ton partenaire avec une balle, excuse-toi.</strong> Une main
-              levée, un « désolé », et on passe à autre chose. Pareil si tu touches ton adversaire —
+              levée, un « désolé », et on passe à autre chose. Pareil si tu touches ton adversaire :
               un coup au corps involontaire, ce n’est pas une fierté.
             </li>
             <li>
@@ -594,7 +593,7 @@ export const tennisCourtEtiquette: Guide = {
             <li>
               <strong>Respecte les limites de temps.</strong> La plupart des terrains publics ont
               une limite de 60 minutes quand il y a des gens qui attendent. Si personne n’attend,
-              continue à jouer — mais vérifie au cap d’une heure.
+              continue à jouer, mais vérifie au cap d’une heure.
             </li>
             <li>
               <strong>Si des joueurs attendent, finis ta manche en cours et cède la place.</strong>{' '}
@@ -616,7 +615,7 @@ export const tennisCourtEtiquette: Guide = {
 
           <h2>Ce qu’il ne faut pas faire</h2>
           <p>
-            La liste négative — les habitudes qui te désignent comme le joueur que personne ne veut.
+            La liste négative : les habitudes qui te désignent comme le joueur que personne ne veut.
           </p>
           <ul>
             <li>

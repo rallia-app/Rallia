@@ -403,7 +403,7 @@ export default function DonationPageClient({ defaultCompleted = false }: Props) 
         {step === 'LOADING'
           ? t('payment.submitting')
           : amountIsValid
-            ? `${t('form.continueButton')} — ${formattedAmount}`
+            ? `${t('form.continueButton')} · ${formattedAmount}`
             : t('form.continueButton')}
       </Button>
 

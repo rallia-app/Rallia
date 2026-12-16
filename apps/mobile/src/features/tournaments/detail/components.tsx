@@ -37,7 +37,7 @@ import { TOURNAMENT_BANNER_ASPECT } from '../components/TournamentBanner';
 
 export type TabKey = 'overview' | 'bracket' | 'players' | 'points' | 'rules' | 'details';
 /** Players-tab status segments (pill tabs). */
-export type PlayersSegment = 'confirmed' | 'requests' | 'invited';
+export type PlayersSegment = 'confirmed' | 'requests' | 'invited' | 'withdrawn';
 
 export type Status = Enums<'tournament_status'>;
 export type Visibility = Enums<'tournament_visibility'>;

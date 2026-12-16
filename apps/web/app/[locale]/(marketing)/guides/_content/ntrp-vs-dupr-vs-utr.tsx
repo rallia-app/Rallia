@@ -117,12 +117,12 @@ export const ntrpVsDuprVsUtr: Guide = {
       title: 'NTRP vs DUPR vs UTR: Which Tennis Rating System Should You Use?',
       description:
         'NTRP is self-rated and great for casual play. UTR is calculated from match results and used by college coaches. DUPR is modern and dominant in pickleball. Here’s how to pick.',
-      ogTitle: 'NTRP vs DUPR vs UTR — Which Rating System Should You Use?',
+      ogTitle: 'NTRP vs DUPR vs UTR: Which Rating System Should You Use?',
       ogDescription:
         'A side-by-side breakdown of the three rating systems, when each one matters, and how to convert between them.',
       heading: 'NTRP vs DUPR vs UTR: Which Tennis Rating System Should You Use?',
       leadAnswer:
-        'NTRP is self-rated and used by USTA leagues — best for casual play. UTR is calculated from match results, ranges from 1 to 16.5, and is the system college coaches use. DUPR is algorithmic, updates after every match, and dominates pickleball. Pick by context: NTRP for league play, UTR for tournaments, DUPR for pickleball or modern tennis matchmaking.',
+        'NTRP is self-rated and used by USTA leagues, best for casual play. UTR is calculated from match results, ranges from 1 to 16.5, and is the system college coaches use. DUPR is algorithmic, updates after every match, and dominates pickleball. Pick by context: NTRP for league play, UTR for tournaments, DUPR for pickleball or modern tennis matchmaking.',
       imageAlt: 'Two pickleball paddles and three balls arranged on an outdoor court.',
       body: (
         <>
@@ -134,8 +134,8 @@ export const ntrpVsDuprVsUtr: Guide = {
             The National Tennis Rating Program (NTRP) was developed by the USTA in 1979. It’s the
             oldest and most widely recognized system in North American recreational tennis. Players
             rate themselves on a 1.0–7.0 scale in half-point increments based on descriptive
-            criteria — how consistent your strokes are, whether you have shot variety, how you
-            adjust tactically.
+            criteria: how consistent your strokes are, whether you have shot variety, how you adjust
+            tactically.
           </p>
           <p>
             <strong>Strengths:</strong> simple, descriptive, doesn’t require a tracked history of
@@ -174,7 +174,7 @@ export const ntrpVsDuprVsUtr: Guide = {
           <p>
             Dynamic Universal Pickleball Rating (DUPR) started in pickleball but is now expanding
             into tennis. It uses a 2.0–8.0 scale (so a 4.0 DUPR ≠ 4.0 NTRP) and recalculates after
-            every match — even informal recreational ones, if both players agree to record the
+            every match, even informal recreational ones, if both players agree to record the
             result.
           </p>
           <p>
@@ -187,7 +187,7 @@ export const ntrpVsDuprVsUtr: Guide = {
             matches. If you’re used to never tracking results, this takes friction to start.
           </p>
 
-          <h2>Which One to Use — A Decision Tree</h2>
+          <h2>Which One to Use: A Decision Tree</h2>
           <ul>
             <li>
               <strong>I play USTA leagues:</strong> NTRP is mandatory there. UTR is a useful
@@ -213,7 +213,7 @@ export const ntrpVsDuprVsUtr: Guide = {
 
           <h2>Can You Convert Between Them?</h2>
           <p>
-            Roughly, yes — but the conversion is approximate because the systems measure different
+            Roughly, yes, but the conversion is approximate because the systems measure different
             things. Here are commonly cited equivalences for tennis:
           </p>
           <ul>
@@ -230,7 +230,7 @@ export const ntrpVsDuprVsUtr: Guide = {
 
           <h2>What This Means for Finding Players</h2>
           <p>
-            Most matchmaking platforms — including Rallia — let you set a rating in one or more
+            Most matchmaking platforms (including Rallia) let you set a rating in one or more
             systems and match against players within a tight band. The honest play is to start with
             an accurate self-rated NTRP and let actual match results adjust you over time. Picking a
             high number to look good means you’ll lose every game and stop playing. Picking a low
@@ -245,8 +245,8 @@ export const ntrpVsDuprVsUtr: Guide = {
           <h2>Get Matched at Your Level on Rallia</h2>
           <p>
             Rallia uses your self-rated NTRP (and DUPR if you play pickleball) to surface games with
-            players in your skill band. Over time, your rating adjusts based on verified results —
-            so the matches you see stay closer to your actual level as you play.
+            players in your skill band. Over time, your rating adjusts based on verified results, so
+            the games you see stay closer to your actual level as you play.
           </p>
         </>
       ),
@@ -255,13 +255,13 @@ export const ntrpVsDuprVsUtr: Guide = {
       title: 'NTRP, DUPR ou UTR : quel système de classement choisir au tennis et au pickleball ?',
       description:
         'Le NTRP est auto-évalué et parfait pour le récréatif. L’UTR se calcule à partir des résultats de matchs et est utilisé par les entraîneurs universitaires. Le DUPR domine le pickleball moderne. Voici comment choisir.',
-      ogTitle: 'NTRP, DUPR ou UTR — quel système de classement utiliser ?',
+      ogTitle: 'NTRP, DUPR ou UTR : quel système de classement utiliser ?',
       ogDescription:
         'Comparaison côte à côte des trois systèmes, à quoi sert chacun, et comment convertir entre eux.',
       heading:
         'NTRP, DUPR ou UTR : quel système de classement choisir au tennis et au pickleball ?',
       leadAnswer:
-        'Le NTRP est auto-évalué et utilisé par les ligues USTA — idéal pour le récréatif. L’UTR est calculé à partir des résultats de matchs, va de 1 à 16,5 et c’est le système qu’utilisent les entraîneurs universitaires. Le DUPR est algorithmique, mis à jour après chaque match, et domine le pickleball. Choisissez selon le contexte&nbsp;: NTRP pour la ligue, UTR pour les tournois, DUPR pour le pickleball ou le tennis moderne.',
+        'Le NTRP est auto-évalué et utilisé par les ligues USTA, idéal pour le récréatif. L’UTR est calculé à partir des résultats de matchs, va de 1 à 16,5 et c’est le système qu’utilisent les entraîneurs universitaires. Le DUPR est algorithmique, mis à jour après chaque match, et domine le pickleball. Choisissez selon le contexte&nbsp;: NTRP pour la ligue, UTR pour les tournois, DUPR pour le pickleball ou le tennis moderne.',
       imageAlt: 'Deux raquettes de pickleball et trois balles disposées sur un terrain extérieur.',
       body: (
         <>
@@ -273,7 +273,7 @@ export const ntrpVsDuprVsUtr: Guide = {
             Le National Tennis Rating Program (NTRP) a été développé par la USTA en 1979. C’est le
             système le plus ancien et le plus reconnu dans le tennis récréatif nord-américain. Les
             joueurs s’auto-évaluent sur une échelle de 1,0 à 7,0 par incréments d’un demi-point en
-            fonction de critères descriptifs — régularité des coups, variété de jeu, ajustement
+            fonction de critères descriptifs : régularité des coups, variété de jeu, ajustement
             tactique.
           </p>
           <p>
@@ -303,7 +303,7 @@ export const ntrpVsDuprVsUtr: Guide = {
           </p>
           <p>
             <strong>Forces&nbsp;:</strong> objectif, recalculé après chaque match enregistré,
-            cohérent à l’international, ignore l’âge et le genre — donc une joueuse de 17&nbsp;ans
+            cohérent à l’international, ignore l’âge et le genre, donc une joueuse de 17&nbsp;ans
             avec un UTR de 8,5 et un homme de 45&nbsp;ans avec un UTR de 8,5 sont à peu près
             équivalents sur le terrain.
           </p>
@@ -317,7 +317,7 @@ export const ntrpVsDuprVsUtr: Guide = {
           <p>
             Dynamic Universal Pickleball Rating (DUPR) a commencé en pickleball mais s’étend
             maintenant au tennis. Il utilise une échelle de 2,0 à 8,0 (donc un DUPR de 4,0 ≠ NTRP
-            4,0) et se recalcule après chaque match — même les parties récréatives informelles, si
+            4,0) et se recalcule après chaque match, même les parties récréatives informelles, si
             les deux joueurs acceptent d’enregistrer le résultat.
           </p>
           <p>
@@ -361,7 +361,7 @@ export const ntrpVsDuprVsUtr: Guide = {
 
           <h2>Peut-on convertir d’un système à l’autre&nbsp;?</h2>
           <p>
-            En gros, oui — mais la conversion est approximative parce que les systèmes mesurent des
+            En gros, oui, mais la conversion est approximative parce que les systèmes mesurent des
             choses différentes. Voici les équivalences couramment citées pour le tennis&nbsp;:
           </p>
           <ul>
@@ -379,7 +379,7 @@ export const ntrpVsDuprVsUtr: Guide = {
 
           <h2>Ce que ça implique pour trouver des joueurs</h2>
           <p>
-            La plupart des plateformes de jumelage — incluant Rallia — vous laissent inscrire un
+            La plupart des plateformes de jumelage (incluant Rallia) vous laissent inscrire un
             classement dans un ou plusieurs systèmes et vous jumellent avec des joueurs dans une
             fourchette serrée. La bonne stratégie&nbsp;: commencez avec un NTRP auto-évalué honnête,
             et laissez vos résultats ajuster votre niveau avec le temps. Choisir un chiffre élevé
@@ -389,7 +389,7 @@ export const ntrpVsDuprVsUtr: Guide = {
           </p>
           <p>
             Quel que soit le système choisi, le classement n’est que le filtre de départ. Se
-            présenter, être fiable et jouer dans ses moyens — voilà ce qui bâtit un réseau de
+            présenter, être fiable et jouer dans ses moyens : voilà ce qui bâtit un réseau de
             partenaires.
           </p>
 
@@ -397,7 +397,7 @@ export const ntrpVsDuprVsUtr: Guide = {
           <p>
             Rallia utilise votre NTRP auto-évalué (et votre DUPR si vous jouez au pickleball) pour
             faire apparaître les parties avec des joueurs de votre catégorie. Avec le temps, votre
-            classement s’ajuste selon vos résultats vérifiés — pour que les parties qu’on vous
+            classement s’ajuste selon vos résultats vérifiés, pour que les parties qu’on vous
             présente restent proches de votre vrai niveau.
           </p>
         </>

@@ -1380,8 +1380,15 @@ export const TournamentDetail: React.FC = () => {
 
   // Registered list excludes pending approvals — those render in PendingRequestsSection.
   const registeredParticipantPlayers = useMemo(
-    () => participantPlayers.filter(p => registrationByUserId.get(p.id)?.status !== 'pending'),
+    () =>
+      participantPlayers.filter(
+        p => !p.forfeited && registrationByUserId.get(p.id)?.status !== 'pending'
+      ),
     [participantPlayers, registrationByUserId]
+  );
+  const withdrawnParticipantPlayers = useMemo(
+    () => participantPlayers.filter(p => p.forfeited),
+    [participantPlayers]
   );
 
   // Organizer approval queue: one entry per pending registration, enriched with
@@ -1441,12 +1448,19 @@ export const TournamentDetail: React.FC = () => {
         count: invitedPendingRows.length,
         tone: 'info',
       });
+    if (withdrawnParticipantPlayers.length > 0)
+      tabs.push({
+        key: 'withdrawn',
+        label: t('tournamentDetail.dashboard.playerTabs.withdrawn'),
+        count: withdrawnParticipantPlayers.length,
+      });
     return tabs;
   }, [
     t,
     registeredParticipantPlayers.length,
     pendingRequestRows.length,
     invitedPendingRows.length,
+    withdrawnParticipantPlayers.length,
   ]);
   const activePlayersSegment: PlayersSegment = playersSegmentTabs.some(
     tab => tab.key === playersSegment
@@ -3063,6 +3077,7 @@ export const TournamentDetail: React.FC = () => {
             playersSegmentTabs={playersSegmentTabs}
             activePlayersSegment={activePlayersSegment}
             registeredParticipantPlayers={registeredParticipantPlayers}
+            withdrawnParticipantPlayers={withdrawnParticipantPlayers}
             pendingRequestRows={pendingRequestRows}
             invitedPendingRows={invitedPendingRows}
             adminActions={adminActions}

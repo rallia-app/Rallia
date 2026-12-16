@@ -279,7 +279,8 @@ function ConversationItemComponent({
               <Ionicons name="pin" size={14} color={primary[500]} style={styles.pinIcon} />
             )}
             <Text
-              style={[styles.name, { color: colors.text, fontWeight: hasUnread ? '700' : '600' }]}
+              weight={hasUnread ? 'bold' : 'semibold'}
+              style={[styles.name, { color: colors.text }]}
               numberOfLines={1}
             >
               {name}
@@ -302,6 +303,7 @@ function ConversationItemComponent({
 
         <View style={styles.bottomRow}>
           <Text
+            weight={hasUnread ? 'medium' : 'regular'}
             style={[
               styles.preview,
               {
@@ -310,7 +312,6 @@ function ConversationItemComponent({
                   : hasUnread
                     ? colors.text
                     : colors.textMuted,
-                fontWeight: hasUnread ? '500' : undefined,
                 fontStyle: isBlockedPreview ? 'italic' : 'normal',
               },
             ]}

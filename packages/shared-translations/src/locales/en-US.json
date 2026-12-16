@@ -363,24 +363,24 @@
         "body": "{playerName} asked to join your game on {matchDate}. Review and approve."
       },
       "match_join_accepted": {
-        "title": "You're in — your {sportName} game is confirmed",
+        "title": "You're in! Your {sportName} game is confirmed",
         "body": "Your game on {matchDate}{locationName} is confirmed. Add it to your calendar so you don't forget."
       },
       "match_join_rejected": {
         "title": "Request not approved this time",
-        "body": "Your request for the {sportName} game on {matchDate} wasn't approved. Plenty of other games are open near you — tap to browse."
+        "body": "Your request for the {sportName} game on {matchDate} wasn't approved. Plenty of other games are open near you. Tap to browse."
       },
       "match_player_joined": {
         "title": "{playerName} joined your game",
-        "body": "{playerName} is in for {sportName} on {matchDate} — {spotsLeft} to go.",
-        "body_full": "{playerName} took the last spot — your {sportName} game on {matchDate} is full."
+        "body": "{playerName} is in for {sportName} on {matchDate}. {spotsLeft} to go.",
+        "body_full": "{playerName} took the last spot. Your {sportName} game on {matchDate} is full."
       },
       "match_cancelled": {
         "title": "Your {sportName} game was cancelled",
         "body": "The {sportName} game on {matchDate}{locationName} was cancelled. Tap to find another game near you."
       },
       "match_updated": {
-        "title": "Heads up — your game changed",
+        "title": "Heads up: your game changed",
         "body": "Your {sportName} game on {matchDate} was updated. Tap to see the new details."
       },
       "match_starting_soon": {
@@ -401,7 +401,7 @@
       },
       "player_left": {
         "title": "{playerName} left your game",
-        "body": "{playerName} dropped out of your {sportName} game — {spotsLeft} now open. Invite a friend?"
+        "body": "{playerName} dropped out of your {sportName} game, so {spotsLeft} now open. Invite a friend?"
       },
       "new_message": {
         "title": "Message from {senderName}",
@@ -581,7 +581,7 @@
       },
       "payouts_released": {
         "title": "{amount} on the way",
-        "body": "Your reimbursement is heading to your bank — arrives in 1–2 business days."
+        "body": "Your reimbursement is heading to your bank. It arrives in 1–2 business days."
       },
       "payouts_expired_refunded": {
         "title": "Reimbursement could not be completed",
@@ -597,7 +597,7 @@
       },
       "match_time_suggested": {
         "title": "{playerName} suggested {suggestedStartTime}",
-        "body": "{playerName} can't make {sportName} on {matchDate} at the current time — they suggested {suggestedStartTime} instead. Tap to accept or decline."
+        "body": "{playerName} can't make {sportName} on {matchDate} at the current time and suggested {suggestedStartTime} instead. Tap to accept or decline."
       },
       "match_time_suggestion_accepted": {
         "title": "Your time change was accepted",
@@ -1950,7 +1950,7 @@
       "selectDate": "Select a date",
       "selectTime": "Select a time",
       "reassureTitle": "Hand-picked just for you",
-      "reassureMessage": "These players match your level, are free at this time, and play at courts you like. They're hoping someone reaches out — you're not bugging anyone, you'll likely make their day."
+      "reassureMessage": "These players match your level, are free at this time, and play at courts you like. They're hoping someone reaches out. You're not bugging anyone, you'll likely make their day."
     },
     "complete": "Complete",
     "locationStep": {
@@ -1975,7 +1975,7 @@
     },
     "favoriteSitesStep": {
       "title": "Select Your Favorite Courts",
-      "subtitle": "Choose at least 2 facilities where you like to play. This helps us find you better matches.",
+      "subtitle": "Choose at least 2 facilities where you like to play. This helps us find you better games.",
       "subtitleBothSports": "Choose at least 2 facilities per sport. Facilities offering both sports count toward each.",
       "selected": "selected",
       "tennisCount": "Tennis",
@@ -2155,7 +2155,7 @@
     "declineInvite": "Decline",
     "declineInviteConfirmTitle": "Decline Invitation?",
     "declineInviteConfirmMessage": "You won't be able to join this game through this invitation.",
-    "declineReasonPrompt": "Optional — tell us why (helps us improve your matches)",
+    "declineReasonPrompt": "Optional: tell us why (helps us improve your games)",
     "declineReasons": {
       "bad_timing": "Bad timing",
       "too_far": "Too far",
@@ -2229,7 +2229,7 @@
       "groupChat": "Group Chats",
       "community": "Communities",
       "club": "Clubs",
-      "match": "Matches",
+      "match": "Games",
       "tournament": "Tournaments",
       "blocked": "Blocked",
       "favorites": "Favorites",
@@ -2881,37 +2881,37 @@
       "sortStreak": "Hot streak",
       "sortForm": "Form",
       "minGamesNeeded": "{count} more for ranking",
-      "noActivity": "Group is quiet — log a match to get things going",
+      "noActivity": "Group is quiet. Log a game to get things going",
       "pulse": {
         "hotStreak": "🔥 {name} went {wins}-{losses} this week",
         "firstTimeBeat": "🎯 {winner} just beat {loser} for the first time",
-        "newFace": "🆕 Welcome {name} — looking for their first match",
+        "newFace": "🆕 Welcome {name}, looking for their first game",
         "activitySpike": "⚡ Court traffic up {percent}% vs last week",
         "comeback": "🌅 {name} broke a {count}-match losing streak",
-        "playerOfWeek": "👑 {name} — most wins this week",
-        "quiet": "Group is quiet — be the first to log a match this week"
+        "playerOfWeek": "👑 {name}: most wins this week",
+        "quiet": "Group is quiet. Be the first to log a game this week"
       },
       "yourStory": {
         "title": "Your story",
         "rankUp": "Up {count} this week",
         "rankDown": "Down {count} this week",
         "rankSteady": "Holding steady",
-        "noPrev": "First period — let's go",
+        "noPrev": "First period, let's go",
         "diagnosticUp": "Up {percent}% on win rate from last period",
-        "diagnosticDown": "Down {percent}% on win rate — close ones to watch",
+        "diagnosticDown": "Down {percent}% on win rate. Close ones to watch",
         "diagnosticNew": "Just getting started",
-        "nextChallenge": "Challenge {name} — same level, you haven't played yet",
-        "nextLogScore": "Log your last match — you played {days}d ago",
+        "nextChallenge": "Challenge {name}: same level, you haven't played yet",
+        "nextLogScore": "Log your last game. You played {days}d ago",
         "nextClimbOne": "{count} win to overtake {name}",
         "nextClimb": "{count} wins to overtake {name}",
-        "nextFirst": "Welcome 👋 — your first match is one tap away"
+        "nextFirst": "Welcome 👋 Your first game is one tap away"
       },
       "compete": {
         "title": "Rankings",
         "groupHeader": "Your crew this period",
         "communityHeader": "Who's playing well",
-        "settlingInFooterOne": "+{count} member settling in — meet them below",
-        "settlingInFooter": "+{count} members settling in — meet them below",
+        "settlingInFooterOne": "+{count} member settling in. Meet them below",
+        "settlingInFooter": "+{count} members settling in. Meet them below",
         "settlingInBadge": "Settling in"
       },
       "discover": {
@@ -2919,18 +2919,18 @@
         "unplayedTitle": "Find your match",
         "unplayedCopy": "Same level, {count} matches this month",
         "rivalryTitle": "Rivalry of the week",
-        "rivalryCopy": "{matches} games — {scoreA}-{scoreB}",
+        "rivalryCopy": "{matches} games · {scoreA}-{scoreB}",
         "powerPairTitle": "Power pair",
         "powerPairCopy": "{a} + {b} are {wins}-{losses} in doubles",
         "newFacesTitle": "New faces",
-        "newFacesCopy": "Joined recently — be their first match",
+        "newFacesCopy": "Joined recently. Be their first game",
         "momentsTitle": "Moments this week",
         "momentStreak": "🔥 {name} is on a {count}-match win streak",
         "matchupExtremesTitle": "Your matchups",
         "favorite": "Bunny",
         "nemesis": "Nemesis",
         "h2hMatrixTitle": "Crew matchups",
-        "h2hCellNever": "—",
+        "h2hCellNever": "–",
         "challenge": "Challenge",
         "invite": "Invite"
       },
@@ -3062,7 +3062,7 @@
     "locationRequiredForFacilities": "Location is required to search facilities"
   },
   "playerAvailability": {
-    "staleHint": "It's been a while — confirm your availability for the week ahead.",
+    "staleHint": "It's been a while. Confirm your availability for the week ahead.",
     "lastConfirmed": "Last confirmed {ago}",
     "neverConfirmed": "Not confirmed yet",
     "confirmCta": "Confirm my week"
@@ -3441,7 +3441,8 @@
       "courtAvailable": "Court open",
       "courtsOne": "1 court open",
       "courtsMany": "{count} courts open",
-      "courtUnknown": "To confirm"
+      "courtUnknown": "To confirm",
+      "firstCome": "No reservation"
     },
     "cost": {
       "free": "Free"
@@ -3516,7 +3517,7 @@
     "availableCourtsSubtitle": "Reserve one now to confirm your game",
     "availableCourtsLoading": "Checking availability…",
     "nearbyCourtsHeader": "Courts nearby at game time",
-    "nearbyCourtsSubtitle": "No courts left at your facility — here are nearby options",
+    "nearbyCourtsSubtitle": "No courts left at your facility. Here are nearby options",
     "bookingConfirmation": {
       "message": "Confirming will link the reserved court to this game.",
       "relocateMessage": "This will move your game to {facility}.",
@@ -3592,7 +3593,7 @@
     "scoreDisputed": "Score disputed",
     "scoreUnsettled": "Score unsettled",
     "proposeDifferentScore": "Propose Different Score",
-    "rebuttalPending": "Rebuttal proposed — waiting for response",
+    "rebuttalPending": "Rebuttal proposed, waiting for a response",
     "acceptRebuttal": "Accept Score",
     "disputeRebuttal": "Dispute",
     "rebuttalAccepted": "Rebuttal score accepted",
@@ -3645,7 +3646,7 @@
     "matchCost": "Match Cost",
     "timeSuggestion": {
       "sheetTitle": "Suggest a different time",
-      "sheetSubtitle": "Same day — propose a new start time. The host can accept (which will reschedule the game) or decline.",
+      "sheetSubtitle": "Same day: propose a new start time. The host can accept (which will reschedule the game) or decline.",
       "currentTime": "Currently: {time}",
       "newTimeLabel": "Your suggestion",
       "noteLabel": "Note (optional)",
@@ -3656,8 +3657,8 @@
       "withdraw": "Withdraw suggestion",
       "submitSuccess": "Suggestion sent to host",
       "withdrawSuccess": "Suggestion withdrawn",
-      "alreadyPending": "You already have a pending suggestion — withdraw it first.",
-      "sameAsCurrent": "That's the current start time — pick something different.",
+      "alreadyPending": "You already have a pending suggestion. Withdraw it first.",
+      "sameAsCurrent": "That's the current start time. Pick something different.",
       "errorGeneric": "Couldn't send your suggestion. Please try again.",
       "sectionTitle": "Time suggestions",
       "sectionEmpty": "No pending suggestions",
@@ -4054,9 +4055,9 @@
       "minutes": "min",
       "leaderboard": "Leaderboard",
       "conversions": "Sign-ups",
-      "noEntries": "No referrals yet — be the first!",
+      "noEntries": "No referrals yet. Be the first!",
       "you": "You",
-      "youreLeading": "You're in the lead — keep going!",
+      "youreLeading": "You're in the lead. Keep going!",
       "referMore": "Refer {count} more to reach #{rank}",
       "joinLeaderboard": "Make a referral to get on the board!"
     }
@@ -4290,7 +4291,7 @@
       "errors": {
         "MATCH_NOT_FOUND": "Match not found.",
         "FORMAT_CHANGE_BLOCKED": "Cannot change from doubles to singles with 2 or more participants. Remove participants first or cancel the game.",
-        "GENDER_CHANGE_BLOCKED": "Cannot change gender preference — some participants don't match the new preference. Only narrowing from \"all\" is allowed when all participants match.",
+        "GENDER_CHANGE_BLOCKED": "Cannot change gender preference: some participants don't match the new preference. Only narrowing from \"all\" is allowed when all participants match.",
         "UNKNOWN_ERROR": "An unexpected error occurred. Please try again."
       }
     },
@@ -4318,6 +4319,7 @@
       "availableSlots": "Available slots",
       "noSlotsAvailable": "No upcoming slots available",
       "firstComeFirstServe": "First come, first served, no reservation",
+      "firstComeFirstServeNote": "First come, first served, no reservation. The site's operator sets the rules and can change them at any time.",
       "loadingSlots": "Loading availability...",
       "tapToBook": "Tap a slot to book",
       "externalBooking": "You'll be redirected to the booking site",
@@ -4474,7 +4476,7 @@
     "queuedInLine": "#{rank} in line for a spot",
     "memberActive": "You're an active member",
     "memberApproved": "Member approved",
-    "inviteAccepted": "Invitation accepted — you're in!",
+    "inviteAccepted": "Invitation accepted. You're in!",
     "inviteRevoked": "Invitation revoked",
     "leftLeague": "You left the league",
     "requestCancelled": "Request withdrawn",
@@ -4522,7 +4524,7 @@
     },
     "seasonCreated": "Season created",
     "seasonOpened": "Season is now open",
-    "seasonClosed": "Season closed — final standings are in",
+    "seasonClosed": "Season closed. Final standings are in",
     "seasonCancelled": "Season cancelled",
     "seasonLifecycle": {
       "cancel": "Cancel season",
@@ -4944,7 +4946,7 @@
       "creating": "Creating...",
       "payments": {
         "entryFeeLabel": "Entry fee",
-        "entryFeeHintFree": "Leave empty for a free season — players join with no payment",
+        "entryFeeHintFree": "Leave empty for a free season. Players join with no payment",
         "entryFeeHintPaid": "What each player pays for the season, before the service fee",
         "whoPaysLabel": "Who covers the service fee?",
         "playerPaysTitle": "Player pays",
@@ -4956,7 +4958,7 @@
         "previewFeeTax": "GST + QST on service fee",
         "previewYouReceive": "You receive",
         "refundLabel": "Refund policy",
-        "refundFeeNote": "The service fee is never refundable — this applies to the entry price only.",
+        "refundFeeNote": "The service fee is never refundable. This applies to the entry price only.",
         "refundFullTitle": "Full refund",
         "refundFullDescription": "Players get the full entry price back if they leave the season.",
         "refundPartialTitle": "Partial refund",
@@ -5337,7 +5339,7 @@
       "minRatingNone": "No minimum",
       "maxRating": "Maximum rating",
       "maxRatingNone": "No maximum",
-      "ratingGateHint": "Players outside this range can't join — this is enforced automatically, not left to you to approve.",
+      "ratingGateHint": "Players outside this range can't join. This is enforced automatically, not left to you to approve.",
       "ratingGateUnavailable": "Rating gating isn't available for this sport yet.",
       "memberCapacity": "Member limit",
       "memberCapacityPlaceholder": "Unlimited",
@@ -5488,7 +5490,7 @@
   "tournamentDetail": {
     "title": "Tournament",
     "payments": {
-      "successToast": "Payment received — confirming your spot!",
+      "successToast": "Payment received. Confirming your spot!",
       "refundNone": "No refunds",
       "refundFull": "Full refund available",
       "refundFullUntil": "Full refund until {date}",
@@ -5502,7 +5504,7 @@
       "onboardingError": "Couldn't start payout setup. Please try again.",
       "manageError": "Couldn't open your payout account. Please try again.",
       "payoutsConnectedToast": "Payout account connected!",
-      "refundIssued": "Withdrawn — {amount} refunded.",
+      "refundIssued": "Withdrawn. {amount} refunded.",
       "withdrawnNoRefund": "You've withdrawn. No refund applies.",
       "confirmTitle": "Confirm registration",
       "breakdownEntry": "Entry fee: {amount}",
@@ -5698,7 +5700,8 @@
       "playerTabs": {
         "confirmed": "Confirmed",
         "requests": "Requests",
-        "invited": "Invited"
+        "invited": "Invited",
+        "withdrawn": "Withdrawn"
       },
       "manageTitle": "Manage"
     },
@@ -5852,7 +5855,7 @@
       "keepIt": "Keep it",
       "errorGeneric": "Couldn't cancel the tournament. Please try again.",
       "errorNotCancellable": "This tournament can't be cancelled in its current state.",
-      "errorLockConflict": "Someone else made changes — please refresh and try again.",
+      "errorLockConflict": "Someone else made changes. Please refresh and try again.",
       "paidRefundWarning": "{count} paid registration(s) will be refunded, {amount} in total. Rallia service fees are not refunded."
     },
     "archiveModal": {
@@ -5863,7 +5866,7 @@
       "errorGeneric": "Couldn't archive the tournament. Please try again.",
       "errorNotArchivable": "This tournament can't be archived yet.",
       "errorSettlementPending": "Refunds or payouts are still going through. You can archive once they're done.",
-      "errorLockConflict": "Someone else made changes — please refresh and try again.",
+      "errorLockConflict": "Someone else made changes. Please refresh and try again.",
       "restoredToast": "Tournament restored"
     },
     "removeModal": {
@@ -5901,7 +5904,7 @@
       "quarterfinal": "Quarterfinal",
       "bye": "BYE",
       "tbd": "TBD",
-      "phantom": "—",
+      "phantom": "–",
       "seed": "Seed {n}",
       "linkMatch": "Link a played match to this slot",
       "overrideMatch": "Record the result as organizer",
@@ -6047,14 +6050,14 @@
       "acceptInviteFailed": "Couldn't accept the invitation. Please try again.",
       "invitePlayersFailed": "Couldn't send the invitations. Please try again.",
       "revokeInviteFailed": "Couldn't revoke the invitation. Please try again.",
-      "withdrawClosed": "Registration has closed — you can't withdraw anymore.",
+      "withdrawClosed": "Registration has closed, so you can't withdraw anymore.",
       "tournamentFull": "This tournament is full.",
       "alreadyRegistered": "You're already registered for this tournament.",
       "sportMismatch": "You don't have this sport active on your profile.",
       "regClosed": "Registration is no longer open.",
       "startPassed": "The start date has passed. Update the dates before opening registration.",
       "notInvited": "This tournament is invite-only and you haven't been invited.",
-      "lockConflict": "Someone else made changes — please refresh and try again.",
+      "lockConflict": "Someone else made changes. Please refresh and try again.",
       "removeFailed": "Couldn't remove the player. Please try again.",
       "removeNotAllowed": "Players can't be removed once the bracket exists.",
       "forfeitFailed": "Couldn't remove the player from the pools. Please try again.",
@@ -6212,9 +6215,9 @@
       "stepDescriptionFree": "This event is free to enter. You can add optional prize money below.",
       "lockedNote": "Entry fee and refund policy lock once registration opens",
       "entryFeeLabel": "Entry fee",
-      "entryFeeHintFree": "Leave at $0 for a free event — players register with no payment",
+      "entryFeeHintFree": "Leave at $0 for a free event. Players register with no payment",
       "entryFeeHintPaid": "What each player pays to enter, before the service fee",
-      "freeNote": "Free event — players register without payment and there's no service fee.",
+      "freeNote": "Free event: players register without payment and there's no service fee.",
       "previewPlayersPay": "Players pay",
       "previewServiceFee": "Service fee",
       "previewFeeTax": "GST + QST on service fee",
@@ -6227,7 +6230,7 @@
       "payoutLabel": "When do you get paid?",
       "payoutNote": "Entry payments are held securely, then paid out to your bank account once the tournament ends.",
       "refundLabel": "Refund policy",
-      "refundFeeNote": "The service fee is never refundable — this applies to the entry price only.",
+      "refundFeeNote": "The service fee is never refundable. This applies to the entry price only.",
       "refundFullTitle": "Full refund",
       "refundFullDescription": "Players get the full entry price back before the cutoff.",
       "refundPartialTitle": "Partial refund",
@@ -6686,7 +6689,7 @@
       },
       "leadAnswer": {
         "headline": "What is Rallia?",
-        "body": "Rallia is an iOS and Android app that connects tennis and pickleball players for real, scheduled games. Find courts near you on an interactive map with real-time availability. Rate your level on NTRP or DUPR and get it verified. Create or join open games — set the format, skill level, and cost sharing in a few taps. Every player carries a reliability score, so you can see who tends to show up before you commit."
+        "body": "Rallia is an iOS and Android app that connects tennis and pickleball players for real, scheduled games. Find courts near you on an interactive map with real-time availability. Rate your level on NTRP or DUPR and get it verified. Create or join open games: set the format, skill level, and cost sharing in a few taps. Every player carries a reliability score, so you can see who tends to show up before you commit."
       },
       "solutions": {
         "sectionTitle": "The Solution",
@@ -6701,7 +6704,7 @@
         },
         "gameMarketplace": {
           "title": "Game Marketplace",
-          "description": "Create a game or browse open ones nearby. Set the format, skill level, cost sharing, and more. Players can join instantly or request approval — no more group chat coordination."
+          "description": "Create a game or browse open ones nearby. Set the format, skill level, cost sharing, and more. Players can join instantly or request approval. No more group chat coordination."
         },
         "reputation": {
           "title": "Player Reputation",
@@ -7010,7 +7013,7 @@
       },
       "temperatureDrop": {
         "title": "Benched by the Cold",
-        "description": "Your playing time shouldn't end just because the temperature drops. But without access to indoor facilities, thousands of players will go weeks—or months—without stepping on a court."
+        "description": "Your playing time shouldn't end just because the temperature drops. But without access to indoor facilities, thousands of players will go weeks, or months, without stepping on a court."
       }
     },
     "stats": {
@@ -7032,7 +7035,7 @@
       "vision": "We're building a community where players help each other get on the court, no matter the season.",
       "findPartners": {
         "title": "Find Booked Court Partners",
-        "description": "Connect with players who have already booked a court and need a partner. No court? No problem. They've done the hard part—now you just need to show up and play."
+        "description": "Connect with players who have already booked a court and need a partner. No court? No problem. They've done the hard part. Now you just need to show up and play."
       },
       "shareCosts": {
         "title": "Share the Cost",
@@ -7077,7 +7080,7 @@
       "questions": {
         "whatIsThis": {
           "question": "How does this solve the indoor court problem?",
-          "answer": "We're helping Canadian tennis and pickleball players deal with the indoor court shortage during winter months. We're building tools to help players find partners who have already booked courts, share costs, and fill last-minute cancellations—maximizing the use of existing facilities."
+          "answer": "We're helping Canadian tennis and pickleball players deal with the indoor court shortage during winter months. We're building tools to help players find partners who have already booked courts, share costs, and fill last-minute cancellations, making the most of existing facilities."
         },
         "foundingMember": {
           "question": "What do Founding Members get?",
@@ -7527,7 +7530,7 @@
       "membershipRequiredLabel": "Membership Required",
       "membershipRequiredHint": "Require users to be members to book courts at this facility.",
       "isFirstComeFirstServeLabel": "First Come, First Served",
-      "isFirstComeFirstServeHint": "No reservation required — courts are available on a walk-in basis.",
+      "isFirstComeFirstServeHint": "No reservation required. Courts are available on a walk-in basis.",
       "searchPlace": "Search Google Places",
       "searchPlaceHint": "Enter at least 3 characters and click the search button to auto-fill address fields.",
       "sportsLabel": "Sports",
@@ -8435,7 +8438,7 @@
         "resendFailedButton": "Resend to {count} failed",
         "resending": "Resending…",
         "resendConfirmTitle": "Resend to failed recipients?",
-        "resendConfirmBody": "Re-send this email to the {count} recipients whose last attempt failed. Anyone who already received it — or has since unsubscribed — won't be emailed again.",
+        "resendConfirmBody": "Re-send this email to the {count} recipients whose last attempt failed. Anyone who already received it, or has since unsubscribed, won't be emailed again.",
         "resendConfirmAction": "Resend",
         "resendDone": "Re-sent to {resent} recipients",
         "resendFailed": "Couldn't resend to failed recipients",
@@ -8618,16 +8621,26 @@
     "announcements": {
       "titleMeta": "Announcements - Admin - Rallia",
       "title": "Announcements",
-      "description": "Post an announcement to every Rallia player. It appears in their chat and sends a push notification.",
+      "description": "Post an announcement to Rallia players, or only to one language or sport. It appears in their chat and sends a push notification.",
       "form": {
         "messageLabel": "Announcement",
         "messagePlaceholder": "What do you want to tell players?",
         "charCount": "{count} characters",
         "pushHint": "The push notification shows the first ~178 characters.",
         "submit": "Post announcement",
-        "confirmWarning": "This posts to every Rallia player and sends them a push notification. Continue?",
+        "confirmWarning": "This posts to {count, plural, one {# player} other {# players}} and sends them a push notification. Continue?",
         "confirm": "Post it",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "languageLabel": "Language",
+        "languageAll": "Everyone",
+        "language_en": "English",
+        "language_fr": "French",
+        "languageHint": "Based on the language each player uses in the app.",
+        "sportLabel": "Sport",
+        "sportAll": "All sports",
+        "audienceCount": "Reaches {count, plural, one {# player} other {# players}}",
+        "audienceUnknown": "Counting players...",
+        "confirmWarningUnknown": "This posts to the selected players and sends them a push notification. Continue?"
       },
       "preview": {
         "heading": "Preview",
@@ -8644,6 +8657,8 @@
         "EMPTY_CONTENT": "Write a message before posting.",
         "NOT_AUTHORIZED": "You don't have permission to post announcements.",
         "CHANNEL_NOT_FOUND": "The announcement channel is missing.",
+        "INVALID_LANGUAGE": "Pick English, French or everyone.",
+        "INVALID_SPORT": "That sport doesn't exist anymore. Reload the page.",
         "generic": "Something went wrong. Try again."
       }
     },
@@ -9827,7 +9842,7 @@
       "errorLoading": "Error loading analytics data",
       "noData": "No data available",
       "invitations": "Invitations & Referrals",
-      "invitationsDescription": "Where users are getting redirected from — last {days} days. Click a row for top targets.",
+      "invitationsDescription": "Where users are getting redirected from, last {days} days. Click a row for top targets.",
       "invitationsTrendTitle": "Clicks per day, by invitation type",
       "invitationsTrendHint": "All active invitation types over the selected window.",
       "totalClicks": "Clicks",
@@ -9899,7 +9914,7 @@
         "compatibility": "Compatibility"
       },
       "compat": {
-        "title": "Compatibility — supply vs realized",
+        "title": "Compatibility: supply vs realized",
         "description": "How many compatible players are free at each player's best playing windows (hypothetical supply), and how much of it turns into a real game (realized).",
         "viewSnapshot": "Snapshot",
         "viewTrend": "Trend",
@@ -9912,7 +9927,7 @@
         "kpiRealization": "Realization rate",
         "kpiRealizationHint": "Of all compatible pairings, the share that became a real game (past, filled, both joined).",
         "hypoActualTitle": "Hypothetical vs actual",
-        "hypoActualHint": "The supply exists; almost none of it converts to a real match — the formation gap.",
+        "hypoActualHint": "The supply exists; almost none of it converts to a real game. That's the formation gap.",
         "hypoCompatible": "Median compatible pool",
         "actualPlayed": "Avg compatible played",
         "realized": "Realized",
@@ -9925,8 +9940,8 @@
         "colRealization": "Realized",
         "goalNone": "No goal",
         "trendTitle": "Trend over time",
-        "trendHint": "Captured weekly (forward-only — can't be backfilled, since it depends on current availability). Fills in as snapshots accrue.",
-        "trendEmpty": "Not enough snapshots yet — the trend builds as the weekly job accrues data.",
+        "trendHint": "Captured weekly (forward-only: can't be backfilled, since it depends on current availability). Fills in as snapshots accrue.",
+        "trendEmpty": "Not enough snapshots yet. The trend builds as the weekly job accrues data.",
         "seriesDensity": "Density (median)",
         "seriesPlayed": "Played a compatible %",
         "seriesRealization": "Realization %",
@@ -9948,7 +9963,7 @@
         "generatedUrl": "Generated URL",
         "fillFormPrompt": "Fill the form to generate a URL…",
         "copy": "Copy",
-        "qrHint": "Print or share — scanning opens the same URL.",
+        "qrHint": "Print or share. Scanning opens the same URL.",
         "newCampaignTitle": "New campaign",
         "newCampaignDescription": "A campaign groups all the links for one growth initiative.",
         "campaignName": "Campaign name",
@@ -9959,7 +9974,7 @@
         "creating": "Creating…",
         "cancel": "Cancel",
         "campaignsTitle": "Campaigns",
-        "campaignsDescription": "Active campaigns. Archive a campaign to hide it from the picker — historical attribution stays.",
+        "campaignsDescription": "Active campaigns. Archive a campaign to hide it from the picker; historical attribution stays.",
         "name": "Name",
         "slug": "Slug",
         "slugLabel": "Slug",
@@ -9970,7 +9985,7 @@
         "restrictedDestination": "Destination must be on rallia.app.",
         "description": "Description",
         "archive": "Archive",
-        "noCampaigns": "No campaigns yet — create one above."
+        "noCampaigns": "No campaigns yet. Create one above."
       },
       "utm": {
         "title": "UTM Monitoring",
@@ -9988,7 +10003,7 @@
         "chartHint": "Comparing the top {n} campaigns over the selected window.",
         "topN": "Top {n}",
         "matchesCreated": "Matches created",
-        "drilldownTitle": "{value} — full funnel",
+        "drilldownTitle": "{value}: full funnel",
         "noUtmYet": "No UTM-tagged landings or signups in this window yet.",
         "timeWindow": "Window",
         "autoRefresh": "Auto-refresh",
@@ -10441,9 +10456,9 @@
         "other": "Other"
       },
       "autoInvite": {
-        "title": "Auto-generation — invitations",
-        "titleOrganic": "Organic — invitations",
-        "titleAll": "All matches — invitations",
+        "title": "Auto-generation: invitations",
+        "titleOrganic": "Organic: invitations",
+        "titleAll": "All games: invitations",
         "hint": "Invitations sent by auto-generated matches and how players respond. Cohorts are anchored on send time; rates use only invites old enough to have had a fair chance to respond.",
         "hintOrganic": "Invitations sent by organic matches and how players respond. Cohorts are anchored on send time; rates use only invites old enough to have had a fair chance to respond.",
         "hintAll": "Invitations across all matches and how players respond. Cohorts are anchored on send time; rates use only invites old enough to have had a fair chance to respond.",
@@ -10507,8 +10522,8 @@
         "feedbackCoverage": "Feedback coverage",
         "feedbackCoverageHint": "{present} of {expected} left feedback",
         "commitmentRate": "2nd-player commitment",
-        "commitmentRateHint": "{filled} of {created} created matches got a 2nd player — human {human} vs auto {auto}",
-        "commitmentNorthStar": "North star — created matches that get a second player to commit",
+        "commitmentRateHint": "{filled} of {created} created games got a 2nd player (human {human} vs auto {auto})",
+        "commitmentNorthStar": "North star: created games that get a second player to commit",
         "funnelTitle": "Lifecycle funnel",
         "funnelHint": "Games scheduled in this window, by closure outcome.",
         "weeklyFunnelHint": "Funnel for each of the last 6 weeks (Mon–Sun), bucketed by play date. The current week is still in progress.",
@@ -10525,14 +10540,14 @@
         "trendCommitment": "Commitment",
         "segCreatedNotFilled": "Created, not filled",
         "funnelOf": "{pct}% of created",
-        "funnelConfidence": "Played & quality are feedback-confirmed — a floor, not a ceiling (coverage {pct}%).",
+        "funnelConfidence": "Played & quality are feedback-confirmed: a floor, not a ceiling (coverage {pct}%).",
         "segmentAll": "All",
         "checkedInStat": "All checked in: {count} matches ({pct}% of filled)",
         "feedbackStat": "All gave feedback: {count} matches ({pct}% of filled)",
         "stageCreated": "Created",
         "stageCreatedDesc": "All matches scheduled in this window, counted by play date.",
         "stageFilled": "Filled",
-        "stageFilledDesc": "Enough players joined — 2 for singles, 4 for doubles.",
+        "stageFilledDesc": "Enough players joined: 2 for singles, 4 for doubles.",
         "stagePlayed": "Played",
         "stagePlayedDesc": "Reached closure with at least 2 participants confirmed present.",
         "stageQuality": "Quality",
@@ -11647,7 +11662,7 @@
     "loadingAvailability": "Loading available time slots...",
     "courtsAvailable": "{count} courts available",
     "paymentsNotAvailable": "This facility hasn't set up online payments yet. Please contact them directly to book paid slots.",
-    "firstComeFirstServe": "This facility operates on a first-come, first-served basis, no reservation required.",
+    "firstComeFirstServe": "This facility operates on a first-come, first-served basis, no reservation required. The site's operator sets the rules and can change them at any time.",
     "paidSlotsDisabled": "Some paid courts are unavailable for online booking. Contact the facility directly.",
     "contactFacilityToBook": "Contact facility to book",
     "unavailable": "Unavailable",
@@ -11773,9 +11788,9 @@
     "confirmation": {
       "title": "Did you book?",
       "subtitle": "Create a game and find partners!",
-      "perkVisibility": "Make it public or keep it private — you're in control",
+      "perkVisibility": "Make it public or keep it private. You're in control",
       "perkApproval": "With request to join, you approve every player",
-      "perkInvite": "Invite your partners right after — even if they're not on Rallia yet",
+      "perkInvite": "Invite your partners right after, even if they're not on Rallia yet",
       "confirm": "Yes, create a game",
       "decline": "Maybe next time"
     }
@@ -12183,7 +12198,7 @@
     },
     "preferences": {
       "title": "Playing preferences",
-      "description": "Almost done — just a couple more details.",
+      "description": "Almost done. Just a couple more details.",
       "playingHand": "Playing hand",
       "matchType": "Match type",
       "handOptions": {
@@ -12402,6 +12417,7 @@
     "badgePublic": "Public",
     "badgePrivate": "Private",
     "badgeFirstCome": "First come, first served",
+    "firstComeNote": "First come, first served: the site's operator sets the rules and can change them at any time.",
     "badgeBookable": "Bookable",
     "bookableOnly": "Bookable",
     "badgeMembership": "Members only",
@@ -12823,9 +12839,9 @@
       },
       "certification": {
         "title": "Certification Levels",
-        "selfDeclared": "Self-declared — not yet verified",
-        "certified": "Certified — verified by peers and proofs",
-        "disputed": "Disputed — peer evaluations suggest a different level"
+        "selfDeclared": "Self-declared, not yet verified",
+        "certified": "Certified: verified by peers and proofs",
+        "disputed": "Disputed: peer evaluations suggest a different level"
       },
       "howToCertify": {
         "title": "How to Get Certified",
@@ -12873,19 +12889,19 @@
       },
       "tips": {
         "title": "Tips",
-        "body": "Complete your matches, show up on time, and be a good sport. Leave fair reviews for other players — it also earns you a small reputation bonus."
+        "body": "Complete your games, show up on time, and be a good sport. Leave fair reviews for other players. It also earns you a small reputation bonus."
       }
     },
     "covetedPlayer": {
       "title": "What's a Coveted Player?",
       "overview": {
         "title": "Coveted Player",
-        "body": "Coveted Player is the top distinction on Rallia. It's reserved for players who've verified their rating and built a rock-solid reputation — the kind of player everyone wants on the court."
+        "body": "Coveted Player is the top distinction on Rallia. It's reserved for players who've verified their rating and built a rock-solid reputation: the kind of player everyone wants on the court."
       },
       "requirements": {
         "title": "How to earn it",
         "certified": "A certified rating",
-        "certifiedDetail": "Your rating is verified through references or proof. Your level doesn't matter — only that it's certified.",
+        "certifiedDetail": "Your rating is verified through references or proof. Your level doesn't matter, only that it's certified.",
         "reputation": "A Platinum reputation",
         "reputationDetail": "The highest reputation tier, earned by being reliable and fair.",
         "note": "Play a few games and, once both are true, the badge shows up on your profile automatically."
@@ -12946,11 +12962,11 @@
     "bannerDescription": "Complete your profile to find more matches and stand out to other players.",
     "bannerCta": "Complete",
     "tiers": {
-      "getting_started": "Getting started — fill in the basics for better matches",
-      "growing": "Growing — keep going, you're building momentum",
-      "strong": "Strong — almost there, a few more details to go",
-      "almost_there": "Almost there — just a touch more to finish",
-      "complete": "Complete — you're all set!"
+      "getting_started": "Getting started: fill in the basics for better games",
+      "growing": "Growing: keep going, you're building momentum",
+      "strong": "Strong: almost there, a few more details to go",
+      "almost_there": "Almost there: just a touch more to finish",
+      "complete": "Complete: you're all set!"
     },
     "items": {
       "profilePicture": "Add a profile photo",
@@ -12982,7 +12998,7 @@
     "hero": {
       "badge": "Support Rallia",
       "headline": "Keep the game going.",
-      "subheadline": "Your donation helps us build a better sports community — for everyone."
+      "subheadline": "Your donation helps us build a better sports community, for everyone."
     },
     "amounts": {
       "label": "Choose an amount",
@@ -13046,14 +13062,14 @@
     "loadError": "Couldn't load your check-in",
     "exit": {
       "title": "Catch you later?",
-      "description": "Ace will check back in a few days — your settings won't be saved this time.",
+      "description": "Ace will check back in a few days. Your settings won't be saved this time.",
       "confirm": "Exit for now",
       "cancel": "Keep going"
     },
     "step1": {
-      "bubbleHit": "Hey 👋 Last week you smashed your goal — streak's still climbing. 🔥",
+      "bubbleHit": "Hey 👋 Last week you smashed your goal, and your streak's still climbing. 🔥",
       "bubbleMet": "Hey 👋 You hit all {goal} sessions last week. Streak alive and well. 💪",
-      "bubbleMiss": "Hey 👋 You missed last week's goal — let's bounce back! 💪",
+      "bubbleMiss": "Hey 👋 You missed last week's goal. Let's bounce back! 💪",
       "bubbleFrozen": "Hey 👋 A freeze saved your streak ❄️ Let's bounce back this week!",
       "bubbleBack": "Hey 👋 Good to see you! Let's get you back on court. 💪",
       "bubbleFirstTime": "Hey 👋 Play your games to start your streak. 🔥",
@@ -13090,15 +13106,15 @@
         "4": "4×",
         "5plus": "5+×"
       },
-      "frequencyContextSame": "Same as last time — consistency wins! 🌱",
+      "frequencyContextSame": "Same as last time. Consistency wins! 🌱",
       "frequencyContextUp": "Stepping it up from {last} → {current}. I love the ambition! 🔥",
       "frequencyContextDown": "Dialing back to {current}. Sustainable beats burnout. 💆",
-      "frequencyContextFirstTime": "Pick what feels right — you can adjust this any week. ✨"
+      "frequencyContextFirstTime": "Pick what feels right. You can adjust it any week. ✨"
     },
     "plan": {
-      "bubble": "I found your best options — let's go through them one at a time. 👇",
+      "bubble": "I found your best options. Let's go through them one at a time. 👇",
       "locationTbd": "Location TBD",
-      "tbdNote": "Open to anyone — add a court when you know where you're playing.",
+      "tbdNote": "Open to anyone. Add a court when you know where you're playing.",
       "compatibleCountNone": "No compatible players at this time yet",
       "inviteHeader": "Who gets invited",
       "inviteSelectedCount": "{count} selected",
@@ -13109,11 +13125,11 @@
       "submitting": "Setting up your games…",
       "submittingNone": "Wrapping up your check-in…",
       "submitFailedTitle": "That didn't go through",
-      "submitFailedBody": "Check your connection and try again — your choices are saved right here.",
+      "submitFailedBody": "Check your connection and try again. Your choices are saved right here.",
       "retryCta": "Try again",
       "emptyTitle": "Your week's already full 🙌",
-      "emptyBody": "You've got {count} games lined up — no need to create more.",
-      "emptyBodyOne": "You've got 1 game lined up — no need to create more.",
+      "emptyBody": "You've got {count} games lined up, so no need to create more.",
+      "emptyBodyOne": "You've got 1 game lined up, so no need to create more.",
       "errorFallback": "I couldn't build your preview. I'll still set up your games in the background. 💪",
       "ctaNone": "Finish check-in",
       "optOutTitleOff": "Game suggestions off",
@@ -13122,15 +13138,15 @@
       "optOutActiveLink": "Suggest games again"
     },
     "opportunities": {
-      "bubble": "Some games are already lined up near you that fit your times — jump in! 🙌",
-      "empty": "No open games match your slots right now — I'll line some up for you next.",
+      "bubble": "Some games near you already fit your times. Jump in! 🙌",
+      "empty": "No open games match your slots right now. I'll line some up for you next.",
       "joined": "Joined",
       "requested": "Requested",
       "waitlisted": "On waitlist",
       "cta": "Continue"
     },
     "step4": {
-      "bubble": "Boom 💥 You're all set. I'll handle the rest from here — see you on court! 🙌",
+      "bubble": "Boom 💥 You're all set. I'll handle the rest from here. See you on court! 🙌",
       "summaryGoal": "Goal: {freq}",
       "summarySlots": "{count} hours confirmed",
       "summarySlotsOne": "1 hour confirmed",
@@ -13142,15 +13158,15 @@
   },
   "seo": {
     "root": {
-      "title": "Rallia — Tennis & Pickleball Matchmaking, Made Easy",
+      "title": "Rallia | Tennis & Pickleball Matchmaking, Made Easy",
       "description": "Rallia turns intent into actual matches. Find tennis and pickleball players near you, browse open games, and join active local communities. Available on iOS and Android.",
-      "ogTitle": "Rallia — Where Rallies Live On",
+      "ogTitle": "Rallia | Where Rallies Live On",
       "ogDescription": "Skill-based matchmaking, easier scheduling, and reliability scores for every player. Download Rallia on iOS and Android."
     },
     "landing": {
       "title": "Find Tennis & Pickleball Partners Near You",
       "description": "Tired of group chats and no-shows? Rallia helps you find tennis and pickleball players at your level, see each one's reliability score, and join games in one tap. Available on iOS and Android.",
-      "ogTitle": "Rallia — Find Your Next Tennis or Pickleball Match",
+      "ogTitle": "Rallia | Find Your Next Tennis or Pickleball Game",
       "ogDescription": "Skill-based matchmaking, easier scheduling, and reliability scores so you can see who tends to show up. Download Rallia on iOS and Android."
     },
     "play": {
@@ -13161,7 +13177,7 @@
     },
     "communities": {
       "title": "Tennis & Pickleball Communities",
-      "description": "Find tennis and pickleball communities in your city. Join local groups, meet players at your level, and grow your network — discover communities on Rallia.",
+      "description": "Find tennis and pickleball communities in your city. Join local groups, meet players at your level, and grow your network. Discover communities on Rallia.",
       "ogTitle": "Find a Local Tennis or Pickleball Community",
       "ogDescription": "Join active tennis and pickleball communities near you on Rallia."
     },
@@ -13220,10 +13236,10 @@
       "ogDescription": "Request deletion of your Rallia account."
     },
     "about": {
-      "title": "About Rallia — Tennis & Pickleball Matchmaking, Built by Players",
+      "title": "About Rallia | Tennis & Pickleball Matchmaking, Built by Players",
       "description": "Rallia turns intent into actual matches. Meet the team behind the app and the mission to make finding tennis and pickleball partners simple again.",
-      "ogTitle": "About Rallia — Built by Players, for Players",
-      "ogDescription": "The mission and the team behind Rallia — turning intent into actual matches."
+      "ogTitle": "About Rallia | Built by Players, for Players",
+      "ogDescription": "The mission and the team behind Rallia: turning intent into actual games."
     },
     "usTest": {
       "title": "Find tennis players at your level",
@@ -13240,11 +13256,11 @@
     "mission": {
       "heading": "Our Mission",
       "body1": "Most racquet sport players spend more energy organizing games than playing them. Group chats stall, plans fall through, and games that should be effortless end up on the back burner.",
-      "body2": "Rallia exists to close the gap between wanting to play and actually playing. We help you find tennis and pickleball players at your level, see who tends to show up, and book a game in a few taps — so the time you have for tennis goes to playing tennis."
+      "body2": "Rallia exists to close the gap between wanting to play and actually playing. We help you find tennis and pickleball players at your level, see who tends to show up, and book a game in a few taps, so the time you have for tennis goes to playing tennis."
     },
     "story": {
       "heading": "Why We Built This",
-      "body": "Rallia started because every player we knew kept hitting the same wall: knowing other people who play, knowing courts that exist, and still not being able to lock in a regular game. We built the app we wanted to use — a simple way to surface the right player, at the right level, on the right court, this week."
+      "body": "Rallia started because every player we knew kept hitting the same wall: knowing other people who play, knowing courts that exist, and still not being able to lock in a regular game. We built the app we wanted to use: a simple way to surface the right player, at the right level, on the right court, this week."
     },
     "team": {
       "heading": "The Team",

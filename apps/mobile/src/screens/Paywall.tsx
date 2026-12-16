@@ -227,7 +227,7 @@ const Paywall: React.FC = () => {
             </View>
           </View>
           <Text size="base" color={colors.textSecondary} style={styles.heroTagline}>
-            Trouvez plus de matchs, plus vite — et au prix de deux boîtes de balles par mois.
+            Trouvez plus de parties, plus vite, et au prix de deux boîtes de balles par mois.
           </Text>
         </View>
 
