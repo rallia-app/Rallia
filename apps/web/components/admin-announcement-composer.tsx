@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { Loader2, Megaphone } from 'lucide-react';
+import { useEffect, useState, useTransition } from 'react';
+import { Loader2, Megaphone, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from './ui/button';
@@ -23,10 +23,21 @@ function pushBody(content: string): { text: string; truncated: boolean } {
   return { text: `${content.slice(0, PUSH_PREVIEW_LEN).replace(/\s+$/, '')}…`, truncated: true };
 }
 
-export function AdminAnnouncementComposer() {
+interface SportOption {
+  id: string;
+  display_name: string;
+}
+
+const LANGUAGES = ['en', 'fr'] as const;
+type Language = (typeof LANGUAGES)[number];
+
+export function AdminAnnouncementComposer({ sports }: { sports: SportOption[] }) {
   const t = useTranslations('admin.announcements');
 
   const [content, setContent] = useState('');
+  const [language, setLanguage] = useState<Language | null>(null);
+  const [sportId, setSportId] = useState<string | null>(null);
+  const [audienceCount, setAudienceCount] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
@@ -36,11 +47,37 @@ export function AdminAnnouncementComposer() {
   const trimmed = content.trim();
   const canSubmit = trimmed !== '';
 
+  useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams();
+    if (language) params.set('language', language);
+    if (sportId) params.set('sportId', sportId);
+    fetch(`/api/admin/announcements?${params.toString()}`)
+      .then(res => (res.ok ? (res.json() as Promise<{ count?: unknown }>) : null))
+      .then(body => {
+        if (!cancelled) setAudienceCount(typeof body?.count === 'number' ? body.count : null);
+      })
+      .catch(() => {
+        if (!cancelled) setAudienceCount(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [language, sportId]);
+
+  const chooseAudience = (next: { language?: Language | null; sportId?: string | null }) => {
+    if (next.language !== undefined) setLanguage(next.language);
+    if (next.sportId !== undefined) setSportId(next.sportId);
+    setConfirming(false);
+  };
+
   const errorMessage = (code: string) => {
     switch (code) {
       case 'EMPTY_CONTENT':
       case 'NOT_AUTHORIZED':
       case 'CHANNEL_NOT_FOUND':
+      case 'INVALID_LANGUAGE':
+      case 'INVALID_SPORT':
         return t(`errors.${code}`);
       default:
         return t('errors.generic');
@@ -53,7 +90,7 @@ export function AdminAnnouncementComposer() {
       const response = await fetch('/api/admin/announcements', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: trimmed }),
+        body: JSON.stringify({ content: trimmed, language, sportId }),
       });
 
       if (response.ok) {
@@ -72,7 +109,7 @@ export function AdminAnnouncementComposer() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
-    // Broadcasts to every player — require an explicit confirm.
+    // Broadcasts to many players, so require an explicit confirm.
     setConfirming(true);
     setFeedback(null);
   };
@@ -103,6 +140,72 @@ export function AdminAnnouncementComposer() {
           </div>
         </div>
 
+        <div className="flex flex-col gap-4 rounded-md border p-4">
+          <div className="flex flex-col gap-2">
+            <Label>{t('form.languageLabel')}</Label>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                className="h-7"
+                variant={language === null ? 'default' : 'outline'}
+                onClick={() => chooseAudience({ language: null })}
+              >
+                {t('form.languageAll')}
+              </Button>
+              {LANGUAGES.map(l => (
+                <Button
+                  key={l}
+                  type="button"
+                  size="sm"
+                  className="h-7"
+                  variant={language === l ? 'default' : 'outline'}
+                  onClick={() => chooseAudience({ language: l })}
+                >
+                  {t(`form.language_${l}`)}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">{t('form.languageHint')}</p>
+          </div>
+
+          {sports.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <Label>{t('form.sportLabel')}</Label>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-7"
+                  variant={sportId === null ? 'default' : 'outline'}
+                  onClick={() => chooseAudience({ sportId: null })}
+                >
+                  {t('form.sportAll')}
+                </Button>
+                {sports.map(s => (
+                  <Button
+                    key={s.id}
+                    type="button"
+                    size="sm"
+                    className="h-7"
+                    variant={sportId === s.id ? 'default' : 'outline'}
+                    onClick={() => chooseAudience({ sportId: s.id })}
+                  >
+                    {s.display_name}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <span className="flex items-center gap-2 text-sm font-medium">
+            <Users className="size-4 text-muted-foreground" />
+            {audienceCount === null
+              ? t('form.audienceUnknown')
+              : t('form.audienceCount', { count: audienceCount })}
+          </span>
+        </div>
+
         {feedback && (
           <p
             className={
@@ -117,7 +220,11 @@ export function AdminAnnouncementComposer() {
 
         {confirming ? (
           <div className="flex flex-col gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
-            <p className="text-sm text-amber-800 dark:text-amber-200">{t('form.confirmWarning')}</p>
+            <p className="text-sm text-amber-800 dark:text-amber-200">
+              {audienceCount === null
+                ? t('form.confirmWarningUnknown')
+                : t('form.confirmWarning', { count: audienceCount })}
+            </p>
             <div className="flex gap-2">
               <Button type="button" onClick={send} disabled={isPending}>
                 {isPending ? (

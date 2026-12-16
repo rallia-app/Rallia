@@ -10579,6 +10579,14 @@ export type Database = {
         Args: { p_network_id: string; p_reason?: string }
         Returns: Json
       }
+      announcement_reaches: {
+        Args: {
+          p_conversation_id: string
+          p_metadata: Json
+          p_player_id: string
+        }
+        Returns: boolean
+      }
       approve_community_member: {
         Args: {
           p_approver_id?: string
@@ -10706,6 +10714,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      count_announcement_audience: {
+        Args: { p_language?: string; p_sport_id?: string }
+        Returns: number
       }
       count_auto_invite_candidates_for_slot: {
         Args: {
@@ -13867,7 +13879,10 @@ export type Database = {
           player_last_week: string
         }[]
       }
-      post_global_announcement: { Args: { p_content: string }; Returns: string }
+      post_global_announcement: {
+        Args: { p_content: string; p_language?: string; p_sport_id?: string }
+        Returns: string
+      }
       process_announcement_fanout: {
         Args: { p_batch_size?: number }
         Returns: number

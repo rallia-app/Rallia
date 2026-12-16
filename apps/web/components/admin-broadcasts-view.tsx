@@ -78,7 +78,7 @@ export function AdminBroadcastsView({ sports }: { sports: SportOption[] }) {
       )}
       {canSend && (
         <TabsContent value="announcement" className="pt-6">
-          <AdminAnnouncementComposer />
+          <AdminAnnouncementComposer sports={sports} />
         </TabsContent>
       )}
       <TabsContent value="templates" className="pt-6">

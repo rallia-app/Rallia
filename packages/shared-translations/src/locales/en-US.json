@@ -8615,16 +8615,26 @@
     "announcements": {
       "titleMeta": "Announcements - Admin - Rallia",
       "title": "Announcements",
-      "description": "Post an announcement to every Rallia player. It appears in their chat and sends a push notification.",
+      "description": "Post an announcement to Rallia players, or only to one language or sport. It appears in their chat and sends a push notification.",
       "form": {
         "messageLabel": "Announcement",
         "messagePlaceholder": "What do you want to tell players?",
         "charCount": "{count} characters",
         "pushHint": "The push notification shows the first ~178 characters.",
         "submit": "Post announcement",
-        "confirmWarning": "This posts to every Rallia player and sends them a push notification. Continue?",
+        "confirmWarning": "This posts to {count, plural, one {# player} other {# players}} and sends them a push notification. Continue?",
         "confirm": "Post it",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "languageLabel": "Language",
+        "languageAll": "Everyone",
+        "language_en": "English",
+        "language_fr": "French",
+        "languageHint": "Based on the language each player uses in the app.",
+        "sportLabel": "Sport",
+        "sportAll": "All sports",
+        "audienceCount": "Reaches {count, plural, one {# player} other {# players}}",
+        "audienceUnknown": "Counting players...",
+        "confirmWarningUnknown": "This posts to the selected players and sends them a push notification. Continue?"
       },
       "preview": {
         "heading": "Preview",
@@ -8641,6 +8651,8 @@
         "EMPTY_CONTENT": "Write a message before posting.",
         "NOT_AUTHORIZED": "You don't have permission to post announcements.",
         "CHANNEL_NOT_FOUND": "The announcement channel is missing.",
+        "INVALID_LANGUAGE": "Pick English, French or everyone.",
+        "INVALID_SPORT": "That sport doesn't exist anymore. Reload the page.",
         "generic": "Something went wrong. Try again."
       }
     },
