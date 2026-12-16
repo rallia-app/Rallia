@@ -11738,6 +11738,12 @@
       "showAll": "Show all {count} communities",
       "hideCommunities": "Hide communities"
     },
+    "osmCredit": {
+      "mapAndData": "Map and court data © OpenStreetMap contributors",
+      "map": "Map © OpenStreetMap contributors",
+      "data": "Court data © OpenStreetMap contributors",
+      "carto": "© CARTO"
+    },
     "reportInaccuracy": "Report inaccuracy",
     "reportFacility": {
       "title": "Report Inaccuracy",

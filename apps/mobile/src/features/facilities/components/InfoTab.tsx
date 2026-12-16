@@ -243,6 +243,17 @@ export default function InfoTab({
   const facilityLongitude = facilityData?.longitude;
   const hasCoordinates = facilityLatitude != null && facilityLongitude != null;
 
+  const isOsmData =
+    (facilityData?.attributes as { source?: string } | null | undefined)?.source === 'openstreetmap';
+  const showsOsmTiles = hasCoordinates && Platform.OS === 'android';
+  const osmCreditKey = showsOsmTiles
+    ? isOsmData
+      ? 'facilityDetail.osmCredit.mapAndData'
+      : 'facilityDetail.osmCredit.map'
+    : isOsmData
+      ? 'facilityDetail.osmCredit.data'
+      : null;
+
   const COURTS_PREVIEW_LIMIT = 4;
   const displayedCourts = showAllCourts ? courts : courts.slice(0, COURTS_PREVIEW_LIMIT);
   const hasMoreCourts = courts.length > COURTS_PREVIEW_LIMIT;
@@ -580,6 +591,18 @@ L.marker([${facilityLatitude},${facilityLongitude}],{icon:icon,interactive:false
             </View>
           )}
         </TouchableOpacity>
+
+        {osmCreditKey && (
+          <Text
+            size="xs"
+            color={colors.textMuted}
+            onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')}
+            accessibilityRole="link"
+          >
+            {t(osmCreditKey)}
+            {showsOsmTiles && isDark ? ` · ${t('facilityDetail.osmCredit.carto')}` : ''}
+          </Text>
+        )}
       </View>
 
       {/* Courts Section */}
