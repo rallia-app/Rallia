@@ -49,6 +49,8 @@ import {
   useMyUnscheduledTournamentMatches,
   useMyUnscheduledSessionMatches,
   useMyLiveEvents,
+  isOnboardingGapItem,
+  type CompletenessItem,
 } from '@rallia/shared-hooks';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { MatchScoringPreferences } from '@rallia/shared-hooks';
@@ -191,6 +193,7 @@ const jfyItemKey = (item: JustForYouItem): string =>
     : `suggestion:${item.data.opponentId}:${item.data.slot.datetime.getTime?.() ?? 0}`;
 
 const SECOND_SPORT_BANNER_COOLDOWN_KEY = '@rallia/second-sport-banner-cooldown';
+const SECOND_SPORT_BANNER_OPT_OUT_KEY = '@rallia/second-sport-banner-opt-out';
 const SECOND_SPORT_BANNER_COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 hours
 const SECOND_SPORT_BANNER_FADE_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -687,13 +690,11 @@ const Home = () => {
 
   // Handle profile completion banner action
   const handleCompletionBannerAction = useCallback(
-    (item: {
-      actionType: string;
-      actionNavigate?: string;
-      actionPayload?: Record<string, unknown>;
-      actionSheet?: string;
-    }) => {
-      if (item.actionType === 'navigate' && item.actionNavigate) {
+    (item: CompletenessItem) => {
+      // Profile-strength items open the profile and its checklist, not a deep sub-screen
+      if (!isOnboardingGapItem(item)) {
+        appNavigation.navigate('UserProfile' as never);
+      } else if (item.actionType === 'navigate' && item.actionNavigate) {
         (appNavigation.navigate as (...args: unknown[]) => void)(
           item.actionNavigate,
           item.actionPayload
@@ -750,6 +751,7 @@ const Home = () => {
 
     const checkCooldownAndShow = async () => {
       try {
+        if (await AsyncStorage.getItem(SECOND_SPORT_BANNER_OPT_OUT_KEY)) return;
         const lastShown = await AsyncStorage.getItem(SECOND_SPORT_BANNER_COOLDOWN_KEY);
         const now = Date.now();
 
@@ -796,6 +798,12 @@ const Home = () => {
       setSecondSportBannerDismissed(true);
     });
   }, [secondSportFadeAnim]);
+
+  // Closing the banner with the X is a permanent opt-out
+  const handleCloseSecondSportBanner = useCallback(() => {
+    AsyncStorage.setItem(SECOND_SPORT_BANNER_OPT_OUT_KEY, '1').catch(() => {});
+    handleDismissSecondSportBanner();
+  }, [handleDismissSecondSportBanner]);
 
   // Weekly check-in banner state. Data signal is `checkInContext.isPendingCheckIn`
   // (true iff no player_weekly_checkin row exists for the current local week).
@@ -1774,7 +1782,7 @@ const Home = () => {
             sportName={sportToActivate.name}
             displayName={sportToActivate.display_name.toLowerCase()}
             onActivate={handleActivateSecondSport}
-            onDismiss={handleDismissSecondSportBanner}
+            onDismiss={handleCloseSecondSportBanner}
             fadeAnim={secondSportFadeAnim}
             t={t as (key: string, options?: Record<string, string | number | boolean>) => string}
           />
@@ -2000,7 +2008,7 @@ const Home = () => {
     shouldShowSecondSportBanner,
     inactiveSports,
     handleActivateSecondSport,
-    handleDismissSecondSportBanner,
+    handleCloseSecondSportBanner,
     secondSportFadeAnim,
     profileCompleteness.isComplete,
     profileCompleteness.loading,
