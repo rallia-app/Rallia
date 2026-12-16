@@ -14275,6 +14275,7 @@ export type Database = {
           p_date_range?: string
           p_duration?: string
           p_facility_id?: string
+          p_favorites_only?: boolean
           p_format?: string
           p_gender?: string
           p_join_mode?: string
@@ -14308,6 +14309,7 @@ export type Database = {
           p_date_range?: string
           p_duration?: string
           p_facility_id?: string
+          p_favorites_only?: boolean
           p_format?: string
           p_gender?: string
           p_join_mode?: string

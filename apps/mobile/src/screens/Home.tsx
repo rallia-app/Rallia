@@ -194,7 +194,7 @@ const jfyItemKey = (item: JustForYouItem): string =>
 
 const SECOND_SPORT_BANNER_COOLDOWN_KEY = '@rallia/second-sport-banner-cooldown';
 const SECOND_SPORT_BANNER_OPT_OUT_KEY = '@rallia/second-sport-banner-opt-out';
-const SECOND_SPORT_BANNER_COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 hours
+const SECOND_SPORT_BANNER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const SECOND_SPORT_BANNER_FADE_MS = 10 * 60 * 1000; // 10 minutes
 
 // Weekly check-in banner cooldown — shared key with the wizard's exit-confirm

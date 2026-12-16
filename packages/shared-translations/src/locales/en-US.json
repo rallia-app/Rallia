@@ -6479,7 +6479,7 @@
     "secondSportBanner": {
       "message": "Ready to expand your game? Activate your {sportName} profile!",
       "bannerTitle": "Try {sportName} too",
-      "bannerDescription": "Activate {sportName} to find more matches and players nearby.",
+      "bannerDescription": "Activate {sportName} to find more games and players nearby.",
       "activate": "Activate"
     },
     "availabilityRefreshBanner": {
