@@ -1,12 +1,33 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { usTestCtaClicked } from '@/lib/analytics';
 import type { UsTestCity } from '@/lib/us-test/cities';
 import { cn } from '@/lib/utils';
+
+// URL params, not cookies: the join page must see them even without marketing consent.
+const FORWARDED_PARAMS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'fbclid',
+] as const;
+
+function useForwardedQuery(): Record<string, string> {
+  const searchParams = useSearchParams();
+  const query: Record<string, string> = {};
+  for (const key of FORWARDED_PARAMS) {
+    const value = searchParams.get(key);
+    if (value) query[key] = value;
+  }
+  return query;
+}
 
 export function UsTestCta({
   city,
@@ -21,13 +42,18 @@ export function UsTestCta({
   id?: string;
   className?: string;
 }) {
+  const query = useForwardedQuery();
   return (
     <Button
       asChild
       size="lg"
       className={cn('h-12 w-full rounded-xl text-base font-semibold', className)}
     >
-      <Link id={id} href={`/us/${city}/join`} onClick={() => usTestCtaClicked({ city, placement })}>
+      <Link
+        id={id}
+        href={{ pathname: `/us/${city}/join`, query }}
+        onClick={() => usTestCtaClicked({ city, placement })}
+      >
         {label}
       </Link>
     </Button>
