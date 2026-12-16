@@ -458,7 +458,9 @@ export default function FacilityDetail() {
               <View style={[styles.metaBadge, { backgroundColor: colors.primary + '15' }]}>
                 <Ionicons name="grid-outline" size={12} color={colors.primary} />
                 <Text size="xs" weight="medium" color={colors.primary}>
-                  {courts.length} {courts.length === 1 ? 'court' : 'courts'}
+                  {courts.length === 1
+                    ? t('facilitiesTab.badges.courtCountSingular')
+                    : t('facilitiesTab.badges.courtCount', { count: courts.length })}
                 </Text>
               </View>
             )}
