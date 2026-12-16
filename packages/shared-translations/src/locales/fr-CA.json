@@ -1676,6 +1676,7 @@
   "notificationsUnsubscribe": {
     "successTitle": "Désabonnement effectué",
     "successMessage": "Tu ne recevras plus de courriels de notification de Rallia. Tu peux réactiver certains courriels en tout temps dans l'application sous Réglages → Notifications.",
+    "successMessageScoped": "Tu ne recevras plus ces courriels. Les autres courriels de Rallia, comme les demandes pour rejoindre tes parties, vont continuer d'arriver. Tu peux changer ça en tout temps dans l'application sous Réglages → Notifications.",
     "errorTitle": "Impossible de te désabonner",
     "errorMessage": "Ce lien de désabonnement semble invalide ou expiré. Tu peux quand même désactiver les courriels dans l'application sous Réglages → Notifications."
   },

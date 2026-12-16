@@ -4663,6 +4663,24 @@ export type Database = {
           },
         ]
       }
+      notification_email_throttle: {
+        Row: {
+          last_sent_at: string
+          scope_key: string
+          user_id: string
+        }
+        Insert: {
+          last_sent_at?: string
+          scope_key: string
+          user_id: string
+        }
+        Update: {
+          last_sent_at?: string
+          scope_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notification_preference: {
         Row: {
           channel: Database["public"]["Enums"]["delivery_channel_enum"]
@@ -10721,6 +10739,10 @@ export type Database = {
       }
       check_postal_code_coverage: {
         Args: { p_latitude: number; p_longitude: number; p_radius_km?: number }
+        Returns: boolean
+      }
+      claim_notification_email_slot: {
+        Args: { p_min_interval: string; p_scope_key: string; p_user_id: string }
         Returns: boolean
       }
       clear_active_conversation: {

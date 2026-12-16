@@ -31,9 +31,16 @@ const jitteredSleep = (ms: number) =>
  * Build a signed one-click unsubscribe URL for a user. Returns null when no
  * signing secret is configured so callers degrade gracefully (no header/link).
  */
-async function buildUnsubscribeUrl(userId: string): Promise<string | null> {
+async function buildUnsubscribeUrl(
+  userId: string,
+  notificationType?: string
+): Promise<string | null> {
   if (!JWT_SECRET) return null;
-  const token = await new SignJWT({ aud: 'notification_email_unsub' })
+  // ntype scopes the unsubscribe to one notification type instead of all email.
+  const claims = notificationType
+    ? { aud: 'notification_email_unsub', ntype: notificationType }
+    : { aud: 'notification_email_unsub' };
+  const token = await new SignJWT(claims)
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
     .setIssuedAt()
@@ -48,7 +55,8 @@ async function buildUnsubscribeUrl(userId: string): Promise<string | null> {
 export async function sendEmail(
   notification: NotificationRecord,
   recipientEmail: string,
-  locale: string = 'en-US'
+  locale: string = 'en-US',
+  options: { unsubscribeType?: string } = {}
 ): Promise<DeliveryResult> {
   if (!RESEND_API_KEY) {
     return {
@@ -67,7 +75,8 @@ export async function sendEmail(
   }
 
   try {
-    const unsubscribeUrl = (await buildUnsubscribeUrl(notification.user_id)) ?? undefined;
+    const unsubscribeUrl =
+      (await buildUnsubscribeUrl(notification.user_id, options.unsubscribeType)) ?? undefined;
     const htmlContent = generateEmailHtml(notification, locale, SITE_URL, unsubscribeUrl);
     const subject = generateEmailSubject(notification);
 
