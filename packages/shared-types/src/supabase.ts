@@ -13554,7 +13554,9 @@ export type Database = {
         }
         Returns: string
       }
-      lt_format_date_fr: { Args: { p_ts: string }; Returns: string }
+      lt_format_date_fr:
+        | { Args: { p_ts: string }; Returns: string }
+        | { Args: { p_ts: string; p_tz: string }; Returns: string }
       lt_funnel_accept_booking: {
         Args: { p_tournament_match_id: string }
         Returns: {
@@ -13899,6 +13901,10 @@ export type Database = {
       lt_seed_positions: { Args: { p_size: number }; Returns: number[] }
       lt_send_session_confirm_reminders: { Args: never; Returns: number }
       lt_send_tournament_deadline_nudges: { Args: never; Returns: number }
+      lt_session_default_timezone: {
+        Args: { p_facility_id: string; p_season_id: string }
+        Returns: string
+      }
       lt_side_effort: {
         Args: { p_tm_id: string; p_users: string[] }
         Returns: Json
