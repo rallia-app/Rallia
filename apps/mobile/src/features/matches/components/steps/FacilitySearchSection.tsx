@@ -34,6 +34,7 @@ import type { FacilitySearchResult } from '@rallia/shared-types';
 import { SearchBar } from '#/components/SearchBar';
 import type { KeyboardAwareInputProps } from '#/hooks/useKeyboardAwareSheetScroll';
 import type { TranslationKey, TranslationOptions } from '#/hooks/useTranslation';
+import { useDistanceUnit } from '#/hooks';
 
 // =============================================================================
 // TYPES
@@ -171,6 +172,7 @@ const FacilityItem: React.FC<FacilityItemProps> = ({
   isFavorite = false,
   sportName,
 }) => {
+  const distanceUnit = useDistanceUnit();
   // Fetch availability using the unified system (local-first, then external provider)
   const { slotsByDate, isLoading } = useCourtAvailability({
     facilityId: facility.id,
@@ -252,7 +254,7 @@ const FacilityItem: React.FC<FacilityItemProps> = ({
           {facility.distance_meters !== null && (
             <View style={styles.distanceBadge}>
               <Text size="xs" color={colors.textSecondary}>
-                {formatDistance(facility.distance_meters)}
+                {formatDistance(facility.distance_meters, distanceUnit)}
               </Text>
             </View>
           )}

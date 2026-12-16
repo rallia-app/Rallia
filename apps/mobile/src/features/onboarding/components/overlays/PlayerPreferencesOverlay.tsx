@@ -14,10 +14,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Overlay } from '@rallia/shared-components';
 import { OnboardingService, SportService, Logger } from '@rallia/shared-services';
 import type { OnboardingPlayerPreferences } from '@rallia/shared-types';
-import { selectionHaptic, mediumHaptic } from '@rallia/shared-utils';
+import { formatRadiusKm, selectionHaptic, mediumHaptic } from '@rallia/shared-utils';
 
 import ProgressIndicator from '#/features/onboarding/components/ProgressIndicator';
-import { useThemeStyles, useTranslation } from '#/hooks';
+import { useDistanceUnit, useThemeStyles, useTranslation } from '#/hooks';
 
 interface PlayerPreferencesOverlayProps {
   visible: boolean;
@@ -51,6 +51,7 @@ const PlayerPreferencesOverlay: React.FC<PlayerPreferencesOverlayProps> = ({
 }) => {
   const { colors } = useThemeStyles();
   const { t } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const [playingHand, setPlayingHand] = useState<'left' | 'right' | 'both'>('right');
   const [maxTravelDistance, setMaxTravelDistance] = useState<number>(15);
   const [matchDuration, setMatchDuration] = useState<'30' | '60' | '90' | '120'>('90');
@@ -291,7 +292,7 @@ const PlayerPreferencesOverlay: React.FC<PlayerPreferencesOverlayProps> = ({
             </Text>
             <View style={styles.sliderContainer}>
               <Text style={[styles.sliderValue, { color: colors.text }]}>
-                {maxTravelDistance} km
+                {formatRadiusKm(maxTravelDistance, distanceUnit)}
               </Text>
               <Slider
                 style={styles.slider}

@@ -28,7 +28,7 @@ import {
 } from '@rallia/shared-utils';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
 
-import { useThemeStyles, useTranslation } from '#/hooks';
+import { useDistanceUnit, useThemeStyles, useTranslation } from '#/hooks';
 import { SearchBar } from '#/components/SearchBar';
 
 import TennisCourtIcon from '../../../../assets/icons/tennis-court.svg';
@@ -55,6 +55,7 @@ interface FacilityCardProps {
 }
 
 const FacilityCard: React.FC<FacilityCardProps> = ({ facility, isSelected, onPress }) => {
+  const distanceUnit = useDistanceUnit();
   const { colors } = useThemeStyles();
   return (
     <TouchableOpacity
@@ -105,7 +106,7 @@ const FacilityCard: React.FC<FacilityCardProps> = ({ facility, isSelected, onPre
         <View style={styles.facilityCardRight}>
           {facility.distance_meters !== null && (
             <Text style={[styles.distanceText, { color: colors.textMuted }]}>
-              {formatDistance(facility.distance_meters)}
+              {formatDistance(facility.distance_meters, distanceUnit)}
             </Text>
           )}
           {isSelected && <Ionicons name="checkmark-circle" size={22} color={colors.primary} />}
