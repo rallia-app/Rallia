@@ -32,6 +32,11 @@ LIMIT 1;
 INSERT INTO public.court (id, facility_id, name, court_number, is_active)
 VALUES ('c0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000001', 'Court 1', 1, TRUE);
 
+-- Isolate the fixture from real San Francisco courts (rolled back below).
+UPDATE public.facility SET is_active = FALSE
+WHERE market_id = (SELECT id FROM public.market WHERE slug = 'san-francisco')
+  AND id <> 'c0000000-0000-4000-8000-000000000001';
+
 -- 0. Fixture lands in the SF market, which starts on the waitlist
 DO $$
 BEGIN
