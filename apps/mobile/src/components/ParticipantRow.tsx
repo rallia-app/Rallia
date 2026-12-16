@@ -7,10 +7,9 @@
  */
 
 import React from 'react';
-import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text } from '@rallia/shared-components';
 import { spacingPixels } from '@rallia/design-system';
 import { getTierConfig } from '@rallia/shared-services';
 import type {
@@ -36,7 +35,6 @@ interface ParticipantRowColors {
   text: string;
   textMuted: string;
   border: string;
-  statusMutedBg: string;
 }
 
 interface ParticipantRowProps {
@@ -76,7 +74,6 @@ const ParticipantRow: React.FC<ParticipantRowProps> = ({
   const { isDark } = useThemeStyles();
 
   const displayName = `${player.first_name || ''} ${player.last_name || ''}`.trim() || 'Unknown';
-  const avatarUri = getProfilePictureUrl(player.profile_picture_url);
   const reputationDisplay = reputationDisplayFor(player);
   const hasBadges = !!(player.rating || reputationDisplay);
   const actions = trailingActions ?? [];
@@ -95,15 +92,12 @@ const ParticipantRow: React.FC<ParticipantRowProps> = ({
         },
       ]}
     >
-      {avatarUri ? (
-        <Image source={{ uri: avatarUri }} style={styles.avatar} />
-      ) : (
-        <View
-          style={[styles.avatar, styles.avatarFallback, { backgroundColor: colors.statusMutedBg }]}
-        >
-          <Ionicons name="person" size={18} color={colors.textMuted} />
-        </View>
-      )}
+      <Avatar
+        uri={player.profile_picture_url}
+        name={displayName}
+        seed={player.id}
+        size={AVATAR_SIZE}
+      />
 
       <View style={styles.info}>
         <Text size="base" weight="medium" color={colors.text} numberOfLines={1}>
@@ -154,15 +148,6 @@ const styles = StyleSheet.create({
     gap: spacingPixels[3],
     paddingHorizontal: spacingPixels[4],
     paddingVertical: spacingPixels[3],
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-  },
-  avatarFallback: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   info: {
     flex: 1,

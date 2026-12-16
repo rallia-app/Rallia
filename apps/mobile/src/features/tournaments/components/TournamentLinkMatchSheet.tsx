@@ -11,10 +11,10 @@
  */
 
 import React, { useCallback, useMemo, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SheetManager, SheetProps, FlatList } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, EmptyState, Button, useToast } from '@rallia/shared-components';
+import { Avatar, Text, EmptyState, Button, useToast } from '@rallia/shared-components';
 import {
   spacingPixels,
   radiusPixels,
@@ -27,7 +27,7 @@ import {
   lightHaptic,
   successHaptic,
   warningHaptic,
-  getProfilePictureUrl,
+  getHumanName,
   getInitialName,
 } from '@rallia/shared-utils';
 import {
@@ -206,22 +206,15 @@ const PlayerAvatar: React.FC<{
   colors: ThemeColors;
   trophyColor: string;
 }> = ({ profile, won, colors, trophyColor }) => {
-  const url = getProfilePictureUrl(profile?.profile_picture_url);
   return (
     <View style={styles.avatarWrap}>
-      <View
-        style={[
-          styles.avatar,
-          { backgroundColor: colors.inputBackground },
-          won && { borderWidth: 2, borderColor: colors.primary },
-        ]}
-      >
-        {url ? (
-          <Image source={{ uri: url }} style={styles.avatarImage} />
-        ) : (
-          <Ionicons name="person" size={18} color={colors.textMuted} />
-        )}
-      </View>
+      <Avatar
+        uri={profile?.profile_picture_url}
+        name={getHumanName(profile, '')}
+        seed={profile?.id}
+        size={AVATAR_SIZE}
+        style={won && { borderWidth: 2, borderColor: colors.primary }}
+      />
       {won ? (
         <View style={[styles.trophyBadge, { backgroundColor: trophyColor }]}>
           <Ionicons name="trophy" size={9} color="#ffffff" />
@@ -582,19 +575,6 @@ const styles = StyleSheet.create({
   },
   avatarOverlap: {
     marginLeft: -AVATAR_SIZE / 3,
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
   },
   trophyBadge: {
     position: 'absolute',

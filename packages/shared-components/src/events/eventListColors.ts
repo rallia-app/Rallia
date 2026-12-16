@@ -20,8 +20,6 @@ export interface EventListColors {
   textMuted: string;
   border: string;
   primary: string;
-  avatarPlaceholder: string;
-  avatarPlaceholderIcon: string;
   positiveBg: string;
   positiveText: string;
   activeBg: string;
@@ -55,8 +53,6 @@ export function useEventListColors(): EventListColors {
       textMuted: themeColors.mutedForeground,
       border: themeColors.border,
       primary: isDark ? primary[400] : primary[500],
-      avatarPlaceholder: isDark ? neutral[700] : neutral[200],
-      avatarPlaceholderIcon: isDark ? neutral[400] : neutral[500],
       positiveBg: isDark ? '#16a34a30' : '#dcfce7',
       positiveText: isDark ? '#86efac' : '#15803d',
       activeBg: isDark ? `${primary[500]}30` : `${primary[600]}20`,

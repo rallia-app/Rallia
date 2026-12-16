@@ -1328,7 +1328,7 @@ export const TournamentDetail: React.FC = () => {
   // partner second for doubles), so bracket slots can show avatars that link to
   // each player's profile.
   const slotPlayersByRegId = useMemo(() => {
-    const map = new Map<string, Array<{ id: string; avatarUrl: string | null }>>();
+    const map = new Map<string, Array<{ id: string; avatarUrl: string | null; name: string }>>();
     for (const r of registrations) {
       const ids = r.partner_user_id ? [r.user_id, r.partner_user_id] : [r.user_id];
       map.set(
@@ -1336,6 +1336,7 @@ export const TournamentDetail: React.FC = () => {
         ids.map(id => ({
           id,
           avatarUrl: getProfilePictureUrl(profiles?.[id]?.profile_picture_url),
+          name: profiles?.[id] ? getHumanName(profiles[id], '') : '',
         }))
       );
     }

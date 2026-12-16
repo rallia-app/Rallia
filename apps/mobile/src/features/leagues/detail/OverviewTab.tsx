@@ -5,10 +5,10 @@
  */
 
 import React from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { getHumanName, getProfilePictureUrl, lightHaptic } from '@rallia/shared-utils';
+import { Avatar, Text } from '@rallia/shared-components';
+import { getHumanName, lightHaptic } from '@rallia/shared-utils';
 import type {
   League,
   LeagueMemberWithProfile,
@@ -361,28 +361,26 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           testID="overview-members-preview"
         >
           <View style={styles.membersPreviewAvatars}>
-            {activeMembers.slice(0, 6).map((m, i) => {
-              const uri = getProfilePictureUrl(m.profile?.profile_picture_url ?? null);
-              return (
-                <View
-                  key={m.id}
-                  style={[
-                    styles.membersPreviewAvatar,
-                    i > 0 && styles.membersPreviewAvatarOverlap,
-                    {
-                      backgroundColor: colors.statusMutedBg,
-                      borderColor: colors.cardBackground,
-                    },
-                  ]}
-                >
-                  {uri ? (
-                    <Image source={{ uri }} style={styles.membersPreviewAvatarImg} />
-                  ) : (
-                    <Ionicons name="person" size={14} color={colors.textMuted} />
-                  )}
-                </View>
-              );
-            })}
+            {activeMembers.slice(0, 6).map((m, i) => (
+              <View
+                key={m.id}
+                style={[
+                  styles.membersPreviewAvatar,
+                  i > 0 && styles.membersPreviewAvatarOverlap,
+                  {
+                    backgroundColor: colors.statusMutedBg,
+                    borderColor: colors.cardBackground,
+                  },
+                ]}
+              >
+                <Avatar
+                  uri={m.profile?.profile_picture_url}
+                  name={getHumanName(m.profile, '')}
+                  seed={m.user_id}
+                  size={28}
+                />
+              </View>
+            ))}
             {activeMembers.length > 6 && (
               <View
                 style={[

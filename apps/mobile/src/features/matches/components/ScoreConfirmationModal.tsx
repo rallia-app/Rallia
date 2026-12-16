@@ -9,13 +9,8 @@ import React, { useCallback } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import ActionSheet, { SheetManager, SheetProps, ScrollView } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Button, useToast } from '@rallia/shared-components';
-import {
-  getProfilePictureUrl,
-  successHaptic,
-  warningHaptic,
-  lightHaptic,
-} from '@rallia/shared-utils';
+import { Avatar, Text, Button, useToast } from '@rallia/shared-components';
+import { successHaptic, warningHaptic, lightHaptic } from '@rallia/shared-utils';
 import { useConfirmMatchScore, type PendingScoreConfirmation } from '@rallia/shared-hooks';
 import { getMatchWithDetails } from '@rallia/shared-services';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
@@ -136,18 +131,12 @@ export function ScoreConfirmationActionSheet({ payload }: SheetProps<'score-conf
               { backgroundColor: colors.cardBackground, borderColor: colors.border },
             ]}
           >
-            <View
-              style={[styles.submitterAvatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}
-            >
-              {confirmation.submitted_by_avatar ? (
-                <Image
-                  source={{ uri: getProfilePictureUrl(confirmation.submitted_by_avatar) ?? '' }}
-                  style={styles.avatarImage}
-                />
-              ) : (
-                <Ionicons name="person-outline" size={24} color={colors.textMuted} />
-              )}
-            </View>
+            <Avatar
+              uri={confirmation.submitted_by_avatar}
+              name={confirmation.submitted_by_name}
+              seed={confirmation.submitted_by_id}
+              size={44}
+            />
             <View style={styles.submitterInfo}>
               <Text weight="medium" style={{ color: colors.text }}>
                 {confirmation.submitted_by_name}
@@ -345,19 +334,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     marginBottom: 16,
-  },
-  submitterAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
   },
   submitterInfo: {
     marginLeft: 12,

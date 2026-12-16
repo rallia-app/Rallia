@@ -5,19 +5,12 @@
  */
 
 import React, { useState, useCallback } from 'react';
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  Image,
-  ActivityIndicator,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Button, Skeleton, EmptyState } from '@rallia/shared-components';
+import { Avatar, Text, Button, Skeleton, EmptyState } from '@rallia/shared-components';
 import { usePlayerSearch } from '@rallia/shared-hooks';
 import type { PlayerSearchResult } from '@rallia/shared-services';
-import { getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { getHumanName } from '@rallia/shared-utils';
 
 import { useThemeStyles, useTranslation, type TranslationKey } from '#/hooks';
 import { useAuth } from '#/hooks';
@@ -179,16 +172,12 @@ export function FindOpponentStep({ onContinue }: FindOpponentStepProps) {
         onPress={() => handleSelectPlayer(item)}
         activeOpacity={0.7}
       >
-        <View style={[styles.playerAvatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}>
-          {item.profile_picture_url ? (
-            <Image
-              source={{ uri: getProfilePictureUrl(item.profile_picture_url) ?? '' }}
-              style={styles.avatarImage}
-            />
-          ) : (
-            <Ionicons name="person-outline" size={24} color={colors.textMuted} />
-          )}
-        </View>
+        <Avatar
+          uri={item.profile_picture_url}
+          name={getHumanName(item, '')}
+          seed={item.id}
+          size={48}
+        />
         <View style={styles.playerInfo}>
           <Text weight="medium" style={{ color: colors.text }}>
             {getHumanName(item)}
@@ -232,21 +221,12 @@ export function FindOpponentStep({ onContinue }: FindOpponentStepProps) {
               onPress={() => handleSelectPlayer(player)}
             >
               <View style={styles.selectedPlayerAvatarContainer}>
-                <View
-                  style={[
-                    styles.selectedPlayerAvatar,
-                    { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' },
-                  ]}
-                >
-                  {player.profilePictureUrl ? (
-                    <Image
-                      source={{ uri: getProfilePictureUrl(player.profilePictureUrl) ?? '' }}
-                      style={styles.selectedAvatarImage}
-                    />
-                  ) : (
-                    <Ionicons name="person-outline" size={20} color={colors.textMuted} />
-                  )}
-                </View>
+                <Avatar
+                  uri={player.profilePictureUrl}
+                  name={`${player.firstName} ${player.lastName ?? ''}`}
+                  seed={player.id}
+                  size={48}
+                />
                 <View style={[styles.removePlayerBadge, { backgroundColor: colors.primary }]}>
                   <Ionicons name="close-outline" size={10} color="#fff" />
                 </View>
@@ -397,19 +377,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 8,
   },
-  playerAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-  },
   playerInfo: {
     flex: 1,
     marginLeft: 12,
@@ -426,19 +393,6 @@ const styles = StyleSheet.create({
   },
   selectedPlayerAvatarContainer: {
     position: 'relative',
-  },
-  selectedPlayerAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  selectedAvatarImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
   },
   removePlayerBadge: {
     position: 'absolute',

@@ -10,21 +10,16 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
-  Image,
   Animated,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { spacingPixels, radiusPixels, primary, neutral, base } from '@rallia/design-system';
+import { Avatar, Text } from '@rallia/shared-components';
+import { spacingPixels, radiusPixels, primary, base } from '@rallia/design-system';
 import { TIER_CONFIGS } from '@rallia/shared-services';
 import type { ReputationDisplay, SlotSuggestion } from '@rallia/shared-services';
-import {
-  getProfilePictureUrl,
-  lightHaptic,
-  formatIntuitiveDateInTimezone,
-} from '@rallia/shared-utils';
+import { lightHaptic, formatIntuitiveDateInTimezone } from '@rallia/shared-utils';
 
 import * as Analytics from '#/services/analytics';
 import type { SuggestionSource } from '#/services/analytics';
@@ -293,25 +288,12 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
               hitSlop={8}
               style={[styles.avatar, { borderColor: tierAccent }]}
             >
-              {suggestion.opponentAvatar ? (
-                <Image
-                  source={{ uri: getProfilePictureUrl(suggestion.opponentAvatar) ?? '' }}
-                  style={styles.avatarImage}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.avatarPlaceholder,
-                    { backgroundColor: isDark ? neutral[700] : neutral[200] },
-                  ]}
-                >
-                  <Ionicons
-                    name="person-outline"
-                    size={20}
-                    color={isDark ? neutral[400] : neutral[500]}
-                  />
-                </View>
-              )}
+              <Avatar
+                uri={suggestion.opponentAvatar}
+                name={`${suggestion.opponentFirstName ?? ''} ${suggestion.opponentLastName ?? ''}`}
+                seed={suggestion.opponentId}
+                size={SLOT_SIZE - 4}
+              />
             </TouchableOpacity>
             <View style={styles.opponentInfo}>
               <Text
@@ -477,17 +459,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
-  },
-  avatarImage: {
-    width: SLOT_SIZE,
-    height: SLOT_SIZE,
-    borderRadius: SLOT_SIZE / 2,
-  },
-  avatarPlaceholder: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   opponentInfo: {
     flex: 1,

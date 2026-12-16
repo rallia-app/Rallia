@@ -25,7 +25,14 @@ import { SheetManager } from 'react-native-actions-sheet';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, Skeleton, SkeletonAvatar, useToast, Button } from '@rallia/shared-components';
+import {
+  Avatar,
+  Text,
+  Skeleton,
+  SkeletonAvatar,
+  useToast,
+  Button,
+} from '@rallia/shared-components';
 import {
   supabase,
   Logger,
@@ -37,7 +44,7 @@ import {
 } from '@rallia/shared-services';
 import type { ReputationDisplay } from '@rallia/shared-services';
 import { useGetOrCreateDirectConversation } from '@rallia/shared-hooks';
-import { getProfilePictureUrl, lightHaptic, mediumHaptic } from '@rallia/shared-utils';
+import { getHumanName, lightHaptic, mediumHaptic } from '@rallia/shared-utils';
 import type { Profile, Player } from '@rallia/shared-types';
 import { MATCH_DURATION_ENUM_LABELS } from '@rallia/shared-types';
 import {
@@ -1965,14 +1972,12 @@ const PlayerProfile = () => {
                     },
                   ]}
                 >
-                  {profile?.profile_picture_url ? (
-                    <Image
-                      source={{ uri: getProfilePictureUrl(profile.profile_picture_url) || '' }}
-                      style={styles.profileImage}
-                    />
-                  ) : (
-                    <Ionicons name="person-outline" size={34} color={colors.primary} />
-                  )}
+                  <Avatar
+                    uri={profile?.profile_picture_url}
+                    name={getHumanName(profile, '')}
+                    seed={playerId}
+                    size={80}
+                  />
                 </View>
               </View>
 
@@ -2851,10 +2856,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
-  },
-  profileImage: {
-    width: '100%',
-    height: '100%',
   },
   nameRow: {
     flexDirection: 'row',
