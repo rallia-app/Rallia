@@ -287,7 +287,7 @@ export function MatchProfileView({ match }: MatchProfileViewProps) {
             <span className="truncate">
               <span className="font-medium text-foreground">
                 {locationTitle}
-                {courtName ? ` — ${courtName}` : ''}
+                {courtName ? `, ${courtName}` : ''}
               </span>
               {locationSub && <span className="text-muted-foreground"> · {locationSub}</span>}
             </span>

@@ -21,7 +21,7 @@ const NTRP_ROWS_EN: ReadonlyArray<NtrpRow> = [
     level: '2.0',
     kind: 'detailed',
     ground:
-      'Can keep a slow rally going on easy balls. Forehand is much stronger than the backhand — players at this level actively run around their backhand.',
+      'Can keep a slow rally going on easy balls. Forehand is much stronger than the backhand: players at this level actively run around their backhand.',
     ret: 'Returns only on easy serves. Anything paced gets missed or popped up short.',
     net: 'Avoids the net. Comfortable only on soft balls; the backhand volley and overhead are unreliable.',
     serve: 'Frequent double faults. The toss is usually the main problem.',
@@ -58,7 +58,7 @@ const NTRP_ROWS_EN: ReadonlyArray<NtrpRow> = [
     level: '4.0',
     kind: 'detailed',
     ground:
-      'Constructs points reliably with shot variety. Less reliable under pressure — fast or wide balls, or against an equal-level opponent.',
+      'Constructs points reliably with shot variety. Less reliable under pressure: fast or wide balls, or against an equal-level opponent.',
     ret: 'Dependable return with slice or topspin. Uses returns to seize point control and exploit weaknesses. Strong, reliable return-of-serve in doubles.',
     net: 'Comfortable at the net in singles. Aggressive doubles net play with shot variety. Puts away easy overheads.',
     serve: 'Hits with control and depth on the first serve. Uses spin variation.',
@@ -77,7 +77,7 @@ const NTRP_ROWS_EN: ReadonlyArray<NtrpRow> = [
     level: '5.0',
     kind: 'detailed',
     ground:
-      'Constructs 10-shot doubles rallies confidently. Puts away short balls cleanly. Wins about half their counter-attacks even on tough balls — fast, wide, or against equal opposition.',
+      'Constructs 10-shot doubles rallies confidently. Puts away short balls cleanly. Wins about half their counter-attacks even on tough balls: fast, wide, or against equal opposition.',
     ret: 'Returns about half of all non-weapon first serves with quality. In doubles, can deliberately direct returns toward the opponent’s weakness.',
     net: 'Strong singles and doubles net play. Aggressive in depth and drops. Overheads work from anywhere on the court.',
     serve:
@@ -93,7 +93,7 @@ const NTRP_ROWS_EN: ReadonlyArray<NtrpRow> = [
     level: '6.0–7.0',
     kind: 'summary',
     summary:
-      'Self-rating no longer applies — official rankings do. 6.0 has trained intensively with a competitive career at junior, college, or post-college level. 6.5 has solid experience on international open tournaments (Futures, Challengers). 7.0 is a touring professional at the international level.',
+      'Self-rating no longer applies. Official rankings do. 6.0 has trained intensively with a competitive career at junior, college, or post-college level. 6.5 has solid experience on international open tournaments (Futures, Challengers). 7.0 is a touring professional at the international level.',
   },
 ];
 
@@ -187,7 +187,7 @@ const NTRP_ROWS_FR: ReadonlyArray<NtrpRow> = [
     level: '6,0–7,0',
     kind: 'summary',
     summary:
-      'L’auto-évaluation ne s’applique plus — les classements officiels prennent le relais. Niveau 6,0 : entraînement intensif et carrière compétitive de niveau junior, universitaire ou post-universitaire. Niveau 6,5 : solide expérience des tournois internationaux ouverts (Futures, Challengers). Niveau 7,0 : professionnel du circuit international.',
+      'L’auto-évaluation ne s’applique plus, les classements officiels prennent le relais. Niveau 6,0 : entraînement intensif et carrière compétitive de niveau junior, universitaire ou post-universitaire. Niveau 6,5 : solide expérience des tournois internationaux ouverts (Futures, Challengers). Niveau 7,0 : professionnel du circuit international.',
   },
 ];
 
@@ -279,12 +279,12 @@ export const ntrpRatingExplained: Guide = {
       title: 'NTRP Rating System Explained: How to Know Your Tennis Level',
       description:
         'The NTRP rates tennis players from 1.0 (beginner) to 7.0 (touring pro). Learn how each level plays, how to self-rate honestly, and how NTRP compares to DUPR and UTR.',
-      ogTitle: 'NTRP Rating System Explained — How to Know Your Tennis Level',
+      ogTitle: 'NTRP Rating System Explained: How to Know Your Tennis Level',
       ogDescription:
         'A clear, no-fluff breakdown of every NTRP level from 1.0 to 7.0, plus how to self-rate and how NTRP compares to DUPR and UTR.',
       heading: 'NTRP Rating System Explained: How to Know Your Tennis Level',
       leadAnswer:
-        'The NTRP (National Tennis Rating Program) rates players from 1.0 (absolute beginner) to 7.0 (world-class pro) in half-point increments. Your rating reflects consistency, shot selection, and tactical awareness — not how hard you hit. Most recreational players land between 2.5 and 4.5.',
+        'The NTRP (National Tennis Rating Program) rates players from 1.0 (absolute beginner) to 7.0 (world-class pro) in half-point increments. Your rating reflects consistency, shot selection, and tactical awareness, not how hard you hit. Most recreational players land between 2.5 and 4.5.',
       imageAlt: 'Tennis ball at rest on a clay court near the baseline.',
       body: (
         <>
@@ -292,12 +292,12 @@ export const ntrpRatingExplained: Guide = {
           <p>
             The NTRP was developed by the USTA in 1979 and is the most widely used self-rating
             system in North American tennis. Levels move in half-point increments (1.0, 1.5, 2.0…).
-            Half-point gaps matter — a 3.5 and a 4.0 play noticeably different tennis.
+            Half-point gaps matter: a 3.5 and a 4.0 play noticeably different tennis.
           </p>
           <p>
             Strokes rarely develop at the same speed. The table below breaks each level down by shot
-            type — groundstrokes, return, net play, and serve — so you can self-rate against the
-            part of your game that&apos;s actually holding you up. If your strokes vary by category,
+            type (groundstrokes, return, net play, and serve) so you can self-rate against the part
+            of your game that&apos;s actually holding you up. If your strokes vary by category,
             average them honestly, or take the lower one if it shows up in matches.
           </p>
           <TableEN />
@@ -347,7 +347,7 @@ export const ntrpRatingExplained: Guide = {
           <ul>
             <li>
               <strong>It&apos;s approximate.</strong> Most European federations award rating points
-              based on tournament wins against higher-ranked opponents — a results-driven system.
+              based on tournament wins against higher-ranked opponents, a results-driven system.
               NTRP describes shot consistency and tactical awareness. A French 15/3 and a 4.0 NTRP
               recreational player will play comparable tennis on average, but individual matchups
               can swing.
@@ -365,11 +365,11 @@ export const ntrpRatingExplained: Guide = {
             </li>
           </ul>
           <p>
-            Once you have a starting NTRP, refine it the same way everyone else does — by playing a
+            Once you have a starting NTRP, refine it the same way everyone else does: by playing a
             few matches against opponents whose rating you trust.
           </p>
 
-          <h2>NTRP vs DUPR vs UTR — Which Should You Use?</h2>
+          <h2>NTRP vs DUPR vs UTR: Which Should You Use?</h2>
           <p>
             Three rating systems dominate North American recreational and competitive tennis. They
             overlap but aren&apos;t interchangeable.
@@ -389,7 +389,7 @@ export const ntrpRatingExplained: Guide = {
             </li>
           </ul>
           <p>
-            For finding partners on Rallia, NTRP is usually enough — most players already know their
+            For finding partners on Rallia, NTRP is usually enough: most players already know their
             rough level. If you&apos;re entering tournaments, look up your UTR.
           </p>
 
@@ -410,12 +410,12 @@ export const ntrpRatingExplained: Guide = {
           <h2>Common Misconceptions</h2>
           <h3>&quot;I hit hard, so I&apos;m a 4.0.&quot;</h3>
           <p>
-            Power without placement is a 3.0 trait. A 4.0 player chooses their shots — pace is a
+            Power without placement is a 3.0 trait. A 4.0 player chooses their shots; pace is a
             tool, not the point.
           </p>
           <h3>&quot;I&apos;ve played for 10 years, so I must be 4.5+.&quot;</h3>
           <p>
-            Years played don&apos;t determine level — match-playing does. A 3.5 who plays twice a
+            Years played don&apos;t determine level, match-playing does. A 3.5 who plays twice a
             week is usually better than a 4.0 who plays once a month.
           </p>
           <h3>&quot;NTRP and UTR are the same thing in different units.&quot;</h3>
@@ -439,12 +439,12 @@ export const ntrpRatingExplained: Guide = {
       title: 'Le système de classement NTRP expliqué : comment connaître votre niveau de tennis',
       description:
         'Le NTRP classe les joueurs de tennis de 1,0 (débutant) à 7,0 (pro du circuit). Apprenez comment chaque niveau joue, comment vous auto-évaluer honnêtement, et comment le NTRP se compare au DUPR et au UTR.',
-      ogTitle: 'Système de classement NTRP expliqué — Connaître votre niveau de tennis',
+      ogTitle: 'Système de classement NTRP expliqué : connaître votre niveau de tennis',
       ogDescription:
         'Une analyse claire et sans détour de chaque niveau NTRP de 1,0 à 7,0, plus comment vous auto-évaluer et la comparaison avec DUPR et UTR.',
       heading: 'Le système de classement NTRP expliqué : comment connaître votre niveau de tennis',
       leadAnswer:
-        'Le NTRP (National Tennis Rating Program) classe les joueurs de 1,0 (débutant absolu) à 7,0 (pro de classe mondiale) par incréments d’un demi-point. Votre classement reflète la régularité, le choix des coups et la conscience tactique — pas la puissance de frappe. La plupart des joueurs récréatifs se situent entre 2,5 et 4,5.',
+        'Le NTRP (National Tennis Rating Program) classe les joueurs de 1,0 (débutant absolu) à 7,0 (pro de classe mondiale) par incréments d’un demi-point. Votre classement reflète la régularité, le choix des coups et la conscience tactique, pas la puissance de frappe. La plupart des joueurs récréatifs se situent entre 2,5 et 4,5.',
       imageAlt:
         'Balle de tennis au repos sur un terrain de terre battue, près de la ligne de fond.',
       body: (
@@ -453,13 +453,13 @@ export const ntrpRatingExplained: Guide = {
           <p>
             Le NTRP a été développé par la USTA en 1979 et reste le système d&apos;auto-évaluation
             le plus utilisé dans le tennis nord-américain. Les niveaux progressent par demi-points
-            (1,0, 1,5, 2,0…). L&apos;écart d&apos;un demi-point compte vraiment — un 3,5 et un 4,0
+            (1,0, 1,5, 2,0…). L&apos;écart d&apos;un demi-point compte vraiment : un 3,5 et un 4,0
             jouent un tennis sensiblement différent.
           </p>
           <p>
             Les coups se développent rarement à la même vitesse. Le tableau ci-dessous décline
-            chaque niveau par type de coup — coups de fond, retour de service, jeu de filet et
-            service — pour que vous puissiez vous évaluer sur la partie de votre jeu qui vous freine
+            chaque niveau par type de coup (coups de fond, retour de service, jeu de filet et
+            service) pour que vous puissiez vous évaluer sur la partie de votre jeu qui vous freine
             vraiment. Si vos coups varient d&apos;une catégorie à l&apos;autre, faites la moyenne
             honnêtement, ou retenez le plus faible s&apos;il ressort en match.
           </p>
@@ -515,7 +515,7 @@ export const ntrpRatingExplained: Guide = {
             <li>
               <strong>C&apos;est approximatif.</strong> La plupart des fédérations européennes
               attribuent des points selon les victoires en tournoi contre des joueurs mieux classés
-              — un système axé sur les résultats. Le NTRP décrit la régularité des coups et la
+              : un système axé sur les résultats. Le NTRP décrit la régularité des coups et la
               conscience tactique. Un joueur français classé 15/3 et un joueur récréatif NTRP 4,0
               jouent un tennis comparable en moyenne, mais les confrontations individuelles peuvent
               varier.
@@ -533,11 +533,11 @@ export const ntrpRatingExplained: Guide = {
             </li>
           </ul>
           <p>
-            Une fois votre NTRP de départ établi, ajustez-le comme tout le monde — en jouant
-            quelques matchs contre des adversaires dont vous croyez le classement.
+            Une fois votre NTRP de départ établi, ajustez-le comme tout le monde, en jouant quelques
+            matchs contre des adversaires dont vous croyez le classement.
           </p>
 
-          <h2>NTRP, DUPR ou UTR — lequel utiliser&nbsp;?</h2>
+          <h2>NTRP, DUPR ou UTR : lequel utiliser&nbsp;?</h2>
           <p>
             Trois systèmes de classement dominent le tennis récréatif et compétitif en Amérique du
             Nord. Ils se recoupent mais ne sont pas interchangeables.
@@ -558,7 +558,7 @@ export const ntrpRatingExplained: Guide = {
             </li>
           </ul>
           <p>
-            Pour trouver des partenaires sur Rallia, le NTRP suffit dans la plupart des cas — la
+            Pour trouver des partenaires sur Rallia, le NTRP suffit dans la plupart des cas : la
             plupart des joueurs connaissent déjà leur niveau approximatif. Si vous participez à des
             tournois, consultez votre UTR.
           </p>
@@ -581,12 +581,12 @@ export const ntrpRatingExplained: Guide = {
           <h2>Idées reçues fréquentes</h2>
           <h3>«&nbsp;Je frappe fort, donc je suis 4,0.&nbsp;»</h3>
           <p>
-            La puissance sans placement est un trait de 3,0. Un joueur de 4,0 choisit ses coups — la
+            La puissance sans placement est un trait de 3,0. Un joueur de 4,0 choisit ses coups ; la
             vitesse est un outil, pas une fin.
           </p>
           <h3>«&nbsp;Je joue depuis 10 ans, je dois être 4,5+.&nbsp;»</h3>
           <p>
-            Les années jouées ne déterminent pas le niveau — le volume de matchs, oui. Un joueur de
+            Les années jouées ne déterminent pas le niveau, le volume de parties, oui. Un joueur de
             3,5 qui joue deux fois par semaine est généralement meilleur qu&apos;un 4,0 qui joue une
             fois par mois.
           </p>

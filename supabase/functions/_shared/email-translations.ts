@@ -28,9 +28,9 @@ const translations: Translations = {
     'preheader.matchPlayerJoined': '{playerName} joined your game',
     'preheader.matchCancelled': 'A game you were part of has been cancelled',
     'preheader.matchUpdated': 'Your game details have been updated',
-    'preheader.matchStartingSoon': 'Your game starts soon — time to warm up!',
+    'preheader.matchStartingSoon': 'Your game starts soon. Time to warm up!',
     'preheader.matchCheckInAvailable':
-      'Check-in is now open — confirm your presence when you arrive',
+      'Check-in is now open. Confirm your presence when you arrive',
     'preheader.playerKicked': "You've been removed from a game",
     'preheader.playerLeft': 'A player left your game',
     'preheader.reminder': "Don't forget your upcoming game",
@@ -167,7 +167,7 @@ const translations: Translations = {
     'welcome.signoffTeam': 'The Rallia Team',
     'welcome.disclaimer':
       "You're receiving this email because you just finished creating your Rallia account.",
-    'welcome.footerNote': 'Rallia — Find players, join games, play more',
+    'welcome.footerNote': 'Rallia | Find players, join games, play more',
 
     // Match Interest (public visitor conversion email)
     'matchInterest.subject': 'Join this {sportName} game on Rallia',
@@ -187,7 +187,7 @@ const translations: Translations = {
       "Once you're signed up, you'll also be able to discover more games near you, connect with local players, and organize your own games.",
     'matchInterest.disclaimer':
       "You received this email because you expressed interest in a game on Rallia. If this wasn't you, you can safely ignore this email.",
-    'matchInterest.footerNote': 'Rallia — Find players, join games, play more',
+    'matchInterest.footerNote': 'Rallia | Find players, join games, play more',
 
     // SMS formatter
     'sms.prefix': 'Rallia: ',
@@ -241,8 +241,8 @@ const translations: Translations = {
     'digest.matchesSection': 'Games near you',
     'digest.suggestionsSection': 'Players to challenge',
     'digest.feedSection': "Today's games & suggestions",
-    'digest.sportSection.tennis': 'Tennis — picked for you',
-    'digest.sportSection.pickleball': 'Pickleball — picked for you',
+    'digest.sportSection.tennis': 'Tennis: picked for you',
+    'digest.sportSection.pickleball': 'Pickleball: picked for you',
     'digest.dateLabel.today': 'Today',
     'digest.dateLabel.tomorrow': 'Tomorrow',
     'digest.joinButton': 'Join',
@@ -253,7 +253,7 @@ const translations: Translations = {
     'digest.discoverAllSuggestions': 'Discover all suggestions',
     'digest.disclaimer':
       "You're receiving this email because you have a Rallia account. To stop these emails, update your notification preferences in the app.",
-    'digest.footerNote': 'Rallia — Find players, join games, play more',
+    'digest.footerNote': 'Rallia | Find players, join games, play more',
     'digest.formatSingles': 'Singles',
     'digest.formatDoubles': 'Doubles',
     'digest.spotLeft': '1 spot left',

@@ -62,7 +62,7 @@ export function ReportReviewDialog({ report, open, onClose, onReview }: ReportRe
         <DialogHeader>
           <DialogTitle>{t('review')}</DialogTitle>
           <DialogDescription>
-            {t('reportType.' + report.report_type)} — {t('priority.' + report.priority)}
+            {t('reportType.' + report.report_type)} · {t('priority.' + report.priority)}
           </DialogDescription>
         </DialogHeader>
 
