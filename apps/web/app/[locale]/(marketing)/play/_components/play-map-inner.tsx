@@ -13,7 +13,8 @@ import type { PublicFacility, SlotGroupRef } from './facility-card';
 import type { MapArea } from './play-explorer';
 import { FACILITY_MARKER_COLOR, facilityKey, matchKey } from './play-map';
 import type { PublicMatch } from './public-match-card';
-import { displayableKm, getRelativeDateLabel, formatDuration, resolveMatchCoords } from './utils';
+import { useFormatDistanceKm } from './distance-unit';
+import { getRelativeDateLabel, formatDuration, resolveMatchCoords } from './utils';
 
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
@@ -296,6 +297,7 @@ function MatchPopup({
 }) {
   const t = useTranslations('gamesPage');
   const locale = useLocale();
+  const distance = useFormatDistanceKm()(match.distance);
 
   const dateLabel = getRelativeDateLabel(match.match_date, locale, t('today'), t('tomorrow'));
   const time = new Date(`${match.match_date}T${match.start_time}`).toLocaleTimeString(locale, {
@@ -353,9 +355,7 @@ function MatchPopup({
         <div className="mt-1 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{location}</span>
           {city && ` · ${city}`}
-          {displayableKm(match.distance) != null && (
-            <div>{t('kmAway', { distance: Math.round(displayableKm(match.distance)!) })}</div>
-          )}
+          {distance && <div>{t('distanceAway', { distance })}</div>}
         </div>
 
         <Button
@@ -386,7 +386,7 @@ function FacilityPopup({
   const t = useTranslations('courtsPage');
 
   const addressLine = [facility.address, facility.city].filter(Boolean).join(', ');
-  const distanceKm = displayableKm(
+  const distance = useFormatDistanceKm()(
     facility.distance_meters != null ? facility.distance_meters / 1000 : null
   );
   const canBookOnline = !!facility.booking_url_template && !!facility.external_provider_id;
@@ -405,7 +405,7 @@ function FacilityPopup({
                 ? t('courtCountSingular')
                 : t('courtCount', { count: facility.court_count })
               : null,
-            distanceKm != null ? t('kmAway', { distance: distanceKm.toFixed(1) }) : null,
+            distance ? t('distanceAway', { distance }) : null,
           ]
             .filter(Boolean)
             .join(' · ')}
