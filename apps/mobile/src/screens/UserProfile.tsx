@@ -1176,7 +1176,15 @@ const UserProfile = () => {
                     </Text>
                     {(player?.province || player?.postal_code) && (
                       <Text style={[styles.value, { color: colors.textMuted }]} numberOfLines={1}>
-                        {[player?.province, player?.postal_code, 'Canada']
+                        {[
+                          player?.province,
+                          player?.postal_code,
+                          t(
+                            player?.country === 'US'
+                              ? 'onboarding.locationStep.countryUS'
+                              : 'onboarding.locationStep.countryCA'
+                          ),
+                        ]
                           .filter(Boolean)
                           .join(', ')}
                       </Text>
