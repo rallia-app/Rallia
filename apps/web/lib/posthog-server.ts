@@ -3,8 +3,8 @@
  * the web app has no posthog-node, so route handlers that answer with a
  * redirect (no page, no JS) report through here.
  *
- * Anonymous by construction: a fresh random distinct id per event and no person
- * profile, so nothing here identifies or follows a visitor. Best-effort: a
+ * Anonymous by default: a fresh random distinct id per event (unless the caller
+ * passes a non-identifying one) and no person profile. Best-effort: a
  * failed capture must never affect the response.
  */
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
@@ -22,7 +22,8 @@ export function isLikelyBot(userAgent: string): boolean {
 
 export async function captureServerEvent(
   event: string,
-  properties: Record<string, string | number | boolean | null>
+  properties: Record<string, string | number | boolean | null>,
+  options: { distinctId?: string } = {}
 ): Promise<void> {
   if (!POSTHOG_KEY || !POSTHOG_INGEST_HOST.startsWith('http')) return;
   try {
@@ -32,7 +33,7 @@ export async function captureServerEvent(
       body: JSON.stringify({
         api_key: POSTHOG_KEY,
         event,
-        distinct_id: crypto.randomUUID(),
+        distinct_id: options.distinctId ?? crypto.randomUUID(),
         properties: { ...properties, $process_person_profile: false },
       }),
       signal: AbortSignal.timeout(3000),
