@@ -66,6 +66,7 @@ interface DigestUserRow {
   max_travel_distance_km: number;
   sport_id: string;
   sport_name: string;
+  timezone: string | null;
 }
 
 interface DigestUser {
@@ -73,6 +74,7 @@ interface DigestUser {
   email: string;
   firstName: string | null;
   locale: string;
+  timeZone: string | null;
   lat: number;
   lng: number;
   maxTravelKm: number;
@@ -91,8 +93,14 @@ interface ScoringPrefRow {
 // DATA FETCHING
 // =============================================================================
 
-async function getEligibleUsers(supabase: SupabaseClient): Promise<DigestUser[]> {
-  const { data, error } = await supabase.rpc('get_morning_digest_eligible_users');
+async function getEligibleUsers(
+  supabase: SupabaseClient,
+  localHour: number | null
+): Promise<DigestUser[]> {
+  const { data, error } = await supabase.rpc(
+    'get_morning_digest_eligible_users',
+    localHour === null ? {} : { p_local_hour: localHour }
+  );
   if (error) throw new Error(`get_morning_digest_eligible_users failed: ${error.message}`);
 
   const rows = (data ?? []) as DigestUserRow[];
@@ -105,6 +113,7 @@ async function getEligibleUsers(supabase: SupabaseClient): Promise<DigestUser[]>
         email: row.email,
         firstName: row.first_name,
         locale: row.preferred_locale ?? 'en-US',
+        timeZone: row.timezone,
         lat: row.lat,
         lng: row.lng,
         maxTravelKm: row.max_travel_distance_km,
@@ -333,6 +342,7 @@ async function sendDigestEmail(
   const { subject, html } = renderMorningDigestEmail({
     firstName: user.firstName,
     locale: user.locale,
+    timeZone: user.timeZone ?? undefined,
     sections,
     appUrl,
     unsubscribeUrl,
@@ -424,9 +434,10 @@ async function processDigests(
   jwtSecret: string,
   startTime: number,
   shardIndex: number,
-  shardCount: number
+  shardCount: number,
+  localHour: number | null
 ): Promise<ProcessSummary> {
-  const allUsers = await getEligibleUsers(supabase);
+  const allUsers = await getEligibleUsers(supabase, localHour);
 
   // Only process this shard's slice. Each Edge invocation runs in its own
   // isolate with a fresh 2s-CPU / 256MB budget; processing the whole userbase
@@ -601,22 +612,32 @@ Deno.serve(async req => {
   // Shard parameters — the pg_cron fan-out posts one staggered call per shard
   // as { shard_index, shard_count }. Defaults (0/1) process the entire userbase,
   // preserving manual-invoke behavior.
+  // local_hour (0-23) limits the run to users whose local clock is at that
+  // hour; absent, every eligible user is processed.
   let shardIndex = 0;
   let shardCount = 1;
+  let localHour: number | null = null;
   try {
     const body = await req.json();
     if (body && typeof body === 'object') {
       const c = Number((body as Record<string, unknown>).shard_count);
       const i = Number((body as Record<string, unknown>).shard_index);
+      const rawHour = (body as Record<string, unknown>).local_hour;
+      const h = Number(rawHour);
       if (Number.isInteger(c) && c >= 1) shardCount = c;
       if (Number.isInteger(i) && i >= 0) shardIndex = i;
+      if (rawHour !== undefined && rawHour !== null && Number.isInteger(h) && h >= 0 && h <= 23) {
+        localHour = h;
+      }
     }
   } catch {
     // No/invalid JSON body → full run.
   }
   if (shardIndex >= shardCount) shardIndex = 0; // guard against misconfiguration
 
-  console.log(`[digest] Morning digest job started (shard ${shardIndex}/${shardCount})`);
+  console.log(
+    `[digest] Morning digest job started (shard ${shardIndex}/${shardCount}, local hour ${localHour ?? 'any'})`
+  );
   const startTime = Date.now();
 
   try {
@@ -628,7 +649,8 @@ Deno.serve(async req => {
       jwtSecret,
       startTime,
       shardIndex,
-      shardCount
+      shardCount,
+      localHour
     );
 
     console.log(
