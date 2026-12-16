@@ -20,6 +20,7 @@ export * from './useSuggestionInviteHandler';
 export * from './useImpressionTracker';
 export * from './useActiveConversation';
 export * from './useScrollBottomInset';
+export * from './useDistanceUnit';
 
 // Group chat hooks
 export * from './groupChat';

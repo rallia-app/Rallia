@@ -26,10 +26,11 @@ import { primary, radiusPixels, spacingPixels } from '@rallia/design-system';
 import ProgressIndicator from '#/features/onboarding/components/ProgressIndicator';
 import { SearchBar } from '#/components/SearchBar';
 import { selectionHaptic, mediumHaptic } from '#/utils/haptics';
-import { useThemeStyles, useTranslation } from '#/hooks';
+import { useDistanceUnit, useThemeStyles, useTranslation } from '#/hooks';
 import { withTimeout } from '#/utils/networkTimeout';
 
 import TennisCourtIcon from '../../../../assets/icons/tennis-court.svg';
+import { formatDistance } from '@rallia/shared-utils';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const TOTAL_STEPS = 3;
@@ -145,6 +146,7 @@ export function SportSetupWizardActionSheet({ payload }: SheetProps<'sport-setup
 
   const { colors, isDark } = useThemeStyles();
   const { t } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const sheetRef = useRef<any>(null);
   const didCompleteRef = useRef(false);
   const queryClient = useQueryClient();
@@ -943,9 +945,7 @@ export function SportSetupWizardActionSheet({ payload }: SheetProps<'sport-setup
                   <View style={styles.facilityCardRight}>
                     {facility.distance_meters !== null && (
                       <Text style={[styles.facilityDistance, { color: colors.textMuted }]}>
-                        {facility.distance_meters < 1000
-                          ? `${Math.round(facility.distance_meters)}m`
-                          : `${(facility.distance_meters / 1000).toFixed(1)}km`}
+                        {formatDistance(facility.distance_meters, distanceUnit)}
                       </Text>
                     )}
                   </View>

@@ -6459,7 +6459,7 @@
     },
     "nearbyEmpty": {
       "title": "No nearby games found",
-      "description": "There are no upcoming games within your {distance} km travel distance",
+      "description": "There are no upcoming games within your {distance} travel distance",
       "suggestion": "Try increasing your maximum travel distance in your profile to see more games.",
       "updateSettings": "Update Settings",
       "guestDescription": "Sign in to see games near your location."

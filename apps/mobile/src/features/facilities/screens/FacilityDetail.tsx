@@ -33,12 +33,13 @@ import { useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { FacilityDetailScreenParams } from '@rallia/shared-types';
 import { spacingPixels, radiusPixels, primary, neutral } from '@rallia/design-system';
-import { lightHaptic } from '@rallia/shared-utils';
+import { formatDistance, lightHaptic } from '@rallia/shared-utils';
 import { SheetManager } from 'react-native-actions-sheet';
 
 import { SportIcon } from '#/components/SportIcon';
 import { useSport } from '#/context';
 import {
+  useDistanceUnit,
   useThemeStyles,
   useTranslation,
   useEffectiveLocation,
@@ -77,6 +78,7 @@ export default function FacilityDetail() {
 
   const { colors, isDark } = useThemeStyles();
   const { t } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   // Mounted both under the bottom tabs (tab bar absorbs the inset) and as a full-screen root/map screen.
   const safeAreaEdges: Edge[] =
     useContext(BottomTabBarHeightContext) !== undefined ? [] : ['bottom'];
@@ -448,9 +450,7 @@ export default function FacilityDetail() {
               <View style={[styles.metaBadge, { backgroundColor: primary[500] + '15' }]}>
                 <Ionicons name="navigate-outline" size={12} color={colors.primary} />
                 <Text size="xs" weight="medium" color={colors.primary}>
-                  {facility.distance_meters < 1000
-                    ? `${Math.round(facility.distance_meters)} m`
-                    : `${(facility.distance_meters / 1000).toFixed(1)} km`}
+                  {formatDistance(facility.distance_meters, distanceUnit)}
                 </Text>
               </View>
             )}

@@ -26,8 +26,9 @@ import {
 } from '@rallia/design-system';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useThemeStyles, useTranslation, type TranslationKey } from '#/hooks';
+import { useDistanceUnit, useThemeStyles, useTranslation, type TranslationKey } from '#/hooks';
 import { lightHaptic, selectionHaptic } from '#/utils/haptics';
+import { formatRadiusKm } from '@rallia/shared-utils';
 
 // =============================================================================
 // TYPES
@@ -817,6 +818,7 @@ export const PlayerFiltersBar = memo(function PlayerFiltersBar({
   const { theme } = useTheme();
   const { colors } = useThemeStyles();
   const { t, locale } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const isDark = theme === 'dark';
 
   // Dropdown visibility states
@@ -948,8 +950,11 @@ export const PlayerFiltersBar = memo(function PlayerFiltersBar({
   // Label getters using translations
   const getGenderLabel = useCallback((v: GenderFilter) => t(GENDER_LABEL_KEYS[v]), [t]);
   const getDistanceLabel = useCallback(
-    (v: DistanceFilter) => (v === 'all' ? t('playerDirectory.filters.distanceAll') : `< ${v} km`),
-    [t]
+    (v: DistanceFilter) =>
+      v === 'all'
+        ? t('playerDirectory.filters.distanceAll')
+        : `< ${formatRadiusKm(v, distanceUnit)}`,
+    [t, distanceUnit]
   );
   const getHourRangeLabel = useCallback((v: HourRangePreset) => t(HOUR_RANGE_LABEL_KEYS[v]), [t]);
   const getDayLabel = useCallback((v: DayFilter) => t(DAY_LABEL_KEYS[v] as TranslationKey), [t]);
@@ -991,7 +996,7 @@ export const PlayerFiltersBar = memo(function PlayerFiltersBar({
   const distanceDisplay =
     filters.maxDistance === 'all'
       ? t('playerDirectory.filters.distance')
-      : `< ${filters.maxDistance} km`;
+      : `< ${formatRadiusKm(filters.maxDistance, distanceUnit)}`;
   const hourRangePreset = presetFromRange(filters.hourRange);
   const specificHour = specificHourFromRange(filters.hourRange);
   const hourRangeActive = isHourRangeActive(filters.hourRange);

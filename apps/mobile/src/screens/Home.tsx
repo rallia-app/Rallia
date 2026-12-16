@@ -27,7 +27,7 @@ import {
   SkeletonMyMatchCard,
   useToast,
 } from '@rallia/shared-components';
-import { lightHaptic } from '@rallia/shared-utils';
+import { formatRadiusKm, lightHaptic } from '@rallia/shared-utils';
 import { SheetManager } from 'react-native-actions-sheet';
 import {
   useNearbyOpenCourtCount,
@@ -93,6 +93,7 @@ import {
   useSubscription,
 } from '#/context';
 import {
+  useDistanceUnit,
   useAuth,
   useThemeStyles,
   useTranslation,
@@ -227,6 +228,7 @@ const Home = () => {
   const { openSheet: openMatchDetail } = useMatchDetailSheet();
   const { colors } = useThemeStyles();
   const { t, locale } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -2168,7 +2170,9 @@ const Home = () => {
                     {t('home.nearbyEmpty.title')}
                   </Text>
                   <Text size="xs" color={colors.textMuted} style={styles.myMatchesEmptyDescription}>
-                    {t('home.nearbyEmpty.description', { distance: searchRadiusKm })}
+                    {t('home.nearbyEmpty.description', {
+                      distance: formatRadiusKm(searchRadiusKm, distanceUnit),
+                    })}
                   </Text>
                   <Button
                     variant="primary"

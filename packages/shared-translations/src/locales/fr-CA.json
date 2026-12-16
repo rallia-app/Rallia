@@ -6459,7 +6459,7 @@
     },
     "nearbyEmpty": {
       "title": "Aucune partie à proximité",
-      "description": "Il n'y a pas de parties à venir dans ton rayon de {distance} km",
+      "description": "Il n'y a pas de parties à venir dans ton rayon de {distance}",
       "suggestion": "Essayez d'augmenter votre distance maximale de déplacement dans votre profil pour voir plus de parties.",
       "updateSettings": "Modifier les paramètres",
       "guestDescription": "Connectez-vous pour voir les parties près de chez vous."
