@@ -2229,7 +2229,7 @@
       "groupChat": "Group Chats",
       "community": "Communities",
       "club": "Clubs",
-      "match": "Matches",
+      "match": "Games",
       "tournament": "Tournaments",
       "blocked": "Blocked",
       "favorites": "Favorites",
@@ -13043,14 +13043,14 @@
     "loadError": "Couldn't load your check-in",
     "exit": {
       "title": "Catch you later?",
-      "description": "Ace will check back in a few days — your settings won't be saved this time.",
+      "description": "Ace will check back in a few days. Your settings won't be saved this time.",
       "confirm": "Exit for now",
       "cancel": "Keep going"
     },
     "step1": {
-      "bubbleHit": "Hey 👋 Last week you smashed your goal — streak's still climbing. 🔥",
+      "bubbleHit": "Hey 👋 Last week you smashed your goal, and your streak's still climbing. 🔥",
       "bubbleMet": "Hey 👋 You hit all {goal} sessions last week. Streak alive and well. 💪",
-      "bubbleMiss": "Hey 👋 You missed last week's goal — let's bounce back! 💪",
+      "bubbleMiss": "Hey 👋 You missed last week's goal. Let's bounce back! 💪",
       "bubbleFrozen": "Hey 👋 A freeze saved your streak ❄️ Let's bounce back this week!",
       "bubbleBack": "Hey 👋 Good to see you! Let's get you back on court. 💪",
       "bubbleFirstTime": "Hey 👋 Play your games to start your streak. 🔥",
@@ -13087,15 +13087,15 @@
         "4": "4×",
         "5plus": "5+×"
       },
-      "frequencyContextSame": "Same as last time — consistency wins! 🌱",
+      "frequencyContextSame": "Same as last time. Consistency wins! 🌱",
       "frequencyContextUp": "Stepping it up from {last} → {current}. I love the ambition! 🔥",
       "frequencyContextDown": "Dialing back to {current}. Sustainable beats burnout. 💆",
-      "frequencyContextFirstTime": "Pick what feels right — you can adjust this any week. ✨"
+      "frequencyContextFirstTime": "Pick what feels right. You can adjust it any week. ✨"
     },
     "plan": {
-      "bubble": "I found your best options — let's go through them one at a time. 👇",
+      "bubble": "I found your best options. Let's go through them one at a time. 👇",
       "locationTbd": "Location TBD",
-      "tbdNote": "Open to anyone — add a court when you know where you're playing.",
+      "tbdNote": "Open to anyone. Add a court when you know where you're playing.",
       "compatibleCountNone": "No compatible players at this time yet",
       "inviteHeader": "Who gets invited",
       "inviteSelectedCount": "{count} selected",
@@ -13106,11 +13106,11 @@
       "submitting": "Setting up your games…",
       "submittingNone": "Wrapping up your check-in…",
       "submitFailedTitle": "That didn't go through",
-      "submitFailedBody": "Check your connection and try again — your choices are saved right here.",
+      "submitFailedBody": "Check your connection and try again. Your choices are saved right here.",
       "retryCta": "Try again",
       "emptyTitle": "Your week's already full 🙌",
-      "emptyBody": "You've got {count} games lined up — no need to create more.",
-      "emptyBodyOne": "You've got 1 game lined up — no need to create more.",
+      "emptyBody": "You've got {count} games lined up, so no need to create more.",
+      "emptyBodyOne": "You've got 1 game lined up, so no need to create more.",
       "errorFallback": "I couldn't build your preview. I'll still set up your games in the background. 💪",
       "ctaNone": "Finish check-in",
       "optOutTitleOff": "Game suggestions off",
@@ -13119,15 +13119,15 @@
       "optOutActiveLink": "Suggest games again"
     },
     "opportunities": {
-      "bubble": "Some games are already lined up near you that fit your times — jump in! 🙌",
-      "empty": "No open games match your slots right now — I'll line some up for you next.",
+      "bubble": "Some games near you already fit your times. Jump in! 🙌",
+      "empty": "No open games match your slots right now. I'll line some up for you next.",
       "joined": "Joined",
       "requested": "Requested",
       "waitlisted": "On waitlist",
       "cta": "Continue"
     },
     "step4": {
-      "bubble": "Boom 💥 You're all set. I'll handle the rest from here — see you on court! 🙌",
+      "bubble": "Boom 💥 You're all set. I'll handle the rest from here. See you on court! 🙌",
       "summaryGoal": "Goal: {freq}",
       "summarySlots": "{count} hours confirmed",
       "summarySlotsOne": "1 hour confirmed",

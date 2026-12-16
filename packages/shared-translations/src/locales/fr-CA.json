@@ -2229,7 +2229,7 @@
       "groupChat": "Groupes",
       "community": "Communautés",
       "club": "Clubs",
-      "match": "Matchs",
+      "match": "Parties",
       "tournament": "Tournois",
       "blocked": "Bloqués",
       "favorites": "Favoris",
@@ -13043,14 +13043,14 @@
     "loadError": "Impossible de charger ton check-in",
     "exit": {
       "title": "On se reprend plus tard?",
-      "description": "Ace reviendra te voir dans quelques jours — tes réglages ne seront pas sauvegardés cette fois-ci.",
+      "description": "Ace reviendra te voir dans quelques jours. Tes réglages ne seront pas sauvegardés cette fois-ci.",
       "confirm": "Quitter pour cette fois",
       "cancel": "Continuer"
     },
     "step1": {
-      "bubbleHit": "Salut 👋 Objectif explosé la semaine passée — ta streak grimpe. 🔥",
+      "bubbleHit": "Salut 👋 Objectif explosé la semaine passée, ta streak grimpe. 🔥",
       "bubbleMet": "Salut 👋 {goal} sessions jouées la semaine passée. Ta streak tient bon. 💪",
-      "bubbleMiss": "Salut 👋 Objectif manqué la semaine passée — on se reprend! 💪",
+      "bubbleMiss": "Salut 👋 Objectif manqué la semaine passée. On se reprend! 💪",
       "bubbleFrozen": "Salut 👋 Un joker a sauvé ta streak ❄️ On se reprend cette semaine!",
       "bubbleBack": "Salut 👋 Content de te revoir! On te ramène sur le terrain. 💪",
       "bubbleFirstTime": "Salut 👋 Joue tes parties pour lancer ta streak. 🔥",
@@ -13087,10 +13087,10 @@
         "4": "4×",
         "5plus": "5+×"
       },
-      "frequencyContextSame": "Comme la dernière fois — la régularité paie! 🌱",
+      "frequencyContextSame": "Comme la dernière fois. La régularité paie! 🌱",
       "frequencyContextUp": "On monte de {last} → {current}. J'adore l'ambition! 🔥",
       "frequencyContextDown": "On revient à {current}. Mieux vaut tenir la cadence. 💆",
-      "frequencyContextFirstTime": "Choisis ce qui te convient — tu peux ajuster à chaque semaine. ✨"
+      "frequencyContextFirstTime": "Choisis ce qui te convient. Tu peux l'ajuster chaque semaine. ✨"
     },
     "plan": {
       "bubble": "J'ai trouvé tes meilleures options. On les regarde une à la fois. 👇",
@@ -13127,7 +13127,7 @@
       "cta": "Continuer"
     },
     "step4": {
-      "bubble": "Boom 💥 C'est tout réglé. Je m'occupe du reste — on se voit sur le terrain! 🙌",
+      "bubble": "Boom 💥 C'est tout réglé. Je m'occupe du reste, on se voit sur le terrain! 🙌",
       "summaryGoal": "Objectif: {freq}",
       "summarySlots": "{count} heures confirmées",
       "summarySlotsOne": "1 heure confirmée",
