@@ -11730,6 +11730,12 @@
       "showAll": "Voir les {count} communautés",
       "hideCommunities": "Masquer les communautés"
     },
+    "osmCredit": {
+      "mapAndData": "Carte et données des terrains © les contributeurs d'OpenStreetMap",
+      "map": "Carte © les contributeurs d'OpenStreetMap",
+      "data": "Données des terrains © les contributeurs d'OpenStreetMap",
+      "carto": "© CARTO"
+    },
     "reportInaccuracy": "Signaler une inexactitude",
     "reportFacility": {
       "title": "Signaler une inexactitude",
