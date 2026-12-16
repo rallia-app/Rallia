@@ -7108,6 +7108,7 @@
     "guides": "Guides",
     "play": "Games & Courts",
     "events": "Tournaments",
+    "organizers": "For organizers",
     "communities": "Communities",
     "donate": "Support Rallia",
     "legal": "Legal",
@@ -13254,6 +13255,194 @@
     "cta": {
       "heading": "Get on the court",
       "body": "Rallia is available on iOS and Android. Set your level, pick your home courts, and start finding games near you."
+    }
+  },
+  "organizers": {
+    "seo": {
+      "title": "Rallia for organizers: run tennis and pickleball leagues and tournaments",
+      "description": "Registrations, pools, draws, scheduling, scores and standings in one app. Free for volunteer organizers. Request a demo.",
+      "ogTitle": "Run your league or tournament without the spreadsheets",
+      "ogDescription": "Rallia handles registrations, pools, draws, scores and standings. Free for volunteer organizers."
+    },
+    "hero": {
+      "eyebrow": "Rallia for organizers",
+      "heading": "Run your league or tournament without the spreadsheets",
+      "subheading": "Registrations, pools, draws, scheduling, scores and standings, all in one app your players already use. You keep the best part: the game.",
+      "ctaPrimary": "Request a demo",
+      "ctaSecondary": "See how it works",
+      "free": "Free for volunteer organizers"
+    },
+    "pain": {
+      "heading": "Sound familiar?",
+      "intro": "Organizing a league or a tournament usually means a second job on top of the one you signed up for.",
+      "items": {
+        "registrations": {
+          "title": "Registrations everywhere",
+          "body": "Forms, texts, emails and Messenger threads. You copy names into a spreadsheet and hope nobody slipped through."
+        },
+        "scheduling": {
+          "title": "Chasing every game",
+          "body": "You play middleman between players who can never find a time, then chase them again for the score."
+        },
+        "standings": {
+          "title": "Standings by hand",
+          "body": "Pools, tiebreaks and draws on a whiteboard or in a formula that breaks the night before the playoffs."
+        },
+        "communication": {
+          "title": "Everyone asks you",
+          "body": "Who do I play? Where? When is the deadline? The same questions, one player at a time."
+        }
+      }
+    },
+    "solution": {
+      "heading": "Rallia does the busywork for you",
+      "intro": "You set the format once. Rallia runs the event, and every player sees what concerns them in the app.",
+      "items": {
+        "registration": {
+          "title": "A registration page in two minutes",
+          "body": "Pick the format, the dates and the levels. Share one link. Players sign up in the app and the list fills itself."
+        },
+        "draws": {
+          "title": "Pools and draws generated for you",
+          "body": "Round robin pools, knockout draws or both, seeded by rating. Rallia builds the schedule and the bracket."
+        },
+        "scheduling": {
+          "title": "Players book their own games",
+          "body": "Each game gets its own chat. Players agree on a time and a court together, with reminders before every deadline."
+        },
+        "scores": {
+          "title": "Scores and standings, live",
+          "body": "A player enters the score once and the standings and the bracket update on their own. The opponent can contest it if something is off."
+        },
+        "leagues": {
+          "title": "Weekly leagues on autopilot",
+          "body": "Players confirm their week, you generate the game sheet in one tap, and Rallia keeps the season ranking."
+        },
+        "payments": {
+          "title": "Payments built in",
+          "body": "For paid events, players pay when they register and the money goes straight to your account."
+        }
+      }
+    },
+    "videos": {
+      "heading": "See it in action",
+      "intro": "Four short videos, from creating a tournament to crowning a champion.",
+      "items": {
+        "createTournament": "Create a tournament",
+        "runTournament": "Run a tournament",
+        "createLeague": "Create a league",
+        "runLeague": "Run a league"
+      },
+      "teaserLabel": "Rallia for organizers in one minute"
+    },
+    "pricing": {
+      "heading": "Simple pricing",
+      "volunteer": {
+        "title": "Volunteer organizers",
+        "price": "Free",
+        "body": "You organize for your club, your park or your group of friends without making a profit? Rallia is free. Every feature, no catch."
+      },
+      "paid": {
+        "title": "Paid events",
+        "price": "A small service fee",
+        "body": "When players pay an entry fee, Rallia takes a small percentage of each registration. Nothing to pay upfront and no subscription."
+      }
+    },
+    "help": {
+      "heading": "We help you launch your first event, for free",
+      "body": "Tell us about your league or tournament. We set it up with you, walk you through it, and stay with you until the first champion is crowned.",
+      "points": {
+        "setup": "We set up your first league or tournament with you",
+        "players": "We help you invite your players",
+        "support": "A real person to answer you during the event"
+      }
+    },
+    "demo": {
+      "heading": "Request a demo",
+      "intro": "A few questions so we can prepare a demo that looks like your events. We get back to you within two business days.",
+      "fields": {
+        "fullName": "Your name",
+        "email": "Email",
+        "phone": "Phone (optional)",
+        "organization": "Club or organization (optional)",
+        "city": "City",
+        "organizerType": "You organize as",
+        "formats": "What do you organize?",
+        "sports": "Which sports?",
+        "playerCount": "How many players per event, usually?",
+        "paidEvents": "Are your events free or paid?",
+        "currentTools": "What do you use today? (optional)",
+        "currentToolsPlaceholder": "Spreadsheets, Facebook group, another app...",
+        "message": "Anything else we should know? (optional)",
+        "consent": "I agree to be contacted by Rallia about this demo."
+      },
+      "options": {
+        "organizerType": {
+          "volunteer": "A volunteer",
+          "club": "A club or association",
+          "business": "A business",
+          "coach": "A coach or academy",
+          "other": "Other"
+        },
+        "formats": {
+          "league": "Leagues",
+          "tournament": "Tournaments"
+        },
+        "sports": {
+          "tennis": "Tennis",
+          "pickleball": "Pickleball",
+          "other": "Other"
+        },
+        "playerCount": {
+          "under_16": "Fewer than 16",
+          "16_32": "16 to 32",
+          "33_64": "33 to 64",
+          "over_64": "More than 64"
+        },
+        "paidEvents": {
+          "free": "Free",
+          "paid": "Paid",
+          "both": "Both",
+          "unsure": "Not sure yet"
+        }
+      },
+      "submit": "Request my demo",
+      "submitting": "Sending...",
+      "errors": {
+        "fullName": "Tell us your name.",
+        "email": "Enter a valid email address.",
+        "city": "Tell us your city.",
+        "organizerType": "Pick one.",
+        "formats": "Pick at least one.",
+        "sports": "Pick at least one.",
+        "consent": "We need your permission to contact you.",
+        "submit": "Something went wrong. Try again in a moment."
+      },
+      "done": {
+        "heading": "Thanks, we got your request!",
+        "body": "We will reach out within two business days to book your demo. In the meantime, the videos above show the whole flow."
+      }
+    },
+    "faq": {
+      "heading": "Questions",
+      "items": {
+        "sports": {
+          "q": "Which sports does Rallia support?",
+          "a": "Tennis and pickleball, in singles and doubles."
+        },
+        "players": {
+          "q": "Do my players need the app?",
+          "a": "Yes. The Rallia app is free on iPhone and Android. Players register, book their games and enter their scores there."
+        },
+        "free": {
+          "q": "Is it really free?",
+          "a": "Yes for volunteer organizers. For events with an entry fee, Rallia keeps a small percentage of each paid registration. There is no subscription."
+        },
+        "formats": {
+          "q": "Which formats can I run?",
+          "a": "Round robin pools, knockout draws, pools followed by a draw, and weekly leagues with a season ranking."
+        }
+      }
     }
   },
   "tennisSurvey": {

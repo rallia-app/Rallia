@@ -5116,6 +5116,84 @@ export type Database = {
           },
         ]
       }
+      organizer_demo_request: {
+        Row: {
+          city: string | null
+          contact_consent: boolean
+          created_at: string
+          current_tools: string | null
+          email: string
+          email_normalized: string | null
+          formats: string[]
+          full_name: string
+          id: string
+          ip_address: string | null
+          locale: string | null
+          message: string | null
+          organization: string | null
+          organizer_type: string
+          paid_events: string | null
+          phone: string | null
+          player_count: string | null
+          referrer_host: string | null
+          source: string | null
+          sports: string[]
+          status: string
+          user_agent: string | null
+          utm: Json | null
+        }
+        Insert: {
+          city?: string | null
+          contact_consent: boolean
+          created_at?: string
+          current_tools?: string | null
+          email: string
+          email_normalized?: never
+          formats?: string[]
+          full_name: string
+          id?: string
+          ip_address?: string | null
+          locale?: string | null
+          message?: string | null
+          organization?: string | null
+          organizer_type: string
+          paid_events?: string | null
+          phone?: string | null
+          player_count?: string | null
+          referrer_host?: string | null
+          source?: string | null
+          sports?: string[]
+          status?: string
+          user_agent?: string | null
+          utm?: Json | null
+        }
+        Update: {
+          city?: string | null
+          contact_consent?: boolean
+          created_at?: string
+          current_tools?: string | null
+          email?: string
+          email_normalized?: never
+          formats?: string[]
+          full_name?: string
+          id?: string
+          ip_address?: string | null
+          locale?: string | null
+          message?: string | null
+          organization?: string | null
+          organizer_type?: string
+          paid_events?: string | null
+          phone?: string | null
+          player_count?: string | null
+          referrer_host?: string | null
+          source?: string | null
+          sports?: string[]
+          status?: string
+          user_agent?: string | null
+          utm?: Json | null
+        }
+        Relationships: []
+      }
       organizer_fee_override: {
         Row: {
           cap_cents: number | null
