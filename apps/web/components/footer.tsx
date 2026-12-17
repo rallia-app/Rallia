@@ -69,6 +69,14 @@ export async function Footer() {
               </li>
               <li>
                 <Link
+                  href="/organizers"
+                  className="text-gray-600 dark:text-gray-400 hover:text-foreground transition-colors"
+                >
+                  {t('organizers')}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/communities"
                   className="text-gray-600 dark:text-gray-400 hover:text-foreground transition-colors"
                 >
