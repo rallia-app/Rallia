@@ -15,6 +15,7 @@ import {
   primary,
   accent,
 } from '@rallia/design-system';
+import { getCourtLabelNumber } from '@rallia/shared-services';
 import type { Court } from '@rallia/shared-types';
 
 import type { TranslationKey, TranslationOptions } from '#/hooks';
@@ -33,7 +34,11 @@ interface CourtCardProps {
 }
 
 export default function CourtCard({ court, colors, isDark, t }: CourtCardProps) {
-  const courtName = court.name || `Court ${court.court_number || ''}`;
+  const labelNumber = getCourtLabelNumber(court.name, court.court_number);
+  const courtName =
+    labelNumber != null
+      ? t('matchCreation.booking.courtNumber', { number: labelNumber })
+      : court.name?.trim() || '';
 
   const surfaceKey = court.surface_type?.toLowerCase() || '';
   const surfaceLabel = surfaceKey

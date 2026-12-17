@@ -50,6 +50,20 @@ export interface GetOrCreateCourtResult {
 // =============================================================================
 
 /**
+ * Number to show through the translated "Court {number}" label, or null when
+ * the court has a real name that should be shown as-is.
+ */
+export function getCourtLabelNumber(
+  name: string | null | undefined,
+  courtNumber: number | null | undefined
+): number | null {
+  const trimmed = name?.trim();
+  if (!trimmed) return courtNumber ?? null;
+  const generic = /^court\s*(\d+)$/i.exec(trimmed);
+  return generic ? Number(generic[1]) : null;
+}
+
+/**
  * Extract court number from a court name string.
  *
  * The Montreal API returns court names in various formats:
