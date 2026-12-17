@@ -9,16 +9,18 @@
  */
 
 import React from 'react';
-import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Text } from '@rallia/shared-components';
+import { Avatar, Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels, primary, shadowsNative } from '@rallia/design-system';
 
 export interface BoardEntry {
   id: string;
   rank: number;
   name: string;
+  /** Name for the avatar initials when `name` carries a suffix like "(you)". */
+  avatarName?: string;
   avatarUrl: string | null;
   /** Big number shown for the entry (games or points). */
   value: number;
@@ -74,19 +76,12 @@ export function BoardRow({
         </Text>
       </View>
 
-      {entry.avatarUrl ? (
-        <Image source={{ uri: entry.avatarUrl }} style={styles.avatar} />
-      ) : (
-        <View
-          style={[
-            styles.avatar,
-            styles.avatarFallback,
-            { backgroundColor: theme.isDark ? theme.inputColor : theme.borderColor },
-          ]}
-        >
-          <Ionicons name="person" size={18} color={theme.mutedColor} />
-        </View>
-      )}
+      <Avatar
+        uri={entry.avatarUrl}
+        name={entry.avatarName ?? entry.name}
+        seed={entry.id}
+        size={42}
+      />
 
       <View style={styles.nameCol}>
         <Text size="base" weight="semibold" color={theme.textColor} numberOfLines={1}>
@@ -281,15 +276,6 @@ const styles = StyleSheet.create({
     width: 30,
     height: 26,
     borderRadius: radiusPixels.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: radiusPixels.full,
-  },
-  avatarFallback: {
     alignItems: 'center',
     justifyContent: 'center',
   },

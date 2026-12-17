@@ -7,13 +7,12 @@
  */
 
 import React, { useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SheetManager, SheetProps, FlatList } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, EmptyState } from '@rallia/shared-components';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text, EmptyState } from '@rallia/shared-components';
 import { useRatingScoreReferees, type RatingScoreReferee } from '@rallia/shared-hooks';
-import { spacingPixels, radiusPixels, fontSizePixels } from '@rallia/design-system';
+import { spacingPixels, fontSizePixels } from '@rallia/design-system';
 
 import { BaseActionSheet } from '#/components/BaseActionSheet';
 import { useThemeStyles, useTranslation, useNavigateToPlayerProfile } from '#/hooks';
@@ -58,22 +57,12 @@ export function ReferencesListActionSheet({ payload }: SheetProps<'references-li
           onPress={() => handleRefereePress(item.referee_id)}
           activeOpacity={0.7}
         >
-          {item.profile_picture_url ? (
-            <Image
-              source={{ uri: getProfilePictureUrl(item.profile_picture_url) ?? '' }}
-              style={styles.avatar}
-            />
-          ) : (
-            <View
-              style={[
-                styles.avatar,
-                styles.avatarPlaceholder,
-                { backgroundColor: colors.inputBackground },
-              ]}
-            >
-              <Ionicons name="person-outline" size={20} color={colors.textMuted} />
-            </View>
-          )}
+          <Avatar
+            uri={item.profile_picture_url}
+            name={`${item.first_name ?? ''} ${item.last_name ?? ''}`}
+            seed={item.referee_id}
+            size={44}
+          />
 
           <View style={styles.rowContent}>
             <Text weight="semibold" style={[styles.name, { color: colors.text }]} numberOfLines={1}>
@@ -145,15 +134,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacingPixels[3],
     borderBottomWidth: StyleSheet.hairlineWidth,
     gap: spacingPixels[3],
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: radiusPixels.full,
-  },
-  avatarPlaceholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   rowContent: {
     flex: 1,

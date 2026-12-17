@@ -802,6 +802,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
   } = usePlacesAutocomplete({
     searchQuery: placeSearchQuery,
     enabled: locationType === 'custom' && !hasSelectedPlace,
+    near: location,
   });
 
   // State for fetching place details

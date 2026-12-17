@@ -1676,6 +1676,7 @@
   "notificationsUnsubscribe": {
     "successTitle": "You're unsubscribed",
     "successMessage": "You won't receive notification emails from Rallia anymore. You can re-enable specific emails anytime in the app under Settings → Notifications.",
+    "successMessageScoped": "You won't get these emails anymore. Other Rallia emails, like join requests, will keep coming. You can change this anytime in the app under Settings → Notifications.",
     "errorTitle": "Couldn't unsubscribe",
     "errorMessage": "This unsubscribe link looks invalid or expired. You can still turn off emails in the app under Settings → Notifications."
   },
@@ -1967,7 +1968,9 @@
       "city": "City",
       "cityPlaceholder": "Enter your city",
       "postalCode": "Postal Code",
-      "postalCodePlaceholder": "A1A 1A1",
+      "postalCodePlaceholder": "A1A 1A1 or 94110",
+      "countryCA": "Canada",
+      "countryUS": "United States",
       "privacyTitle": "Your privacy is protected",
       "privacyDescription": "Your exact location is never shared with other players. We only use it to find courts and games nearby.",
       "warningTitle": "Location Not Set",
@@ -6458,7 +6461,7 @@
     },
     "nearbyEmpty": {
       "title": "No nearby games found",
-      "description": "There are no upcoming games within your {distance} km travel distance",
+      "description": "There are no upcoming games within your {distance} travel distance",
       "suggestion": "Try increasing your maximum travel distance in your profile to see more games.",
       "updateSettings": "Update Settings",
       "guestDescription": "Sign in to see games near your location."
@@ -6479,7 +6482,7 @@
     "secondSportBanner": {
       "message": "Ready to expand your game? Activate your {sportName} profile!",
       "bannerTitle": "Try {sportName} too",
-      "bannerDescription": "Activate {sportName} to find more matches and players nearby.",
+      "bannerDescription": "Activate {sportName} to find more games and players nearby.",
       "activate": "Activate"
     },
     "availabilityRefreshBanner": {
@@ -6487,6 +6490,11 @@
       "description": "Set your goal and confirm when you're free over the next few days.",
       "descriptionStreak": "You're on a {count}-week streak 🔥 Confirm your next few days.",
       "cta": "Start"
+    },
+    "notificationsOffBanner": {
+      "title": "Notifications are off",
+      "description": "You won't know when players join your games or message you.",
+      "cta": "Turn on"
     },
     "header": {
       "ctaButton": "Download",
@@ -8310,7 +8318,8 @@
       "settings": "Settings",
       "map": "Map",
       "broadcasts": "Broadcasts",
-      "referralContests": "Referral Contests"
+      "referralContests": "Referral Contests",
+      "facilityReports": "Facility Reports"
     },
     "emails": {
       "titleMeta": "Emails - Admin - Rallia",
@@ -10618,6 +10627,91 @@
       "version": "Version",
       "environment": "Environment",
       "adminRole": "Admin Role"
+    },
+    "facilityReports": {
+      "title": "Facility Reports",
+      "subtitle": "Inaccuracies players flagged on facilities. Apply the simple fixes in one click, or fix the facility by hand and mark it fixed.",
+      "loadError": "Couldn't load facility reports. Try again in a moment.",
+      "empty": "No facility reports for these filters.",
+      "unknownReporter": "Unknown player",
+      "unknownFacility": "Deleted facility",
+      "facilityHidden": "Hidden from players",
+      "status": {
+        "pending": "Pending",
+        "under_review": "Under review",
+        "escalated": "Escalated",
+        "action_taken": "Fixed",
+        "dismissed": "Dismissed"
+      },
+      "reason": {
+        "wrong_address": "Wrong address",
+        "incorrect_hours": "Incorrect hours",
+        "wrong_court_count": "Wrong court count",
+        "wrong_surface_types": "Wrong surface types",
+        "outdated_contact_info": "Outdated contact info",
+        "wrong_amenities": "Wrong amenities",
+        "booking_rules": "Booking rules",
+        "permanently_closed": "Permanently closed",
+        "other": "Other"
+      },
+      "table": {
+        "facility": "Facility",
+        "reason": "Reason",
+        "change": "Current vs suggested",
+        "description": "Details",
+        "reporter": "Reported by",
+        "reportedOn": "Reported on",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "change": {
+        "yes": "Yes",
+        "no": "No",
+        "unknown": "Unknown",
+        "firstCome": "First come, first served:",
+        "membership": "Membership required:",
+        "activeNow": "Visible to players now:",
+        "suggestedCourts": "Suggested:",
+        "courtCount": "{count, plural, one {# court} other {# courts}}",
+        "currentAddress": "Now:",
+        "suggestedAddress": "Suggested:"
+      },
+      "actions": {
+        "apply": "Apply",
+        "resolve": "Mark fixed",
+        "dismiss": "Dismiss"
+      },
+      "dialog": {
+        "applyTitle": "Apply this suggestion?",
+        "applyDescription": "The suggested booking rules will be saved on {facility} and the report marked as fixed.",
+        "closeTitle": "Hide this facility?",
+        "closeDescription": "{facility} will be marked as inactive and hidden from players everywhere in the app. You can turn it back on from the facility page.",
+        "closeConfirm": "Hide facility",
+        "resolveTitle": "Mark as fixed?",
+        "resolveDescription": "Use this once you've corrected {facility} by hand. The report moves out of the open queue.",
+        "dismissTitle": "Dismiss this report?",
+        "dismissDescription": "Nothing changes on {facility}. The report moves out of the open queue.",
+        "notesLabel": "Note (optional)",
+        "notesPlaceholder": "What did you check or change?",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "ALREADY_RESOLVED": "Someone already handled this report. Refresh to see the latest.",
+        "REPORT_NOT_FOUND": "This report no longer exists.",
+        "NOT_APPLICABLE": "This report can't be applied automatically. Fix the facility by hand, then mark it fixed.",
+        "NOTHING_TO_APPLY": "This report has no suggested value to apply.",
+        "NOTES_TOO_LONG": "The note is too long (2000 characters max).",
+        "generic": "Something went wrong. Try again."
+      },
+      "filters": {
+        "open": "Open",
+        "all": "All statuses",
+        "clearFilters": "Clear"
+      },
+      "pagination": {
+        "showing": "Showing {start} to {end} of {total} reports",
+        "page": "Page {current} of {total}"
+      }
     }
   },
   "sportSelectionOverlay": {
@@ -10642,7 +10736,7 @@
       "placeholderUS": "e.g., 90210",
       "verifying": "Finding your area...",
       "verified": "Perfect! We found your area",
-      "statusHint": "We currently only support Canadian postal codes",
+      "statusHint": "Enter a Canadian postal code or a US ZIP code",
       "continue": "Find Games Near Me",
       "benefits": {
         "title": "With your postal code, you'll:",
@@ -11730,11 +11824,25 @@
       "showAll": "Show all {count} communities",
       "hideCommunities": "Hide communities"
     },
+    "osmCredit": {
+      "mapAndData": "Map and court data © OpenStreetMap contributors",
+      "map": "Map © OpenStreetMap contributors",
+      "data": "Court data © OpenStreetMap contributors",
+      "carto": "© CARTO"
+    },
     "reportInaccuracy": "Report inaccuracy",
     "reportFacility": {
       "title": "Report Inaccuracy",
       "description": "Help us keep facility information accurate. Select the type of inaccuracy you've noticed.",
       "selectReason": "What's incorrect?",
+      "correction": "What's correct?",
+      "firstComeQuestion": "Can you play without a reservation (first come, first served)?",
+      "membershipQuestion": "Do you need a membership to play here?",
+      "yes": "Yes",
+      "no": "No",
+      "courtCountLabel": "How many courts are there?",
+      "addressLabel": "Correct address",
+      "addressPlaceholder": "Street, city",
       "reasons": {
         "wrong_address": "Wrong address",
         "incorrect_hours": "Incorrect hours",
@@ -11742,6 +11850,8 @@
         "wrong_surface_types": "Wrong surface types",
         "outdated_contact_info": "Outdated contact info",
         "wrong_amenities": "Wrong amenities",
+        "booking_rules": "Booking or access rules",
+        "permanently_closed": "Permanently closed",
         "other": "Other"
       },
       "additionalDetails": "Additional details (optional)",
@@ -12411,7 +12521,7 @@
     "subtitle": "Find tennis and pickleball courts near you and see what's open.",
     "searchPlaceholder": "Search by name or city",
     "allSports": "All sports",
-    "kmAway": "{distance} km away",
+    "distanceAway": "{distance} away",
     "courtCount": "{count} courts",
     "courtCountSingular": "1 court",
     "badgePublic": "Public",
@@ -12450,7 +12560,7 @@
     "waitlistButton": "Join Waitlist",
     "loadMore": "Load More",
     "noMatches": "No upcoming games right now. Check back soon!",
-    "kmAway": "{distance} km away",
+    "distanceAway": "{distance} away",
     "spotsLeft": "{count, plural, =1 {1 spot left} other {# spots left}}",
     "matchFull": "Full",
     "openSpotsOnly": "Open spots",
@@ -13056,7 +13166,26 @@
     "manage_via_apple": "Manage your subscription via Apple Settings",
     "free_plan": "Free Plan",
     "privacy_policy": "Privacy Policy",
-    "terms_of_service": "Terms of Service"
+    "terms_of_service": "Terms of Service",
+    "paywall_tagline": "Find more games, faster, for the price of two cans of balls a month.",
+    "paywall_feature_suggestions": "Smarter game suggestions",
+    "paywall_feature_calendar": "Calendar export (ICS)",
+    "paywall_feature_cost_split": "Cost splitting with Stripe",
+    "paywall_feature_history": "Full performance history",
+    "paywall_plan_monthly": "Monthly",
+    "paywall_plan_six_month": "Seasonal",
+    "paywall_plan_annual": "Annual",
+    "paywall_best_value": "Best value",
+    "paywall_cancel_anytime": "Cancel anytime",
+    "paywall_billed_six_months": "Billed {price} every 6 months",
+    "paywall_billed_yearly": "Billed {price} per year",
+    "paywall_save_percent": "Save {percent}%",
+    "paywall_per_month": "/mo",
+    "paywall_plans_unavailable": "Plans unavailable. Please try again later.",
+    "paywall_purchase_failed": "Purchase failed. Please try again later.",
+    "paywall_cta": "Start Rallia Plus",
+    "paywall_cancel_store_ios": "Cancel anytime from your App Store settings.",
+    "paywall_cancel_store_android": "Cancel anytime from your Google Play settings."
   },
   "weeklyCheckIn": {
     "loadError": "Couldn't load your check-in",

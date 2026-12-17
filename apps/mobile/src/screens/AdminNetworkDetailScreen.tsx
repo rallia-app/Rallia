@@ -38,7 +38,7 @@ import {
   neutral,
   status,
 } from '@rallia/design-system';
-import { Text, useToast } from '@rallia/shared-components';
+import { Avatar, Text, useToast } from '@rallia/shared-components';
 import {
   useTheme,
   useAdminNetworkDetail,
@@ -51,12 +51,7 @@ import {
 } from '@rallia/shared-hooks';
 import { Logger } from '@rallia/shared-services';
 import type { TranslationKey } from '@rallia/shared-translations';
-import {
-  getCoverImageUrl,
-  getProfilePictureUrl,
-  lightHaptic,
-  mediumHaptic,
-} from '@rallia/shared-utils';
+import { getCoverImageUrl, lightHaptic, mediumHaptic } from '@rallia/shared-utils';
 
 import { useTranslation } from '#/hooks';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
@@ -69,7 +64,6 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 const BASE_WHITE = '#ffffff';
 const DEFAULT_COVER =
   'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=400&h=200&fit=crop';
-const DEFAULT_AVATAR = 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y';
 
 // =============================================================================
 // COMPONENT
@@ -253,9 +247,11 @@ const AdminNetworkDetailScreen: React.FC = () => {
           navigation.navigate('AdminUserDetail', { userId: member.player_id });
         }}
       >
-        <Image
-          source={{ uri: getProfilePictureUrl(member.player_avatar) || DEFAULT_AVATAR }}
-          style={styles.memberAvatar}
+        <Avatar
+          uri={member.player_avatar}
+          name={member.player_name}
+          seed={member.player_id}
+          size={40}
         />
         <View style={styles.memberInfo}>
           <Text size="sm" weight="medium" color={colors.text} numberOfLines={1}>
@@ -1016,11 +1012,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacingPixels[3],
     borderBottomWidth: 1,
-  },
-  memberAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
   },
   memberInfo: {
     flex: 1,

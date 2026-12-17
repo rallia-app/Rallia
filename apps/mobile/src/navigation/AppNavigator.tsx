@@ -12,7 +12,6 @@ import React, { useEffect, useMemo } from 'react';
 import {
   View,
   TouchableOpacity,
-  Image,
   StyleProp,
   ViewStyle,
   GestureResponderEvent,
@@ -27,11 +26,12 @@ import { StackActions } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CopilotStep } from 'react-native-copilot';
-import { lightHaptic, getProfilePictureUrl } from '@rallia/shared-utils';
+import { lightHaptic, getHumanName } from '@rallia/shared-utils';
 import { SheetManager } from 'react-native-actions-sheet';
 
 // WalkthroughableView is now imported from TourContext with collapsable={false} for reliable Android measurement
 import {
+  Avatar,
   ProfilePictureButton,
   NotificationButton,
   SettingsButton,
@@ -47,7 +47,7 @@ import {
   useAdminStatus,
 } from '@rallia/shared-hooks';
 import { useQueryClient } from '@tanstack/react-query';
-import { spacingPixels, fontSizePixels, neutral } from '@rallia/design-system';
+import { spacingPixels, fontSizePixels } from '@rallia/design-system';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type {
@@ -360,11 +360,6 @@ function ProfilePictureButtonWithAuth() {
   const { isDark } = useThemeStyles();
   const showRing = isReady && !completeness.loading && !completeness.isComplete;
 
-  const profilePictureUrl = useMemo(
-    () => getProfilePictureUrl(profile?.profile_picture_url),
-    [profile?.profile_picture_url]
-  );
-
   // Ring colors based on tier
   const tierColors = useMemo(
     () => getTierColors(completeness.tier, isDark),
@@ -374,8 +369,6 @@ function ProfilePictureButtonWithAuth() {
   const ringTrackColor = tierColors.trackColor;
   const avatarSize = 28;
   const ringSize = avatarSize + 5; // 33px — ring sits tight against the avatar
-  const iconColor = isDark ? neutral[50] : neutral[900];
-  const placeholderBg = isDark ? neutral[700] : neutral[200];
 
   return (
     <CopilotStep text={t('tour.header.profile.description')} order={6} name="header-profile">
@@ -403,19 +396,12 @@ function ProfilePictureButtonWithAuth() {
               />
             </View>
             {/* Avatar — centered inside the ring */}
-            {profilePictureUrl ? (
-              <Image
-                source={{ uri: profilePictureUrl }}
-                style={{
-                  width: avatarSize,
-                  height: avatarSize,
-                  borderRadius: avatarSize / 2,
-                  backgroundColor: placeholderBg,
-                }}
-              />
-            ) : (
-              <Ionicons name="person-circle-outline" size={ringSize} color={iconColor} />
-            )}
+            <Avatar
+              uri={profile?.profile_picture_url}
+              name={getHumanName(profile, '')}
+              seed={profile?.id}
+              size={avatarSize}
+            />
             {/* Percentage badge */}
             <View
               style={{

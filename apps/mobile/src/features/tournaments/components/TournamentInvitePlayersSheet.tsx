@@ -8,18 +8,12 @@
  */
 
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Alert } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { SheetManager, SheetProps, FlatList } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Button, EmptyState, useToast } from '@rallia/shared-components';
+import { Avatar, Text, Button, EmptyState, useToast } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
-import {
-  lightHaptic,
-  successHaptic,
-  warningHaptic,
-  getHumanName,
-  getProfilePictureUrl,
-} from '@rallia/shared-utils';
+import { lightHaptic, successHaptic, warningHaptic, getHumanName } from '@rallia/shared-utils';
 import { usePlayerSearch, useInviteTournamentPlayers } from '@rallia/shared-hooks';
 
 import { BaseActionSheet } from '#/components/BaseActionSheet';
@@ -43,7 +37,7 @@ export function TournamentInvitePlayersActionSheet({
   const sportId = payload?.sportId ?? '';
   const excludeUserIds = useMemo(() => payload?.excludeUserIds ?? [], [payload?.excludeUserIds]);
 
-  const { colors, isDark } = useThemeStyles();
+  const { colors } = useThemeStyles();
   const { t } = useTranslation();
   const { session } = useAuth();
   const toast = useToast();
@@ -114,7 +108,6 @@ export function TournamentInvitePlayersActionSheet({
   const renderRow = useCallback(
     ({ item }: { item: PickerRow }) => {
       const isSelected = selected.has(item.id);
-      const url = getProfilePictureUrl(item.profile_picture_url);
       return (
         <TouchableOpacity
           onPress={() => handleToggle(item)}
@@ -129,13 +122,12 @@ export function TournamentInvitePlayersActionSheet({
             },
           ]}
         >
-          <View style={[styles.avatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}>
-            {url ? (
-              <Image source={{ uri: url }} style={styles.avatarImage} />
-            ) : (
-              <Ionicons name="person-outline" size={22} color={colors.textMuted} />
-            )}
-          </View>
+          <Avatar
+            uri={item.profile_picture_url}
+            name={getHumanName(item, '')}
+            seed={item.id}
+            size={44}
+          />
           <View style={styles.playerInfo}>
             <Text weight="medium" color={colors.text} numberOfLines={1}>
               {getHumanName(item, '')}
@@ -149,7 +141,7 @@ export function TournamentInvitePlayersActionSheet({
         </TouchableOpacity>
       );
     },
-    [selected, handleToggle, colors, isDark]
+    [selected, handleToggle, colors]
   );
 
   return (
@@ -241,19 +233,6 @@ const styles = StyleSheet.create({
     borderRadius: radiusPixels.lg,
     borderWidth: 1,
     gap: spacingPixels[3],
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
   },
   playerInfo: {
     flex: 1,

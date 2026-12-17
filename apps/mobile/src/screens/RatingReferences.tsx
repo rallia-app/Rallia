@@ -8,20 +8,19 @@
  */
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Image,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import { View, StyleSheet, FlatList, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { SheetManager } from 'react-native-actions-sheet';
-import { EmptyState, SelectableChip, Text, Skeleton, useToast } from '@rallia/shared-components';
+import {
+  Avatar,
+  EmptyState,
+  SelectableChip,
+  Text,
+  Skeleton,
+  useToast,
+} from '@rallia/shared-components';
 import {
   supabase,
   Logger,
@@ -29,7 +28,7 @@ import {
   computeBadgeStatus,
 } from '@rallia/shared-services';
 import { usePlayer } from '@rallia/shared-hooks';
-import { lightHaptic, getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { lightHaptic, getHumanName } from '@rallia/shared-utils';
 import type { RatingReferencesScreenParams } from '@rallia/shared-types';
 import {
   base,
@@ -465,22 +464,12 @@ const RatingReferences: React.FC = () => {
           activeOpacity={0.7}
           onPress={() => item.referee && navigateToPlayerProfile(item.referee.id)}
         >
-          {item.referee?.profile_picture_url ? (
-            <Image
-              source={{ uri: getProfilePictureUrl(item.referee.profile_picture_url) ?? '' }}
-              style={styles.avatar}
-            />
-          ) : (
-            <View
-              style={[
-                styles.avatar,
-                styles.avatarPlaceholder,
-                { backgroundColor: colors.inputBackground },
-              ]}
-            >
-              <Ionicons name="person-outline" size={20} color={colors.textMuted} />
-            </View>
-          )}
+          <Avatar
+            uri={item.referee?.profile_picture_url}
+            name={getHumanName(item.referee, '')}
+            seed={item.referee?.id}
+            size={44}
+          />
           <View style={styles.nameColumn}>
             <Text weight="semibold" color={colors.text} numberOfLines={1}>
               {name}
@@ -743,15 +732,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacingPixels[3],
     marginBottom: spacingPixels[2],
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: radiusPixels.full,
-  },
-  avatarPlaceholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   nameColumn: {
     flex: 1,

@@ -6,11 +6,10 @@
  */
 
 import React from 'react';
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { neutral, primary, radiusPixels, spacingPixels } from '@rallia/design-system';
-import { getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Avatar, Text } from '@rallia/shared-components';
+import { primary, radiusPixels, spacingPixels } from '@rallia/design-system';
+import { getHumanName } from '@rallia/shared-utils';
 import type { NetworkPulseUnplayedPairing } from '@rallia/shared-hooks';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
@@ -56,18 +55,12 @@ export function UnplayedPairingsCard({
               activeOpacity={0.75}
               onPress={() => onPlayerPress?.(p.peer_player_id)}
             >
-              <View
-                style={[styles.avatar, { backgroundColor: isDark ? neutral[800] : neutral[200] }]}
-              >
-                {p.profile_picture_url ? (
-                  <Image
-                    source={{ uri: getProfilePictureUrl(p.profile_picture_url) ?? '' }}
-                    style={styles.avatarImage}
-                  />
-                ) : (
-                  <Ionicons name="person-outline" size={16} color={colors.textMuted} />
-                )}
-              </View>
+              <Avatar
+                uri={p.profile_picture_url}
+                name={getHumanName(p, '')}
+                seed={p.peer_player_id}
+                size={36}
+              />
               <View style={{ marginLeft: spacingPixels[2], flex: 1 }}>
                 <Text size="sm" weight="semibold" style={{ color: colors.text }}>
                   {getHumanName(p, t('groups.recentGames.player'))}
@@ -124,18 +117,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: radiusPixels.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
   },
   subline: {
     flexDirection: 'row',

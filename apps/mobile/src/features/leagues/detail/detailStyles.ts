@@ -292,10 +292,6 @@ export const styles = StyleSheet.create({
   membersPreviewAvatarOverlap: {
     marginLeft: -10,
   },
-  membersPreviewAvatarImg: {
-    width: '100%',
-    height: '100%',
-  },
   dockedBar: {
     paddingHorizontal: spacingPixels[4],
     paddingTop: spacingPixels[3],

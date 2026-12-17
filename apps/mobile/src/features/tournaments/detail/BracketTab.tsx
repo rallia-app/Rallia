@@ -35,7 +35,7 @@ interface BracketTabProps {
   nameByRegId: Map<string, string>;
   membersByRegId: Map<string, string[]>;
   seedByRegId: Map<string, number>;
-  slotPlayersByRegId: Map<string, { id: string; avatarUrl: string | null }[]>;
+  slotPlayersByRegId: Map<string, { id: string; avatarUrl: string | null; name?: string }[]>;
   generateKnockout: { isPending: boolean };
   handleGenerateKnockout: () => void;
   handleBracketMatchTap: React.ComponentProps<typeof BracketSection>['onMatchPress'];

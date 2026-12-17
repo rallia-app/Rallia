@@ -16,10 +16,11 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
-import { selectionHaptic } from '@rallia/shared-utils';
+import { formatRadiusKm, selectionHaptic } from '@rallia/shared-utils';
 import type { TranslationKey } from '@rallia/shared-translations';
 
 import type { OnboardingFormData } from '#/features/onboarding/hooks/useOnboardingWizard';
+import { useDistanceUnit } from '#/hooks';
 
 interface ThemeColors {
   background: string;
@@ -52,6 +53,7 @@ export const PreferencesStep: React.FC<PreferencesStepProps> = ({
   t,
   isDark: _isDark,
 }) => {
+  const distanceUnit = useDistanceUnit();
   const hasBothSports = hasTennis && hasPickleball;
 
   // State for "Same for all sports" checkboxes (only relevant when user has both sports)
@@ -248,7 +250,7 @@ export const PreferencesStep: React.FC<PreferencesStepProps> = ({
       </Text>
       <View style={styles.sliderContainer}>
         <Text size="lg" weight="bold" color={colors.text} style={styles.sliderValue}>
-          {sliderValue} km
+          {formatRadiusKm(sliderValue, distanceUnit)}
         </Text>
         <View style={styles.sliderTrackPadding}>
           <GestureDetector gesture={sliderGesture}>

@@ -12,18 +12,12 @@
  */
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { SheetManager, SheetProps, FlatList } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, useToast } from '@rallia/shared-components';
+import { Avatar, Text, useToast } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
-import {
-  lightHaptic,
-  successHaptic,
-  warningHaptic,
-  getHumanName,
-  getProfilePictureUrl,
-} from '@rallia/shared-utils';
+import { lightHaptic, successHaptic, warningHaptic, getHumanName } from '@rallia/shared-utils';
 import { useSessionPresence, useSessionMatches, useSwapSessionPlayer } from '@rallia/shared-hooks';
 
 import { BaseActionSheet } from '#/components/BaseActionSheet';
@@ -160,7 +154,6 @@ export function SessionSwapPlayerActionSheet({ payload }: SheetProps<'session-sw
         data={candidates}
         keyExtractor={item => item.user_id}
         renderItem={({ item }) => {
-          const avatar = getProfilePictureUrl(item.profile?.profile_picture_url);
           return (
             <TouchableOpacity
               onPress={() => handlePick(item.user_id)}
@@ -168,13 +161,12 @@ export function SessionSwapPlayerActionSheet({ payload }: SheetProps<'session-sw
               testID={`swap-candidate-${item.user_id}`}
               style={[styles.row, { borderColor: colors.border }]}
             >
-              {avatar ? (
-                <Image source={{ uri: avatar }} style={styles.avatar} />
-              ) : (
-                <View style={[styles.avatar, { backgroundColor: colors.inputBackground }]}>
-                  <Ionicons name="person" size={16} color={colors.textMuted} />
-                </View>
-              )}
+              <Avatar
+                uri={item.profile?.profile_picture_url}
+                name={getHumanName(item.profile, '')}
+                seed={item.user_id}
+                size={32}
+              />
               <View style={styles.rowText}>
                 <Text size="sm" weight="semibold" color={colors.text}>
                   {getHumanName(item.profile, t('leagueDetail.unknownMember'))}
@@ -227,13 +219,6 @@ const styles = StyleSheet.create({
     padding: spacingPixels[3],
     marginHorizontal: spacingPixels[4],
     marginBottom: spacingPixels[2],
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   rowText: {
     flex: 1,

@@ -9,9 +9,9 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, Image, Share, Animated } from 'react-native';
+import { View, StyleSheet, ScrollView, Share, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Button } from '@rallia/shared-components';
+import { Avatar, Text, Button } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
 import { lightHaptic } from '@rallia/shared-utils';
 import type { ReferralContest, ReferralLeaderboardEntry, ContestRank } from '@rallia/shared-hooks';
@@ -244,30 +244,12 @@ const PodiumSlot: React.FC<PodiumSlotProps> = ({
                 },
               ]}
             >
-              {entry.avatarUrl ? (
-                <Image
-                  source={{ uri: entry.avatarUrl }}
-                  style={{ width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.podiumAvatarFallback,
-                    {
-                      width: avatarSize,
-                      height: avatarSize,
-                      borderRadius: avatarSize / 2,
-                      backgroundColor: colors.buttonInactive,
-                    },
-                  ]}
-                >
-                  <Ionicons
-                    name="person-outline"
-                    size={avatarSize * 0.45}
-                    color={colors.textMuted}
-                  />
-                </View>
-              )}
+              <Avatar
+                uri={entry.avatarUrl}
+                name={entry.displayName}
+                seed={entry.referrerId}
+                size={avatarSize}
+              />
             </View>
             <Text
               size="xs"
@@ -394,19 +376,13 @@ const AnimatedRow: React.FC<AnimatedRowProps> = ({ entry, isMe, index, colors })
         <Text size="sm" weight="bold" color={colors.textMuted} style={styles.rowRank}>
           #{entry.rank}
         </Text>
-        {entry.avatarUrl ? (
-          <Image source={{ uri: entry.avatarUrl }} style={styles.rowAvatar} />
-        ) : (
-          <View
-            style={[
-              styles.rowAvatar,
-              styles.rowAvatarFallback,
-              { backgroundColor: colors.buttonInactive },
-            ]}
-          >
-            <Ionicons name="person-outline" size={14} color={colors.textMuted} />
-          </View>
-        )}
+        <Avatar
+          uri={entry.avatarUrl}
+          name={entry.displayName}
+          seed={entry.referrerId}
+          size={28}
+          style={styles.rowAvatarSpacing}
+        />
         <Text
           size="sm"
           weight={isMe ? 'semibold' : 'medium'}
@@ -764,6 +740,9 @@ const styles = StyleSheet.create({
   rowAvatarFallback: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  rowAvatarSpacing: {
+    marginRight: spacingPixels[2],
   },
   rowName: { flex: 1 },
   // User's own row (outside top list)

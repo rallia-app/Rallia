@@ -1,7 +1,7 @@
 /**
- * Ask for notifications right after a player joins (or asks to join) a game,
- * when the OS permission was never asked. That is the moment push pays off:
- * acceptance, waitlist spots, game changes.
+ * Ask for notifications right after a player joins (or asks to join) or
+ * creates a game, when the OS permission was never asked. That is the moment
+ * push pays off: acceptance, waitlist spots, joins, game changes.
  *
  * Waits until nothing else holds the screen (a sheet, the check-in wizard,
  * another launch prompt), re-checking the permission before presenting, and
@@ -10,6 +10,7 @@
 import { Logger } from '@rallia/shared-services';
 
 import { isScreenBusy } from '#/features/launch-prompts/isScreenBusy';
+import type { NotificationPermissionSource } from '#/services/analytics';
 
 import {
   isNotificationPermissionUnasked,
@@ -19,13 +20,17 @@ import {
 const POLL_MS = 500;
 const SETTLE_MS = 700;
 const GIVE_UP_MS = 2 * 60_000;
+// The creation sheet stays open while the host invites players.
+const GAME_CREATED_GIVE_UP_MS = 10 * 60_000;
 
 let pending = false;
 
-export function promptNotificationsAfterJoin(): void {
+export function promptNotificationsAfterJoin(
+  source: Extract<NotificationPermissionSource, 'first_join' | 'game_created'> = 'first_join'
+): void {
   if (pending) return;
   pending = true;
-  const deadline = Date.now() + GIVE_UP_MS;
+  const deadline = Date.now() + (source === 'game_created' ? GAME_CREATED_GIVE_UP_MS : GIVE_UP_MS);
 
   const attempt = async () => {
     if (Date.now() > deadline) {
@@ -46,7 +51,7 @@ export function promptNotificationsAfterJoin(): void {
       return;
     }
     pending = false;
-    if (unasked) presentNotificationPrimer('first_join');
+    if (unasked) presentNotificationPrimer(source);
   };
 
   void isNotificationPermissionUnasked()

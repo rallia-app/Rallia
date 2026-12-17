@@ -5,20 +5,20 @@
  */
 
 import React from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { spacingPixels } from '@rallia/design-system';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
-
+import { Avatar } from '../foundation/Avatar';
 import { Text } from '../foundation/Text';
 
 import type { EventListColors } from './eventListColors';
 
 const AVATARS_SHOWN = 4;
 const AVATAR_SIZE = 24;
+const AVATAR_BORDER = 1.5;
 
 export interface EventAvatarStripProps {
-  avatars: Array<{ id: string; avatarUrl: string | null }>;
+  avatars: Array<{ id: string; avatarUrl: string | null; name?: string | null }>;
   /** Rendered beside the people glyph, e.g. "4/16". */
   countLabel: string;
   /** Greys the count out once no seat is left. */
@@ -39,28 +39,26 @@ export const EventAvatarStrip: React.FC<EventAvatarStripProps> = ({
     <View style={styles.strip}>
       {shown.length > 0 && (
         <View style={styles.avatarsRow}>
-          {shown.map((a, i) => {
-            const uri = getProfilePictureUrl(a.avatarUrl);
-            return (
-              <View
-                key={a.id}
-                style={[
-                  styles.avatarSlot,
-                  i > 0 && styles.avatarSlotOverlap,
-                  {
-                    backgroundColor: uri ? colors.cardBackground : colors.avatarPlaceholder,
-                    borderColor: colors.cardBackground,
-                  },
-                ]}
-              >
-                {uri ? (
-                  <Image source={{ uri }} style={styles.avatarImg} />
-                ) : (
-                  <Ionicons name="person-outline" size={14} color={colors.avatarPlaceholderIcon} />
-                )}
-              </View>
-            );
-          })}
+          {shown.map((a, i) => (
+            <View
+              key={a.id}
+              style={[
+                styles.avatarSlot,
+                i > 0 && styles.avatarSlotOverlap,
+                {
+                  backgroundColor: colors.cardBackground,
+                  borderColor: colors.cardBackground,
+                },
+              ]}
+            >
+              <Avatar
+                uri={a.avatarUrl}
+                name={a.name}
+                seed={a.id}
+                size={AVATAR_SIZE - 2 * AVATAR_BORDER}
+              />
+            </View>
+          ))}
         </View>
       )}
       <View style={styles.fillCount}>
@@ -90,16 +88,11 @@ const styles = StyleSheet.create({
     borderRadius: AVATAR_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
+    borderWidth: AVATAR_BORDER,
     overflow: 'hidden',
   },
   avatarSlotOverlap: {
     marginLeft: -6,
-  },
-  avatarImg: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
   },
   fillCount: {
     flexDirection: 'row',

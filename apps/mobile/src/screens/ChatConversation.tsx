@@ -927,6 +927,7 @@ export default function ChatConversationScreen() {
           title={headerTitle}
           subtitle={headerSubtitle}
           imageUrl={headerImage}
+          avatarSeed={otherUserId}
           onBack={handleBack}
           onTitlePress={handleTitlePress}
           isDirectChat={isDirectChat}
@@ -975,6 +976,7 @@ export default function ChatConversationScreen() {
         title={headerTitle}
         subtitle={headerSubtitle}
         imageUrl={headerImage}
+        avatarSeed={otherUserId}
         onBack={handleBack}
         onTitlePress={handleTitlePress}
         isDirectChat={isDirectChat}

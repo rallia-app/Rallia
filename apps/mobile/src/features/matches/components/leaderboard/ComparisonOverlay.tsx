@@ -11,12 +11,12 @@
  */
 
 import React, { useMemo } from 'react';
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import ActionSheet, { SheetManager, SheetProps } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
+import { Avatar, Text } from '@rallia/shared-components';
 import { neutral, primary, radiusPixels, spacingPixels, status } from '@rallia/design-system';
-import { getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { getHumanName } from '@rallia/shared-utils';
 import type { NetworkPulse } from '@rallia/shared-hooks';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
@@ -89,16 +89,12 @@ export function ComparisonOverlay({ payload }: SheetProps<typeof SHEET_ID>) {
       >
         {/* Identity */}
         <View style={styles.identity}>
-          <View style={[styles.avatar, { backgroundColor: isDark ? neutral[800] : neutral[200] }]}>
-            {peer.profile_picture_url ? (
-              <Image
-                source={{ uri: getProfilePictureUrl(peer.profile_picture_url) ?? '' }}
-                style={styles.avatarImage}
-              />
-            ) : (
-              <Ionicons name="person-outline" size={28} color={colors.textMuted} />
-            )}
-          </View>
+          <Avatar
+            uri={peer.profile_picture_url}
+            name={getHumanName(peer, '')}
+            seed={peer.player_id}
+            size={56}
+          />
           <View style={{ marginLeft: spacingPixels[3], flex: 1 }}>
             <Text size="lg" weight="bold" style={{ color: colors.text }}>
               {getHumanName(peer, t('groups.recentGames.player'))}
@@ -191,18 +187,6 @@ const styles = StyleSheet.create({
   identity: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: radiusPixels.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
   },
   closeBtn: {
     width: 32,

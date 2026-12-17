@@ -1676,6 +1676,7 @@
   "notificationsUnsubscribe": {
     "successTitle": "Désabonnement effectué",
     "successMessage": "Tu ne recevras plus de courriels de notification de Rallia. Tu peux réactiver certains courriels en tout temps dans l'application sous Réglages → Notifications.",
+    "successMessageScoped": "Tu ne recevras plus ces courriels. Les autres courriels de Rallia, comme les demandes pour rejoindre tes parties, vont continuer d'arriver. Tu peux changer ça en tout temps dans l'application sous Réglages → Notifications.",
     "errorTitle": "Impossible de te désabonner",
     "errorMessage": "Ce lien de désabonnement semble invalide ou expiré. Tu peux quand même désactiver les courriels dans l'application sous Réglages → Notifications."
   },
@@ -1967,7 +1968,9 @@
       "city": "Ville",
       "cityPlaceholder": "Entrez votre ville",
       "postalCode": "Code postal",
-      "postalCodePlaceholder": "A1A 1A1",
+      "postalCodePlaceholder": "A1A 1A1 ou 94110",
+      "countryCA": "Canada",
+      "countryUS": "États-Unis",
       "privacyTitle": "Votre vie privée est protégée",
       "privacyDescription": "Votre emplacement exact n'est jamais partagé avec d'autres joueurs. Nous l'utilisons uniquement pour trouver des terrains et des parties à proximité.",
       "warningTitle": "Emplacement non défini",
@@ -6458,7 +6461,7 @@
     },
     "nearbyEmpty": {
       "title": "Aucune partie à proximité",
-      "description": "Il n'y a pas de parties à venir dans ton rayon de {distance} km",
+      "description": "Il n'y a pas de parties à venir dans ton rayon de {distance}",
       "suggestion": "Essayez d'augmenter votre distance maximale de déplacement dans votre profil pour voir plus de parties.",
       "updateSettings": "Modifier les paramètres",
       "guestDescription": "Connectez-vous pour voir les parties près de chez vous."
@@ -6479,7 +6482,7 @@
     "secondSportBanner": {
       "message": "Prêt à élargir vos horizons? Activez votre profil {sportName}!",
       "bannerTitle": "Essayez {sportName} aussi",
-      "bannerDescription": "Activez {sportName} pour trouver plus de matchs et de joueurs près de chez vous.",
+      "bannerDescription": "Activez {sportName} pour trouver plus de parties et de joueurs près de chez vous.",
       "activate": "Activer"
     },
     "availabilityRefreshBanner": {
@@ -6487,6 +6490,11 @@
       "description": "Fixe ton objectif et confirme tes dispos pour les prochains jours.",
       "descriptionStreak": "Tu es sur une streak de {count} semaines 🔥 Confirme tes prochains jours.",
       "cta": "Commencer"
+    },
+    "notificationsOffBanner": {
+      "title": "Tes notifications sont désactivées",
+      "description": "Tu ne sauras pas quand des joueurs rejoignent tes parties ou t'écrivent.",
+      "cta": "Activer"
     },
     "header": {
       "ctaButton": "Télécharger",
@@ -8310,7 +8318,8 @@
       "settings": "Paramètres",
       "map": "Carte",
       "broadcasts": "Diffusions",
-      "referralContests": "Concours de parrainage"
+      "referralContests": "Concours de parrainage",
+      "facilityReports": "Signalements de lieux"
     },
     "emails": {
       "titleMeta": "Courriels - Admin - Rallia",
@@ -10618,6 +10627,91 @@
       "version": "Version",
       "environment": "Environnement",
       "adminRole": "Rôle admin"
+    },
+    "facilityReports": {
+      "title": "Signalements de lieux",
+      "subtitle": "Les erreurs que les joueurs ont signalées sur les lieux. Applique les corrections simples en un clic, ou corrige le lieu à la main et marque-le comme réglé.",
+      "loadError": "Impossible de charger les signalements. Réessaie dans un instant.",
+      "empty": "Aucun signalement pour ces filtres.",
+      "unknownReporter": "Joueur inconnu",
+      "unknownFacility": "Lieu supprimé",
+      "facilityHidden": "Masqué aux joueurs",
+      "status": {
+        "pending": "En attente",
+        "under_review": "En révision",
+        "escalated": "Escaladé",
+        "action_taken": "Réglé",
+        "dismissed": "Rejeté"
+      },
+      "reason": {
+        "wrong_address": "Mauvaise adresse",
+        "incorrect_hours": "Heures inexactes",
+        "wrong_court_count": "Mauvais nombre de terrains",
+        "wrong_surface_types": "Mauvais types de surface",
+        "outdated_contact_info": "Coordonnées pas à jour",
+        "wrong_amenities": "Mauvaises commodités",
+        "booking_rules": "Règles de réservation",
+        "permanently_closed": "Fermé pour de bon",
+        "other": "Autre"
+      },
+      "table": {
+        "facility": "Lieu",
+        "reason": "Raison",
+        "change": "Actuel vs suggéré",
+        "description": "Détails",
+        "reporter": "Signalé par",
+        "reportedOn": "Signalé le",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "change": {
+        "yes": "Oui",
+        "no": "Non",
+        "unknown": "Inconnu",
+        "firstCome": "Premier arrivé, premier servi :",
+        "membership": "Abonnement requis :",
+        "activeNow": "Visible aux joueurs en ce moment :",
+        "suggestedCourts": "Suggéré :",
+        "courtCount": "{count, plural, one {# terrain} other {# terrains}}",
+        "currentAddress": "Actuelle :",
+        "suggestedAddress": "Suggérée :"
+      },
+      "actions": {
+        "apply": "Appliquer",
+        "resolve": "Marquer réglé",
+        "dismiss": "Rejeter"
+      },
+      "dialog": {
+        "applyTitle": "Appliquer cette suggestion?",
+        "applyDescription": "Les règles de réservation suggérées seront enregistrées pour {facility} et le signalement sera marqué comme réglé.",
+        "closeTitle": "Masquer ce lieu?",
+        "closeDescription": "{facility} sera marqué comme inactif et masqué aux joueurs partout dans l'app. Tu pourras le réactiver à partir de la page du lieu.",
+        "closeConfirm": "Masquer le lieu",
+        "resolveTitle": "Marquer comme réglé?",
+        "resolveDescription": "À utiliser une fois que tu as corrigé {facility} à la main. Le signalement sort de la file ouverte.",
+        "dismissTitle": "Rejeter ce signalement?",
+        "dismissDescription": "Rien ne change pour {facility}. Le signalement sort de la file ouverte.",
+        "notesLabel": "Note (facultatif)",
+        "notesPlaceholder": "Qu'est-ce que tu as vérifié ou changé?",
+        "cancel": "Annuler"
+      },
+      "errors": {
+        "ALREADY_RESOLVED": "Quelqu'un a déjà traité ce signalement. Rafraîchis la page pour voir la dernière version.",
+        "REPORT_NOT_FOUND": "Ce signalement n'existe plus.",
+        "NOT_APPLICABLE": "Ce signalement ne peut pas être appliqué automatiquement. Corrige le lieu à la main, puis marque-le comme réglé.",
+        "NOTHING_TO_APPLY": "Ce signalement n'a aucune valeur suggérée à appliquer.",
+        "NOTES_TOO_LONG": "La note est trop longue (2000 caractères max).",
+        "generic": "Oups, quelque chose n'a pas marché. Réessaie."
+      },
+      "filters": {
+        "open": "Ouverts",
+        "all": "Tous les statuts",
+        "clearFilters": "Effacer"
+      },
+      "pagination": {
+        "showing": "Affichage de {start} à {end} sur {total} signalements",
+        "page": "Page {current} sur {total}"
+      }
     }
   },
   "sportSelectionOverlay": {
@@ -10642,7 +10736,7 @@
       "placeholderUS": "ex. 90210",
       "verifying": "Recherche de votre région...",
       "verified": "Parfait! Nous avons trouvé votre région",
-      "statusHint": "Nous prenons uniquement en charge les codes postaux canadiens",
+      "statusHint": "Entre un code postal canadien ou un code ZIP américain",
       "continue": "Trouver des parties près de moi",
       "benefits": {
         "title": "Avec votre code postal, vous pourrez:",
@@ -11730,11 +11824,25 @@
       "showAll": "Voir les {count} communautés",
       "hideCommunities": "Masquer les communautés"
     },
+    "osmCredit": {
+      "mapAndData": "Carte et données des terrains © les contributeurs d'OpenStreetMap",
+      "map": "Carte © les contributeurs d'OpenStreetMap",
+      "data": "Données des terrains © les contributeurs d'OpenStreetMap",
+      "carto": "© CARTO"
+    },
     "reportInaccuracy": "Signaler une inexactitude",
     "reportFacility": {
       "title": "Signaler une inexactitude",
       "description": "Aidez-nous à garder les informations des sites de jeu à jour. Sélectionnez le type d'inexactitude que vous avez remarqué.",
       "selectReason": "Qu'est-ce qui est incorrect?",
+      "correction": "Qu'est-ce qui est exact?",
+      "firstComeQuestion": "Peut-on jouer sans réservation (premier arrivé, premier servi)?",
+      "membershipQuestion": "Faut-il être membre pour jouer ici?",
+      "yes": "Oui",
+      "no": "Non",
+      "courtCountLabel": "Combien y a-t-il de terrains?",
+      "addressLabel": "Adresse exacte",
+      "addressPlaceholder": "Rue, ville",
       "reasons": {
         "wrong_address": "Mauvaise adresse",
         "incorrect_hours": "Horaires incorrects",
@@ -11742,6 +11850,8 @@
         "wrong_surface_types": "Types de surface incorrects",
         "outdated_contact_info": "Coordonnées obsolètes",
         "wrong_amenities": "Équipements incorrects",
+        "booking_rules": "Règles de réservation ou d'accès",
+        "permanently_closed": "Fermé définitivement",
         "other": "Autre"
       },
       "additionalDetails": "Détails supplémentaires (optionnel)",
@@ -12411,7 +12521,7 @@
     "subtitle": "Trouve des terrains de tennis et pickleball près de toi pis vois ce qui est libre.",
     "searchPlaceholder": "Cherche par nom ou par ville",
     "allSports": "Tous les sports",
-    "kmAway": "à {distance} km",
+    "distanceAway": "à {distance}",
     "courtCount": "{count} terrains",
     "courtCountSingular": "1 terrain",
     "badgePublic": "Public",
@@ -12450,7 +12560,7 @@
     "waitlistButton": "Rejoindre la liste d'attente",
     "loadMore": "Voir plus",
     "noMatches": "Aucune partie à venir pour le moment. Revenez bientôt!",
-    "kmAway": "{distance} km",
+    "distanceAway": "{distance}",
     "spotsLeft": "{count, plural, =1 {1 place restante} other {# places restantes}}",
     "matchFull": "Complet",
     "openSpotsOnly": "Places libres",
@@ -13056,7 +13166,26 @@
     "manage_via_apple": "Gérez votre abonnement via les réglages Apple",
     "free_plan": "Forfait gratuit",
     "privacy_policy": "Politique de confidentialité",
-    "terms_of_service": "Conditions d'utilisation"
+    "terms_of_service": "Conditions d'utilisation",
+    "paywall_tagline": "Trouvez plus de parties, plus vite, et au prix de deux boîtes de balles par mois.",
+    "paywall_feature_suggestions": "Suggestions de parties enrichies",
+    "paywall_feature_calendar": "Export calendrier (ICS)",
+    "paywall_feature_cost_split": "Partage de coûts via Stripe",
+    "paywall_feature_history": "Historique de performance complet",
+    "paywall_plan_monthly": "Mensuel",
+    "paywall_plan_six_month": "Saisonnier",
+    "paywall_plan_annual": "Annuel",
+    "paywall_best_value": "Meilleure valeur",
+    "paywall_cancel_anytime": "Annulez à tout moment",
+    "paywall_billed_six_months": "Facturé {price} pour 6 mois",
+    "paywall_billed_yearly": "Facturé {price} par an",
+    "paywall_save_percent": "Économisez {percent}%",
+    "paywall_per_month": "/mois",
+    "paywall_plans_unavailable": "Plans indisponibles. Réessayez plus tard.",
+    "paywall_purchase_failed": "Achat impossible. Réessayez plus tard.",
+    "paywall_cta": "Démarrer Rallia Plus",
+    "paywall_cancel_store_ios": "Annulez à tout moment depuis vos réglages App Store.",
+    "paywall_cancel_store_android": "Annulez à tout moment depuis vos réglages Google Play."
   },
   "weeklyCheckIn": {
     "loadError": "Impossible de charger ton check-in",

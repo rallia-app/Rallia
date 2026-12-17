@@ -21,7 +21,6 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  Image,
   RefreshControl,
   ActivityIndicator,
   TextInput,
@@ -32,7 +31,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { SelectableChip, Text, useToast } from '@rallia/shared-components';
+import { Avatar, SelectableChip, Text, useToast } from '@rallia/shared-components';
 import { Logger } from '@rallia/shared-services';
 import {
   useTheme,
@@ -54,7 +53,7 @@ import {
   neutral,
   status,
 } from '@rallia/design-system';
-import { lightHaptic, getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { lightHaptic, getHumanName } from '@rallia/shared-utils';
 
 import type { RootStackParamList } from '#/navigation/types';
 import { useTranslation } from '#/hooks';
@@ -65,7 +64,6 @@ import { exportService } from '#/services/exportService';
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const BASE_WHITE = '#ffffff';
-const DEFAULT_AVATAR = 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y';
 
 // =============================================================================
 // TYPES
@@ -302,9 +300,11 @@ const AdminUsersScreen: React.FC = () => {
         >
           <View style={styles.userCardContent}>
             {/* Avatar */}
-            <Image
-              source={{ uri: getProfilePictureUrl(item.profile_picture_url) ?? DEFAULT_AVATAR }}
-              style={styles.avatar}
+            <Avatar
+              uri={item.profile_picture_url}
+              name={getHumanName(item, '')}
+              seed={item.id}
+              size={48}
             />
 
             {/* User Info */}
@@ -697,11 +697,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacingPixels[3],
     gap: spacingPixels[3],
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
   },
   userInfo: {
     flex: 1,

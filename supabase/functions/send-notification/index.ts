@@ -143,7 +143,7 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
   // Get profile for email and phone
   const { data: profile, error: profileError } = await supabase
     .from('profile')
-    .select('email, phone, phone_verified, preferred_locale')
+    .select('email, phone, phone_verified, preferred_locale, email_status')
     .eq('id', userId)
     .single();
 
@@ -155,7 +155,7 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
   // Get player for push token
   const { data: player, error: playerError } = await supabase
     .from('player')
-    .select('expo_push_token, push_notifications_enabled')
+    .select('expo_push_token, push_notifications_enabled, last_seen_at')
     .eq('id', userId)
     .single();
 
@@ -170,6 +170,8 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
     expo_push_token: player?.expo_push_token ?? null,
     push_notifications_enabled: player?.push_notifications_enabled ?? false,
     preferred_locale: profile?.preferred_locale ?? 'en-US',
+    email_status: profile?.email_status ?? 'ok',
+    last_seen_at: player?.last_seen_at ?? null,
   };
 }
 
@@ -195,6 +197,10 @@ function hasValidContact(
     case 'email':
       if (!contact.email) {
         return { valid: false, reason: 'No email address' };
+      }
+      // Bounced or complained addresses hurt sender reputation for everyone.
+      if (contact.email_status !== 'ok') {
+        return { valid: false, reason: `Email ${contact.email_status}` };
       }
       return { valid: true };
 
@@ -222,6 +228,56 @@ function hasValidContact(
     default:
       return { valid: false, reason: 'Unknown channel' };
   }
+}
+
+/** Push-only types a player without working push would otherwise never hear about. */
+const EMAIL_FALLBACK_TYPES = new Set<string>(['match_player_joined', 'player_left', 'new_message']);
+/** At most one fallback chat email per conversation per recipient in this window. */
+const CHAT_EMAIL_MIN_INTERVAL = '3 hours';
+/** A player seen in the app this recently will see the notification there. */
+const RECENTLY_ACTIVE_MS = 5 * 60 * 1000;
+
+/**
+ * Whether to email a push-only notification because push cannot reach this
+ * player. Only fills the default: an explicit email preference always wins.
+ * `reason` explains a skip in delivery_attempt.
+ */
+async function resolveEmailFallback(
+  notification: NotificationRecord,
+  explicitPrefs: Map<DeliveryChannel, boolean>,
+  contact: UserContactInfo
+): Promise<{ use: boolean; reason?: string }> {
+  if (!EMAIL_FALLBACK_TYPES.has(notification.type)) return { use: false };
+  if (explicitPrefs.has('email')) return { use: false };
+  if (hasValidContact('push', contact).valid) return { use: false };
+  if (!hasValidContact('email', contact).valid) return { use: false };
+
+  const lastSeen = contact.last_seen_at ? new Date(contact.last_seen_at).getTime() : 0;
+  if (Date.now() - lastSeen < RECENTLY_ACTIVE_MS) {
+    return { use: false, reason: 'Email fallback skipped: active in app' };
+  }
+
+  if (notification.type === 'new_message') {
+    const conversationId =
+      notification.target_id ?? (notification.payload?.conversationId as string | undefined);
+    if (!conversationId) return { use: false };
+
+    // Claimed last: a claim spends the slot.
+    const { data: claimed, error } = await supabase.rpc('claim_notification_email_slot', {
+      p_user_id: notification.user_id,
+      p_scope_key: `chat:${conversationId}`,
+      p_min_interval: CHAT_EMAIL_MIN_INTERVAL,
+    });
+    if (error) {
+      console.error('Failed to claim chat email slot:', error);
+      return { use: false, reason: 'Email fallback throttle unavailable' };
+    }
+    if (claimed !== true) {
+      return { use: false, reason: 'Email fallback throttled' };
+    }
+  }
+
+  return { use: true };
 }
 
 /**
@@ -269,7 +325,8 @@ async function sendViaChannel(
   notification: NotificationRecord,
   contact: UserContactInfo,
   organization?: OrganizationInfo | null,
-  badgeCount?: number
+  badgeCount?: number,
+  emailFallback = false
 ): Promise<DeliveryResult> {
   switch (channel) {
     case 'email':
@@ -277,7 +334,11 @@ async function sendViaChannel(
       if (organization && isOrgNotification(notification.type)) {
         return sendOrgEmail(notification, contact.email, organization, contact.preferred_locale);
       }
-      return sendEmail(notification, contact.email, contact.preferred_locale);
+      // A fallback email's unsubscribe link only stops that type, so one
+      // chat email can't silence join requests too.
+      return sendEmail(notification, contact.email, contact.preferred_locale, {
+        unsubscribeType: emailFallback ? notification.type : undefined,
+      });
 
     case 'push': {
       // Localize lock-screen title/body for notification types whose payload
@@ -326,6 +387,7 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
 
   // 1. Get preferences - use org preferences for org notifications, else user preferences
   let enabledChannels: Set<DeliveryChannel>;
+  let userPrefs: Map<DeliveryChannel, boolean> | null = null;
 
   if (isOrgNotif && organizationId) {
     console.log(`Organization notification detected, org: ${organizationId}`);
@@ -338,8 +400,8 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
     enabledChannels = getEnabledChannels(orgPrefs, notificationType);
   } else {
     // Standard user preferences
-    const explicitPrefs = await getUserPreferences(userId, notificationType);
-    enabledChannels = getEnabledChannels(explicitPrefs, notificationType);
+    userPrefs = await getUserPreferences(userId, notificationType);
+    enabledChannels = getEnabledChannels(userPrefs, notificationType);
   }
 
   console.log(`Enabled channels:`, Array.from(enabledChannels));
@@ -361,6 +423,19 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
     return;
   }
 
+  // 2b. Email a push-only type when push cannot reach this player.
+  let emailFallback = false;
+  let emailFallbackNote: string | undefined;
+  if (userPrefs && !enabledChannels.has('email')) {
+    const fallback = await resolveEmailFallback(notification, userPrefs, contact);
+    emailFallback = fallback.use;
+    emailFallbackNote = fallback.reason;
+    if (emailFallback) {
+      enabledChannels.add('email');
+      console.log('Email enabled as fallback (no working push)');
+    }
+  }
+
   // 3. Process each channel
   let attemptNumber = 1;
   // Collect captures to flush before the isolate is torn down (fire-and-forget drops events).
@@ -373,6 +448,7 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
     // Check if channel is enabled by preference
     if (!enabledChannels.has(channel)) {
       status = 'skipped_preference';
+      if (channel === 'email') errorMessage = emailFallbackNote ?? null;
       console.log(`Channel ${channel} skipped (disabled by preference)`);
     } else {
       // Check if we have valid contact info for this channel
@@ -394,7 +470,8 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
           notification,
           contact,
           organization,
-          badgeCount
+          badgeCount,
+          emailFallback
         );
         status = result.status;
         errorMessage = result.errorMessage ?? null;
@@ -427,6 +504,7 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
             status,
             notification_id: notificationId,
             is_org_notification: isOrgNotif,
+            is_email_fallback: channel === 'email' && emailFallback,
           },
         })
       );
