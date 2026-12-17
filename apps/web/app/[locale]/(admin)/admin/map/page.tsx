@@ -37,7 +37,7 @@ export default async function AdminMapPage() {
           gender,
           last_seen_at,
           created_at,
-          profile!inner (
+          profile!player_id_fkey!inner (
             first_name,
             last_name,
             is_active,
@@ -51,6 +51,7 @@ export default async function AdminMapPage() {
           )
         `
         )
+        .eq('profile.is_demo', false)
         .not('latitude', 'is', null)
         .not('longitude', 'is', null),
       supabase
