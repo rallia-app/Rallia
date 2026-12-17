@@ -7146,7 +7146,7 @@
     "customize": "Personnaliser",
     "learnMore": "Consulter notre Politique de confidentialité",
     "savePreferences": "Enregistrer mes préférences",
-    "footerLink": "Préférences de témoins",
+    "privacyChoices": "Vos choix de confidentialité",
     "preferencesTitle": "Préférences de témoins",
     "preferencesIntro": "Choisissez les catégories de témoins que Rallia peut utiliser sur votre appareil. Conformément à la Loi 25 du Québec, seuls les témoins strictement nécessaires sont activés tant que vous n'avez pas consenti.",
     "categories": {
@@ -7160,7 +7160,7 @@
       },
       "marketing": {
         "title": "Marketing et attribution",
-        "description": "Permet de mesurer quelles campagnes et quels référents vous amènent sur Rallia (témoin UTM de première visite, identifiant visiteur PostHog). Désactivés tant que vous n'avez pas consenti.",
+        "description": "Permet de mesurer quelles campagnes et quels référents vous amènent sur Rallia (témoin UTM de première visite, identifiant visiteur PostHog, mesure des publicités Meta sur nos pages de campagne). Désactivés tant que vous n'avez pas consenti.",
         "gpcNotice": "Votre navigateur envoie un signal Global Privacy Control : les témoins marketing restent donc désactivés."
       }
     },
