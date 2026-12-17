@@ -15,6 +15,7 @@ export const ROLE_ALLOWED_ROUTES: Record<AdminRole, string[]> = {
     '/admin/map',
     '/admin/moderation',
     '/admin/rating-proofs',
+    '/admin/coaches',
     '/admin/bug-reports',
     '/admin/facility-reports',
     '/admin/alerts',

@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Flag,
   Globe,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -120,6 +121,12 @@ export function AdminSidebar() {
       href: '/admin/moderation',
       label: t('moderation'),
       icon: Shield,
+      exactMatch: false,
+    },
+    {
+      href: '/admin/coaches',
+      label: t('coaches'),
+      icon: GraduationCap,
       exactMatch: false,
     },
     {

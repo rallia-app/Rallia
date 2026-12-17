@@ -8321,7 +8321,8 @@
       "map": "Carte",
       "broadcasts": "Diffusions",
       "referralContests": "Concours de parrainage",
-      "facilityReports": "Signalements de lieux"
+      "facilityReports": "Signalements de lieux",
+      "coaches": "Coachs"
     },
     "emails": {
       "titleMeta": "Courriels - Admin - Rallia",
@@ -10713,6 +10714,33 @@
       "pagination": {
         "showing": "Affichage de {start} à {end} sur {total} signalements",
         "page": "Page {current} sur {total}"
+      }
+    },
+    "coaches": {
+      "title": "Demandes de coachs",
+      "subtitle": "Les coachs doivent être approuvés avant de pouvoir publier des cours.",
+      "tabs": {
+        "pending": "À réviser",
+        "approved": "Approuvés",
+        "rejected": "Refusés",
+        "suspended": "Suspendus"
+      },
+      "empty": "Aucun coach dans cette liste.",
+      "submittedAt": "Envoyée le {date}",
+      "experience": "{years} ans comme coach",
+      "certifications": "Certifications",
+      "reviewNote": "Note",
+      "notePlaceholder": "Raison affichée au coach",
+      "actions": {
+        "approved": "Approuver",
+        "rejected": "Refuser",
+        "suspended": "Suspendre",
+        "reinstate": "Réactiver",
+        "cancel": "Annuler"
+      },
+      "errors": {
+        "noteRequired": "Ajoute une note d'abord : le coach va la voir.",
+        "generic": "Impossible d'enregistrer la décision. Réessaie."
       }
     }
   },
@@ -14047,6 +14075,102 @@
         "body": "On t'écrit le jour où Rallia ouvre à {city}.",
         "titleNoNotify": "Merci pour tes réponses.",
         "bodyNoNotify": "On ne t'écrira pas au sujet de {city}."
+      }
+    }
+  },
+  "coachPortal": {
+    "landing": {
+      "title": "Coache sur Rallia",
+      "subtitle": "Publie des cours à la carte et remplis-les avec des joueurs près de chez toi.",
+      "points": {
+        "post": {
+          "title": "Publie un cours en quelques minutes",
+          "body": "Choisis un terrain, une heure, un prix et combien de joueurs tu prends."
+        },
+        "reach": {
+          "title": "Rejoins des joueurs qui jouent déjà",
+          "body": "Tes cours apparaissent dans l'app Rallia à côté des parties, pour les joueurs près de tes terrains."
+        },
+        "paid": {
+          "title": "Fais-toi payer d'avance",
+          "body": "Les joueurs paient à l'inscription. L'argent va dans ton propre compte Stripe."
+        }
+      },
+      "cta": "Devenir coach",
+      "reviewNotice": "L'équipe Rallia valide chaque coach avant que ses cours soient en ligne."
+    },
+    "signIn": {
+      "title": "Ton compte coach",
+      "description": "Connecte-toi ou crée un compte avec le courriel que tu utilises pour coacher."
+    },
+    "apply": {
+      "title": "Demande pour devenir coach",
+      "editTitle": "Modifier ton profil de coach",
+      "subtitle": "Présente-toi aux joueurs. Un membre de l'équipe Rallia révise chaque demande.",
+      "fields": {
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "headline": "Titre",
+        "headlinePlaceholder": "Coach de tennis certifié, tous les niveaux",
+        "bio": "À propos de toi",
+        "bioPlaceholder": "Ton parcours, qui tu aimes coacher et à quoi ressemble un cours avec toi.",
+        "bioHint": "Les joueurs lisent ça avant de s'inscrire. 20 caractères minimum.",
+        "sports": "Sports que tu coaches",
+        "city": "Ville",
+        "years": "Années d'expérience comme coach",
+        "languages": "Langues dans lesquelles tu coaches",
+        "certifications": "Certifications (facultatif)",
+        "certificationsPlaceholder": "Instructeur Tennis Canada, PPR niveau 1...",
+        "website": "Site web ou Instagram (facultatif)",
+        "websitePlaceholder": "https://"
+      },
+      "languages": {
+        "en": "Anglais",
+        "fr": "Français",
+        "es": "Espagnol"
+      },
+      "submit": "Envoyer ma demande",
+      "save": "Enregistrer",
+      "errors": {
+        "required": "Obligatoire",
+        "headline": "Ajoute un titre (3 caractères minimum).",
+        "bio": "Dis-en un peu plus aux joueurs (20 caractères minimum).",
+        "sports": "Choisis au moins un sport.",
+        "years": "Entre un nombre entre 0 et 80.",
+        "api": {
+          "NAME_REQUIRED": "Ajoute ton prénom et ton nom.",
+          "INVALID_SPORTS": "Un des sports choisis n'est plus offert. Rafraîchis la page et réessaie.",
+          "COACH_SUSPENDED": "Ton compte coach est suspendu.",
+          "NOT_AUTHENTICATED": "Ta session a expiré. Reconnecte-toi.",
+          "UNKNOWN": "Oups, ça n'a pas marché. Vérifie tes réponses et réessaie."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Ton espace coach",
+      "edit": "Modifier mon profil"
+    },
+    "status": {
+      "pending": {
+        "badge": "En révision",
+        "title": "Demande reçue",
+        "body": "Notre équipe révise chaque coach à la main, habituellement en quelques jours. La décision va apparaître sur cette page."
+      },
+      "approved": {
+        "badge": "Approuvé",
+        "title": "C'est approuvé 🙌",
+        "body": "Tu vas bientôt pouvoir publier des cours à la carte à partir de cette page."
+      },
+      "rejected": {
+        "badge": "Changements requis",
+        "title": "Ta demande a besoin de quelques changements",
+        "body": "Voici le commentaire de notre équipe :",
+        "cta": "Mettre à jour ma demande"
+      },
+      "suspended": {
+        "badge": "Suspendu",
+        "title": "Ton compte coach est suspendu",
+        "body": "Tes cours ne sont plus visibles pour les joueurs. Écris-nous à contact@rallia.ca si tu penses que c'est une erreur."
       }
     }
   }

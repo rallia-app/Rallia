@@ -261,6 +261,10 @@ export type RegistrationPayment = TableRow<'registration_payment'>;
 export type ProgramWaitlist = TableRow<'program_waitlist'>;
 export type SessionAttendance = TableRow<'session_attendance'>;
 
+// Coaches
+export type CoachProfile = TableRow<'coach_profile'>;
+export type CoachStatus = DbEnum<'coach_status'>;
+
 /** Typed JSON shape for Program.cancellation_policy */
 export interface ProgramCancellationPolicy {
   full_refund_days_before_start: number;

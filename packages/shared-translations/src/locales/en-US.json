@@ -8321,7 +8321,8 @@
       "map": "Map",
       "broadcasts": "Broadcasts",
       "referralContests": "Referral Contests",
-      "facilityReports": "Facility Reports"
+      "facilityReports": "Facility Reports",
+      "coaches": "Coaches"
     },
     "emails": {
       "titleMeta": "Emails - Admin - Rallia",
@@ -10713,6 +10714,33 @@
       "pagination": {
         "showing": "Showing {start} to {end} of {total} reports",
         "page": "Page {current} of {total}"
+      }
+    },
+    "coaches": {
+      "title": "Coach applications",
+      "subtitle": "Solo coaches must be approved before they can post classes.",
+      "tabs": {
+        "pending": "To review",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "suspended": "Suspended"
+      },
+      "empty": "No coaches in this list.",
+      "submittedAt": "Submitted {date}",
+      "experience": "{years} yrs coaching",
+      "certifications": "Certifications",
+      "reviewNote": "Note",
+      "notePlaceholder": "Reason shown to the coach",
+      "actions": {
+        "approved": "Approve",
+        "rejected": "Reject",
+        "suspended": "Suspend",
+        "reinstate": "Reinstate",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "noteRequired": "Add a note first: the coach sees it.",
+        "generic": "Couldn't save the decision. Try again."
       }
     }
   },
@@ -14047,6 +14075,102 @@
         "body": "We'll email you the day Rallia opens in {city}.",
         "titleNoNotify": "Thanks for your answers.",
         "bodyNoNotify": "We won't email you about {city}."
+      }
+    }
+  },
+  "coachPortal": {
+    "landing": {
+      "title": "Coach on Rallia",
+      "subtitle": "Post drop-in classes and fill them with players near you.",
+      "points": {
+        "post": {
+          "title": "Post a class in minutes",
+          "body": "Pick a court, a time, a price and how many players you take."
+        },
+        "reach": {
+          "title": "Reach players who already play",
+          "body": "Your classes show up in the Rallia app next to games, for players near your courts."
+        },
+        "paid": {
+          "title": "Get paid up front",
+          "body": "Players pay when they sign up. The money goes to your own Stripe account."
+        }
+      },
+      "cta": "Apply as a coach",
+      "reviewNotice": "Every coach is reviewed by the Rallia team before their classes go live."
+    },
+    "signIn": {
+      "title": "Your coach account",
+      "description": "Sign in or create an account with the email you coach with."
+    },
+    "apply": {
+      "title": "Coach application",
+      "editTitle": "Edit your coach profile",
+      "subtitle": "Tell players who you are. A Rallia team member reviews every application.",
+      "fields": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "headline": "Headline",
+        "headlinePlaceholder": "Certified tennis coach, all levels",
+        "bio": "About you",
+        "bioPlaceholder": "Your coaching background, who you like to coach and what a class with you looks like.",
+        "bioHint": "Players read this before booking. 20 characters minimum.",
+        "sports": "Sports you coach",
+        "city": "City",
+        "years": "Years of coaching",
+        "languages": "Languages you coach in",
+        "certifications": "Certifications (optional)",
+        "certificationsPlaceholder": "Tennis Canada Instructor, PPR Level 1...",
+        "website": "Website or Instagram (optional)",
+        "websitePlaceholder": "https://"
+      },
+      "languages": {
+        "en": "English",
+        "fr": "French",
+        "es": "Spanish"
+      },
+      "submit": "Submit application",
+      "save": "Save changes",
+      "errors": {
+        "required": "Required",
+        "headline": "Add a headline (3 characters minimum).",
+        "bio": "Tell players a bit more (20 characters minimum).",
+        "sports": "Pick at least one sport.",
+        "years": "Enter a number between 0 and 80.",
+        "api": {
+          "NAME_REQUIRED": "Add your first and last name.",
+          "INVALID_SPORTS": "One of the sports you picked isn't available anymore. Refresh the page and try again.",
+          "COACH_SUSPENDED": "Your coach account is suspended.",
+          "NOT_AUTHENTICATED": "Your session expired. Sign in again.",
+          "UNKNOWN": "Something went wrong. Check your answers and try again."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Your coach space",
+      "edit": "Edit profile"
+    },
+    "status": {
+      "pending": {
+        "badge": "Under review",
+        "title": "Application received",
+        "body": "Our team reviews every coach by hand, usually within a few days. Your decision will show up on this page."
+      },
+      "approved": {
+        "badge": "Approved",
+        "title": "You're approved 🙌",
+        "body": "You'll soon be able to post drop-in classes from this page."
+      },
+      "rejected": {
+        "badge": "Changes needed",
+        "title": "Your application needs a few changes",
+        "body": "Here's what our team said:",
+        "cta": "Update my application"
+      },
+      "suspended": {
+        "badge": "Suspended",
+        "title": "Your coach account is suspended",
+        "body": "Your classes are hidden from players. Write to contact@rallia.ca if you think this is a mistake."
       }
     }
   }

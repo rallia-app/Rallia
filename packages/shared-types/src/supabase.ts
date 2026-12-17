@@ -763,6 +763,78 @@ export type Database = {
           },
         ]
       }
+      coach_profile: {
+        Row: {
+          bio: string
+          certifications: string | null
+          city: string
+          created_at: string
+          headline: string
+          id: string
+          languages: string[]
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sport_ids: string[]
+          status: Database["public"]["Enums"]["coach_status"]
+          submitted_at: string
+          updated_at: string
+          website_url: string | null
+          years_experience: number | null
+        }
+        Insert: {
+          bio: string
+          certifications?: string | null
+          city: string
+          created_at?: string
+          headline: string
+          id: string
+          languages?: string[]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sport_ids: string[]
+          status?: Database["public"]["Enums"]["coach_status"]
+          submitted_at?: string
+          updated_at?: string
+          website_url?: string | null
+          years_experience?: number | null
+        }
+        Update: {
+          bio?: string
+          certifications?: string | null
+          city?: string
+          created_at?: string
+          headline?: string
+          id?: string
+          languages?: string[]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sport_ids?: string[]
+          status?: Database["public"]["Enums"]["coach_status"]
+          submitted_at?: string
+          updated_at?: string
+          website_url?: string | null
+          years_experience?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_profile_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_profile_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profile"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversation: {
         Row: {
           conversation_type: Database["public"]["Enums"]["conversation_type"]
@@ -10858,6 +10930,37 @@ export type Database = {
         Args: { p_network_id: string; p_reason?: string }
         Returns: Json
       }
+      admin_review_coach: {
+        Args: {
+          p_coach_id: string
+          p_note?: string
+          p_status: Database["public"]["Enums"]["coach_status"]
+        }
+        Returns: {
+          bio: string
+          certifications: string | null
+          city: string
+          created_at: string
+          headline: string
+          id: string
+          languages: string[]
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sport_ids: string[]
+          status: Database["public"]["Enums"]["coach_status"]
+          submitted_at: string
+          updated_at: string
+          website_url: string | null
+          years_experience: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "coach_profile"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       announcement_reaches: {
         Args: {
           p_conversation_id: string
@@ -10945,6 +11048,44 @@ export type Database = {
         Returns: undefined
       }
       complete_onboarding: { Args: { p_player_id?: string }; Returns: Json }
+      coach_submit_application: {
+        Args: {
+          p_bio: string
+          p_certifications?: string
+          p_city: string
+          p_first_name: string
+          p_headline: string
+          p_languages?: string[]
+          p_last_name: string
+          p_sport_ids: string[]
+          p_website_url?: string
+          p_years_experience?: number
+        }
+        Returns: {
+          bio: string
+          certifications: string | null
+          city: string
+          created_at: string
+          headline: string
+          id: string
+          languages: string[]
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sport_ids: string[]
+          status: Database["public"]["Enums"]["coach_status"]
+          submitted_at: string
+          updated_at: string
+          website_url: string | null
+          years_experience: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "coach_profile"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       compute_entry_tax_cents: {
         Args: {
           p_entry_cents: number
@@ -17258,6 +17399,7 @@ export type Database = {
         | "dont_know_player"
         | "cost"
         | "changed_mind"
+      coach_status: "pending" | "approved" | "rejected" | "suspended"
       conversation_type:
         | "direct"
         | "group"
@@ -17948,6 +18090,7 @@ export const Constants = {
         "cost",
         "changed_mind",
       ],
+      coach_status: ["pending", "approved", "rejected", "suspended"],
       conversation_type: [
         "direct",
         "group",

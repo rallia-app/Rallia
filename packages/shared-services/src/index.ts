@@ -48,6 +48,7 @@ export type { ProofReportReason, CreateProofReportParams } from './reports';
 // For server-side functions (createBooking, cancelBooking), use web app's lib/bookings
 export * from './bookings';
 export * from './programs';
+export * from './coaches';
 export * from './tour';
 export * from './feedback';
 export * from './admin';
