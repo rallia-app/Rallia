@@ -1,5 +1,5 @@
 /**
- * Monthly Challenge — GMA per-sport participation rankings
+ * Monthly Challenge: per-sport participation rankings within the viewer's market
  *
  * Participation-based rankings (games played) over the canonical
  * qualifying_played_game definition. Hosted as the "Défi du mois" tab of
@@ -15,6 +15,8 @@ import { Text } from '@rallia/shared-components';
 import { spacingPixels, primary } from '@rallia/design-system';
 import {
   useAuth,
+  useMarket,
+  usePlayer,
   useSportLeaderboard,
   useMySportRank,
   type SportLeaderboardEntry,
@@ -57,6 +59,9 @@ export const Leaderboard: React.FC = () => {
     const label = new Date().toLocaleDateString(locale, { month: 'long', year: 'numeric' });
     return label.charAt(0).toUpperCase() + label.slice(1);
   }, [locale]);
+  const { player } = usePlayer();
+  const market = useMarket(player?.market_id);
+  const areaLabel = market?.slug === 'montreal' ? t('leaderboard.greaterMontreal') : market?.name;
 
   const theme: ThemeBits = useMemo(
     () => ({
@@ -101,7 +106,9 @@ export const Leaderboard: React.FC = () => {
       <BoardHeader
         icon="calendar"
         title={t('leaderboard.title')}
-        subtitle={t('leaderboard.subtitle', { month: monthLabel })}
+        subtitle={
+          areaLabel ? t('leaderboard.subtitle', { month: monthLabel, area: areaLabel }) : monthLabel
+        }
         note={t('leaderboard.pointsNote')}
         theme={theme}
       />

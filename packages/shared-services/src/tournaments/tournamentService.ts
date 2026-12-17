@@ -158,11 +158,11 @@ function buildFeePayload(input: TournamentFeeSettingsInput): Record<string, unkn
 
 /**
  * List public tournaments for the discovery surface, optionally scoped to a
- * sport. Only upcoming/live tournaments: drafts, completed, cancelled and
- * archived are excluded; soonest start date first.
+ * sport and a market. Only upcoming/live tournaments: drafts, completed,
+ * cancelled and archived are excluded; soonest start date first.
  */
 export async function listPublicTournaments(
-  opts: { sportId?: string } = {}
+  opts: { sportId?: string; marketId?: string | null } = {}
 ): Promise<TournamentListItem[]> {
   let query = supabase
     .from('tournaments')
@@ -172,6 +172,7 @@ export async function listPublicTournaments(
     .eq('tournament_registrations.status', 'registered')
     .order('start_date', { ascending: true });
   if (opts.sportId) query = query.eq('sport_id', opts.sportId);
+  if (opts.marketId) query = query.eq('market_id', opts.marketId);
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);
