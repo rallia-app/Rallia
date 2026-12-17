@@ -7146,7 +7146,7 @@
     "customize": "Customize",
     "learnMore": "Read our Privacy Policy",
     "savePreferences": "Save preferences",
-    "footerLink": "Cookie preferences",
+    "privacyChoices": "Your privacy choices",
     "preferencesTitle": "Cookie preferences",
     "preferencesIntro": "Choose which categories of cookies Rallia can use on your device. Under Quebec Law 25, only strictly necessary cookies run before you opt in.",
     "categories": {
@@ -7160,7 +7160,7 @@
       },
       "marketing": {
         "title": "Marketing & attribution",
-        "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID). Off until you opt in.",
+        "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID, Meta ad measurement on our campaign pages). Off until you opt in.",
         "gpcNotice": "Your browser sends a Global Privacy Control signal, so marketing cookies stay off."
       }
     },
