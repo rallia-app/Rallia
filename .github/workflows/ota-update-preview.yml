@@ -3,6 +3,11 @@ name: OTA Update — Preview
 on:
   push:
     branches: [dev]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
 
 concurrency:
