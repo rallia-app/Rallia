@@ -4371,7 +4371,8 @@
   },
   "leaderboard": {
     "title": "Monthly Challenge",
-    "subtitle": "{month} · Greater Montreal",
+    "subtitle": "{month} · {area}",
+    "greaterMontreal": "Greater Montreal",
     "pointsNote": "Ranked by games played. Play more to climb the challenge.",
     "yourRank": "You're #{rank} in the challenge",
     "gamesPlayed": "{count} games played",
@@ -4381,7 +4382,7 @@
     "error": "Couldn't load the challenge. Pull to retry.",
     "empty": {
       "title": "The challenge is on",
-      "description": "Play a game to join and start climbing. Every match counts."
+      "description": "Play a game to join and start climbing. Every game counts."
     }
   },
   "classements": {

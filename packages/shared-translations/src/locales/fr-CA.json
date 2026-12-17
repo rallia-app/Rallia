@@ -4371,7 +4371,8 @@
   },
   "leaderboard": {
     "title": "Défi du mois",
-    "subtitle": "{month} · Grand Montréal",
+    "subtitle": "{month} · {area}",
+    "greaterMontreal": "Grand Montréal",
     "pointsNote": "Classé par parties jouées. Joue plus pour monter dans le défi.",
     "yourRank": "Tu es #{rank} dans le défi",
     "gamesPlayed": "{count} parties jouées",
@@ -4381,7 +4382,7 @@
     "error": "Impossible de charger le défi. Tire pour réessayer.",
     "empty": {
       "title": "Le défi est lancé",
-      "description": "Joue une partie pour te joindre au défi. Chaque match compte."
+      "description": "Joue une partie pour te joindre au défi. Chaque partie compte."
     }
   },
   "classements": {
