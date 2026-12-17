@@ -179,7 +179,7 @@
     "continueWithEmail": "or continue with email",
     "benefitFindPartners": "Find the best playing partners and instantly see their skill level and credibility",
     "benefitCreateGames": "Create and join games that match your level and expectations",
-    "benefitJoinCommunity": "Explore availabilities and book courts across Greater Montreal 10x faster"
+    "benefitJoinCommunity": "Explore availabilities and book courts near you 10x faster"
   },
   "navigation": {
     "home": "Home",
@@ -1956,7 +1956,7 @@
     "complete": "Complete",
     "locationStep": {
       "title": "Confirm your location",
-      "subtitle": "Add your address for more precise match finding, or continue with your postal code",
+      "subtitle": "Add your address to find games closer to you, or continue with your postal code",
       "postalCodeTitle": "Where do you play?",
       "postalCodeSubtitle": "Enter your postal code so we can find games and players near you.",
       "savedPostalCode": "Your saved location",
@@ -8649,6 +8649,9 @@
         "languageHint": "Based on the language each player uses in the app.",
         "sportLabel": "Sport",
         "sportAll": "All sports",
+        "marketLabel": "City",
+        "marketAll": "All cities",
+        "marketHint": "Based on where each player lives.",
         "audienceCount": "Reaches {count, plural, one {# player} other {# players}}",
         "audienceUnknown": "Counting players...",
         "confirmWarningUnknown": "This posts to the selected players and sends them a push notification. Continue?"
@@ -8670,6 +8673,7 @@
         "CHANNEL_NOT_FOUND": "The announcement channel is missing.",
         "INVALID_LANGUAGE": "Pick English, French or everyone.",
         "INVALID_SPORT": "That sport doesn't exist anymore. Reload the page.",
+        "INVALID_MARKET": "That city doesn't exist anymore. Reload the page.",
         "generic": "Something went wrong. Try again."
       }
     },
@@ -11978,7 +11982,7 @@
       },
       "nearbyMatches": {
         "title": "Nearby Games",
-        "description": "Discover games happening near you. Tap any match to view details and join."
+        "description": "Discover games happening near you. Tap any game to view details and join."
       },
       "quickActions": {
         "title": "Quick Actions",
@@ -11996,7 +12000,7 @@
     "matchesScreen": {
       "matchList": {
         "title": "Available Games",
-        "description": "Browse games in your area. Use filters to find the perfect match."
+        "description": "Browse games in your area. Use filters to find the perfect game."
       },
       "filters": {
         "title": "Filters",
@@ -12058,7 +12062,7 @@
       },
       "availability": {
         "title": "Availability",
-        "description": "Set when you're free to play. This helps others find you for matches at convenient times."
+        "description": "Set when you're free to play. This helps others find you for games at convenient times."
       },
       "stats": {
         "title": "Your Stats",
@@ -12085,7 +12089,7 @@
     },
     "complete": {
       "title": "You're all set! 🎉",
-      "description": "You now know the basics of Rallia. Time to find matches and connect with players!",
+      "description": "You now know the basics of Rallia. Time to find games and connect with players!",
       "button": "Start Exploring",
       "tip": "Tip: You can replay this tour anytime from Settings"
     }

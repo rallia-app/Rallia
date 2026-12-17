@@ -5,7 +5,13 @@ import { Ionicons } from '@expo/vector-icons';
 import ActionSheet, { SheetManager, SheetProps, ScrollView } from 'react-native-actions-sheet';
 import { Text, useToast } from '@rallia/shared-components';
 import { supabase, Logger } from '@rallia/shared-services';
-import { formatRadiusKm, lightHaptic, mediumHaptic } from '@rallia/shared-utils';
+import {
+  formatRadiusKm,
+  lightHaptic,
+  mediumHaptic,
+  radiusKmToMiles,
+  radiusMilesToKm,
+} from '@rallia/shared-utils';
 import { radiusPixels, spacingPixels } from '@rallia/design-system';
 
 import { useDistanceUnit, useThemeStyles, usePlayer, useProfile, useTranslation } from '#/hooks';
@@ -265,10 +271,16 @@ export function PlayerInformationActionSheet({ payload }: SheetProps<'player-inf
               <Slider
                 style={styles.slider}
                 minimumValue={1}
-                maximumValue={50}
+                maximumValue={distanceUnit === 'mi' ? 31 : 50}
                 step={1}
-                value={maximumTravelDistance}
-                onValueChange={setMaximumTravelDistance}
+                value={
+                  distanceUnit === 'mi'
+                    ? radiusKmToMiles(maximumTravelDistance)
+                    : maximumTravelDistance
+                }
+                onValueChange={v =>
+                  setMaximumTravelDistance(distanceUnit === 'mi' ? radiusMilesToKm(v) : v)
+                }
                 minimumTrackTintColor={colors.primary}
                 maximumTrackTintColor={colors.divider}
                 thumbTintColor={colors.primary}

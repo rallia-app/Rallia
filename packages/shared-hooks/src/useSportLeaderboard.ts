@@ -1,6 +1,6 @@
 /**
  * useSportLeaderboard + useMySportRank
- * Infinite-scroll pagination for the monthly GMA per-sport leaderboard, plus the
+ * Infinite-scroll pagination for the monthly per-sport leaderboard, plus the
  * caller's own rank (kept correct regardless of how far the list is paged).
  */
 
@@ -18,29 +18,41 @@ const PAGE_SIZE = 25;
 
 export const sportLeaderboardKeys = {
   all: ['sport_leaderboard'] as const,
-  list: (sportId?: string, month?: string) =>
-    [...sportLeaderboardKeys.all, 'list', sportId ?? 'none', month ?? 'current'] as const,
+  list: (sportId?: string, month?: string, marketId?: string | null) =>
+    [
+      ...sportLeaderboardKeys.all,
+      'list',
+      sportId ?? 'none',
+      month ?? 'current',
+      marketId ?? 'all',
+    ] as const,
   myRank: (sportId?: string, month?: string) =>
     [...sportLeaderboardKeys.all, 'my-rank', sportId ?? 'none', month ?? 'current'] as const,
 };
 
 /**
- * Paginated monthly GMA leaderboard for `sportId`. Omit `month` for the current
- * month. Disabled until a sport is selected.
+ * Paginated monthly leaderboard for `sportId`. Omit `month` for the current
+ * month. `marketId` scopes guests to their city. Disabled until a sport is selected.
  */
-export function useSportLeaderboard(sportId?: string, month?: string) {
+export function useSportLeaderboard(
+  sportId?: string,
+  month?: string,
+  options: { marketId?: string | null; enabled?: boolean } = {}
+) {
+  const { marketId, enabled = true } = options;
   const query = useInfiniteQuery<SportLeaderboardPage, Error>({
-    queryKey: sportLeaderboardKeys.list(sportId, month),
+    queryKey: sportLeaderboardKeys.list(sportId, month, marketId),
     queryFn: ({ pageParam = 0 }) =>
       getSportLeaderboardPage({
         sportId: sportId!,
         month,
+        marketId,
         limit: PAGE_SIZE,
         offset: pageParam as number,
       }),
     getNextPageParam: lastPage => lastPage.nextOffset,
     initialPageParam: 0,
-    enabled: !!sportId,
+    enabled: !!sportId && enabled,
     staleTime: 2 * 60 * 1000,
   });
 
@@ -65,7 +77,7 @@ export function useSportLeaderboard(sportId?: string, month?: string) {
 
   return {
     items,
-    isLoading: query.isLoading,
+    isLoading: query.isLoading || (!!sportId && !enabled),
     isError: query.isError,
     isRefetching: query.isRefetching,
     isFetchingNextPage: query.isFetchingNextPage,
