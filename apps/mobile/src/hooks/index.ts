@@ -9,6 +9,7 @@ export * from './usePermissions';
 export * from './useTranslation';
 // useUserLocation (GPS-only) intentionally not re-exported; prefer useEffectiveLocation.
 export * from './useEffectiveLocation';
+export * from './useViewerMarketId';
 export * from './usePushNotifications';
 export * from './useTourSequence';
 export * from './useSportSetup';

@@ -10999,7 +10999,7 @@ export type Database = {
         }
       }
       count_announcement_audience: {
-        Args: { p_language?: string; p_sport_id?: string }
+        Args: { p_language?: string; p_market_id?: string; p_sport_id?: string }
         Returns: number
       }
       count_auto_invite_candidates_for_slot: {
@@ -12624,6 +12624,7 @@ export type Database = {
       get_sport_leaderboard: {
         Args: {
           p_limit?: number
+          p_market_id?: string
           p_month?: string
           p_offset?: number
           p_sport_id: string
@@ -12683,6 +12684,7 @@ export type Database = {
           p_board?: string
           p_level_filter?: string
           p_limit?: number
+          p_market_id?: string
           p_offset?: number
           p_rating_score_id?: string
           p_season_code?: string
@@ -14177,7 +14179,12 @@ export type Database = {
         }[]
       }
       post_global_announcement: {
-        Args: { p_content: string; p_language?: string; p_sport_id?: string }
+        Args: {
+          p_content: string
+          p_language?: string
+          p_market_id?: string
+          p_sport_id?: string
+        }
         Returns: string
       }
       process_announcement_fanout: {

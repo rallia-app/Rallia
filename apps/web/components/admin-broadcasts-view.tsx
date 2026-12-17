@@ -19,13 +19,24 @@ interface SportOption {
   display_name: string;
 }
 
+interface MarketOption {
+  id: string;
+  name: string;
+}
+
 /**
  * Unified admin broadcast surface: email broadcasts, in-app announcements, and
  * the read-only notification-template previews (formerly Communications). Which
  * tabs appear depends on role — only super_admins can send, so moderators see
  * just the Templates tab. The active tab is mirrored to ?tab= for deep links.
  */
-export function AdminBroadcastsView({ sports }: { sports: SportOption[] }) {
+export function AdminBroadcastsView({
+  sports,
+  markets,
+}: {
+  sports: SportOption[];
+  markets: MarketOption[];
+}) {
   const t = useTranslations('admin.broadcasts');
   const role = useAdminRole();
   const router = useRouter();
@@ -78,7 +89,7 @@ export function AdminBroadcastsView({ sports }: { sports: SportOption[] }) {
       )}
       {canSend && (
         <TabsContent value="announcement" className="pt-6">
-          <AdminAnnouncementComposer sports={sports} />
+          <AdminAnnouncementComposer sports={sports} markets={markets} />
         </TabsContent>
       )}
       <TabsContent value="templates" className="pt-6">

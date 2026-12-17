@@ -16,7 +16,6 @@ import { spacingPixels, primary } from '@rallia/design-system';
 import {
   useAuth,
   useMarket,
-  usePlayer,
   useSportLeaderboard,
   useMySportRank,
   type SportLeaderboardEntry,
@@ -27,6 +26,7 @@ import {
   useThemeStyles,
   useScrollBottomInset,
   useRequireOnboarding,
+  useViewerMarketId,
 } from '../hooks';
 import { useSport } from '../context';
 import type { RootStackParamList } from '../navigation';
@@ -50,8 +50,12 @@ export const Leaderboard: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { guardAction } = useRequireOnboarding();
 
+  const viewerMarketId = useViewerMarketId();
   const { items, isLoading, isError, isRefetching, isFetchingNextPage, fetchNextPage, refetch } =
-    useSportLeaderboard(sportId);
+    useSportLeaderboard(sportId, undefined, {
+      marketId: viewerMarketId,
+      enabled: viewerMarketId !== undefined,
+    });
   const { data: myRank } = useMySportRank(sportId);
 
   const accentColor = isDark ? primary[300] : primary[600];
@@ -59,8 +63,7 @@ export const Leaderboard: React.FC = () => {
     const label = new Date().toLocaleDateString(locale, { month: 'long', year: 'numeric' });
     return label.charAt(0).toUpperCase() + label.slice(1);
   }, [locale]);
-  const { player } = usePlayer();
-  const market = useMarket(player?.market_id);
+  const market = useMarket(viewerMarketId);
   const areaLabel = market?.slug === 'montreal' ? t('leaderboard.greaterMontreal') : market?.name;
 
   const theme: ThemeBits = useMemo(

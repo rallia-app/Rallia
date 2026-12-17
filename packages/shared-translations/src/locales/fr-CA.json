@@ -179,7 +179,7 @@
     "continueWithEmail": "ou continuer avec courriel",
     "benefitFindPartners": "Trouve les meilleurs partenaires de jeu et évalue leur niveau et crédibilité instantanément",
     "benefitCreateGames": "Crée et rejoins des parties alignées avec ton niveau et tes attentes",
-    "benefitJoinCommunity": "Explore les disponibilités et réserve 10x plus vite les terrains du grand Montréal"
+    "benefitJoinCommunity": "Explore les disponibilités et réserve 10x plus vite les terrains près de chez toi"
   },
   "navigation": {
     "home": "Accueil",
@@ -1956,7 +1956,7 @@
     "complete": "Terminer",
     "locationStep": {
       "title": "Confirmez votre emplacement",
-      "subtitle": "Ajoutez votre adresse pour des matchs plus précis, ou continuez avec votre code postal",
+      "subtitle": "Ajoutez votre adresse pour trouver des parties plus près de chez vous, ou continuez avec votre code postal",
       "postalCodeTitle": "Où jouez-vous?",
       "postalCodeSubtitle": "Entrez votre code postal pour qu'on trouve des parties et des joueurs près de chez vous.",
       "savedPostalCode": "Votre emplacement enregistré",
@@ -8649,6 +8649,9 @@
         "languageHint": "Selon la langue que chaque joueur utilise dans l'app.",
         "sportLabel": "Sport",
         "sportAll": "Tous les sports",
+        "marketLabel": "Ville",
+        "marketAll": "Toutes les villes",
+        "marketHint": "Selon l'endroit où habite chaque joueur.",
         "audienceCount": "Rejoint {count, plural, one {# joueur} other {# joueurs}}",
         "audienceUnknown": "Calcul du nombre de joueurs...",
         "confirmWarningUnknown": "Ceci publie aux joueurs choisis et leur envoie une notification push. Continuer?"
@@ -8670,6 +8673,7 @@
         "CHANNEL_NOT_FOUND": "Le canal d'annonces est introuvable.",
         "INVALID_LANGUAGE": "Choisis anglais, français ou tout le monde.",
         "INVALID_SPORT": "Ce sport n'existe plus. Recharge la page.",
+        "INVALID_MARKET": "Cette ville n'existe plus. Recharge la page.",
         "generic": "Une erreur est survenue. Réessaie."
       }
     },
@@ -12085,7 +12089,7 @@
     },
     "complete": {
       "title": "Vous êtes prêt! 🎉",
-      "description": "Vous connaissez maintenant les bases de Rallia. Il est temps de trouver des matchs et de vous connecter avec d'autres joueurs!",
+      "description": "Vous connaissez maintenant les bases de Rallia. Il est temps de trouver des parties et de vous connecter avec d'autres joueurs!",
       "button": "Commencer à explorer",
       "tip": "Conseil: Vous pouvez rejouer cette visite à tout moment depuis les Paramètres"
     }

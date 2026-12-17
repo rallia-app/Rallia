@@ -90,13 +90,21 @@ export const formatDistance = (
   return `${(meters / 1000).toFixed(1)} km`;
 };
 
+/** Whole km for a radius given in miles (radii are stored in whole km). */
+export const radiusMilesToKm = (miles: number): number =>
+  Math.round((miles * METERS_PER_MILE) / 1000);
+
+/** Whole miles for a radius stored in km. */
+export const radiusKmToMiles = (km: number): number => Math.round((km * 1000) / METERS_PER_MILE);
+
 /**
  * Format a radius stored in km (filters, max travel distance): "25 km" or "16 mi".
+ * Miles are whole so km presets read as round numbers ("6 mi", not "6.2 mi").
  */
 export const formatRadiusKm = (km: number, unit: DistanceUnit = 'km'): string => {
   if (unit === 'km') return `${km} km`;
   const miles = (km * 1000) / METERS_PER_MILE;
-  return `${miles < 10 ? Number(miles.toFixed(1)) : Math.round(miles)} mi`;
+  return `${miles < 1 ? Number(miles.toFixed(1)) : Math.round(miles)} mi`;
 };
 
 /**
