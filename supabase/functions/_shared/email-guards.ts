@@ -9,10 +9,11 @@
  * MX), so we drop the request before it leaves the function.
  */
 
-const FAKE_SEED_DOMAIN = '@fake-rallia.com';
+const FAKE_SEED_DOMAINS = ['@fake-rallia.com', '@rallia.invalid'];
 
-/** Returns true if `email` belongs to a seeded fake user. */
+/** Returns true if `email` belongs to a seeded fake or demo user. */
 export function isFakeSeedEmail(email: string | null | undefined): boolean {
   if (!email) return false;
-  return email.toLowerCase().endsWith(FAKE_SEED_DOMAIN);
+  const lower = email.toLowerCase();
+  return FAKE_SEED_DOMAINS.some(domain => lower.endsWith(domain));
 }

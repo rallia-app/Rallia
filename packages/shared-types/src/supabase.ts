@@ -5228,6 +5228,84 @@ export type Database = {
           },
         ]
       }
+      organizer_demo_request: {
+        Row: {
+          city: string | null
+          contact_consent: boolean
+          created_at: string
+          current_tools: string | null
+          email: string
+          email_normalized: string | null
+          formats: string[]
+          full_name: string
+          id: string
+          ip_address: string | null
+          locale: string | null
+          message: string | null
+          organization: string | null
+          organizer_type: string
+          paid_events: string | null
+          phone: string | null
+          player_count: string | null
+          referrer_host: string | null
+          source: string | null
+          sports: string[]
+          status: string
+          user_agent: string | null
+          utm: Json | null
+        }
+        Insert: {
+          city?: string | null
+          contact_consent: boolean
+          created_at?: string
+          current_tools?: string | null
+          email: string
+          email_normalized?: never
+          formats?: string[]
+          full_name: string
+          id?: string
+          ip_address?: string | null
+          locale?: string | null
+          message?: string | null
+          organization?: string | null
+          organizer_type: string
+          paid_events?: string | null
+          phone?: string | null
+          player_count?: string | null
+          referrer_host?: string | null
+          source?: string | null
+          sports?: string[]
+          status?: string
+          user_agent?: string | null
+          utm?: Json | null
+        }
+        Update: {
+          city?: string | null
+          contact_consent?: boolean
+          created_at?: string
+          current_tools?: string | null
+          email?: string
+          email_normalized?: never
+          formats?: string[]
+          full_name?: string
+          id?: string
+          ip_address?: string | null
+          locale?: string | null
+          message?: string | null
+          organization?: string | null
+          organizer_type?: string
+          paid_events?: string | null
+          phone?: string | null
+          player_count?: string | null
+          referrer_host?: string | null
+          source?: string | null
+          sports?: string[]
+          status?: string
+          user_agent?: string | null
+          utm?: Json | null
+        }
+        Relationships: []
+      }
       organizer_fee_override: {
         Row: {
           cap_cents: number | null
@@ -6951,6 +7029,7 @@ export type Database = {
           first_name: string | null
           id: string
           is_active: boolean | null
+          is_demo: boolean
           is_house_organizer: boolean
           last_active_at: string | null
           last_availability_refresh_sent_at: string | null
@@ -6985,6 +7064,7 @@ export type Database = {
           first_name?: string | null
           id: string
           is_active?: boolean | null
+          is_demo?: boolean
           is_house_organizer?: boolean
           last_active_at?: string | null
           last_availability_refresh_sent_at?: string | null
@@ -7019,6 +7099,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           is_active?: boolean | null
+          is_demo?: boolean
           is_house_organizer?: boolean
           last_active_at?: string | null
           last_availability_refresh_sent_at?: string | null
@@ -10918,7 +10999,7 @@ export type Database = {
         }
       }
       count_announcement_audience: {
-        Args: { p_language?: string; p_sport_id?: string }
+        Args: { p_language?: string; p_market_id?: string; p_sport_id?: string }
         Returns: number
       }
       count_auto_invite_candidates_for_slot: {
@@ -12543,6 +12624,7 @@ export type Database = {
       get_sport_leaderboard: {
         Args: {
           p_limit?: number
+          p_market_id?: string
           p_month?: string
           p_offset?: number
           p_sport_id: string
@@ -12602,6 +12684,7 @@ export type Database = {
           p_board?: string
           p_level_filter?: string
           p_limit?: number
+          p_market_id?: string
           p_offset?: number
           p_rating_score_id?: string
           p_season_code?: string
@@ -14096,7 +14179,12 @@ export type Database = {
         }[]
       }
       post_global_announcement: {
-        Args: { p_content: string; p_language?: string; p_sport_id?: string }
+        Args: {
+          p_content: string
+          p_language?: string
+          p_market_id?: string
+          p_sport_id?: string
+        }
         Returns: string
       }
       process_announcement_fanout: {

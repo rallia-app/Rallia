@@ -71,7 +71,7 @@ jobs:
         run: npx sentry-expo-upload-sourcemaps dist
 
       - name: Notify Discord
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |

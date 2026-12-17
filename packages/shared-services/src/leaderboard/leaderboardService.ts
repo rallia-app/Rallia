@@ -28,22 +28,25 @@ export interface MySportRank {
 }
 
 /**
- * One page of the monthly GMA leaderboard for a sport. `month` = any ISO date
+ * One page of the monthly leaderboard for a sport, in the viewer's market. `month` = any ISO date
  * inside the target calendar month (defaults to the current month,
  * America/Toronto, server-side). Designed for infinite scroll via limit/offset.
  */
 export async function getSportLeaderboardPage(params: {
   sportId: string;
   month?: string;
+  /** Used server-side only when the caller has no market of their own (guests). */
+  marketId?: string | null;
   limit: number;
   offset: number;
 }): Promise<SportLeaderboardPage> {
-  const { sportId, month, limit, offset } = params;
+  const { sportId, month, marketId, limit, offset } = params;
   const { data, error } = await supabase.rpc('get_sport_leaderboard', {
     p_sport_id: sportId,
     p_month: month,
     p_limit: limit,
     p_offset: offset,
+    p_market_id: marketId ?? undefined,
   });
 
   if (error) {

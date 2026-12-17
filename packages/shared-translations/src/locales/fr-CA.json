@@ -179,7 +179,7 @@
     "continueWithEmail": "ou continuer avec courriel",
     "benefitFindPartners": "Trouve les meilleurs partenaires de jeu et évalue leur niveau et crédibilité instantanément",
     "benefitCreateGames": "Crée et rejoins des parties alignées avec ton niveau et tes attentes",
-    "benefitJoinCommunity": "Explore les disponibilités et réserve 10x plus vite les terrains du grand Montréal"
+    "benefitJoinCommunity": "Explore les disponibilités et réserve 10x plus vite les terrains près de chez toi"
   },
   "navigation": {
     "home": "Accueil",
@@ -1956,7 +1956,7 @@
     "complete": "Terminer",
     "locationStep": {
       "title": "Confirmez votre emplacement",
-      "subtitle": "Ajoutez votre adresse pour des matchs plus précis, ou continuez avec votre code postal",
+      "subtitle": "Ajoutez votre adresse pour trouver des parties plus près de chez vous, ou continuez avec votre code postal",
       "postalCodeTitle": "Où jouez-vous?",
       "postalCodeSubtitle": "Entrez votre code postal pour qu'on trouve des parties et des joueurs près de chez vous.",
       "savedPostalCode": "Votre emplacement enregistré",
@@ -4371,7 +4371,8 @@
   },
   "leaderboard": {
     "title": "Défi du mois",
-    "subtitle": "{month} · Grand Montréal",
+    "subtitle": "{month} · {area}",
+    "greaterMontreal": "Grand Montréal",
     "pointsNote": "Classé par parties jouées. Joue plus pour monter dans le défi.",
     "yourRank": "Tu es #{rank} dans le défi",
     "gamesPlayed": "{count} parties jouées",
@@ -4381,7 +4382,7 @@
     "error": "Impossible de charger le défi. Tire pour réessayer.",
     "empty": {
       "title": "Le défi est lancé",
-      "description": "Joue une partie pour te joindre au défi. Chaque match compte."
+      "description": "Joue une partie pour te joindre au défi. Chaque partie compte."
     }
   },
   "classements": {
@@ -7118,6 +7119,7 @@
     "guides": "Guides",
     "play": "Parties et terrains",
     "events": "Tournois",
+    "organizers": "Organisateurs",
     "communities": "Communautés",
     "donate": "Soutenir Rallia",
     "legal": "Légal",
@@ -8647,6 +8649,9 @@
         "languageHint": "Selon la langue que chaque joueur utilise dans l'app.",
         "sportLabel": "Sport",
         "sportAll": "Tous les sports",
+        "marketLabel": "Ville",
+        "marketAll": "Toutes les villes",
+        "marketHint": "Selon l'endroit où habite chaque joueur.",
         "audienceCount": "Rejoint {count, plural, one {# joueur} other {# joueurs}}",
         "audienceUnknown": "Calcul du nombre de joueurs...",
         "confirmWarningUnknown": "Ceci publie aux joueurs choisis et leur envoie une notification push. Continuer?"
@@ -8668,6 +8673,7 @@
         "CHANNEL_NOT_FOUND": "Le canal d'annonces est introuvable.",
         "INVALID_LANGUAGE": "Choisis anglais, français ou tout le monde.",
         "INVALID_SPORT": "Ce sport n'existe plus. Recharge la page.",
+        "INVALID_MARKET": "Cette ville n'existe plus. Recharge la page.",
         "generic": "Une erreur est survenue. Réessaie."
       }
     },
@@ -12083,7 +12089,7 @@
     },
     "complete": {
       "title": "Vous êtes prêt! 🎉",
-      "description": "Vous connaissez maintenant les bases de Rallia. Il est temps de trouver des matchs et de vous connecter avec d'autres joueurs!",
+      "description": "Vous connaissez maintenant les bases de Rallia. Il est temps de trouver des parties et de vous connecter avec d'autres joueurs!",
       "button": "Commencer à explorer",
       "tip": "Conseil: Vous pouvez rejouer cette visite à tout moment depuis les Paramètres"
     }
@@ -13398,6 +13404,194 @@
     "cta": {
       "heading": "Sur le terrain",
       "body": "Rallia est disponible sur iOS et Android. Inscris ton niveau, choisis tes terrains habituels, et commence à trouver des parties près de chez toi."
+    }
+  },
+  "organizers": {
+    "seo": {
+      "title": "Rallia pour les organisateurs : ligues et tournois de tennis et de pickleball",
+      "description": "Inscriptions, poules, tableaux, horaires, scores et classements dans une seule app. Gratuit pour les organisateurs bénévoles. Demande une démo.",
+      "ogTitle": "Organise ta ligue ou ton tournoi sans tableur",
+      "ogDescription": "Rallia gère les inscriptions, les poules, les tableaux, les scores et les classements. Gratuit pour les organisateurs bénévoles."
+    },
+    "hero": {
+      "eyebrow": "Rallia pour les organisateurs",
+      "heading": "Organise ta ligue ou ton tournoi sans tableur",
+      "subheading": "Inscriptions, poules, tableaux, horaires, scores et classements, dans une seule app que tes joueurs utilisent déjà. Toi, tu gardes le meilleur : le jeu.",
+      "ctaPrimary": "Demander une démo",
+      "ctaSecondary": "Voir comment ça marche",
+      "free": "Gratuit pour les organisateurs bénévoles"
+    },
+    "pain": {
+      "heading": "Ça te dit quelque chose?",
+      "intro": "Organiser une ligue ou un tournoi, c'est souvent une deuxième job par-dessus celle que tu voulais faire.",
+      "items": {
+        "registrations": {
+          "title": "Des inscriptions partout",
+          "body": "Formulaires, textos, courriels et Messenger. Tu recopies les noms dans un tableur en espérant que personne ne t'a échappé."
+        },
+        "scheduling": {
+          "title": "Courir après chaque partie",
+          "body": "Tu fais l'intermédiaire entre des joueurs qui ne trouvent jamais de moment, puis tu les relances pour avoir le score."
+        },
+        "standings": {
+          "title": "Des classements à la main",
+          "body": "Poules, bris d'égalité et tableaux sur un tableau blanc ou dans une formule qui brise la veille des séries."
+        },
+        "communication": {
+          "title": "Tout le monde te pose des questions",
+          "body": "Je joue contre qui? Où? C'est quand la date limite? Les mêmes questions, un joueur à la fois."
+        }
+      }
+    },
+    "solution": {
+      "heading": "Rallia s'occupe de la paperasse",
+      "intro": "Tu choisis le format une fois. Rallia fait rouler l'événement, et chaque joueur voit ce qui le concerne dans l'app.",
+      "items": {
+        "registration": {
+          "title": "Une page d'inscription en deux minutes",
+          "body": "Choisis le format, les dates et les niveaux. Partage un seul lien. Les joueurs s'inscrivent dans l'app et la liste se remplit toute seule."
+        },
+        "draws": {
+          "title": "Poules et tableaux générés pour toi",
+          "body": "Poules à la ronde, tableau à élimination ou les deux, avec têtes de série selon le classement. Rallia bâtit l'horaire et le tableau."
+        },
+        "scheduling": {
+          "title": "Les joueurs planifient leurs parties",
+          "body": "Chaque partie a sa propre conversation. Les joueurs s'entendent sur l'heure et le terrain, avec des rappels avant chaque échéance."
+        },
+        "scores": {
+          "title": "Scores et classements en direct",
+          "body": "Un joueur entre le score une fois, et le classement et le tableau se mettent à jour tout seuls. L'adversaire peut le contester au besoin."
+        },
+        "leagues": {
+          "title": "Des ligues hebdo qui roulent toutes seules",
+          "body": "Les joueurs confirment leur semaine, tu génères la feuille de parties en un geste, et Rallia tient le classement de la saison."
+        },
+        "payments": {
+          "title": "Paiements intégrés",
+          "body": "Pour les événements payants, les joueurs paient à l'inscription et l'argent va directement dans ton compte."
+        }
+      }
+    },
+    "videos": {
+      "heading": "Vois-le en action",
+      "intro": "Quatre courtes vidéos, de la création d'un tournoi jusqu'au champion.",
+      "items": {
+        "createTournament": "Créer un tournoi",
+        "runTournament": "Gérer un tournoi",
+        "createLeague": "Créer une ligue",
+        "runLeague": "Gérer une ligue"
+      },
+      "teaserLabel": "Rallia pour les organisateurs en une minute"
+    },
+    "pricing": {
+      "heading": "Des prix simples",
+      "volunteer": {
+        "title": "Organisateurs bénévoles",
+        "price": "Gratuit",
+        "body": "Tu organises pour ton club, ton parc ou ta gang sans faire de profit? Rallia est gratuit. Toutes les fonctionnalités, sans attrape."
+      },
+      "paid": {
+        "title": "Événements payants",
+        "price": "De petits frais de service",
+        "body": "Quand les joueurs paient des frais d'inscription, Rallia garde un petit pourcentage de chaque inscription. Rien à payer d'avance et pas d'abonnement."
+      }
+    },
+    "help": {
+      "heading": "On t'aide à lancer ton premier événement, gratuitement",
+      "body": "Parle-nous de ta ligue ou de ton tournoi. On le monte avec toi, on te montre comment tout fonctionne et on reste là jusqu'au premier champion.",
+      "points": {
+        "setup": "On crée ta première ligue ou ton premier tournoi avec toi",
+        "players": "On t'aide à inviter tes joueurs",
+        "support": "Une vraie personne pour te répondre pendant l'événement"
+      }
+    },
+    "demo": {
+      "heading": "Demander une démo",
+      "intro": "Quelques questions pour préparer une démo qui ressemble à tes événements. On te revient d'ici deux jours ouvrables.",
+      "fields": {
+        "fullName": "Ton nom",
+        "email": "Courriel",
+        "phone": "Téléphone (facultatif)",
+        "organization": "Club ou organisation (facultatif)",
+        "city": "Ville",
+        "organizerType": "Tu organises en tant que",
+        "formats": "Qu'est-ce que tu organises?",
+        "sports": "Quels sports?",
+        "playerCount": "Combien de joueurs par événement, d'habitude?",
+        "paidEvents": "Tes événements sont gratuits ou payants?",
+        "currentTools": "Qu'est-ce que tu utilises aujourd'hui? (facultatif)",
+        "currentToolsPlaceholder": "Tableur, groupe Facebook, une autre app...",
+        "message": "Autre chose qu'on devrait savoir? (facultatif)",
+        "consent": "J'accepte que Rallia me contacte au sujet de cette démo."
+      },
+      "options": {
+        "organizerType": {
+          "volunteer": "Bénévole",
+          "club": "Club ou association",
+          "business": "Entreprise",
+          "coach": "Entraîneur ou académie",
+          "other": "Autre"
+        },
+        "formats": {
+          "league": "Des ligues",
+          "tournament": "Des tournois"
+        },
+        "sports": {
+          "tennis": "Tennis",
+          "pickleball": "Pickleball",
+          "other": "Autre"
+        },
+        "playerCount": {
+          "under_16": "Moins de 16",
+          "16_32": "16 à 32",
+          "33_64": "33 à 64",
+          "over_64": "Plus de 64"
+        },
+        "paidEvents": {
+          "free": "Gratuits",
+          "paid": "Payants",
+          "both": "Les deux",
+          "unsure": "Je ne sais pas encore"
+        }
+      },
+      "submit": "Demander ma démo",
+      "submitting": "Envoi...",
+      "errors": {
+        "fullName": "Dis-nous ton nom.",
+        "email": "Entre une adresse courriel valide.",
+        "city": "Dis-nous ta ville.",
+        "organizerType": "Choisis une option.",
+        "formats": "Choisis au moins une option.",
+        "sports": "Choisis au moins une option.",
+        "consent": "On a besoin de ta permission pour te contacter.",
+        "submit": "Oups, ça n'a pas marché. Réessaie dans un instant."
+      },
+      "done": {
+        "heading": "Merci, on a bien reçu ta demande!",
+        "body": "On te contacte d'ici deux jours ouvrables pour fixer ta démo. En attendant, les vidéos plus haut montrent tout le parcours."
+      }
+    },
+    "faq": {
+      "heading": "Questions",
+      "items": {
+        "sports": {
+          "q": "Quels sports Rallia prend en charge?",
+          "a": "Le tennis et le pickleball, en simple et en double."
+        },
+        "players": {
+          "q": "Mes joueurs ont-ils besoin de l'app?",
+          "a": "Oui. L'app Rallia est gratuite sur iPhone et Android. Les joueurs s'y inscrivent, planifient leurs parties et entrent leurs scores."
+        },
+        "free": {
+          "q": "C'est vraiment gratuit?",
+          "a": "Oui pour les organisateurs bénévoles. Pour les événements avec des frais d'inscription, Rallia garde un petit pourcentage de chaque inscription payée. Il n'y a pas d'abonnement."
+        },
+        "formats": {
+          "q": "Quels formats je peux organiser?",
+          "a": "Des poules à la ronde, des tableaux à élimination, des poules suivies d'un tableau, et des ligues hebdomadaires avec un classement de saison."
+        }
+      }
     }
   },
   "tennisSurvey": {

@@ -55,6 +55,7 @@ export * from './referral';
 export * from './milestone';
 export * from './invitation';
 export * from './review';
+export * from './markets';
 
 // Export default DatabaseService
 export { default } from './database';

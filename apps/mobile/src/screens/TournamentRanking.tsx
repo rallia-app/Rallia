@@ -34,6 +34,7 @@ import {
   useThemeStyles,
   useScrollBottomInset,
   useRequireOnboarding,
+  useViewerMarketId,
 } from '../hooks';
 import { useSport } from '../context';
 import type { RootStackParamList } from '../navigation';
@@ -78,13 +79,17 @@ export const TournamentRanking: React.FC = () => {
   // Mutually exclusive board filters, both off the current active rating:
   // level bucket (beg/int/adv) vs exact rating (4.0, 4.5…).
   const [filterMode, setFilterMode] = useState<'none' | 'level' | 'rating'>('none');
+  const viewerMarketId = useViewerMarketId();
   const levelFilter =
     filterMode === 'level' && myRank?.levelBucket ? myRank.levelBucket : undefined;
   const ratingFilter =
     filterMode === 'rating' && playerRatingScoreId ? playerRatingScoreId : undefined;
 
   const { items, isLoading, isError, isRefetching, isFetchingNextPage, fetchNextPage, refetch } =
-    useTournamentRanking(sportId, undefined, levelFilter, ratingFilter, board);
+    useTournamentRanking(sportId, undefined, levelFilter, ratingFilter, board, {
+      marketId: viewerMarketId,
+      enabled: viewerMarketId !== undefined,
+    });
 
   const accentColor = isDark ? primary[300] : primary[600];
   // primary[300] is pale enough that white text on it fails contrast, so the

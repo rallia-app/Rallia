@@ -29,10 +29,17 @@ interface EventsQueryResult {
   refetch: () => Promise<unknown>;
 }
 
-/** Every public event for the sport, both formats, normalized. */
-export function usePublicEvents(sportId?: string): EventsQueryResult {
-  const tournaments = usePublicTournaments(sportId);
-  const leagues = usePublicLeagues(sportId);
+/**
+ * Every public event for the sport, both formats, normalized. marketId scopes
+ * to the viewer's market (null lists every market); enabled=false waits.
+ */
+export function usePublicEvents(
+  sportId?: string,
+  marketId?: string | null,
+  enabled = true
+): EventsQueryResult {
+  const tournaments = usePublicTournaments(sportId, marketId, enabled);
+  const leagues = usePublicLeagues(sportId, marketId, enabled);
 
   const data = useMemo<EventSummary[]>(
     () => [
@@ -46,7 +53,7 @@ export function usePublicEvents(sportId?: string): EventsQueryResult {
     data,
     // Either list still loading means the merged list is incomplete, so the
     // screen keeps its skeletons rather than flashing a half list.
-    isLoading: tournaments.isLoading || leagues.isLoading,
+    isLoading: !enabled || tournaments.isLoading || leagues.isLoading,
     isError: tournaments.isError || leagues.isError,
     refetch: () => Promise.all([tournaments.refetch(), leagues.refetch()]),
   };

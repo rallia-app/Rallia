@@ -41,7 +41,7 @@ async function resolveRecipients(
 
   const { data, error } = await adminDb
     .from('profile')
-    .select('id, email, first_name, preferred_locale')
+    .select('id, email, first_name, preferred_locale, is_demo')
     .in('email', emails);
 
   if (error) {
@@ -75,7 +75,12 @@ async function resolveRecipients(
     for (const row of prefs ?? []) optedOut.add(row.user_id);
   }
 
+  const demoEmails = new Set(
+    (data ?? []).filter(p => p.is_demo && p.email).map(p => (p.email as string).toLowerCase())
+  );
+
   return emails
+    .filter(email => !demoEmails.has(email.toLowerCase()))
     .map(email => {
       const p = byEmail.get(email);
       return p

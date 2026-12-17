@@ -30,7 +30,8 @@ export const tournamentRankingKeys = {
     seasonCode?: string,
     levelFilter?: RankingLevelFilter,
     ratingScoreFilter?: string,
-    board?: RankingBoard
+    board?: RankingBoard,
+    marketId?: string | null
   ) =>
     [
       ...tournamentRankingKeys.all,
@@ -40,6 +41,7 @@ export const tournamentRankingKeys = {
       levelFilter ?? 'all',
       ratingScoreFilter ?? 'all',
       board ?? 'singles',
+      marketId ?? 'all',
     ] as const,
   myRank: (seasonCode?: string, board?: RankingBoard) =>
     [...tournamentRankingKeys.all, 'my-rank', seasonCode ?? 'current', board ?? 'singles'] as const,
@@ -57,15 +59,18 @@ export function useTournamentRanking(
   seasonCode?: string,
   levelFilter?: RankingLevelFilter,
   ratingScoreFilter?: string,
-  board?: RankingBoard
+  board?: RankingBoard,
+  options: { marketId?: string | null; enabled?: boolean } = {}
 ) {
+  const { marketId, enabled = true } = options;
   const query = useInfiniteQuery<TournamentRankingPage, Error>({
     queryKey: tournamentRankingKeys.list(
       sportId,
       seasonCode,
       levelFilter,
       ratingScoreFilter,
-      board
+      board,
+      marketId
     ),
     queryFn: ({ pageParam = 0 }) =>
       getTournamentRankingPage({
@@ -74,12 +79,13 @@ export function useTournamentRanking(
         levelFilter,
         ratingScoreFilter,
         board,
+        marketId,
         limit: PAGE_SIZE,
         offset: pageParam as number,
       }),
     getNextPageParam: lastPage => lastPage.nextOffset,
     initialPageParam: 0,
-    enabled: !!sportId,
+    enabled: !!sportId && enabled,
     staleTime: 2 * 60 * 1000,
     // Keep the previous board on screen while a level-filter/sport switch loads.
     placeholderData: keepPreviousData,
@@ -106,7 +112,7 @@ export function useTournamentRanking(
 
   return {
     items,
-    isLoading: query.isLoading,
+    isLoading: query.isLoading || (!!sportId && !enabled),
     isError: query.isError,
     isRefetching: query.isRefetching,
     isFetchingNextPage: query.isFetchingNextPage,

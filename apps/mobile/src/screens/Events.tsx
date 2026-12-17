@@ -20,6 +20,7 @@ import {
   useAuth,
   useAdminStatus,
   useDebounce,
+  useMarketIdForPoint,
   usePublicEvents,
   useMyActiveRegistrations,
   useRatingScoresForSport,
@@ -43,7 +44,7 @@ import {
 import { EventSummaryCard } from '../features/events/components/EventSummaryCard';
 import { SearchBar } from '../features/matches/components';
 import { PrimaryEntryButton, RowEntryButton } from '../components/HubEntryButton';
-import { useTranslation, useRequireOnboarding } from '../hooks';
+import { useTranslation, useRequireOnboarding, useEffectiveLocation } from '../hooks';
 import { useSport, useActionsSheet } from '../context';
 import { lightHaptic } from '../utils/haptics';
 import type { RootStackParamList } from '../navigation';
@@ -64,7 +65,16 @@ export const Events: React.FC = () => {
     openSheetForEventCreation();
   }, [guardAction, openSheetForEventCreation]);
 
-  const { data: events, isLoading, isError, refetch } = usePublicEvents(selectedSport?.id);
+  // Events of the viewer's market; without any location, every market.
+  const { location, isLoading: locationLoading } = useEffectiveLocation();
+  const pointMarketId = useMarketIdForPoint(location?.latitude, location?.longitude);
+  const marketId = location ? pointMarketId : locationLoading ? undefined : null;
+  const {
+    data: events,
+    isLoading,
+    isError,
+    refetch,
+  } = usePublicEvents(selectedSport?.id, marketId, marketId !== undefined);
   const { data: myRegistrations = [] } = useMyActiveRegistrations(userId);
   const registeredIds = useMemo(
     () => new Set(myRegistrations.map(r => r.tournament_id)),
