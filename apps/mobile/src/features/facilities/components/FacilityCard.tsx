@@ -21,7 +21,8 @@ import { formatDistance, lightHaptic } from '@rallia/shared-utils';
 import { formatInlineSnapshotSlots, type FormattedSlot } from '@rallia/shared-hooks';
 
 import { useAuth } from '#/context';
-import { useDistanceUnit, useRequireOnboarding, useThemeStyles } from '#/hooks';
+import { useDistanceUnit, useRequireOnboarding, useThemeStyles, useTranslation } from '#/hooks';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 import { SportIcon } from '#/components/SportIcon';
 import * as Analytics from '#/services/analytics';
 import type { TranslationKey, TranslationOptions } from '#/hooks';
@@ -72,6 +73,7 @@ function FacilityCard({
   const { isAuthenticated } = useAuth();
   const { guardAction } = useRequireOnboarding();
   const { isDark } = useThemeStyles();
+  const { locale } = useTranslation();
   const canShowFavorite = showFavoriteButton !== undefined ? showFavoriteButton : isAuthenticated;
 
   // Derive theme/tier colors using the exact same pattern as PlayerCard /
@@ -345,7 +347,7 @@ function FacilityCard({
                               weight="medium"
                               color={isTappable ? tierAccent : mutedColor}
                             >
-                              {slot.time}
+                              {formatTimeOfDay(slot.datetime, locale)}
                             </Text>
                             {slot.isLocalSlot ? (
                               <Ionicons name="business-outline" size={10} color={tierAccent} />

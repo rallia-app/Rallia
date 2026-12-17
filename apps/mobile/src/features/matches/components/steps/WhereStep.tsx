@@ -43,7 +43,9 @@ import { useEffectiveLocation } from '#/hooks/useEffectiveLocation';
 import { useUserHomeLocation } from '#/context';
 import { SearchBar } from '#/components/SearchBar';
 import { useKeyboardAwareSheetScroll } from '#/hooks/useKeyboardAwareSheetScroll';
+import { useTranslation } from '#/hooks/useTranslation';
 import type { TranslationKey, TranslationOptions } from '#/hooks/useTranslation';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 import * as Analytics from '#/services/analytics';
 
 import { FacilitySearchSection } from './FacilitySearchSection';
@@ -362,6 +364,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
   editMatch,
   initialBookingFacility,
 }) => {
+  const { locale } = useTranslation();
   const {
     setValue,
     control,
@@ -614,7 +617,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
         SheetManager.show('court-selection', {
           payload: {
             courts: slot.courtOptions ?? [],
-            timeLabel: slot.time ?? '',
+            timeLabel: formatTimeOfDay(slot.datetime, locale),
             onSelect: (court: unknown) => handleCourtSelect(court as CourtOption, facility, slot),
             onCancel: handleCourtSelectionCancel,
           },
@@ -645,7 +648,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sportId, sportName, location, handleCourtBookingSuccess]
+    [sportId, sportName, location, handleCourtBookingSuccess, locale]
   );
 
   // Handle court selection from modal (external slots only - local slots use court-booking sheet)

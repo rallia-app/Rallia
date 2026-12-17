@@ -25,7 +25,8 @@ import type { FacilitySearchResult } from '@rallia/shared-types';
 import { formatDistance, lightHaptic } from '@rallia/shared-utils';
 import { formatInlineSnapshotSlots, type FormattedSlot } from '@rallia/shared-hooks';
 
-import { useDistanceUnit, useRequireOnboarding, useThemeStyles } from '#/hooks';
+import { useDistanceUnit, useRequireOnboarding, useThemeStyles, useTranslation } from '#/hooks';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 import type { TranslationKey, TranslationOptions } from '#/hooks';
 
 /** Fixed carousel slot width — leaves a peek of the next card. */
@@ -52,6 +53,7 @@ function FavoriteAvailabilityCard({
   const distanceUnit = useDistanceUnit();
   const { guardAction } = useRequireOnboarding();
   const { isDark } = useThemeStyles();
+  const { locale } = useTranslation();
 
   const themeColors = isDark ? darkTheme : lightTheme;
   const cardBackground = isDark ? primary[950] : primary[50];
@@ -215,7 +217,7 @@ function FavoriteAvailabilityCard({
                             weight="medium"
                             color={isTappable ? tierAccent : mutedColor}
                           >
-                            {slot.time}
+                            {formatTimeOfDay(slot.datetime, locale)}
                           </Text>
                           {slot.courtCount > 0 && (
                             <View

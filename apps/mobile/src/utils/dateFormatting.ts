@@ -68,6 +68,16 @@ export function formatTimeOfDay(
   }).format(date);
 }
 
+/** Hour of day alone, per locale: "5 PM" in en-*, "17 h" in fr-*. */
+export function formatHourOfDay(hour: number, locale: string): string {
+  const date = new Date();
+  date.setHours(hour, 0, 0, 0);
+  return new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    hour12: locale.startsWith('en'),
+  }).format(date);
+}
+
 /**
  * Format a time string to a locale-aware time string
  * @param timeString - Time string (HH:mm format) or null
