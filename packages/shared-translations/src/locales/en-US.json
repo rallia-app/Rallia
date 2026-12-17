@@ -7160,7 +7160,8 @@
       },
       "marketing": {
         "title": "Marketing & attribution",
-        "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID). Off until you opt in."
+        "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID). Off until you opt in.",
+        "gpcNotice": "Your browser sends a Global Privacy Control signal, so marketing cookies stay off."
       }
     },
     "compactBody": "We use cookies to measure our ads and improve the site.",

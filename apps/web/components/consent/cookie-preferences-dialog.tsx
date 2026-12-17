@@ -20,7 +20,8 @@ import { useConsent } from './consent-provider';
 
 export function CookiePreferencesDialog() {
   const t = useTranslations('cookieConsent');
-  const { consent, preferencesOpen, setPreferencesOpen, save, acceptAll, rejectAll } = useConsent();
+  const { consent, gpc, preferencesOpen, setPreferencesOpen, save, acceptAll, rejectAll } =
+    useConsent();
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
 
@@ -68,7 +69,9 @@ export function CookiePreferencesDialog() {
             id="marketing"
             title={t('categories.marketing.title')}
             description={t('categories.marketing.description')}
-            checked={marketing}
+            note={gpc ? t('categories.marketing.gpcNotice') : undefined}
+            checked={marketing && !gpc}
+            disabled={gpc}
             onCheckedChange={setMarketing}
           />
         </div>
@@ -95,6 +98,7 @@ interface CategoryRowProps {
   id: string;
   title: string;
   description: string;
+  note?: string;
   checked: boolean;
   disabled?: boolean;
   onCheckedChange?: (value: boolean) => void;
@@ -104,6 +108,7 @@ function CategoryRow({
   id,
   title,
   description,
+  note,
   checked,
   disabled,
   onCheckedChange,
@@ -115,6 +120,7 @@ function CategoryRow({
           {title}
         </Label>
         <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+        {note && <p className="mt-1 text-xs font-medium text-foreground">{note}</p>}
       </div>
       <Switch
         id={id}

@@ -7160,7 +7160,8 @@
       },
       "marketing": {
         "title": "Marketing et attribution",
-        "description": "Permet de mesurer quelles campagnes et quels référents vous amènent sur Rallia (témoin UTM de première visite, identifiant visiteur PostHog). Désactivés tant que vous n'avez pas consenti."
+        "description": "Permet de mesurer quelles campagnes et quels référents vous amènent sur Rallia (témoin UTM de première visite, identifiant visiteur PostHog). Désactivés tant que vous n'avez pas consenti.",
+        "gpcNotice": "Votre navigateur envoie un signal Global Privacy Control : les témoins marketing restent donc désactivés."
       }
     },
     "compactBody": "On utilise des témoins pour mesurer nos pubs et améliorer le site.",

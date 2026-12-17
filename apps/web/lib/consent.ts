@@ -82,6 +82,14 @@ export function clearConsent(): void {
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: null }));
 }
 
+/** Global Privacy Control: the browser's opt-out of sale/sharing, honored as a marketing refusal. */
+export function hasGlobalPrivacyControl(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return (
+    (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
+  );
+}
+
 export function buildConsent(analytics: boolean, marketing: boolean): ConsentState {
   return {
     necessary: true,
