@@ -641,6 +641,7 @@ declare module 'react-native-actions-sheet' {
           facilityId: string;
           courtId: string;
           courtNumber: number | null;
+          courtName?: string | null;
         }) => void;
         /** Callback when user taps "Create game" from success step (e.g. from facility screen) */
         onCreateGameFromBooking?: (data: {
@@ -649,6 +650,7 @@ declare module 'react-native-actions-sheet' {
           facilityId: string;
           courtId: string;
           courtNumber: number | null;
+          courtName?: string | null;
         }) => void;
       };
     }>;

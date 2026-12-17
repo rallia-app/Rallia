@@ -95,6 +95,7 @@ interface WhereStepProps {
     city?: string | null;
     timezone?: string | null;
     courtNumber?: number | null;
+    courtName?: string | null;
   } | null;
 }
 
@@ -497,8 +498,11 @@ export const WhereStep: React.FC<WhereStepProps> = ({
       timezone: initialBookingFacility.timezone ?? null,
     };
     setSelectedFacility(facilitySearchResult);
-    if (initialBookingFacility.courtNumber != null) {
-      setBookedCourt({ name: null, number: initialBookingFacility.courtNumber });
+    if (initialBookingFacility.courtNumber != null || initialBookingFacility.courtName) {
+      setBookedCourt({
+        name: initialBookingFacility.courtName ?? null,
+        number: initialBookingFacility.courtNumber ?? null,
+      });
     }
   }, [initialBookingFacility]);
 
@@ -507,7 +511,12 @@ export const WhereStep: React.FC<WhereStepProps> = ({
     (
       facility: FacilitySearchResult,
       slot: FormattedSlot,
-      data: { facilityId: string; courtId: string; courtNumber: number | null }
+      data: {
+        facilityId: string;
+        courtId: string;
+        courtNumber: number | null;
+        courtName?: string | null;
+      }
     ) => {
       Analytics.courtBooked({
         facility_id: data.facilityId,
@@ -520,7 +529,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
       setValue('courtId', data.courtId);
       setValue('courtStatus', 'booked');
       setSelectedFacility(facility);
-      setBookedCourt({ name: null, number: data.courtNumber });
+      setBookedCourt({ name: data.courtName ?? null, number: data.courtNumber });
 
       // Extract slot data for auto-filling date/time/duration
       const matchDate = formatDateLocal(slot.datetime);
@@ -586,6 +595,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
                 facilityId: string;
                 courtId: string;
                 courtNumber: number | null;
+                courtName?: string | null;
               }) => handleCourtBookingSuccess(facility, slot, data),
             },
           });

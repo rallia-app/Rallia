@@ -91,6 +91,7 @@ export interface InitialBookingForWizard {
   facilityId: string;
   courtId: string;
   courtNumber: number | null;
+  courtName?: string | null;
   price?: number;
 }
 
@@ -1412,6 +1413,7 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
                       timezone: (initialBookingForWizard.facility as { timezone?: string | null })
                         ?.timezone,
                       courtNumber: initialBookingForWizard.courtNumber,
+                      courtName: initialBookingForWizard.courtName,
                     }
                   : null
               }
