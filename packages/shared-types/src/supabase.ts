@@ -15528,6 +15528,10 @@ export type Database = {
         Args: { p_facility_id: string }
         Returns: boolean
       }
+      sport_board_month: {
+        Args: { p_at?: string; p_market_id: string; p_viewer_id: string }
+        Returns: string
+      }
       sport_ranked_board: {
         Args: { p_month: string; p_sport_id: string }
         Returns: {

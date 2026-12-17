@@ -29,8 +29,8 @@ export interface MySportRank {
 
 /**
  * One page of the monthly leaderboard for a sport, in the viewer's market. `month` = any ISO date
- * inside the target calendar month (defaults to the current month,
- * America/Toronto, server-side). Designed for infinite scroll via limit/offset.
+ * inside the target calendar month (defaults to the viewer's current local
+ * month, server-side). Designed for infinite scroll via limit/offset.
  */
 export async function getSportLeaderboardPage(params: {
   sportId: string;
