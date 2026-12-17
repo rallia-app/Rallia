@@ -433,14 +433,19 @@ export async function getProfilesByIds(ids: string[]): Promise<Record<string, Pl
  * by id, mirroring getProfilesByIds. Rows return in seed order (seed_rank then
  * registration time) so the list matches the bracket.
  */
+export type TournamentParticipant = PlayerSearchResult & {
+  /** Left the draw after it was made (forfeit); kept on the roster as withdrawn. */
+  forfeited: boolean;
+};
+
 export async function listTournamentParticipants(
   tournamentId: string
-): Promise<PlayerSearchResult[]> {
+): Promise<TournamentParticipant[]> {
   const { data: regs, error: regErr } = await supabase
     .from('tournament_registrations')
-    .select('user_id, partner_user_id, seed_rank, registered_at, id')
+    .select('user_id, partner_user_id, seed_rank, registered_at, id, forfeited_at')
     .eq('tournament_id', tournamentId)
-    .in('status', ['registered', 'pending']);
+    .or('status.in.(registered,pending),forfeited_at.not.is.null');
   if (regErr) throw new Error(regErr.message);
   if (!regs || regs.length === 0) return [];
 
@@ -457,6 +462,11 @@ export async function listTournamentParticipants(
   // One row per pair member, captain first, entry order preserved.
   const playerIds = ordered.flatMap(r =>
     r.partner_user_id ? [r.user_id, r.partner_user_id] : [r.user_id]
+  );
+  const forfeitedIds = new Set(
+    ordered
+      .filter(r => r.forfeited_at)
+      .flatMap(r => (r.partner_user_id ? [r.user_id, r.partner_user_id] : [r.user_id]))
   );
 
   // Sport drives the rating lookup (ratings are per-sport).
@@ -502,6 +512,7 @@ export async function listTournamentParticipants(
       reputation_score: badges?.reputation_score ?? null,
       reputation_is_public: badges?.reputation_is_public ?? false,
       last_seen_at: lastSeenById.get(playerId) ?? null,
+      forfeited: forfeitedIds.has(playerId),
     };
   });
 }

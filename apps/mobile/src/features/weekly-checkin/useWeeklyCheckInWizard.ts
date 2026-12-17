@@ -15,6 +15,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { errorHaptic, mediumHaptic, selectionHaptic, successHaptic } from '@rallia/shared-utils';
 import { Logger } from '@rallia/shared-services';
 import type { DayEnum, MatchWithDetails } from '@rallia/shared-types';
@@ -59,6 +60,30 @@ export const WEEKLY_CHECKIN_COOLDOWN_KEY = '@rallia/availability-refresh-banner-
 // key above: this one never suppresses the home banner, so the player can still
 // open the wizard as often as they want.
 export const WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY = '@rallia/weekly-checkin-auto-open-at';
+
+// Auto-opened wizards the player closed without finishing, in a row. Past the
+// max the auto-opener stops and the Home banner is the only entry point; any
+// completed check-in resets it.
+export const WEEKLY_CHECKIN_AUTO_SKIP_COUNT_KEY = '@rallia/weekly-checkin-auto-skip-count';
+export const WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS = 2;
+
+export async function readAutoOpenSkipCount(): Promise<number> {
+  const raw = await AsyncStorage.getItem(WEEKLY_CHECKIN_AUTO_SKIP_COUNT_KEY);
+  const n = raw ? parseInt(raw, 10) : 0;
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function recordAutoOpenSkip(): void {
+  readAutoOpenSkipCount()
+    .then(n => AsyncStorage.setItem(WEEKLY_CHECKIN_AUTO_SKIP_COUNT_KEY, String(n + 1)))
+    .catch(err => Logger.error('Weekly check-in skip count write failed', err as Error));
+}
+
+function resetAutoOpenSkips(): void {
+  AsyncStorage.removeItem(WEEKLY_CHECKIN_AUTO_SKIP_COUNT_KEY).catch(err =>
+    Logger.error('Weekly check-in skip count reset failed', err as Error)
+  );
+}
 
 // The rolling check-in only edits a 4-day window, so the floor is lower than
 // onboarding's 6/week — a few slots across the window is enough for the
@@ -562,6 +587,7 @@ export function useWeeklyCheckInWizard(
         freeze_earned: res.freezeEarned,
       });
       setResult(res);
+      resetAutoOpenSkips();
       successHaptic();
       setCurrentStep(5);
       onComplete?.(res);

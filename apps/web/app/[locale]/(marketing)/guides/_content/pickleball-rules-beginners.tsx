@@ -20,7 +20,7 @@ export const pickleballRulesBeginners: Guide = {
       title: 'Pickleball Rules for Beginners: Everything You Need for Your First Game',
       description:
         'The five pickleball rules that actually matter, the kitchen, the two-bounce rule, scoring, and the mistakes every beginner makes. Get on the court with confidence.',
-      ogTitle: 'Pickleball Rules for Beginners — Your First Game Cheat Sheet',
+      ogTitle: 'Pickleball Rules for Beginners: Your First Game Cheat Sheet',
       ogDescription:
         'The five rules that matter, scoring explained, and the kitchen rules in plain English. No fluff.',
       heading: 'Pickleball Rules for Beginners: Everything You Need for Your First Game',
@@ -37,7 +37,7 @@ export const pickleballRulesBeginners: Guide = {
           <ol>
             <li>
               <strong>You only score when you’re serving.</strong> If you’re receiving and you win
-              the rally, you don’t get a point — you just earn the serve.
+              the rally, you don’t get a point, you just earn the serve.
             </li>
             <li>
               <strong>The serve is underhand and below the waist.</strong> No tennis-style overhead
@@ -50,7 +50,7 @@ export const pickleballRulesBeginners: Guide = {
             </li>
             <li>
               <strong>You can’t volley inside the kitchen.</strong> The 7-foot zone on each side of
-              the net is volley-free. You can step in to play a bounced ball — you just can’t hit a
+              the net is volley-free. You can step in to play a bounced ball, you just can’t hit a
               ball out of the air while standing in it.
             </li>
             <li>
@@ -66,7 +66,7 @@ export const pickleballRulesBeginners: Guide = {
             else:{' '}
             <strong>
               you cannot hit a ball out of the air while any part of your body or paddle is inside
-              the kitchen — including the line.
+              the kitchen, including the line.
             </strong>
           </p>
           <p>The common ways players accidentally fault:</p>
@@ -78,7 +78,7 @@ export const pickleballRulesBeginners: Guide = {
           <p>
             <strong>Important:</strong> you can stand in the kitchen all day if you want to. You
             just can’t volley from there. If the ball bounces in the kitchen, you can step in,
-            return it, and step back out — totally legal.
+            return it, and step back out: totally legal.
           </p>
 
           <h2>The Two-Bounce Rule</h2>
@@ -89,7 +89,7 @@ export const pickleballRulesBeginners: Guide = {
             tactical flavor.
           </p>
           <p>
-            After those two bounces, anything goes — volley, lob, drop, smash. Just stay out of the
+            After those two bounces, anything goes: volley, lob, drop, smash. Just stay out of the
             kitchen when volleying.
           </p>
 
@@ -105,7 +105,7 @@ export const pickleballRulesBeginners: Guide = {
             </li>
             <li>
               <strong>Drop serve allowed:</strong> Since 2021 you can drop the ball and hit it after
-              it bounces — no toss needed. Most casual players use this.
+              it bounces, no toss needed. Most casual players use this.
             </li>
             <li>
               <strong>Diagonal target:</strong> Serve diagonally to the opposing service box. Must
@@ -135,18 +135,18 @@ export const pickleballRulesBeginners: Guide = {
           </ul>
           <p>
             Each team gets two service attempts per turn except the very first service of the game,
-            which is one-only (that’s why the opening call is “0-0-2” — the score is 0-0, and the
+            which is one-only (that’s why the opening call is “0-0-2”: the score is 0-0, and the
             starting server is treated as the “second” server so the receiving team gets the next
             full service turn). Don’t overthink it on day one. Just call the score loudly before
             each serve and your partner will keep you straight.
           </p>
-          <p>In singles, the call is just two numbers — server score, receiver score.</p>
+          <p>In singles, the call is just two numbers: server score, receiver score.</p>
 
           <h2>Common Beginner Mistakes</h2>
           <h3>1. Standing too close to the net</h3>
           <p>
             New players often camp inside the kitchen. You don’t need to be in there until the ball
-            bounces. Your starting position on a rally should be at the kitchen line — not in it.
+            bounces. Your starting position on a rally should be at the kitchen line, not in it.
           </p>
           <h3>2. Trying to hit winners from the baseline</h3>
           <p>
@@ -175,8 +175,8 @@ export const pickleballRulesBeginners: Guide = {
             </li>
             <li>
               <strong>Ball:</strong> Outdoor balls have 40 small holes and are harder. Indoor balls
-              have 26 larger holes and are softer. Use the one that matches your court — they play
-              noticeably differently.
+              have 26 larger holes and are softer. Use the one that matches your court, since they
+              play noticeably differently.
             </li>
             <li>
               <strong>Shoes:</strong> Court shoes (tennis, volleyball, indoor court). Running shoes
@@ -188,18 +188,18 @@ export const pickleballRulesBeginners: Guide = {
           <h2>Where to Play Your First Game</h2>
           <p>
             Most cities have free public courts and dedicated pickleball clubs that run beginner
-            sessions. Look for sessions explicitly marked “beginner” or “2.5 and under” — open play
-            with mixed levels is brutal for newcomers and you’ll spend the session chasing balls. A
-            drop-in beginner clinic at a local rec center is the fastest way to learn the kitchen
-            rule in muscle memory, not just in theory.
+            sessions. Look for sessions explicitly marked “beginner” or “2.5 and under”, since open
+            play with mixed levels is brutal for newcomers and you’ll spend the session chasing
+            balls. A drop-in beginner clinic at a local rec center is the fastest way to learn the
+            kitchen rule in muscle memory, not just in theory.
           </p>
 
           <h2>Once You Know the Rules, You Need Players</h2>
           <p>
             Knowing pickleball rules is the easy part. Finding people at your level who actually
             show up is the hard part. Rallia helps you find pickleball players near you at your
-            level, and each player has a reliability score from past games — so you can see who
-            tends to show up before you commit.
+            level, and each player has a reliability score from past games, so you can see who tends
+            to show up before you commit.
           </p>
         </>
       ),
@@ -208,7 +208,7 @@ export const pickleballRulesBeginners: Guide = {
       title: 'Règles du pickleball pour débutants : tout ce qu’il faut pour votre première partie',
       description:
         'Les cinq règles du pickleball qui comptent vraiment, la cuisine, la règle des deux rebonds, le pointage et les erreurs que fait chaque débutant. Allez sur le terrain en confiance.',
-      ogTitle: 'Règles du pickleball pour débutants — votre antisèche',
+      ogTitle: 'Règles du pickleball pour débutants : votre antisèche',
       ogDescription:
         'Les cinq règles qui comptent, le pointage expliqué et les règles de la cuisine en français clair. Aucun remplissage.',
       heading:
@@ -226,7 +226,7 @@ export const pickleballRulesBeginners: Guide = {
           <ol>
             <li>
               <strong>On ne marque que lorsqu’on sert.</strong> Si vous recevez et que vous gagnez
-              l’échange, vous ne marquez pas — vous récupérez simplement le service.
+              l’échange, vous ne marquez pas, vous récupérez simplement le service.
             </li>
             <li>
               <strong>Le service est par en dessous, sous le nombril.</strong> Pas de service à la
@@ -239,8 +239,8 @@ export const pickleballRulesBeginners: Guide = {
             </li>
             <li>
               <strong>Pas de volée dans la cuisine.</strong> La zone de 2,1 m de chaque côté du
-              filet est interdite à la volée. Vous pouvez y entrer pour jouer une balle qui rebondit
-              — mais vous ne pouvez pas frapper une balle en l’air en y étant.
+              filet est interdite à la volée. Vous pouvez y entrer pour jouer une balle qui
+              rebondit, mais vous ne pouvez pas frapper une balle en l’air en y étant.
             </li>
             <li>
               <strong>Premier à 11, écart de 2.</strong> En tournoi, certaines parties vont jusqu’à
@@ -255,7 +255,7 @@ export const pickleballRulesBeginners: Guide = {
             fautes chez les nouveaux que toute autre&nbsp;:{' '}
             <strong>
               vous ne pouvez pas frapper une balle dans les airs si une partie de votre corps ou de
-              votre raquette est dans la cuisine — y compris sur la ligne.
+              votre raquette est dans la cuisine, y compris sur la ligne.
             </strong>
           </p>
           <p>Les façons les plus fréquentes de fauter sans s’en rendre compte&nbsp;:</p>
@@ -267,7 +267,7 @@ export const pickleballRulesBeginners: Guide = {
           <p>
             <strong>Important&nbsp;:</strong> vous pouvez rester dans la cuisine toute la partie si
             vous voulez. Vous ne pouvez juste pas y voler la balle. Si la balle y rebondit, vous
-            entrez, la retournez et ressortez — c’est tout à fait permis.
+            entrez, la retournez et ressortez : c’est tout à fait permis.
           </p>
 
           <h2>La règle des deux rebonds</h2>
@@ -278,7 +278,7 @@ export const pickleballRulesBeginners: Guide = {
             pickleball son caractère tactique.
           </p>
           <p>
-            Après ces deux rebonds, tout est permis — volée, lob, drop, smash. Restez simplement
+            Après ces deux rebonds, tout est permis : volée, lob, drop, smash. Restez simplement
             hors de la cuisine quand vous volez.
           </p>
 
@@ -294,8 +294,8 @@ export const pickleballRulesBeginners: Guide = {
             </li>
             <li>
               <strong>Service avec rebond permis&nbsp;:</strong> depuis 2021, vous pouvez laisser
-              tomber la balle et la frapper après le rebond — pas besoin de la lancer. La plupart
-              des joueurs récréatifs utilisent ce service.
+              tomber la balle et la frapper après le rebond, pas besoin de la lancer. La plupart des
+              joueurs récréatifs utilisent ce service.
             </li>
             <li>
               <strong>Cible diagonale&nbsp;:</strong> servez en diagonale dans le carré adverse. La
@@ -340,7 +340,7 @@ export const pickleballRulesBeginners: Guide = {
           <p>
             Les nouveaux joueurs campent souvent dans la cuisine. Vous n’avez aucune raison d’y être
             tant que la balle n’a pas rebondi. Votre position de départ devrait être <em>sur</em> la
-            ligne de la cuisine — pas dedans.
+            ligne de la cuisine, pas dedans.
           </p>
           <h3>2. Tenter des coups gagnants depuis la ligne de fond</h3>
           <p>
@@ -374,7 +374,7 @@ export const pickleballRulesBeginners: Guide = {
             <li>
               <strong>Balle&nbsp;:</strong> les balles extérieures ont 40 petits trous et sont plus
               dures. Les balles intérieures ont 26 trous plus gros et sont plus molles. Utilisez
-              celle qui correspond à votre terrain — elles se jouent vraiment différemment.
+              celle qui correspond à votre terrain, car elles se jouent vraiment différemment.
             </li>
             <li>
               <strong>Souliers&nbsp;:</strong> souliers de court (tennis, volleyball, sport
@@ -387,7 +387,7 @@ export const pickleballRulesBeginners: Guide = {
           <p>
             La plupart des villes ont des terrains publics gratuits et des clubs spécialisés qui
             offrent des séances pour débutants. Cherchez des séances clairement marquées
-            «&nbsp;débutant&nbsp;» ou «&nbsp;2.5 et moins&nbsp;» — le jeu libre tous niveaux
+            «&nbsp;débutant&nbsp;» ou «&nbsp;2.5 et moins&nbsp;», car le jeu libre tous niveaux
             confondus est brutal pour un nouveau et vous passerez la séance à courir après les
             balles. Une clinique d’introduction dans un centre récréatif est le moyen le plus rapide
             d’ancrer la règle de la cuisine dans votre mémoire musculaire, pas seulement dans votre
@@ -399,7 +399,7 @@ export const pickleballRulesBeginners: Guide = {
             Connaître les règles, c’est la partie facile. Trouver des joueurs de votre niveau qui se
             présentent vraiment, c’est l’autre moitié du défi. Rallia vous aide à trouver des
             joueurs de pickleball près de chez vous, à votre niveau, et chaque joueur a un score de
-            fiabilité basé sur ses parties passées — pour voir qui tend à se présenter avant de vous
+            fiabilité basé sur ses parties passées, pour voir qui tend à se présenter avant de vous
             engager.
           </p>
         </>

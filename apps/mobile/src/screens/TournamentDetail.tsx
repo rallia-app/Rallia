@@ -1328,7 +1328,7 @@ export const TournamentDetail: React.FC = () => {
   // partner second for doubles), so bracket slots can show avatars that link to
   // each player's profile.
   const slotPlayersByRegId = useMemo(() => {
-    const map = new Map<string, Array<{ id: string; avatarUrl: string | null }>>();
+    const map = new Map<string, Array<{ id: string; avatarUrl: string | null; name: string }>>();
     for (const r of registrations) {
       const ids = r.partner_user_id ? [r.user_id, r.partner_user_id] : [r.user_id];
       map.set(
@@ -1336,6 +1336,7 @@ export const TournamentDetail: React.FC = () => {
         ids.map(id => ({
           id,
           avatarUrl: getProfilePictureUrl(profiles?.[id]?.profile_picture_url),
+          name: profiles?.[id] ? getHumanName(profiles[id], '') : '',
         }))
       );
     }
@@ -1380,8 +1381,15 @@ export const TournamentDetail: React.FC = () => {
 
   // Registered list excludes pending approvals — those render in PendingRequestsSection.
   const registeredParticipantPlayers = useMemo(
-    () => participantPlayers.filter(p => registrationByUserId.get(p.id)?.status !== 'pending'),
+    () =>
+      participantPlayers.filter(
+        p => !p.forfeited && registrationByUserId.get(p.id)?.status !== 'pending'
+      ),
     [participantPlayers, registrationByUserId]
+  );
+  const withdrawnParticipantPlayers = useMemo(
+    () => participantPlayers.filter(p => p.forfeited),
+    [participantPlayers]
   );
 
   // Organizer approval queue: one entry per pending registration, enriched with
@@ -1441,12 +1449,19 @@ export const TournamentDetail: React.FC = () => {
         count: invitedPendingRows.length,
         tone: 'info',
       });
+    if (withdrawnParticipantPlayers.length > 0)
+      tabs.push({
+        key: 'withdrawn',
+        label: t('tournamentDetail.dashboard.playerTabs.withdrawn'),
+        count: withdrawnParticipantPlayers.length,
+      });
     return tabs;
   }, [
     t,
     registeredParticipantPlayers.length,
     pendingRequestRows.length,
     invitedPendingRows.length,
+    withdrawnParticipantPlayers.length,
   ]);
   const activePlayersSegment: PlayersSegment = playersSegmentTabs.some(
     tab => tab.key === playersSegment
@@ -3063,6 +3078,7 @@ export const TournamentDetail: React.FC = () => {
             playersSegmentTabs={playersSegmentTabs}
             activePlayersSegment={activePlayersSegment}
             registeredParticipantPlayers={registeredParticipantPlayers}
+            withdrawnParticipantPlayers={withdrawnParticipantPlayers}
             pendingRequestRows={pendingRequestRows}
             invitedPendingRows={invitedPendingRows}
             adminActions={adminActions}

@@ -25,7 +25,14 @@ import { SheetManager } from 'react-native-actions-sheet';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, Skeleton, SkeletonAvatar, useToast, Button } from '@rallia/shared-components';
+import {
+  Avatar,
+  Text,
+  Skeleton,
+  SkeletonAvatar,
+  useToast,
+  Button,
+} from '@rallia/shared-components';
 import {
   supabase,
   Logger,
@@ -37,7 +44,13 @@ import {
 } from '@rallia/shared-services';
 import type { ReputationDisplay } from '@rallia/shared-services';
 import { useGetOrCreateDirectConversation } from '@rallia/shared-hooks';
-import { getProfilePictureUrl, lightHaptic, mediumHaptic } from '@rallia/shared-utils';
+import {
+  formatRadiusKm,
+  formatDistance,
+  getHumanName,
+  lightHaptic,
+  mediumHaptic,
+} from '@rallia/shared-utils';
 import type { Profile, Player } from '@rallia/shared-types';
 import { MATCH_DURATION_ENUM_LABELS } from '@rallia/shared-types';
 import {
@@ -51,7 +64,13 @@ import {
   status,
 } from '@rallia/design-system';
 
-import { useThemeStyles, useTranslation, useScrollBottomInset, type TranslationKey } from '#/hooks';
+import {
+  useDistanceUnit,
+  useThemeStyles,
+  useTranslation,
+  useScrollBottomInset,
+  type TranslationKey,
+} from '#/hooks';
 import { useSport, useUserHomeLocation } from '#/context';
 import { SportIcon } from '#/components/SportIcon';
 import {
@@ -352,6 +371,7 @@ const PlayerProfile = () => {
   const heroSkeletonBg = isDark ? primary[900] : primary[100];
   const heroSkeletonHighlight = isDark ? primary[800] : primary[50];
   const { t, locale } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const { selectedSport } = useSport();
   const { homeLocation } = useUserHomeLocation();
   const getOrCreateDirectConversation = useGetOrCreateDirectConversation();
@@ -441,8 +461,7 @@ const PlayerProfile = () => {
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     const meters = R * c;
     if (meters < 500) return t('playerDirectory.nearby');
-    if (meters < 1000) return `${Math.round(meters)} m`;
-    return `${(meters / 1000).toFixed(1)} km`;
+    return formatDistance(meters, distanceUnit);
   })();
 
   // Calendar-day "last active" label — matches PlayerCard semantics exactly.
@@ -1965,14 +1984,12 @@ const PlayerProfile = () => {
                     },
                   ]}
                 >
-                  {profile?.profile_picture_url ? (
-                    <Image
-                      source={{ uri: getProfilePictureUrl(profile.profile_picture_url) || '' }}
-                      style={styles.profileImage}
-                    />
-                  ) : (
-                    <Ionicons name="person-outline" size={34} color={colors.primary} />
-                  )}
+                  <Avatar
+                    uri={profile?.profile_picture_url}
+                    name={getHumanName(profile, '')}
+                    seed={playerId}
+                    size={80}
+                  />
                 </View>
               </View>
 
@@ -2611,7 +2628,9 @@ const PlayerProfile = () => {
                     {t('playerProfile.fields.maxTravelDistance')}
                   </Text>
                   <Text style={[styles.preferenceValue, { color: colors.text }]}>
-                    {player?.max_travel_distance ? `${player.max_travel_distance} km` : '-'}
+                    {player?.max_travel_distance
+                      ? formatRadiusKm(player.max_travel_distance, distanceUnit)
+                      : '-'}
                   </Text>
                 </View>
 
@@ -2851,10 +2870,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
-  },
-  profileImage: {
-    width: '100%',
-    height: '100%',
   },
   nameRow: {
     flexDirection: 'row',

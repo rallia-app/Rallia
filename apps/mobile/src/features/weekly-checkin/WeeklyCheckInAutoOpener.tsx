@@ -22,6 +22,8 @@
  *      does NOT read this key: the player can still open the wizard themselves
  *      as often as they like.
  *   8. Per-session ref `autoOpenedThisSession` is false (fire at most once)
+ *   9. The player has not closed the last WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS
+ *      auto-opened wizards in a row; after that only the Home banner remains
  */
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -31,6 +33,7 @@ import { useAuth, useProfile } from '@rallia/shared-hooks';
 
 import { useActionsSheet, useOverlay, useSport } from '#/context';
 import { navigationRef } from '#/navigation';
+import { isWelcomeModalActive } from '#/components/welcomeModalState';
 import { isLaunchPromptActive } from '#/features/launch-prompts/registry';
 import { IS_E2E } from '#/utils/e2e';
 
@@ -38,7 +41,9 @@ import { useCheckInContext } from './api';
 import { isWeeklyCheckInActive } from './isWizardActive';
 import {
   WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY,
+  WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS,
   WEEKLY_CHECKIN_COOLDOWN_KEY,
+  readAutoOpenSkipCount,
 } from './useWeeklyCheckInWizard';
 // This component is rendered OUTSIDE the NavigationContainer (next to
 // WelcomeTourModal in AppContent), so we use the container-ref-based API
@@ -102,10 +107,12 @@ export const WeeklyCheckInAutoOpener: React.FC<WeeklyCheckInAutoOpenerProps> = (
     let cancelled = false;
     (async () => {
       try {
-        const [cooldownRaw, lastAutoOpenRaw] = await Promise.all([
+        const [cooldownRaw, lastAutoOpenRaw, skipCount] = await Promise.all([
           AsyncStorage.getItem(WEEKLY_CHECKIN_COOLDOWN_KEY),
           AsyncStorage.getItem(WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY),
+          readAutoOpenSkipCount(),
         ]);
+        if (skipCount >= WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS) return;
         if (cooldownRaw) {
           const dismissedAt = parseInt(cooldownRaw, 10);
           if (Number.isFinite(dismissedAt) && Date.now() - dismissedAt < COOLDOWN_MS) {
@@ -145,6 +152,8 @@ export const WeeklyCheckInAutoOpener: React.FC<WeeklyCheckInAutoOpenerProps> = (
         // this guard chain exists to prevent. Yield; nothing is marked, so
         // the pending check-in re-fires on a later evaluation.
         if (isLaunchPromptActive()) return;
+        // Same freeze with the welcome RN Modal; it re-fires on a later evaluation.
+        if (isWelcomeModalActive()) return;
         autoOpenedSportsRef.current.add(sportKey);
         // Stamp before navigating so a crash mid-wizard still counts as shown.
         AsyncStorage.setItem(WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY, Date.now().toString()).catch(err =>

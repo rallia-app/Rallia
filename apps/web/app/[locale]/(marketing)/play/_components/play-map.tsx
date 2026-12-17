@@ -19,7 +19,8 @@ import { MatchChipRow } from './match-chip';
 import { getViewerMatchStatus, getViewerParticipant } from './match-viewer-status';
 import type { MapArea, PlayKind } from './play-explorer';
 import type { PublicMatch } from './public-match-card';
-import { displayableKm, formatDuration, resolveMatchCoords } from './utils';
+import { useFormatDistanceKm } from './distance-unit';
+import { formatDuration, resolveMatchCoords } from './utils';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -330,6 +331,7 @@ function MapPanelMatchCard({
   const t = useTranslations('gamesPage');
   const tMatch = useTranslations('match');
   const locale = useLocale();
+  const matchDistance = useFormatDistanceKm()(match.distance);
 
   const viewerStatus = getViewerMatchStatus(
     getViewerParticipant(match.participants, viewerPlayerId)
@@ -410,9 +412,7 @@ function MapPanelMatchCard({
             {[
               courtName,
               city,
-              displayableKm(match.distance) != null
-                ? t('kmAway', { distance: Math.round(displayableKm(match.distance)!) })
-                : null,
+              matchDistance ? t('distanceAway', { distance: matchDistance }) : null,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -492,7 +492,7 @@ function MapPanelFacilityCard({
   const t = useTranslations('courtsPage');
 
   const addressLine = [facility.address, facility.city].filter(Boolean).join(', ');
-  const distanceKm = displayableKm(
+  const distance = useFormatDistanceKm()(
     facility.distance_meters != null ? facility.distance_meters / 1000 : null
   );
   const canBookOnline = !!facility.booking_url_template && !!facility.external_provider_id;
@@ -546,7 +546,7 @@ function MapPanelFacilityCard({
                   ? t('courtCountSingular')
                   : t('courtCount', { count: facility.court_count })
                 : null,
-              distanceKm != null ? t('kmAway', { distance: distanceKm.toFixed(1) }) : null,
+              distance ? t('distanceAway', { distance }) : null,
             ]
               .filter(Boolean)
               .join(' · ')}

@@ -7,8 +7,8 @@
 import React, { memo } from 'react';
 import { View, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { getCoverImageUrl, getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text } from '@rallia/shared-components';
+import { getCoverImageUrl, getHumanName } from '@rallia/shared-utils';
 import { spacingPixels, fontSizePixels, primary, neutral, status } from '@rallia/design-system';
 import type { ConversationPreview } from '@rallia/shared-services';
 import { getConversationDisplayName } from '@rallia/shared-services';
@@ -114,7 +114,7 @@ function getConversationInfo(
   if (conversation.conversation_type === 'direct' && conversation.other_participant) {
     return {
       name,
-      avatar: getProfilePictureUrl(conversation.other_participant.profile_picture_url),
+      avatar: null,
       iconName: 'person',
       sportIconName: null,
       isOnline: conversation.other_participant.is_online ?? false,
@@ -251,7 +251,14 @@ function ConversationItemComponent({
     >
       {/* Avatar with Online Indicator */}
       <View style={styles.avatarContainer}>
-        {avatar ? (
+        {conversation.conversation_type === 'direct' && conversation.other_participant ? (
+          <Avatar
+            uri={conversation.other_participant.profile_picture_url}
+            name={getHumanName(conversation.other_participant, '')}
+            seed={conversation.other_participant.id}
+            size={50}
+          />
+        ) : avatar ? (
           <Image source={{ uri: avatar }} style={styles.avatar} />
         ) : (
           <View style={[styles.avatarPlaceholder, { backgroundColor: primary[100] }]}>
@@ -279,7 +286,8 @@ function ConversationItemComponent({
               <Ionicons name="pin" size={14} color={primary[500]} style={styles.pinIcon} />
             )}
             <Text
-              style={[styles.name, { color: colors.text, fontWeight: hasUnread ? '700' : '600' }]}
+              weight={hasUnread ? 'bold' : 'semibold'}
+              style={[styles.name, { color: colors.text }]}
               numberOfLines={1}
             >
               {name}
@@ -302,6 +310,7 @@ function ConversationItemComponent({
 
         <View style={styles.bottomRow}>
           <Text
+            weight={hasUnread ? 'medium' : 'regular'}
             style={[
               styles.preview,
               {
@@ -310,7 +319,6 @@ function ConversationItemComponent({
                   : hasUnread
                     ? colors.text
                     : colors.textMuted,
-                fontWeight: hasUnread ? '500' : undefined,
                 fontStyle: isBlockedPreview ? 'italic' : 'normal',
               },
             ]}

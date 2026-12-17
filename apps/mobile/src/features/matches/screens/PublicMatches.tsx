@@ -35,7 +35,7 @@ import {
 } from '@rallia/shared-hooks';
 import type { DistanceFilter } from '@rallia/shared-types';
 import { getUpcomingDateSection, type UpcomingDateSection } from '@rallia/shared-utils';
-import { Logger, supabase } from '@rallia/shared-services';
+import { Logger } from '@rallia/shared-services';
 import { COLORS, neutral, spacingPixels, radiusPixels } from '@rallia/design-system';
 
 import {
@@ -53,6 +53,7 @@ import { PrimaryEntryButton, RowEntryButton } from '#/components/HubEntryButton'
 import { SegmentBar, type SegmentOption } from '#/components/SegmentBar';
 import Leaderboard from '#/screens/Leaderboard';
 import { SearchBar, MatchFiltersBar, MatchCardSkeleton } from '#/features/matches/components';
+import { useLocationPrimerOnFocus } from '#/features/location/useLocationPrimerOnFocus';
 
 // A card counts as shown once it's ≥50% visible for 500ms. Module constant so
 // the FlatList viewability config never changes identity (a runtime crash).
@@ -86,6 +87,8 @@ export default function PublicMatches() {
   // Get user location and preferences
   const { location, locationMode, setLocationMode, hasHomeLocation, hasBothLocationOptions } =
     useEffectiveLocation();
+  // First visit with location never asked: explain it, then the OS prompt.
+  useLocationPrimerOnFocus('games_directory');
   const { homeLocation } = useUserHomeLocation();
   const { player, maxTravelDistanceKm, loading: playerLoading } = usePlayer();
   const { selectedSport, isLoading: sportLoading } = useSport();
@@ -142,25 +145,6 @@ export default function PublicMatches() {
     [t, selectedSport?.name]
   );
 
-  // Fetch favorite player IDs for favorites filter
-  const [favoritePlayerIds, setFavoritePlayerIds] = useState<string[]>([]);
-  useEffect(() => {
-    if (!session?.user?.id) {
-      setFavoritePlayerIds([]);
-      return;
-    }
-    const fetchFavorites = async () => {
-      const { data } = await supabase
-        .from('player_favorite')
-        .select('favorite_player_id')
-        .eq('player_id', session.user.id);
-      if (data) {
-        setFavoritePlayerIds(data.map(row => row.favorite_player_id));
-      }
-    };
-    fetchFavorites();
-  }, [session?.user?.id]);
-
   // Determine if we should enable the query
   const showMatches = !!location && !!selectedSport;
 
@@ -189,7 +173,6 @@ export default function PublicMatches() {
   });
 
   // Filter out matches where user is creator or participant (show only joinable matches)
-  // Also apply favorites filter client-side
   const filteredMatches = useMemo(() => {
     const userId = session?.user?.id;
 
@@ -205,16 +188,9 @@ export default function PublicMatches() {
         if (isParticipant) return false;
       }
 
-      // Favorites filter: only show matches from favorited hosts
-      if (filters.favoritesOnly && favoritePlayerIds.length > 0) {
-        if (!favoritePlayerIds.includes(match.created_by)) return false;
-      }
-      // If favoritesOnly but no favorites, show nothing
-      if (filters.favoritesOnly && favoritePlayerIds.length === 0) return false;
-
       return true;
     });
-  }, [matches, session, filters.favoritesOnly, favoritePlayerIds]);
+  }, [matches, session]);
 
   // Player sport preferences and rating for match relevance scoring (tiebreaker)
   const { playerSports } = usePlayerSports(session?.user?.id);
@@ -256,8 +232,7 @@ export default function PublicMatches() {
 
   // "For you" preset: rating and joinability as real server-side filters;
   // location is an OR (travel range OR favorite facility) the server distance
-  // filter can't express, so it runs client-side on the fetched pages — the
-  // same trade-off favoritesOnly makes above.
+  // filter can't express, so it runs client-side on the fetched pages.
   const forYouPreset = useMemo(
     () => buildForYouPreset({ playerRatingScoreId, maxTravelDistanceKm }),
     [playerRatingScoreId, maxTravelDistanceKm]

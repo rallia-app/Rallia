@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Purchases from 'react-native-purchases';
 import type { CustomerInfo, PurchasesError, PurchasesOffering } from 'react-native-purchases';
+import type { TranslationKey } from '@rallia/shared-translations';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, useToast, Button } from '@rallia/shared-components';
@@ -33,40 +34,39 @@ import { getPolicyUrl } from '#/utils/policyUrls';
 import { ThemeLogo } from '#/components/ThemeLogo';
 
 type PackageMeta = {
-  label: string;
-  badge?: string;
+  labelKey: TranslationKey;
+  badgeKey?: TranslationKey;
   /** Months covered per billing cycle — used to compute the headline monthly equivalent */
   monthsPerCycle: number;
-  /** Footer line clarifying the actual billing terms; () for plans where headline === billing */
-  billingNote: (priceString: string) => string | null;
-  /** Savings vs the monthly plan */
-  savingsLine?: string;
+  billingNoteKey: TranslationKey;
+  /** Savings vs the monthly plan, in percent */
+  savingsPercent?: number;
 };
 
 const PACKAGE_META: Record<string, PackageMeta> = {
   $rc_monthly: {
-    label: 'Mensuel',
+    labelKey: 'subscription.paywall_plan_monthly',
     monthsPerCycle: 1,
-    billingNote: () => 'Annulez à tout moment',
+    billingNoteKey: 'subscription.paywall_cancel_anytime',
   },
   $rc_six_month: {
-    label: 'Saisonnier',
+    labelKey: 'subscription.paywall_plan_six_month',
     monthsPerCycle: 6,
-    billingNote: price => `Facturé ${price} pour 6 mois`,
-    savingsLine: 'Économisez 33%',
+    billingNoteKey: 'subscription.paywall_billed_six_months',
+    savingsPercent: 33,
   },
   $rc_annual: {
-    label: 'Annuel',
-    badge: 'Meilleure valeur',
+    labelKey: 'subscription.paywall_plan_annual',
+    badgeKey: 'subscription.paywall_best_value',
     monthsPerCycle: 12,
-    billingNote: price => `Facturé ${price} par an`,
-    savingsLine: 'Économisez 60%',
+    billingNoteKey: 'subscription.paywall_billed_yearly',
+    savingsPercent: 60,
   },
 };
 
-function formatCurrency(amount: number, currencyCode: string): string {
+function formatCurrency(amount: number, currencyCode: string, locale: string): string {
   try {
-    return new Intl.NumberFormat('fr-CA', {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currencyCode,
       minimumFractionDigits: 2,
@@ -88,14 +88,14 @@ const CARD_GAP = 12;
 
 type Feature = {
   icon: keyof typeof Ionicons.glyphMap;
-  text: string;
+  textKey: TranslationKey;
 };
 
 const FEATURES: Feature[] = [
-  { icon: 'flash-outline', text: 'Suggestions de matchs enrichies' },
-  { icon: 'calendar-outline', text: 'Export calendrier (ICS)' },
-  { icon: 'wallet-outline', text: 'Partage de coûts via Stripe' },
-  { icon: 'stats-chart-outline', text: 'Historique de performance complet' },
+  { icon: 'flash-outline', textKey: 'subscription.paywall_feature_suggestions' },
+  { icon: 'calendar-outline', textKey: 'subscription.paywall_feature_calendar' },
+  { icon: 'wallet-outline', textKey: 'subscription.paywall_feature_cost_split' },
+  { icon: 'stats-chart-outline', textKey: 'subscription.paywall_feature_history' },
 ];
 
 const Paywall: React.FC = () => {
@@ -171,7 +171,7 @@ const Paywall: React.FC = () => {
         code: purchasesError.code,
         underlyingErrorMessage: purchasesError.underlyingErrorMessage,
       });
-      toast.error('Achat impossible. Réessayez plus tard.');
+      toast.error(t('subscription.paywall_purchase_failed'));
     } finally {
       setIsPurchasing(false);
     }
@@ -227,7 +227,7 @@ const Paywall: React.FC = () => {
             </View>
           </View>
           <Text size="base" color={colors.textSecondary} style={styles.heroTagline}>
-            Trouvez plus de matchs, plus vite — et au prix de deux boîtes de balles par mois.
+            {t('subscription.paywall_tagline')}
           </Text>
         </View>
 
@@ -240,7 +240,7 @@ const Paywall: React.FC = () => {
         >
           {FEATURES.map((f, idx) => (
             <View
-              key={f.text}
+              key={f.textKey}
               style={[
                 styles.featureRow,
                 idx > 0 && {
@@ -253,7 +253,7 @@ const Paywall: React.FC = () => {
                 <Ionicons name={f.icon} size={18} color={colors.primary} />
               </View>
               <Text size="sm" weight="medium" color={colors.text} style={styles.featureText}>
-                {f.text}
+                {t(f.textKey)}
               </Text>
               <Ionicons name="checkmark-circle" size={18} color={statusColors.success.DEFAULT} />
             </View>
@@ -267,7 +267,7 @@ const Paywall: React.FC = () => {
           </View>
         ) : sortedPackages.length === 0 ? (
           <Text size="sm" color={colors.textMuted} style={styles.emptyText}>
-            Plans indisponibles. Réessayez plus tard.
+            {t('subscription.paywall_plans_unavailable')}
           </Text>
         ) : (
           <ScrollView
@@ -282,7 +282,7 @@ const Paywall: React.FC = () => {
             {sortedPackages.map(pkg => {
               const isSelected = pkg.identifier === selectedId;
               const meta = PACKAGE_META[pkg.identifier];
-              const label = meta?.label ?? pkg.product.title;
+              const label = meta ? t(meta.labelKey) : pkg.product.title;
               return (
                 <TouchableOpacity
                   key={pkg.identifier}
@@ -316,10 +316,10 @@ const Paywall: React.FC = () => {
                     {isSelected && <Ionicons name="checkmark" size={14} color="#fff" />}
                   </View>
 
-                  {meta?.badge && (
+                  {meta?.badgeKey && (
                     <View style={[styles.badge, { backgroundColor: colors.primary }]}>
                       <Text size="xs" weight="semibold" color="#fff">
-                        {meta.badge}
+                        {t(meta.badgeKey)}
                       </Text>
                     </View>
                   )}
@@ -333,26 +333,27 @@ const Paywall: React.FC = () => {
                         <Text size="3xl" weight="bold" color={colors.text} style={styles.priceMain}>
                           {formatCurrency(
                             pkg.product.price / meta.monthsPerCycle,
-                            pkg.product.currencyCode
+                            pkg.product.currencyCode,
+                            locale
                           )}
                         </Text>
                         <Text size="sm" color={colors.textSecondary} style={styles.priceSuffix}>
-                          {' /mois'}
+                          {` ${t('subscription.paywall_per_month')}`}
                         </Text>
                       </View>
                     )}
                     {meta && (
                       <Text size="xs" color={colors.textMuted}>
-                        {meta.billingNote(pkg.product.priceString)}
+                        {t(meta.billingNoteKey, { price: pkg.product.priceString })}
                       </Text>
                     )}
-                    {meta?.savingsLine && (
+                    {meta?.savingsPercent && (
                       <View
                         style={[styles.savingsPill, { backgroundColor: `${secondaryAccent}1F` }]}
                       >
                         <Ionicons name="trending-down" size={12} color={secondaryAccent} />
                         <Text size="xs" weight="semibold" color={secondaryAccent}>
-                          {meta.savingsLine}
+                          {t('subscription.paywall_save_percent', { percent: meta.savingsPercent })}
                         </Text>
                       </View>
                     )}
@@ -385,12 +386,16 @@ const Paywall: React.FC = () => {
           }}
           isDark={isDark}
         >
-          Démarrer Rallia Plus
+          {t('subscription.paywall_cta')}
         </Button>
 
         {/* Trust line */}
         <Text size="xs" color={colors.textMuted} style={styles.trustLine}>
-          Annulez à tout moment depuis vos réglages App Store.
+          {t(
+            Platform.OS === 'android'
+              ? 'subscription.paywall_cancel_store_android'
+              : 'subscription.paywall_cancel_store_ios'
+          )}
         </Text>
 
         {/* Restore */}

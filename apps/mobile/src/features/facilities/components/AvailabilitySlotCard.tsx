@@ -178,7 +178,9 @@ export default function AvailabilitySlotCard({
             ]}
           />
           <Text size="xs" weight="medium" color={colors.textMuted}>
-            {slot.courtCount} {slot.courtCount === 1 ? 'court' : 'courts'}
+            {slot.courtCount === 1
+              ? t('facilitiesTab.badges.courtCountSingular')
+              : t('facilitiesTab.badges.courtCount', { count: slot.courtCount })}
           </Text>
         </View>
 

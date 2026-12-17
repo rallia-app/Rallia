@@ -99,7 +99,7 @@ function formatShareTime(timeStr: string, locale: string): string {
  * appropriate preposition (EN: "today", "this Wednesday", "on Mon, Jan 20";
  * FR: "aujourd'hui", "mercredi", "le lun. 20 janv.").
  */
-function buildDatePhrase(
+export function buildDatePhrase(
   dateStr: string,
   timezone: string,
   locale: string,

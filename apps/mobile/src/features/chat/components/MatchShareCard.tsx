@@ -59,6 +59,7 @@ import * as Analytics from '#/services/analytics';
 import { useAuth, useTranslation, useThemeStyles } from '#/hooks';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
 import { formatTimeOfDay } from '#/utils/dateFormatting';
+import { promptNotificationsAfterJoin } from '#/features/notifications/promptNotificationsAfterJoin';
 
 import { ChatCardFallback, chatCardShell } from './ChatCardShell';
 
@@ -92,6 +93,7 @@ export function MatchShareCard({ message }: MatchShareCardProps) {
     matchData: match ?? undefined,
     onJoinSuccess: result => {
       void successHaptic();
+      promptNotificationsAfterJoin();
       // Not every game is direct-join; say which one this was.
       if (result?.status === 'requested') toast.success(t('quickGame.card.joinRequested'));
     },

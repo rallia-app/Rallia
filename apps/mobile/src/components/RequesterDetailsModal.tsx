@@ -13,10 +13,9 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
   ScrollView,
 } from 'react-native';
-import { Text } from '@rallia/shared-components';
+import { Avatar, Text } from '@rallia/shared-components';
 import {
   lightTheme,
   darkTheme,
@@ -27,12 +26,7 @@ import {
   primary,
 } from '@rallia/design-system';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  lightHaptic,
-  getProfilePictureUrl,
-  formatRelativeTime,
-  getHumanName,
-} from '@rallia/shared-utils';
+import { lightHaptic, formatRelativeTime, getHumanName } from '@rallia/shared-utils';
 import { useTheme } from '@rallia/shared-hooks';
 import { getTierForScore, getTierConfig, MIN_EVENTS_FOR_PUBLIC } from '@rallia/shared-services';
 import type { MatchParticipantWithPlayer, PlayerWithProfile } from '@rallia/shared-types';
@@ -180,9 +174,6 @@ export const RequesterDetailsModal: React.FC<RequesterDetailsModalProps> = ({
 
   const gender = player?.gender;
   const playingHand = player?.playing_hand;
-  const avatarUrl = profile?.profile_picture_url
-    ? getProfilePictureUrl(profile.profile_picture_url)
-    : null;
 
   // Get verified status (check if field exists - may not be in current schema)
   const isVerified = (player as unknown as Record<string, unknown>)?.verified === true;
@@ -248,31 +239,13 @@ export const RequesterDetailsModal: React.FC<RequesterDetailsModalProps> = ({
               >
                 {/* Profile Picture and Name */}
                 <View style={styles.profileSection}>
-                  <View
-                    style={[
-                      styles.avatarContainer,
-                      {
-                        backgroundColor: avatarUrl
-                          ? isDark
-                            ? primary[400]
-                            : primary[600]
-                          : isDark
-                            ? neutral[700]
-                            : neutral[200],
-                        borderWidth: 2,
-                        borderColor: themeColors.card,
-                      },
-                    ]}
-                  >
-                    {avatarUrl ? (
-                      <Image source={{ uri: avatarUrl }} style={styles.avatar} />
-                    ) : (
-                      <Ionicons
-                        name="person"
-                        size={40}
-                        color={isDark ? neutral[400] : neutral[500]}
-                      />
-                    )}
+                  <View style={[styles.avatarContainer, { borderColor: themeColors.card }]}>
+                    <Avatar
+                      uri={profile?.profile_picture_url}
+                      name={getHumanName(profile, '')}
+                      seed={player?.id}
+                      size={76}
+                    />
                   </View>
                   <View style={styles.nameContainer}>
                     <Text size="xl" weight="bold" style={[styles.name, { color: colors.text }]}>
@@ -540,11 +513,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacingPixels[3],
     overflow: 'hidden',
-  },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    borderWidth: 2,
   },
   nameContainer: {
     alignItems: 'center',

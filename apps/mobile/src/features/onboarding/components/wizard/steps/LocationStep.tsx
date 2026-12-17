@@ -73,13 +73,12 @@ export const LocationStep: React.FC<LocationStepProps> = ({
     formData.postalCode.trim() !== '' && formData.latitude !== null && formData.longitude !== null;
   const validation = validateFormat(input);
   const inputIsVerified = verified && validation.normalized === formData.postalCode;
-  // US codes are short-circuited: no US facilities exist yet.
-  const outOfCoverage = noCoverage || validation.country === 'US';
+  const outOfCoverage = noCoverage;
 
   // Debounced geocode once the format is valid and not already verified.
   useEffect(() => {
     const current = validateFormat(input);
-    if (!current.isValid || !current.normalized || current.country === 'US') {
+    if (!current.isValid || !current.normalized) {
       clearResult();
       resetCoverage();
       return;
@@ -183,7 +182,7 @@ export const LocationStep: React.FC<LocationStepProps> = ({
           placeholderTextColor={colors.textMuted}
           autoCapitalize="characters"
           autoCorrect={false}
-          maxLength={7}
+          maxLength={10}
           returnKeyType="done"
           onSubmitEditing={Keyboard.dismiss}
           accessibilityLabel={t('onboarding.locationStep.postalCode')}

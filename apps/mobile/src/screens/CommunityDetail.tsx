@@ -24,13 +24,13 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 import Svg, { Circle } from 'react-native-svg';
-import { Text, Button, useToast } from '@rallia/shared-components';
+import { Avatar, Text, Button, useToast } from '@rallia/shared-components';
 import {
   getCoverImageUrl,
   lightHaptic,
   mediumHaptic,
   selectionHaptic,
-  getProfilePictureUrl,
+  getHumanName,
 } from '@rallia/shared-utils';
 import {
   useCommunityWithMembers,
@@ -84,6 +84,8 @@ import { NetworkFavoriteFacilities } from '#/components/NetworkFavoriteFacilitie
 import { InfoModal } from '#/components/InfoModal';
 
 const HEADER_HEIGHT = 140;
+/** Fills the 32px member bubble inside its 1.5px ring. */
+const MEMBER_AVATAR_INNER_SIZE = 29;
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type CommunityDetailRouteProp = RouteProp<RootStackParamList, 'CommunityDetail'>;
@@ -820,26 +822,15 @@ export default function CommunityDetailScreen() {
                     key={member.id}
                     style={[
                       styles.memberAvatar,
-                      {
-                        backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA',
-                        marginLeft: index > 0 ? -8 : 0,
-                        zIndex: 5 - index,
-                      },
+                      { marginLeft: index > 0 ? -8 : 0, zIndex: 5 - index },
                     ]}
                   >
-                    {member.player?.profile?.profile_picture_url ? (
-                      <Image
-                        source={{
-                          uri:
-                            getProfilePictureUrl(member.player.profile.profile_picture_url) ?? '',
-                        }}
-                        style={styles.memberAvatarImage}
-                      />
-                    ) : (
-                      <Text size="xs" weight="semibold" style={{ color: colors.text }}>
-                        {member.player?.profile?.first_name?.charAt(0) || '?'}
-                      </Text>
-                    )}
+                    <Avatar
+                      uri={member.player?.profile?.profile_picture_url}
+                      name={getHumanName(member.player?.profile, '')}
+                      seed={member.player_id}
+                      size={MEMBER_AVATAR_INNER_SIZE}
+                    />
                   </View>
                 ))}
                 {(community.member_count || 0) > 5 && (
@@ -1138,25 +1129,15 @@ export default function CommunityDetailScreen() {
                   key={member.id}
                   style={[
                     styles.memberAvatar,
-                    {
-                      backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA',
-                      marginLeft: index > 0 ? -8 : 0,
-                      zIndex: 5 - index,
-                    },
+                    { marginLeft: index > 0 ? -8 : 0, zIndex: 5 - index },
                   ]}
                 >
-                  {member.player?.profile?.profile_picture_url ? (
-                    <Image
-                      source={{
-                        uri: getProfilePictureUrl(member.player.profile.profile_picture_url) ?? '',
-                      }}
-                      style={styles.memberAvatarImage}
-                    />
-                  ) : (
-                    <Text size="xs" weight="semibold" style={{ color: colors.text }}>
-                      {member.player?.profile?.first_name?.charAt(0) || '?'}
-                    </Text>
-                  )}
+                  <Avatar
+                    uri={member.player?.profile?.profile_picture_url}
+                    name={getHumanName(member.player?.profile, '')}
+                    seed={member.player_id}
+                    size={MEMBER_AVATAR_INNER_SIZE}
+                  />
                 </View>
               ))}
               {community.member_count > 5 && (
@@ -1548,11 +1529,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: primary[500],
     overflow: 'hidden',
-  },
-  memberAvatarImage: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
   },
   actionButtonsScroll: {
     marginTop: spacingPixels[3],

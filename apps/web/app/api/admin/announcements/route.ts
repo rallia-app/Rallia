@@ -9,7 +9,56 @@ const RPC_ERROR_STATUS: Record<string, number> = {
   NOT_AUTHORIZED: 403,
   EMPTY_CONTENT: 400,
   CHANNEL_NOT_FOUND: 404,
+  INVALID_LANGUAGE: 400,
+  INVALID_SPORT: 400,
 };
+
+const LANGUAGES = new Set(['en', 'fr']);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Optional audience: a language ('en' | 'fr') and a sport id. Anything else means everyone. */
+function parseAudience(language: unknown, sportId: unknown) {
+  return {
+    language: typeof language === 'string' && LANGUAGES.has(language) ? language : null,
+    sportId: typeof sportId === 'string' && UUID_RE.test(sportId) ? sportId : null,
+  };
+}
+
+/** GET /api/admin/announcements?language=&sportId= : how many players the audience reaches. */
+export async function GET(request: NextRequest) {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const { allowed } = await requireApiRole(user.id, ['super_admin']);
+    if (!allowed) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const params = new URL(request.url).searchParams;
+    const audience = parseAudience(params.get('language'), params.get('sportId'));
+    const { data, error } = await supabase.rpc('count_announcement_audience', {
+      p_language: audience.language ?? undefined,
+      p_sport_id: audience.sportId ?? undefined,
+    });
+    if (error) {
+      Sentry.captureException(error);
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    return NextResponse.json({ count: data ?? 0 });
+  } catch (error) {
+    if (error instanceof AdminCheckError) {
+      return NextResponse.json({ error: 'Admin check unavailable' }, { status: 503 });
+    }
+    Sentry.captureException(error);
+    return NextResponse.json({ error: 'Unexpected error' }, { status: 500 });
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,7 +80,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const { content } = await request.json();
+    const { content, language, sportId } = await request.json();
+    const audience = parseAudience(language, sportId);
 
     if (!content || typeof content !== 'string' || content.trim() === '') {
       return NextResponse.json({ error: 'EMPTY_CONTENT' }, { status: 400 });
@@ -39,6 +89,8 @@ export async function POST(request: NextRequest) {
 
     const { data: messageId, error } = await supabase.rpc('post_global_announcement', {
       p_content: content.trim(),
+      p_language: audience.language ?? undefined,
+      p_sport_id: audience.sportId ?? undefined,
     });
 
     if (error) {
@@ -61,6 +113,8 @@ export async function POST(request: NextRequest) {
           kind: 'global_announcement',
           messageId,
           contentLength: content.trim().length,
+          language: audience.language,
+          sportId: audience.sportId,
         },
       });
       if (auditError) {

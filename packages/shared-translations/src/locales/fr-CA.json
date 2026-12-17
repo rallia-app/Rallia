@@ -146,7 +146,8 @@
     "welcomeBack": "Bon retour!",
     "createAccount": "Créez un compte pour commencer",
     "enterCode": "Entrer le code",
-    "codeSentTo": "Nous avons envoyé un code de vérification à",
+    "codeSentTo": "On t'a envoyé un code à 6 chiffres par courriel à",
+    "codeHint": "Tu ne le trouves pas? Jette un œil dans tes courriels indésirables ou promotions.",
     "termsText": "En continuant, vous acceptez les Conditions d'utilisation et la Politique de confidentialité de Rallia.",
     "termsPrefix": "En continuant, vous acceptez les ",
     "termsLink": "Conditions d'utilisation",
@@ -1675,6 +1676,7 @@
   "notificationsUnsubscribe": {
     "successTitle": "Désabonnement effectué",
     "successMessage": "Tu ne recevras plus de courriels de notification de Rallia. Tu peux réactiver certains courriels en tout temps dans l'application sous Réglages → Notifications.",
+    "successMessageScoped": "Tu ne recevras plus ces courriels. Les autres courriels de Rallia, comme les demandes pour rejoindre tes parties, vont continuer d'arriver. Tu peux changer ça en tout temps dans l'application sous Réglages → Notifications.",
     "errorTitle": "Impossible de te désabonner",
     "errorMessage": "Ce lien de désabonnement semble invalide ou expiré. Tu peux quand même désactiver les courriels dans l'application sous Réglages → Notifications."
   },
@@ -1755,7 +1757,8 @@
       "preferences": "Préférences",
       "availability": "Disponibilité",
       "location": "Localisation",
-      "favoriteSites": "Terrains favoris"
+      "favoriteSites": "Terrains favoris",
+      "discovery": "Comment vous nous avez connus"
     },
     "consentStep": {
       "title": "Avant de commencer",
@@ -1773,6 +1776,8 @@
       "gender": "Genre",
       "genderPlaceholder": "Sélectionnez votre genre",
       "phoneNumber": "Numéro de téléphone",
+      "phoneNumberOptional": "Numéro de téléphone (facultatif)",
+      "phoneNumberPlaceholder": "Tu peux laisser ce champ vide",
       "required": "*"
     },
     "sportSelectionStep": {
@@ -1897,7 +1902,7 @@
       "maybeLater": "Peut-être plus tard",
       "linkCopied": "Lien copié!",
       "contactsTitle": "Invitez vos amis à jouer",
-      "contactsSubtitle": "Choisissez parmi vos contacts et nous leur enverrons votre invitation par texto. Les joueurs avec des amis sur Rallia trouvent des matchs plus vite.",
+      "contactsSubtitle": "Choisissez parmi vos contacts et nous leur enverrons votre invitation par texto. Les joueurs avec des amis sur Rallia trouvent des parties plus vite.",
       "findFromContacts": "Chercher dans mes contacts",
       "shareLinkInstead": "Partager le lien d'invitation",
       "permissionDenied": "Accès aux contacts refusé",
@@ -1912,7 +1917,7 @@
       "showMoreCount": "Afficher {count} de plus"
     },
     "suggestions": {
-      "title": "Vos meilleurs matchs",
+      "title": "Tes meilleures parties",
       "sheetTitle": "Suggestions personnalisées",
       "subtitle": "Des joueurs près de chez vous, sélectionnés selon votre niveau, vos disponibilités et vos terrains préférés",
       "gamesSubtitle": "Des parties ouvertes à ton niveau, tes heures pis tes terrains préférés. Embarque!",
@@ -1923,8 +1928,8 @@
       "cancelButton": "Annuler",
       "inviteSent": "Invitation envoyée!",
       "exploreLater": "Explorer plus tard",
-      "loading": "Recherche de vos meilleurs matchs...",
-      "emptyTitle": "Nous cherchons des matchs pour vous",
+      "loading": "Recherche de tes meilleures parties...",
+      "emptyTitle": "Nous cherchons des parties pour vous",
       "emptySubtitle": "Revenez bientôt sur la page d'accueil!",
       "courtsAvailable": "{count} terrains disponibles",
       "reserveCourt": "Réserver un terrain",
@@ -1946,7 +1951,7 @@
       "selectDate": "Sélectionnez une date",
       "selectTime": "Sélectionnez un horaire",
       "reassureTitle": "Choisis avec soin pour vous",
-      "reassureMessage": "Ces joueurs ont un niveau semblable au vôtre, sont libres à ce moment-là et jouent sur vos terrains préférés. Ils n'attendent qu'une chose : qu'on leur propose une partie. Vous ne dérangerez personne — au contraire, ça va leur faire plaisir."
+      "reassureMessage": "Ces joueurs ont un niveau semblable au vôtre, sont libres à ce moment-là et jouent sur vos terrains préférés. Ils n'attendent qu'une chose : qu'on leur propose une partie. Vous ne dérangerez personne, au contraire, ça va leur faire plaisir."
     },
     "complete": "Terminer",
     "locationStep": {
@@ -1963,7 +1968,9 @@
       "city": "Ville",
       "cityPlaceholder": "Entrez votre ville",
       "postalCode": "Code postal",
-      "postalCodePlaceholder": "A1A 1A1",
+      "postalCodePlaceholder": "A1A 1A1 ou 94110",
+      "countryCA": "Canada",
+      "countryUS": "États-Unis",
       "privacyTitle": "Votre vie privée est protégée",
       "privacyDescription": "Votre emplacement exact n'est jamais partagé avec d'autres joueurs. Nous l'utilisons uniquement pour trouver des terrains et des parties à proximité.",
       "warningTitle": "Emplacement non défini",
@@ -2050,6 +2057,31 @@
       "createButton": "Créer l'organisation",
       "creating": "Création...",
       "cancel": "Annuler"
+    },
+    "discovery": {
+      "title": "Comment avez-vous entendu parler de nous?",
+      "subtitle": "Facultatif, mais ça nous aide à rejoindre plus de joueurs comme vous.",
+      "options": {
+        "friend": "Ami ou coéquipier",
+        "social": "Réseaux sociaux",
+        "appStore": "App Store / Google Play",
+        "event": "Affiche / Dépliant",
+        "search": "Recherche web",
+        "other": "Autre"
+      }
+    },
+    "firstGame": {
+      "title": "Bienvenue! Crée ta première partie",
+      "subtitle": "Choisis quand tu veux jouer. Les joueurs de ton niveau près de chez toi pourront demander à embarquer, et c'est toi qui choisis.",
+      "submit": "Publier ma partie",
+      "joinInstead": "Je préfère rejoindre une partie",
+      "later": "Plus tard",
+      "invite": {
+        "title": "Ta partie est publiée! 🙌",
+        "subtitle": "Invite des amis à jouer avec toi.",
+        "contactsTitle": "Invite des amis à ta partie",
+        "contactsSubtitle": "Choisis parmi tes contacts et on leur envoie le lien de ta partie par texto."
+      }
     }
   },
   "matches": {
@@ -2126,7 +2158,7 @@
     "declineInvite": "Refuser",
     "declineInviteConfirmTitle": "Refuser l'invitation?",
     "declineInviteConfirmMessage": "Vous ne pourrez pas rejoindre cette partie via cette invitation.",
-    "declineReasonPrompt": "Optionnel — dites-nous pourquoi (nous aide à améliorer vos matchs)",
+    "declineReasonPrompt": "Optionnel : dites-nous pourquoi (ça nous aide à améliorer vos parties)",
     "declineReasons": {
       "bad_timing": "Mauvais moment",
       "too_far": "Trop loin",
@@ -2200,7 +2232,7 @@
       "groupChat": "Groupes",
       "community": "Communautés",
       "club": "Clubs",
-      "match": "Matchs",
+      "match": "Parties",
       "tournament": "Tournois",
       "blocked": "Bloqués",
       "favorites": "Favoris",
@@ -2852,37 +2884,37 @@
       "sortStreak": "Série en cours",
       "sortForm": "Forme",
       "minGamesNeeded": "{count} de plus pour le classement",
-      "noActivity": "Le groupe est silencieux — enregistrez une partie pour démarrer",
+      "noActivity": "Le groupe est silencieux. Enregistrez une partie pour démarrer",
       "pulse": {
         "hotStreak": "🔥 {name} a fait {wins}-{losses} cette semaine",
         "firstTimeBeat": "🎯 {winner} vient de battre {loser} pour la première fois",
-        "newFace": "🆕 Bienvenue {name} — à la recherche de sa première partie",
+        "newFace": "🆕 Bienvenue {name}, à la recherche de sa première partie",
         "activitySpike": "⚡ Activité en hausse de {percent}% par rapport à la semaine dernière",
         "comeback": "🌅 {name} a brisé une série de {count} défaites",
-        "playerOfWeek": "👑 {name} — le plus de victoires cette semaine",
-        "quiet": "Le groupe est silencieux — soyez le premier à enregistrer une partie cette semaine"
+        "playerOfWeek": "👑 {name} : le plus de victoires cette semaine",
+        "quiet": "Le groupe est silencieux. Soyez le premier à enregistrer une partie cette semaine"
       },
       "yourStory": {
         "title": "Votre parcours",
         "rankUp": "+{count} cette semaine",
         "rankDown": "-{count} cette semaine",
         "rankSteady": "Stable",
-        "noPrev": "Première période — c'est parti",
+        "noPrev": "Première période, c'est parti",
         "diagnosticUp": "Taux de victoire en hausse de {percent}% par rapport à la période précédente",
-        "diagnosticDown": "Taux de victoire en baisse de {percent}% — surveillez les matchs serrés",
+        "diagnosticDown": "Taux de victoire en baisse de {percent}%. Surveillez les parties serrées",
         "diagnosticNew": "Vous commencez tout juste",
-        "nextChallenge": "Défiez {name} — même niveau, vous ne l'avez jamais joué",
-        "nextLogScore": "Enregistrez votre dernière partie — il y a {days}j",
+        "nextChallenge": "Défiez {name} : même niveau, vous ne l'avez jamais joué",
+        "nextLogScore": "Enregistrez votre dernière partie, jouée il y a {days}j",
         "nextClimbOne": "{count} victoire pour dépasser {name}",
         "nextClimb": "{count} victoires pour dépasser {name}",
-        "nextFirst": "Bienvenue 👋 — votre première partie n'est qu'à un clic"
+        "nextFirst": "Bienvenue 👋 Votre première partie n'est qu'à un clic"
       },
       "compete": {
         "title": "Classement",
         "groupHeader": "Votre crew cette période",
         "communityHeader": "Qui joue bien",
-        "settlingInFooterOne": "+{count} membre en intégration — voir ci-dessous",
-        "settlingInFooter": "+{count} membres en intégration — voir ci-dessous",
+        "settlingInFooterOne": "+{count} membre en intégration, voir ci-dessous",
+        "settlingInFooter": "+{count} membres en intégration, voir ci-dessous",
         "settlingInBadge": "En intégration"
       },
       "discover": {
@@ -2890,18 +2922,18 @@
         "unplayedTitle": "Trouvez votre prochain adversaire",
         "unplayedCopy": "Même niveau, {count} parties ce mois-ci",
         "rivalryTitle": "Rivalité de la semaine",
-        "rivalryCopy": "{matches} parties — {scoreA}-{scoreB}",
+        "rivalryCopy": "{matches} parties · {scoreA}-{scoreB}",
         "powerPairTitle": "Duo gagnant",
         "powerPairCopy": "{a} + {b} sont {wins}-{losses} en double",
         "newFacesTitle": "Nouveaux visages",
-        "newFacesCopy": "Récemment arrivé — soyez sa première partie",
+        "newFacesCopy": "Récemment arrivé. Soyez sa première partie",
         "momentsTitle": "Moments de la semaine",
         "momentStreak": "🔥 {name} est sur une série de {count} victoires",
         "matchupExtremesTitle": "Vos confrontations",
         "favorite": "Cliente",
         "nemesis": "Bête noire",
         "h2hMatrixTitle": "Confrontations du crew",
-        "h2hCellNever": "—",
+        "h2hCellNever": "–",
         "challenge": "Défier",
         "invite": "Inviter"
       },
@@ -3033,7 +3065,7 @@
     "locationRequiredForFacilities": "La localisation est requise pour rechercher des sites de jeu"
   },
   "playerAvailability": {
-    "staleHint": "Cela fait un moment — confirmez votre disponibilité pour la semaine.",
+    "staleHint": "Cela fait un moment. Confirmez votre disponibilité pour la semaine.",
     "lastConfirmed": "Confirmée {ago}",
     "neverConfirmed": "Jamais confirmée",
     "confirmCta": "Confirmer ma semaine"
@@ -3412,7 +3444,8 @@
       "courtAvailable": "Terrain libre",
       "courtsOne": "1 terrain libre",
       "courtsMany": "{count} terrains libres",
-      "courtUnknown": "À confirmer"
+      "courtUnknown": "À confirmer",
+      "firstCome": "Sans réservation"
     },
     "cost": {
       "free": "Gratuit"
@@ -3487,7 +3520,7 @@
     "availableCourtsSubtitle": "Réservez-en un maintenant pour confirmer la partie",
     "availableCourtsLoading": "Vérification des disponibilités…",
     "nearbyCourtsHeader": "Terrains à proximité à l'heure de la partie",
-    "nearbyCourtsSubtitle": "Aucun terrain disponible à votre établissement — voici des options à proximité",
+    "nearbyCourtsSubtitle": "Aucun terrain disponible à votre établissement. Voici des options à proximité",
     "bookingConfirmation": {
       "message": "Confirmer associera le terrain réservé à cette partie.",
       "relocateMessage": "Cela déplacera votre partie vers {facility}.",
@@ -3563,7 +3596,7 @@
     "scoreDisputed": "Score contesté",
     "scoreUnsettled": "Score non résolu",
     "proposeDifferentScore": "Proposer un score différent",
-    "rebuttalPending": "Score alternatif proposé — en attente de réponse",
+    "rebuttalPending": "Score alternatif proposé, en attente de réponse",
     "acceptRebuttal": "Accepter le score",
     "disputeRebuttal": "Contester",
     "rebuttalAccepted": "Score alternatif accepté",
@@ -3616,7 +3649,7 @@
     "matchCost": "Coût du match",
     "timeSuggestion": {
       "sheetTitle": "Proposer une autre heure",
-      "sheetSubtitle": "Même journée — propose une nouvelle heure de début. L'hôte peut accepter (et reprogrammer la partie) ou refuser.",
+      "sheetSubtitle": "Même journée : propose une nouvelle heure de début. L'hôte peut accepter (et reprogrammer la partie) ou refuser.",
       "currentTime": "Actuellement : {time}",
       "newTimeLabel": "Ta proposition",
       "noteLabel": "Note (facultatif)",
@@ -3627,8 +3660,8 @@
       "withdraw": "Retirer la proposition",
       "submitSuccess": "Proposition envoyée à l'hôte",
       "withdrawSuccess": "Proposition retirée",
-      "alreadyPending": "Tu as déjà une proposition en attente — retire-la d'abord.",
-      "sameAsCurrent": "C'est l'heure actuelle — choisis-en une autre.",
+      "alreadyPending": "Tu as déjà une proposition en attente. Retire-la d'abord.",
+      "sameAsCurrent": "C'est l'heure actuelle. Choisis-en une autre.",
       "errorGeneric": "Impossible d'envoyer ta proposition. Réessaie.",
       "sectionTitle": "Propositions d'heure",
       "sectionEmpty": "Aucune proposition en attente",
@@ -3648,7 +3681,11 @@
     "contestScoreBody": "Le résultat est signalé et c'est l'organisateur qui tranche, pas l'app. À faire si le score est faux, pas parce que tu aurais préféré l'autre résultat.",
     "contestScoreCta": "Contester",
     "contestScoreDone": "Contesté. L'organisateur va trancher.",
-    "contestScoreError": "Impossible de contester ce score. Réessaie."
+    "contestScoreError": "Impossible de contester ce score. Réessaie.",
+    "checkInLocationDenied": {
+      "title": "Localisation désactivée",
+      "body": "Pour confirmer ta présence au terrain, Rallia a besoin de ta position. Active-la dans les paramètres, puis réessaie."
+    }
   },
   "registerMatchScore": {
     "title": "Enregistrer le score",
@@ -4021,9 +4058,9 @@
       "minutes": "min",
       "leaderboard": "Classement",
       "conversions": "Inscriptions",
-      "noEntries": "Aucune référence pour l'instant — soyez le premier !",
+      "noEntries": "Aucune référence pour l'instant. Soyez le premier !",
       "you": "Vous",
-      "youreLeading": "Vous êtes en tête — continuez !",
+      "youreLeading": "Vous êtes en tête. Continuez !",
       "referMore": "Référez {count} personne(s) de plus pour atteindre #{rank}",
       "joinLeaderboard": "Faites une référence pour apparaître au classement !"
     }
@@ -4257,7 +4294,7 @@
       "errors": {
         "MATCH_NOT_FOUND": "Partie introuvable.",
         "FORMAT_CHANGE_BLOCKED": "Impossible de passer de double à simple avec 2 participants ou plus. Retirez des participants ou annulez la partie.",
-        "GENDER_CHANGE_BLOCKED": "Impossible de modifier la préférence de genre — certains participants ne correspondent pas à la nouvelle préférence. Seul le passage de « tous » à un genre spécifique est permis lorsque tous les participants correspondent.",
+        "GENDER_CHANGE_BLOCKED": "Impossible de modifier la préférence de genre : certains participants ne correspondent pas à la nouvelle préférence. Seul le passage de « tous » à un genre spécifique est permis lorsque tous les participants correspondent.",
         "UNKNOWN_ERROR": "Une erreur inattendue s'est produite. Veuillez réessayer."
       }
     },
@@ -4285,6 +4322,7 @@
       "availableSlots": "Créneaux disponibles",
       "noSlotsAvailable": "Aucun créneau à venir disponible",
       "firstComeFirstServe": "Premier arrivé, premier servi, sans réservation",
+      "firstComeFirstServeNote": "Premier arrivé, premier servi, sans réservation. Le gestionnaire du site fixe les règles et peut les modifier en tout temps.",
       "loadingSlots": "Chargement des disponibilités...",
       "tapToBook": "Appuyez sur un créneau pour réserver",
       "externalBooking": "Vous serez redirigé vers le site de réservation",
@@ -4441,7 +4479,7 @@
     "queuedInLine": "{rank}e en file pour une place",
     "memberActive": "Tu es membre actif",
     "memberApproved": "Membre approuvé",
-    "inviteAccepted": "Invitation acceptée — tu embarques!",
+    "inviteAccepted": "Invitation acceptée, tu embarques!",
     "inviteRevoked": "Invitation retirée",
     "leftLeague": "T'as quitté la ligue",
     "requestCancelled": "Demande retirée",
@@ -4489,7 +4527,7 @@
     },
     "seasonCreated": "Saison créée",
     "seasonOpened": "La saison est maintenant ouverte",
-    "seasonClosed": "Saison fermée — le classement final est prêt",
+    "seasonClosed": "Saison fermée. Le classement final est prêt",
     "seasonCancelled": "Saison annulée",
     "seasonLifecycle": {
       "cancel": "Annuler la saison",
@@ -4552,7 +4590,7 @@
       "generic": "Une erreur est survenue. Réessaie."
     },
     "standings": {
-      "title": "Classement — {name}",
+      "title": "Classement : {name}",
       "player": "Joueur",
       "wl": "V-D",
       "pts": "Pts"
@@ -4573,7 +4611,8 @@
       "closed": "Fermée"
     },
     "hero": {
-      "membersCount": "{count} membres"
+      "membersCount": "{count} membres",
+      "membersCount_one": "{count} membre"
     },
     "labels": {
       "visibility": "Visibilité",
@@ -4910,7 +4949,7 @@
       "creating": "Création...",
       "payments": {
         "entryFeeLabel": "Frais d'inscription",
-        "entryFeeHintFree": "Laisse vide pour une saison gratuite — les joueurs embarquent sans payer",
+        "entryFeeHintFree": "Laisse vide pour une saison gratuite. Les joueurs embarquent sans payer",
         "entryFeeHintPaid": "Ce que chaque joueur paie pour la saison, avant les frais de service",
         "whoPaysLabel": "Qui paie les frais de service?",
         "playerPaysTitle": "Le joueur paie",
@@ -4922,7 +4961,7 @@
         "previewFeeTax": "TPS + TVQ sur les frais de service",
         "previewYouReceive": "Tu reçois",
         "refundLabel": "Politique de remboursement",
-        "refundFeeNote": "Les frais de service ne sont jamais remboursables — ça s'applique juste à l'inscription.",
+        "refundFeeNote": "Les frais de service ne sont jamais remboursables. Ça s'applique juste à l'inscription.",
         "refundFullTitle": "Remboursement complet",
         "refundFullDescription": "Les joueurs ravoir le plein montant s'ils quittent la saison.",
         "refundPartialTitle": "Remboursement partiel",
@@ -5007,7 +5046,7 @@
       "title": "Tu embarques?",
       "confirmedTitle": "Ta place est confirmée",
       "waitlistedTitle": "Tu es sur la liste d'attente",
-      "declinedTitle": "Tu as décliné — tu changes d'idée?",
+      "declinedTitle": "Tu as décliné. Tu changes d'idée?",
       "confirm": "J'embarque",
       "decline": "Pas dispo"
     },
@@ -5062,13 +5101,13 @@
       }
     },
     "sheet": {
-      "title": "Feuille de match",
-      "empty": "Aucune feuille de match générée",
+      "title": "Feuille de parties",
+      "empty": "Aucune feuille de parties générée",
       "generate": "Générer la feuille",
       "regenerate": "Régénérer la feuille",
       "regenerateHint": "Refait les pairages, sauf les parties que t'as verrouillées. Ça ne marche plus dès qu'un score est entré.",
       "generating": "Génération...",
-      "ready": "Feuille de match prête 🙌",
+      "ready": "Feuille de parties prête 🙌",
       "round": "Ronde {n}",
       "vs": "vs",
       "bye": "Bye : {names}",
@@ -5112,7 +5151,7 @@
       "sessionPast": "Cette séance est déjà terminée.",
       "notCancellable": "Cette séance ne peut plus être annulée.",
       "notWithdrawable": "Ce membre ne peut plus être retiré à ce stade-ci.",
-      "notEnoughConfirmed": "Pas assez de joueurs confirmés pour générer la feuille de match.",
+      "notEnoughConfirmed": "Pas assez de joueurs confirmés pour générer la feuille de parties.",
       "sheetLocked": "Des parties sont verrouillées ou déjà comptées, la feuille ne peut pas être régénérée.",
       "sheetEmpty": "Il n'y a pas encore de feuille à publier."
     },
@@ -5664,7 +5703,8 @@
       "playerTabs": {
         "confirmed": "Confirmés",
         "requests": "Demandes",
-        "invited": "Invités"
+        "invited": "Invités",
+        "withdrawn": "Retirés"
       },
       "manageTitle": "Gérer"
     },
@@ -5867,7 +5907,7 @@
       "quarterfinal": "Quart de finale",
       "bye": "EXEMPT",
       "tbd": "À déterminer",
-      "phantom": "—",
+      "phantom": "–",
       "seed": "Tête de série {n}",
       "linkMatch": "Lier une partie jouée à ce slot",
       "overrideMatch": "Inscrire le résultat (organisateur)",
@@ -6421,7 +6461,7 @@
     },
     "nearbyEmpty": {
       "title": "Aucune partie à proximité",
-      "description": "Il n'y a pas de parties à venir dans ton rayon de {distance} km",
+      "description": "Il n'y a pas de parties à venir dans ton rayon de {distance}",
       "suggestion": "Essayez d'augmenter votre distance maximale de déplacement dans votre profil pour voir plus de parties.",
       "updateSettings": "Modifier les paramètres",
       "guestDescription": "Connectez-vous pour voir les parties près de chez vous."
@@ -6442,7 +6482,7 @@
     "secondSportBanner": {
       "message": "Prêt à élargir vos horizons? Activez votre profil {sportName}!",
       "bannerTitle": "Essayez {sportName} aussi",
-      "bannerDescription": "Activez {sportName} pour trouver plus de matchs et de joueurs près de chez vous.",
+      "bannerDescription": "Activez {sportName} pour trouver plus de parties et de joueurs près de chez vous.",
       "activate": "Activer"
     },
     "availabilityRefreshBanner": {
@@ -6450,6 +6490,11 @@
       "description": "Fixe ton objectif et confirme tes dispos pour les prochains jours.",
       "descriptionStreak": "Tu es sur une streak de {count} semaines 🔥 Confirme tes prochains jours.",
       "cta": "Commencer"
+    },
+    "notificationsOffBanner": {
+      "title": "Tes notifications sont désactivées",
+      "description": "Tu ne sauras pas quand des joueurs rejoignent tes parties ou t'écrivent.",
+      "cta": "Activer"
     },
     "header": {
       "ctaButton": "Télécharger",
@@ -6652,7 +6697,7 @@
       },
       "leadAnswer": {
         "headline": "Qu'est-ce que Rallia ?",
-        "body": "Rallia est une application iOS et Android qui connecte les joueurs de tennis et de pickleball pour de vraies parties planifiées. Trouve les terrains près de chez toi sur une carte interactive avec les disponibilités en temps réel. Évalue ton niveau sur l'échelle NTRP ou DUPR et fais-le certifier. Crée ou joins des parties ouvertes — définis le format, le niveau et le partage des coûts. Chaque joueur a un score de fiabilité, pour voir qui tend à se présenter avant de t'engager."
+        "body": "Rallia est une application iOS et Android qui connecte les joueurs de tennis et de pickleball pour de vraies parties planifiées. Trouve les terrains près de chez toi sur une carte interactive avec les disponibilités en temps réel. Évalue ton niveau sur l'échelle NTRP ou DUPR et fais-le certifier. Crée ou joins des parties ouvertes : définis le format, le niveau et le partage des coûts. Chaque joueur a un score de fiabilité, pour voir qui tend à se présenter avant de t'engager."
       },
       "solutions": {
         "sectionTitle": "La solution",
@@ -6667,7 +6712,7 @@
         },
         "gameMarketplace": {
           "title": "Marché de parties",
-          "description": "Crée une partie ou parcours celles qui sont ouvertes à proximité. Définis le format, le niveau, le partage des coûts et plus encore. Les joueurs peuvent rejoindre instantanément ou demander l'approbation — fini la coordination par chat de groupe."
+          "description": "Crée une partie ou parcours celles qui sont ouvertes à proximité. Définis le format, le niveau, le partage des coûts et plus encore. Les joueurs peuvent rejoindre instantanément ou demander l'approbation. Fini la coordination par chat de groupe."
         },
         "reputation": {
           "title": "Réputation des joueurs",
@@ -6976,7 +7021,7 @@
       },
       "temperatureDrop": {
         "title": "Mis au banc par le froid",
-        "description": "Votre temps de jeu ne devrait pas se terminer simplement parce que la température baisse. Mais sans accès aux sites de jeu intérieurs, des milliers de joueurs passeront des semaines—ou des mois—sans mettre les pieds sur un terrain."
+        "description": "Votre temps de jeu ne devrait pas se terminer simplement parce que la température baisse. Mais sans accès aux sites de jeu intérieurs, des milliers de joueurs passeront des semaines, voire des mois, sans mettre les pieds sur un terrain."
       }
     },
     "stats": {
@@ -6998,7 +7043,7 @@
       "vision": "Nous construisons une communauté où les joueurs s'entraident pour accéder au terrain, peu importe la saison.",
       "findPartners": {
         "title": "Trouvez des partenaires avec réservation",
-        "description": "Connectez-vous avec des joueurs qui ont déjà réservé un terrain et qui cherchent un partenaire. Pas de terrain? Pas de problème. Ils ont fait la partie difficile—vous n'avez qu'à vous présenter et jouer."
+        "description": "Connectez-vous avec des joueurs qui ont déjà réservé un terrain et qui cherchent un partenaire. Pas de terrain? Pas de problème. Ils ont fait la partie difficile, vous n'avez qu'à vous présenter et jouer."
       },
       "shareCosts": {
         "title": "Partagez les coûts",
@@ -7043,7 +7088,7 @@
       "questions": {
         "whatIsThis": {
           "question": "Comment cela résout-il le problème de terrains intérieurs?",
-          "answer": "Nous aidons les joueurs canadiens de tennis et de pickleball à gérer la pénurie de terrains intérieurs pendant les mois d'hiver. Nous construisons des outils pour aider les joueurs à trouver des partenaires qui ont déjà réservé des terrains, partager les coûts et combler les annulations de dernière minute—maximisant l'utilisation des sites de jeu existants."
+          "answer": "Nous aidons les joueurs canadiens de tennis et de pickleball à gérer la pénurie de terrains intérieurs pendant les mois d'hiver. Nous construisons des outils pour aider les joueurs à trouver des partenaires qui ont déjà réservé des terrains, partager les coûts et combler les annulations de dernière minute, pour tirer le maximum des sites de jeu existants."
         },
         "foundingMember": {
           "question": "Qu'obtiennent les membres fondateurs?",
@@ -7073,6 +7118,7 @@
     "guides": "Guides",
     "play": "Parties et terrains",
     "events": "Tournois",
+    "organizers": "Organisateurs",
     "communities": "Communautés",
     "donate": "Soutenir Rallia",
     "legal": "Légal",
@@ -7115,7 +7161,11 @@
         "title": "Marketing et attribution",
         "description": "Permet de mesurer quelles campagnes et quels référents vous amènent sur Rallia (témoin UTM de première visite, identifiant visiteur PostHog). Désactivés tant que vous n'avez pas consenti."
       }
-    }
+    },
+    "compactBody": "On utilise des témoins pour mesurer nos pubs et améliorer le site.",
+    "compactLearnMore": "Politique de confidentialité",
+    "compactCustomize": "Réglages",
+    "compactReject": "Refuser"
   },
   "signIn": {
     "title": "Connexion Organisation",
@@ -7477,7 +7527,7 @@
       "membershipRequiredLabel": "Adhésion requise",
       "membershipRequiredHint": "Exiger une adhésion pour réserver des terrains dans ce site de jeu",
       "isFirstComeFirstServeLabel": "Premier arrivé, premier servi",
-      "isFirstComeFirstServeHint": "Aucune réservation requise — les terrains sont accessibles sans rendez-vous.",
+      "isFirstComeFirstServeHint": "Aucune réservation requise. Les terrains sont accessibles sans rendez-vous.",
       "searchPlace": "Rechercher sur Google Places",
       "searchPlaceHint": "Entrez au moins 3 caractères et cliquez sur le bouton de recherche pour remplir automatiquement les champs d'adresse.",
       "sportsLabel": "Sports",
@@ -8269,7 +8319,8 @@
       "settings": "Paramètres",
       "map": "Carte",
       "broadcasts": "Diffusions",
-      "referralContests": "Concours de parrainage"
+      "referralContests": "Concours de parrainage",
+      "facilityReports": "Signalements de lieux"
     },
     "emails": {
       "titleMeta": "Courriels - Admin - Rallia",
@@ -8397,7 +8448,7 @@
         "resendFailedButton": "Renvoyer aux {count} en échec",
         "resending": "Renvoi en cours…",
         "resendConfirmTitle": "Renvoyer aux destinataires en échec ?",
-        "resendConfirmBody": "Renvoyer ce courriel aux {count} destinataires dont la dernière tentative a échoué. Les personnes qui l'ont déjà reçu — ou qui se sont depuis désabonnées — ne seront pas recontactées.",
+        "resendConfirmBody": "Renvoyer ce courriel aux {count} destinataires dont la dernière tentative a échoué. Les personnes qui l'ont déjà reçu, ou qui se sont depuis désabonnées, ne seront pas recontactées.",
         "resendConfirmAction": "Renvoyer",
         "resendDone": "Renvoyé à {resent} destinataires",
         "resendFailed": "Impossible de renvoyer aux destinataires en échec",
@@ -8580,16 +8631,26 @@
     "announcements": {
       "titleMeta": "Annonces - Admin - Rallia",
       "title": "Annonces",
-      "description": "Publie une annonce à tous les joueurs de Rallia. Elle apparaît dans leur clavardage et envoie une notification push.",
+      "description": "Publie une annonce aux joueurs de Rallia, ou seulement à une langue ou un sport. Elle apparaît dans leur clavardage et envoie une notification push.",
       "form": {
         "messageLabel": "Annonce",
         "messagePlaceholder": "Qu'est-ce que tu veux dire aux joueurs?",
         "charCount": "{count} caractères",
         "pushHint": "La notification push montre les 178 premiers caractères environ.",
         "submit": "Publier l'annonce",
-        "confirmWarning": "Ceci publie à tous les joueurs de Rallia et leur envoie une notification push. Continuer?",
+        "confirmWarning": "Ceci publie à {count, plural, one {# joueur} other {# joueurs}} et leur envoie une notification push. Continuer?",
         "confirm": "Publier",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "languageLabel": "Langue",
+        "languageAll": "Tout le monde",
+        "language_en": "Anglais",
+        "language_fr": "Français",
+        "languageHint": "Selon la langue que chaque joueur utilise dans l'app.",
+        "sportLabel": "Sport",
+        "sportAll": "Tous les sports",
+        "audienceCount": "Rejoint {count, plural, one {# joueur} other {# joueurs}}",
+        "audienceUnknown": "Calcul du nombre de joueurs...",
+        "confirmWarningUnknown": "Ceci publie aux joueurs choisis et leur envoie une notification push. Continuer?"
       },
       "preview": {
         "heading": "Aperçu",
@@ -8606,6 +8667,8 @@
         "EMPTY_CONTENT": "Écris un message avant de publier.",
         "NOT_AUTHORIZED": "Tu n'as pas la permission de publier des annonces.",
         "CHANNEL_NOT_FOUND": "Le canal d'annonces est introuvable.",
+        "INVALID_LANGUAGE": "Choisis anglais, français ou tout le monde.",
+        "INVALID_SPORT": "Ce sport n'existe plus. Recharge la page.",
         "generic": "Une erreur est survenue. Réessaie."
       }
     },
@@ -9789,7 +9852,7 @@
       "errorLoading": "Erreur de chargement des données analytiques",
       "noData": "Aucune donnée disponible",
       "invitations": "Invitations et parrainages",
-      "invitationsDescription": "D'où viennent les redirections vers Rallia — {days} derniers jours. Cliquez sur une ligne pour voir les principales cibles.",
+      "invitationsDescription": "D'où viennent les redirections vers Rallia, {days} derniers jours. Cliquez sur une ligne pour voir les principales cibles.",
       "invitationsTrendTitle": "Clics par jour, par type d'invitation",
       "invitationsTrendHint": "Tous les types actifs sur la plage sélectionnée.",
       "totalClicks": "Clics",
@@ -9861,7 +9924,7 @@
         "compatibility": "Compatibilité"
       },
       "compat": {
-        "title": "Compatibilité — offre vs réalisé",
+        "title": "Compatibilité : offre vs réalisé",
         "description": "Combien de joueurs compatibles sont libres aux meilleurs créneaux de jeu de chaque joueur (offre hypothétique), et quelle part se concrétise en vraie partie (réalisé).",
         "viewSnapshot": "Instantané",
         "viewTrend": "Tendance",
@@ -9874,7 +9937,7 @@
         "kpiRealization": "Taux de réalisation",
         "kpiRealizationHint": "Sur toutes les paires compatibles, la part devenue une vraie partie (passée, remplie, deux « joined »).",
         "hypoActualTitle": "Hypothétique vs réel",
-        "hypoActualHint": "L'offre existe; presque rien ne se convertit en vraie partie — l'écart de formation.",
+        "hypoActualHint": "L'offre existe; presque rien ne se convertit en vraie partie. C'est l'écart de formation.",
         "hypoCompatible": "Bassin compatible (médiane)",
         "actualPlayed": "Compatibles joués (moy.)",
         "realized": "Réalisé",
@@ -9887,8 +9950,8 @@
         "colRealization": "Réalisé",
         "goalNone": "Sans objectif",
         "trendTitle": "Tendance dans le temps",
-        "trendHint": "Capturé chaque semaine (vers l'avant seulement — non rétroactif, car dépend des disponibilités actuelles). Se remplit à mesure que les instantanés s'accumulent.",
-        "trendEmpty": "Pas assez d'instantanés — la tendance se construit à mesure que la tâche hebdomadaire accumule des données.",
+        "trendHint": "Capturé chaque semaine (vers l'avant seulement : non rétroactif, car dépend des disponibilités actuelles). Se remplit à mesure que les instantanés s'accumulent.",
+        "trendEmpty": "Pas assez d'instantanés. La tendance se construit à mesure que la tâche hebdomadaire accumule des données.",
         "seriesDensity": "Densité (médiane)",
         "seriesPlayed": "Ont joué un compatible %",
         "seriesRealization": "Réalisation %",
@@ -9910,7 +9973,7 @@
         "generatedUrl": "URL générée",
         "fillFormPrompt": "Remplissez le formulaire pour générer une URL…",
         "copy": "Copier",
-        "qrHint": "Imprimer ou partager — le scan ouvre la même URL.",
+        "qrHint": "Imprimer ou partager. Le scan ouvre la même URL.",
         "newCampaignTitle": "Nouvelle campagne",
         "newCampaignDescription": "Une campagne regroupe tous les liens d'une même initiative de croissance.",
         "campaignName": "Nom de la campagne",
@@ -9921,7 +9984,7 @@
         "creating": "Création…",
         "cancel": "Annuler",
         "campaignsTitle": "Campagnes",
-        "campaignsDescription": "Campagnes actives. Archiver masque la campagne du sélecteur — l'attribution historique est préservée.",
+        "campaignsDescription": "Campagnes actives. Archiver masque la campagne du sélecteur; l'attribution historique est préservée.",
         "name": "Nom",
         "slug": "Slug",
         "slugLabel": "Slug",
@@ -9932,7 +9995,7 @@
         "restrictedDestination": "La destination doit être sur rallia.app.",
         "description": "Description",
         "archive": "Archiver",
-        "noCampaigns": "Aucune campagne — créez-en une ci-dessus."
+        "noCampaigns": "Aucune campagne. Créez-en une ci-dessus."
       },
       "utm": {
         "title": "Suivi UTM",
@@ -9950,7 +10013,7 @@
         "chartHint": "Comparaison des {n} meilleures campagnes sur la plage sélectionnée.",
         "topN": "Top {n}",
         "matchesCreated": "Parties créées",
-        "drilldownTitle": "{value} — entonnoir complet",
+        "drilldownTitle": "{value} : entonnoir complet",
         "noUtmYet": "Aucun atterrissage ou inscription avec UTM dans cette plage.",
         "timeWindow": "Plage",
         "autoRefresh": "Actualisation auto",
@@ -10403,9 +10466,9 @@
         "other": "Autre"
       },
       "autoInvite": {
-        "title": "Génération auto — invitations",
-        "titleOrganic": "Organiques — invitations",
-        "titleAll": "Tous les matchs — invitations",
+        "title": "Génération auto : invitations",
+        "titleOrganic": "Organiques : invitations",
+        "titleAll": "Toutes les parties : invitations",
         "hint": "Invitations envoyées par les matchs générés automatiquement et la façon dont les joueurs répondent. Les cohortes sont ancrées sur l'heure d'envoi; les taux n'utilisent que les invitations assez anciennes pour avoir eu une vraie chance d'obtenir une réponse.",
         "hintOrganic": "Invitations envoyées par les matchs organiques et la façon dont les joueurs répondent. Les cohortes sont ancrées sur l'heure d'envoi; les taux n'utilisent que les invitations assez anciennes pour avoir eu une vraie chance d'obtenir une réponse.",
         "hintAll": "Invitations de tous les matchs et la façon dont les joueurs répondent. Les cohortes sont ancrées sur l'heure d'envoi; les taux n'utilisent que les invitations assez anciennes pour avoir eu une vraie chance d'obtenir une réponse.",
@@ -10469,8 +10532,8 @@
         "feedbackCoverage": "Couverture des avis",
         "feedbackCoverageHint": "{present} de {expected} ont laissé un avis",
         "commitmentRate": "Engagement du 2e joueur",
-        "commitmentRateHint": "{filled} de {created} matchs créés ont obtenu un 2e joueur — humain {human} vs auto {auto}",
-        "commitmentNorthStar": "Étoile polaire — matchs créés qui obtiennent l'engagement d'un 2e joueur",
+        "commitmentRateHint": "{filled} de {created} parties créées ont obtenu un 2e joueur (humain {human} vs auto {auto})",
+        "commitmentNorthStar": "Étoile polaire : parties créées qui obtiennent l'engagement d'un 2e joueur",
         "funnelTitle": "Entonnoir du cycle de vie",
         "funnelHint": "Parties planifiées dans cette fenêtre, par issue à la clôture.",
         "weeklyFunnelHint": "Entonnoir de chacune des 6 dernières semaines (lun–dim), selon la date de jeu. La semaine en cours n'est pas terminée.",
@@ -10487,14 +10550,14 @@
         "trendCommitment": "Engagement",
         "segCreatedNotFilled": "Créés, non remplis",
         "funnelOf": "{pct} % des créés",
-        "funnelConfidence": "Joués et qualité sont confirmés par les avis — un plancher, pas un plafond (couverture {pct} %).",
+        "funnelConfidence": "Joués et qualité sont confirmés par les avis : un plancher, pas un plafond (couverture {pct} %).",
         "segmentAll": "Tous",
         "checkedInStat": "Présence confirmée par tous : {count} matchs ({pct} % des remplis)",
         "feedbackStat": "Tous ont laissé un avis : {count} matchs ({pct} % des remplis)",
         "stageCreated": "Créés",
         "stageCreatedDesc": "Tous les matchs planifiés dans cette fenêtre, selon la date de jeu.",
         "stageFilled": "Remplis",
-        "stageFilledDesc": "Assez de joueurs inscrits — 2 en simple, 4 en double.",
+        "stageFilledDesc": "Assez de joueurs inscrits : 2 en simple, 4 en double.",
         "stagePlayed": "Joués",
         "stagePlayedDesc": "Clôturé avec au moins 2 participants confirmés présents.",
         "stageQuality": "Qualité",
@@ -10565,6 +10628,91 @@
       "version": "Version",
       "environment": "Environnement",
       "adminRole": "Rôle admin"
+    },
+    "facilityReports": {
+      "title": "Signalements de lieux",
+      "subtitle": "Les erreurs que les joueurs ont signalées sur les lieux. Applique les corrections simples en un clic, ou corrige le lieu à la main et marque-le comme réglé.",
+      "loadError": "Impossible de charger les signalements. Réessaie dans un instant.",
+      "empty": "Aucun signalement pour ces filtres.",
+      "unknownReporter": "Joueur inconnu",
+      "unknownFacility": "Lieu supprimé",
+      "facilityHidden": "Masqué aux joueurs",
+      "status": {
+        "pending": "En attente",
+        "under_review": "En révision",
+        "escalated": "Escaladé",
+        "action_taken": "Réglé",
+        "dismissed": "Rejeté"
+      },
+      "reason": {
+        "wrong_address": "Mauvaise adresse",
+        "incorrect_hours": "Heures inexactes",
+        "wrong_court_count": "Mauvais nombre de terrains",
+        "wrong_surface_types": "Mauvais types de surface",
+        "outdated_contact_info": "Coordonnées pas à jour",
+        "wrong_amenities": "Mauvaises commodités",
+        "booking_rules": "Règles de réservation",
+        "permanently_closed": "Fermé pour de bon",
+        "other": "Autre"
+      },
+      "table": {
+        "facility": "Lieu",
+        "reason": "Raison",
+        "change": "Actuel vs suggéré",
+        "description": "Détails",
+        "reporter": "Signalé par",
+        "reportedOn": "Signalé le",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "change": {
+        "yes": "Oui",
+        "no": "Non",
+        "unknown": "Inconnu",
+        "firstCome": "Premier arrivé, premier servi :",
+        "membership": "Abonnement requis :",
+        "activeNow": "Visible aux joueurs en ce moment :",
+        "suggestedCourts": "Suggéré :",
+        "courtCount": "{count, plural, one {# terrain} other {# terrains}}",
+        "currentAddress": "Actuelle :",
+        "suggestedAddress": "Suggérée :"
+      },
+      "actions": {
+        "apply": "Appliquer",
+        "resolve": "Marquer réglé",
+        "dismiss": "Rejeter"
+      },
+      "dialog": {
+        "applyTitle": "Appliquer cette suggestion?",
+        "applyDescription": "Les règles de réservation suggérées seront enregistrées pour {facility} et le signalement sera marqué comme réglé.",
+        "closeTitle": "Masquer ce lieu?",
+        "closeDescription": "{facility} sera marqué comme inactif et masqué aux joueurs partout dans l'app. Tu pourras le réactiver à partir de la page du lieu.",
+        "closeConfirm": "Masquer le lieu",
+        "resolveTitle": "Marquer comme réglé?",
+        "resolveDescription": "À utiliser une fois que tu as corrigé {facility} à la main. Le signalement sort de la file ouverte.",
+        "dismissTitle": "Rejeter ce signalement?",
+        "dismissDescription": "Rien ne change pour {facility}. Le signalement sort de la file ouverte.",
+        "notesLabel": "Note (facultatif)",
+        "notesPlaceholder": "Qu'est-ce que tu as vérifié ou changé?",
+        "cancel": "Annuler"
+      },
+      "errors": {
+        "ALREADY_RESOLVED": "Quelqu'un a déjà traité ce signalement. Rafraîchis la page pour voir la dernière version.",
+        "REPORT_NOT_FOUND": "Ce signalement n'existe plus.",
+        "NOT_APPLICABLE": "Ce signalement ne peut pas être appliqué automatiquement. Corrige le lieu à la main, puis marque-le comme réglé.",
+        "NOTHING_TO_APPLY": "Ce signalement n'a aucune valeur suggérée à appliquer.",
+        "NOTES_TOO_LONG": "La note est trop longue (2000 caractères max).",
+        "generic": "Oups, quelque chose n'a pas marché. Réessaie."
+      },
+      "filters": {
+        "open": "Ouverts",
+        "all": "Tous les statuts",
+        "clearFilters": "Effacer"
+      },
+      "pagination": {
+        "showing": "Affichage de {start} à {end} sur {total} signalements",
+        "page": "Page {current} sur {total}"
+      }
     }
   },
   "sportSelectionOverlay": {
@@ -10575,8 +10723,8 @@
     "getStarted": "C'est parti!",
     "selectAtLeastOne": "Sélectionnez un sport pour continuer",
     "selectionHint": "Vous commencerez avec {sport}",
-    "tapToSelect": "Touchez pour ajouter",
-    "tapToRemove": "Touchez pour retirer"
+    "tapToSelect": "Ajouter",
+    "tapToRemove": "Retirer"
   },
   "preOnboarding": {
     "step": "Étape {current} sur {total}",
@@ -10589,7 +10737,7 @@
       "placeholderUS": "ex. 90210",
       "verifying": "Recherche de votre région...",
       "verified": "Parfait! Nous avons trouvé votre région",
-      "statusHint": "Nous prenons uniquement en charge les codes postaux canadiens",
+      "statusHint": "Entre un code postal canadien ou un code ZIP américain",
       "continue": "Trouver des parties près de moi",
       "benefits": {
         "title": "Avec votre code postal, vous pourrez:",
@@ -10616,71 +10764,18 @@
         "invalidUS": "Veuillez entrer un code ZIP américain valide (ex. 90210)",
         "notFound": "Nous n'avons pas trouvé ce code postal. Veuillez vérifier et réessayer.",
         "networkError": "Erreur de connexion. Veuillez réessayer.",
-        "outOfCoverage": "Il n'y a pas encore de terrains disponibles près de ce code postal. Nous grandissons — restez à l'affût!",
+        "outOfCoverage": "Il n'y a pas encore de terrains disponibles près de ce code postal. Nous grandissons, restez à l'affût!",
         "coverageCheckFailed": "Impossible de vérifier la couverture. Veuillez réessayer."
       },
       "coverageNote": "La couverture dépend des terrains disponibles près de chez vous."
     },
-    "locationPermission": {
-      "title": "Obtenez les meilleures recommandations",
-      "subtitle": "Activez la localisation pour voir exactement à quelle distance se trouvent les parties et ne jamais manquer une partie à proximité",
-      "whyNeeded": "Le GPS de votre appareil nous donne des distances précises pour que vous sachiez exactement combien de temps il faut pour vous y rendre",
-      "comparison": {
-        "without": "Sans GPS",
-        "withoutExample": "~5 km",
-        "with": "Avec GPS",
-        "withExample": "2.3 km • 8 min"
-      },
-      "benefits": {
-        "title": "Avec la localisation précise, vous pourrez:",
-        "preciseDistance": {
-          "title": "Distances exactes",
-          "description": "Sachez en combien de temps vous y serez"
-        },
-        "closestCourts": {
-          "title": "Terrains les plus proches",
-          "description": "Triés par distance réelle"
-        },
-        "nearbyAlerts": {
-          "title": "Alertes en temps réel",
-          "description": "Soyez averti des parties à proximité"
-        }
-      },
-      "enable": "Continuer",
-      "privacyNote": "Modifiable dans Réglages."
-    },
-    "notificationPermission": {
-      "title": "Restez dans le match",
-      "subtitle": "Soyez averti dès qu'une partie a besoin de vous, sans rien manquer.",
-      "preview": {
-        "timestamp": "maintenant",
-        "title": "Une place vient de se libérer",
-        "body": "Une place vient de se libérer dans une partie au Club de tennis Westmount samedi à 19h00. Joignez-vous!"
-      },
-      "benefits": {
-        "matchInvites": {
-          "title": "Invitations aux matchs",
-          "description": "Soyez le premier averti quand une place se libère"
-        },
-        "matchAlerts": {
-          "title": "Alertes en temps réel",
-          "description": "Recevez les parties qui se forment près de vous"
-        },
-        "confirmations": {
-          "title": "Confirmations de score",
-          "description": "Réglez scores et litiges instantanément"
-        }
-      },
-      "enable": "Activer les notifications",
-      "privacyNote": "Modifiable dans Réglages."
-    },
     "trackingPermission": {
       "title": "Aidez-nous à améliorer Rallia",
-      "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des matchs.",
+      "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des parties.",
       "benefits": {
         "betterMatches": {
-          "title": "Meilleures suggestions de matchs",
-          "description": "On apprend quels appariements deviennent vraiment de bons matchs"
+          "title": "Meilleures suggestions de parties",
+          "description": "On apprend quels appariements deviennent vraiment de bonnes parties"
         },
         "improveApp": {
           "title": "Fonctions plus intelligentes",
@@ -10688,29 +10783,55 @@
         },
         "privacy": {
           "title": "Toujours privé",
-          "description": "On ne vend jamais vos données — uniquement pour améliorer Rallia"
+          "description": "On ne vend jamais vos données. Elles servent uniquement à améliorer Rallia"
         }
       },
       "enable": "Continuer",
       "privacyNote": "Vous choisissez à l'écran suivant. Modifiable dans Réglages."
-    },
-    "discovery": {
-      "title": "Comment avez-vous entendu parler de nous?",
-      "subtitle": "Cela nous aide à améliorer Rallia pour des joueurs comme vous.",
-      "options": {
-        "friend": "Ami ou coéquipier",
-        "social": "Réseaux sociaux",
-        "appStore": "App Store / Google Play",
-        "event": "Poster / Flyer",
-        "search": "Recherche web",
-        "other": "Autre"
-      },
-      "skip": "Passer",
-      "friendCodePrompt": "Vous avez son code de parrainage?",
-      "friendCodeSubtitle": "Entrez le code que votre ami vous a partagé pour lui donner crédit.",
-      "applyCode": "Appliquer et continuer",
-      "noCode": "Je n'ai pas de code"
     }
+  },
+  "notificationPrimer": {
+    "title": "Ne manque aucune partie",
+    "subtitle": "Reçois une alerte dès qu'une partie a besoin de toi.",
+    "preview": {
+      "timestamp": "maintenant",
+      "title": "Une place vient de se libérer",
+      "body": "Une place vient de se libérer dans une partie au Club de tennis Westmount samedi à 19 h. Embarque!"
+    },
+    "benefits": {
+      "gameInvites": {
+        "title": "Invitations aux parties",
+        "description": "Sache-le en premier quand une place se libère"
+      },
+      "joinRequests": {
+        "title": "Demandes pour jouer",
+        "description": "Sache tout de suite quand quelqu'un veut jouer avec toi"
+      },
+      "confirmations": {
+        "title": "Confirmations de score",
+        "description": "Règle les scores et les litiges en un instant"
+      }
+    },
+    "privacyNote": "Modifiable en tout temps dans les paramètres."
+  },
+  "locationPrimer": {
+    "title": "Vois ce qu'il y a autour de toi",
+    "subtitle": "Active la localisation pour voir les parties et les terrains près de toi, pas seulement près de chez toi.",
+    "benefits": {
+      "distance": {
+        "title": "Distances exactes",
+        "description": "Sache à quelle distance se trouve chaque partie et chaque terrain"
+      },
+      "courts": {
+        "title": "Terrains les plus proches d'abord",
+        "description": "Les terrains triés selon où tu es"
+      },
+      "away": {
+        "title": "Joue partout",
+        "description": "Trouve des parties près de toi, même loin de chez toi"
+      }
+    },
+    "privacyNote": "On ne partage jamais ta position exacte. Modifiable en tout temps dans les paramètres."
   },
   "reputation": {
     "tiers": {
@@ -11636,7 +11757,7 @@
     "loadingAvailability": "Chargement des créneaux disponibles...",
     "courtsAvailable": "{count} terrains disponibles",
     "paymentsNotAvailable": "Cette site de jeu n'a pas encore configuré les paiements en ligne. Veuillez les contacter directement pour réserver des créneaux payants.",
-    "firstComeFirstServe": "Cet établissement fonctionne selon le principe du premier arrivé, premier servi, aucune réservation requise.",
+    "firstComeFirstServe": "Cet établissement fonctionne selon le principe du premier arrivé, premier servi, aucune réservation requise. Le gestionnaire du site fixe les règles et peut les modifier en tout temps.",
     "paidSlotsDisabled": "Certains terrains payants ne sont pas disponibles pour la réservation en ligne. Contactez le site de jeu directement.",
     "contactFacilityToBook": "Contacter le site de jeu pour réserver",
     "unavailable": "Indisponible",
@@ -11704,11 +11825,25 @@
       "showAll": "Voir les {count} communautés",
       "hideCommunities": "Masquer les communautés"
     },
+    "osmCredit": {
+      "mapAndData": "Carte et données des terrains © les contributeurs d'OpenStreetMap",
+      "map": "Carte © les contributeurs d'OpenStreetMap",
+      "data": "Données des terrains © les contributeurs d'OpenStreetMap",
+      "carto": "© CARTO"
+    },
     "reportInaccuracy": "Signaler une inexactitude",
     "reportFacility": {
       "title": "Signaler une inexactitude",
       "description": "Aidez-nous à garder les informations des sites de jeu à jour. Sélectionnez le type d'inexactitude que vous avez remarqué.",
       "selectReason": "Qu'est-ce qui est incorrect?",
+      "correction": "Qu'est-ce qui est exact?",
+      "firstComeQuestion": "Peut-on jouer sans réservation (premier arrivé, premier servi)?",
+      "membershipQuestion": "Faut-il être membre pour jouer ici?",
+      "yes": "Oui",
+      "no": "Non",
+      "courtCountLabel": "Combien y a-t-il de terrains?",
+      "addressLabel": "Adresse exacte",
+      "addressPlaceholder": "Rue, ville",
       "reasons": {
         "wrong_address": "Mauvaise adresse",
         "incorrect_hours": "Horaires incorrects",
@@ -11716,6 +11851,8 @@
         "wrong_surface_types": "Types de surface incorrects",
         "outdated_contact_info": "Coordonnées obsolètes",
         "wrong_amenities": "Équipements incorrects",
+        "booking_rules": "Règles de réservation ou d'accès",
+        "permanently_closed": "Fermé définitivement",
         "other": "Autre"
       },
       "additionalDetails": "Détails supplémentaires (optionnel)",
@@ -11762,9 +11899,9 @@
     "confirmation": {
       "title": "Avez-vous réservé?",
       "subtitle": "Créez une partie et trouvez des partenaires!",
-      "perkVisibility": "Rendez-la publique ou gardez-la privée — vous avez le contrôle",
+      "perkVisibility": "Rendez-la publique ou gardez-la privée. Vous avez le contrôle",
       "perkApproval": "Avec demande pour rejoindre, vous approuvez chaque joueur",
-      "perkInvite": "Invitez vos partenaires juste après — même s'ils ne sont pas encore sur Rallia",
+      "perkInvite": "Invitez vos partenaires juste après, même s'ils ne sont pas encore sur Rallia",
       "confirm": "Oui, créer une partie",
       "decline": "Peut-être la prochaine fois"
     }
@@ -11951,6 +12088,12 @@
       "button": "Commencer à explorer",
       "tip": "Conseil: Vous pouvez rejouer cette visite à tout moment depuis les Paramètres"
     }
+  },
+  "welcomeFork": {
+    "title": "Envie de jouer?",
+    "subtitle": "Créez votre compte pour commencer à organiser des parties, ou explorez l'app d'abord.",
+    "createAccount": "Créer mon compte",
+    "explore": "Explorer l'app d'abord"
   },
   "myBookings": {
     "title": "Mes réservations",
@@ -12166,7 +12309,7 @@
     },
     "preferences": {
       "title": "Préférences de jeu",
-      "description": "Presque fini — encore quelques détails.",
+      "description": "Presque fini. Encore quelques détails.",
       "playingHand": "Main dominante",
       "matchType": "Type de partie",
       "handOptions": {
@@ -12379,12 +12522,13 @@
     "subtitle": "Trouve des terrains de tennis et pickleball près de toi pis vois ce qui est libre.",
     "searchPlaceholder": "Cherche par nom ou par ville",
     "allSports": "Tous les sports",
-    "kmAway": "à {distance} km",
+    "distanceAway": "à {distance}",
     "courtCount": "{count} terrains",
     "courtCountSingular": "1 terrain",
     "badgePublic": "Public",
     "badgePrivate": "Privé",
     "badgeFirstCome": "Premier arrivé, premier servi",
+    "firstComeNote": "Premier arrivé, premier servi : le gestionnaire du site fixe les règles et peut les modifier en tout temps.",
     "badgeBookable": "Réservable",
     "bookableOnly": "Réservable",
     "badgeMembership": "Membres seulement",
@@ -12417,7 +12561,7 @@
     "waitlistButton": "Rejoindre la liste d'attente",
     "loadMore": "Voir plus",
     "noMatches": "Aucune partie à venir pour le moment. Revenez bientôt!",
-    "kmAway": "{distance} km",
+    "distanceAway": "{distance}",
     "spotsLeft": "{count, plural, =1 {1 place restante} other {# places restantes}}",
     "matchFull": "Complet",
     "openSpotsOnly": "Places libres",
@@ -12806,9 +12950,9 @@
       },
       "certification": {
         "title": "Niveaux de certification",
-        "selfDeclared": "Auto-déclaré — pas encore vérifié",
-        "certified": "Certifié — vérifié par des pairs et des preuves",
-        "disputed": "Contesté — les évaluations des pairs suggèrent un niveau différent"
+        "selfDeclared": "Auto-déclaré, pas encore vérifié",
+        "certified": "Certifié : vérifié par des pairs et des preuves",
+        "disputed": "Contesté : les évaluations des pairs suggèrent un niveau différent"
       },
       "howToCertify": {
         "title": "Comment se faire certifier",
@@ -12856,7 +13000,7 @@
       },
       "tips": {
         "title": "Conseils",
-        "body": "Complétez vos matchs, arrivez à l'heure et soyez fair-play. Laissez des évaluations justes aux autres joueurs — cela vous rapporte aussi un petit bonus de réputation."
+        "body": "Complétez vos parties, arrivez à l'heure et soyez fair-play. Laissez des évaluations justes aux autres joueurs. Ça vous rapporte aussi un petit bonus de réputation."
       }
     },
     "covetedPlayer": {
@@ -12929,11 +13073,11 @@
     "bannerDescription": "Complétez votre profil pour obtenir plus de matchs et vous démarquer.",
     "bannerCta": "Compléter",
     "tiers": {
-      "getting_started": "Début — remplissez les bases pour de meilleurs matchs",
-      "growing": "En progression — continuez, vous prenez de l'élan",
-      "strong": "Solide — presque terminé, quelques détails de plus",
-      "almost_there": "Presque fini — plus qu'un petit effort",
-      "complete": "Complété — vous êtes prêt!"
+      "getting_started": "Début : remplissez les bases pour de meilleures parties",
+      "growing": "En progression : continuez, vous prenez de l'élan",
+      "strong": "Solide : presque terminé, quelques détails de plus",
+      "almost_there": "Presque fini : plus qu'un petit effort",
+      "complete": "Complété : vous êtes prêt!"
     },
     "items": {
       "profilePicture": "Ajouter une photo de profil",
@@ -12965,7 +13109,7 @@
     "hero": {
       "badge": "Soutenir Rallia",
       "headline": "Gardons le jeu en vie.",
-      "subheadline": "Votre don nous aide à construire une meilleure communauté sportive — pour tous."
+      "subheadline": "Votre don nous aide à construire une meilleure communauté sportive, pour tous."
     },
     "amounts": {
       "label": "Choisissez un montant",
@@ -13023,20 +13167,39 @@
     "manage_via_apple": "Gérez votre abonnement via les réglages Apple",
     "free_plan": "Forfait gratuit",
     "privacy_policy": "Politique de confidentialité",
-    "terms_of_service": "Conditions d'utilisation"
+    "terms_of_service": "Conditions d'utilisation",
+    "paywall_tagline": "Trouvez plus de parties, plus vite, et au prix de deux boîtes de balles par mois.",
+    "paywall_feature_suggestions": "Suggestions de parties enrichies",
+    "paywall_feature_calendar": "Export calendrier (ICS)",
+    "paywall_feature_cost_split": "Partage de coûts via Stripe",
+    "paywall_feature_history": "Historique de performance complet",
+    "paywall_plan_monthly": "Mensuel",
+    "paywall_plan_six_month": "Saisonnier",
+    "paywall_plan_annual": "Annuel",
+    "paywall_best_value": "Meilleure valeur",
+    "paywall_cancel_anytime": "Annulez à tout moment",
+    "paywall_billed_six_months": "Facturé {price} pour 6 mois",
+    "paywall_billed_yearly": "Facturé {price} par an",
+    "paywall_save_percent": "Économisez {percent}%",
+    "paywall_per_month": "/mois",
+    "paywall_plans_unavailable": "Plans indisponibles. Réessayez plus tard.",
+    "paywall_purchase_failed": "Achat impossible. Réessayez plus tard.",
+    "paywall_cta": "Démarrer Rallia Plus",
+    "paywall_cancel_store_ios": "Annulez à tout moment depuis vos réglages App Store.",
+    "paywall_cancel_store_android": "Annulez à tout moment depuis vos réglages Google Play."
   },
   "weeklyCheckIn": {
     "loadError": "Impossible de charger ton check-in",
     "exit": {
       "title": "On se reprend plus tard?",
-      "description": "Ace reviendra te voir dans quelques jours — tes réglages ne seront pas sauvegardés cette fois-ci.",
+      "description": "Ace reviendra te voir dans quelques jours. Tes réglages ne seront pas sauvegardés cette fois-ci.",
       "confirm": "Quitter pour cette fois",
       "cancel": "Continuer"
     },
     "step1": {
-      "bubbleHit": "Salut 👋 Objectif explosé la semaine passée — ta streak grimpe. 🔥",
+      "bubbleHit": "Salut 👋 Objectif explosé la semaine passée, ta streak grimpe. 🔥",
       "bubbleMet": "Salut 👋 {goal} sessions jouées la semaine passée. Ta streak tient bon. 💪",
-      "bubbleMiss": "Salut 👋 Objectif manqué la semaine passée — on se reprend! 💪",
+      "bubbleMiss": "Salut 👋 Objectif manqué la semaine passée. On se reprend! 💪",
       "bubbleFrozen": "Salut 👋 Un joker a sauvé ta streak ❄️ On se reprend cette semaine!",
       "bubbleBack": "Salut 👋 Content de te revoir! On te ramène sur le terrain. 💪",
       "bubbleFirstTime": "Salut 👋 Joue tes parties pour lancer ta streak. 🔥",
@@ -13073,10 +13236,10 @@
         "4": "4×",
         "5plus": "5+×"
       },
-      "frequencyContextSame": "Comme la dernière fois — la régularité paie! 🌱",
+      "frequencyContextSame": "Comme la dernière fois. La régularité paie! 🌱",
       "frequencyContextUp": "On monte de {last} → {current}. J'adore l'ambition! 🔥",
       "frequencyContextDown": "On revient à {current}. Mieux vaut tenir la cadence. 💆",
-      "frequencyContextFirstTime": "Choisis ce qui te convient — tu peux ajuster à chaque semaine. ✨"
+      "frequencyContextFirstTime": "Choisis ce qui te convient. Tu peux l'ajuster chaque semaine. ✨"
     },
     "plan": {
       "bubble": "J'ai trouvé tes meilleures options. On les regarde une à la fois. 👇",
@@ -13113,7 +13276,7 @@
       "cta": "Continuer"
     },
     "step4": {
-      "bubble": "Boom 💥 C'est tout réglé. Je m'occupe du reste — on se voit sur le terrain! 🙌",
+      "bubble": "Boom 💥 C'est tout réglé. Je m'occupe du reste, on se voit sur le terrain! 🙌",
       "summaryGoal": "Objectif: {freq}",
       "summarySlots": "{count} heures confirmées",
       "summarySlotsOne": "1 heure confirmée",
@@ -13125,15 +13288,15 @@
   },
   "seo": {
     "root": {
-      "title": "Rallia — Matchmaking de tennis et pickleball, simplifié",
+      "title": "Rallia | Matchmaking de tennis et pickleball, simplifié",
       "description": "Rallia transforme l'intention en vraies parties. Trouvez des joueurs de tennis et pickleball près de chez vous, parcourez les parties ouvertes et rejoignez une communauté locale active. Disponible sur iOS et Android.",
-      "ogTitle": "Rallia — Là où les échanges continuent",
+      "ogTitle": "Rallia | Là où les échanges continuent",
       "ogDescription": "Jumelage par niveau, planification simplifiée et score de fiabilité pour chaque joueur. Téléchargez Rallia sur iOS et Android."
     },
     "landing": {
       "title": "Trouvez des partenaires de tennis et pickleball près de chez vous",
       "description": "Fatigué des groupes de discussion et des annulations? Rallia vous aide à trouver des joueurs de tennis et pickleball de votre niveau, à consulter leur score de fiabilité et à joindre une partie en une touche. Disponible sur iOS et Android.",
-      "ogTitle": "Rallia — Trouvez votre prochaine partie de tennis ou pickleball",
+      "ogTitle": "Rallia | Trouvez votre prochaine partie de tennis ou pickleball",
       "ogDescription": "Jumelage par niveau, planification simplifiée et score de fiabilité pour voir qui tend à se présenter. Téléchargez Rallia sur iOS et Android."
     },
     "play": {
@@ -13144,7 +13307,7 @@
     },
     "communities": {
       "title": "Communautés de tennis et pickleball",
-      "description": "Trouvez des communautés de tennis et pickleball dans votre ville. Rejoignez des groupes locaux, rencontrez des partenaires à votre niveau — découvrez les communautés sur Rallia.",
+      "description": "Trouvez des communautés de tennis et pickleball dans votre ville. Rejoignez des groupes locaux, rencontrez des partenaires à votre niveau et découvrez les communautés sur Rallia.",
       "ogTitle": "Trouvez une communauté locale de tennis ou pickleball",
       "ogDescription": "Rejoignez des communautés actives de tennis et pickleball près de chez vous sur Rallia."
     },
@@ -13203,10 +13366,16 @@
       "ogDescription": "Demandez la suppression de votre compte Rallia."
     },
     "about": {
-      "title": "À propos de Rallia — Matchmaking tennis et pickleball, conçu par des joueurs",
+      "title": "À propos de Rallia | Matchmaking tennis et pickleball, conçu par des joueurs",
       "description": "Rallia transforme l'intention en vraies parties. Rencontrez l'équipe derrière l'application et la mission de simplifier la recherche de partenaires.",
-      "ogTitle": "À propos de Rallia — Conçu par des joueurs, pour des joueurs",
-      "ogDescription": "La mission et l'équipe derrière Rallia — transformer l'intention en vraies parties."
+      "ogTitle": "À propos de Rallia | Conçu par des joueurs, pour des joueurs",
+      "ogDescription": "La mission et l'équipe derrière Rallia : transformer l'intention en vraies parties."
+    },
+    "usTest": {
+      "title": "Trouve des joueurs de tennis à ton calibre",
+      "description": "Dis à Rallia ton calibre et quand tu peux jouer. On organise des parties en simple ou en double avec des joueurs de ton calibre, près de chez toi.",
+      "ogTitle": "Rallia : trouve des joueurs de tennis à ton calibre",
+      "ogDescription": "Dis-nous quand tu peux jouer. On trouve les joueurs."
     }
   },
   "about": {
@@ -13217,11 +13386,11 @@
     "mission": {
       "heading": "Notre mission",
       "body1": "La plupart des joueurs de sports de raquette dépensent plus d'énergie à organiser leurs parties qu'à les jouer. Les groupes de discussion s'enlisent, les plans tombent à l'eau, et des parties qui devraient être faciles à monter finissent par être reportées indéfiniment.",
-      "body2": "Rallia existe pour réduire l'écart entre vouloir jouer et jouer pour de vrai. On t'aide à trouver des joueurs de tennis et de pickleball à ton niveau, à voir qui tend à se présenter, et à réserver une partie en quelques touches — pour que le temps que tu as pour le tennis serve à jouer au tennis."
+      "body2": "Rallia existe pour réduire l'écart entre vouloir jouer et jouer pour de vrai. On t'aide à trouver des joueurs de tennis et de pickleball à ton niveau, à voir qui tend à se présenter, et à réserver une partie en quelques touches, pour que le temps que tu as pour le tennis serve à jouer au tennis."
     },
     "story": {
       "heading": "Pourquoi on a bâti ça",
-      "body": "Rallia est né parce que chaque joueur qu'on connaissait frappait le même mur : connaître d'autres joueurs, connaître des terrains, et ne toujours pas réussir à mettre en place une partie régulière. On a bâti l'application qu'on voulait utiliser — un moyen simple de faire apparaître le bon joueur, au bon niveau, sur le bon terrain, cette semaine."
+      "body": "Rallia est né parce que chaque joueur qu'on connaissait frappait le même mur : connaître d'autres joueurs, connaître des terrains, et ne toujours pas réussir à mettre en place une partie régulière. On a bâti l'application qu'on voulait utiliser : un moyen simple de faire apparaître le bon joueur, au bon niveau, sur le bon terrain, cette semaine."
     },
     "team": {
       "heading": "L'équipe",
@@ -13230,6 +13399,422 @@
     "cta": {
       "heading": "Sur le terrain",
       "body": "Rallia est disponible sur iOS et Android. Inscris ton niveau, choisis tes terrains habituels, et commence à trouver des parties près de chez toi."
+    }
+  },
+  "organizers": {
+    "seo": {
+      "title": "Rallia pour les organisateurs : ligues et tournois de tennis et de pickleball",
+      "description": "Inscriptions, poules, tableaux, horaires, scores et classements dans une seule app. Gratuit pour les organisateurs bénévoles. Demande une démo.",
+      "ogTitle": "Organise ta ligue ou ton tournoi sans tableur",
+      "ogDescription": "Rallia gère les inscriptions, les poules, les tableaux, les scores et les classements. Gratuit pour les organisateurs bénévoles."
+    },
+    "hero": {
+      "eyebrow": "Rallia pour les organisateurs",
+      "heading": "Organise ta ligue ou ton tournoi sans tableur",
+      "subheading": "Inscriptions, poules, tableaux, horaires, scores et classements, dans une seule app que tes joueurs utilisent déjà. Toi, tu gardes le meilleur : le jeu.",
+      "ctaPrimary": "Demander une démo",
+      "ctaSecondary": "Voir comment ça marche",
+      "free": "Gratuit pour les organisateurs bénévoles"
+    },
+    "pain": {
+      "heading": "Ça te dit quelque chose?",
+      "intro": "Organiser une ligue ou un tournoi, c'est souvent une deuxième job par-dessus celle que tu voulais faire.",
+      "items": {
+        "registrations": {
+          "title": "Des inscriptions partout",
+          "body": "Formulaires, textos, courriels et Messenger. Tu recopies les noms dans un tableur en espérant que personne ne t'a échappé."
+        },
+        "scheduling": {
+          "title": "Courir après chaque partie",
+          "body": "Tu fais l'intermédiaire entre des joueurs qui ne trouvent jamais de moment, puis tu les relances pour avoir le score."
+        },
+        "standings": {
+          "title": "Des classements à la main",
+          "body": "Poules, bris d'égalité et tableaux sur un tableau blanc ou dans une formule qui brise la veille des séries."
+        },
+        "communication": {
+          "title": "Tout le monde te pose des questions",
+          "body": "Je joue contre qui? Où? C'est quand la date limite? Les mêmes questions, un joueur à la fois."
+        }
+      }
+    },
+    "solution": {
+      "heading": "Rallia s'occupe de la paperasse",
+      "intro": "Tu choisis le format une fois. Rallia fait rouler l'événement, et chaque joueur voit ce qui le concerne dans l'app.",
+      "items": {
+        "registration": {
+          "title": "Une page d'inscription en deux minutes",
+          "body": "Choisis le format, les dates et les niveaux. Partage un seul lien. Les joueurs s'inscrivent dans l'app et la liste se remplit toute seule."
+        },
+        "draws": {
+          "title": "Poules et tableaux générés pour toi",
+          "body": "Poules à la ronde, tableau à élimination ou les deux, avec têtes de série selon le classement. Rallia bâtit l'horaire et le tableau."
+        },
+        "scheduling": {
+          "title": "Les joueurs planifient leurs parties",
+          "body": "Chaque partie a sa propre conversation. Les joueurs s'entendent sur l'heure et le terrain, avec des rappels avant chaque échéance."
+        },
+        "scores": {
+          "title": "Scores et classements en direct",
+          "body": "Un joueur entre le score une fois, et le classement et le tableau se mettent à jour tout seuls. L'adversaire peut le contester au besoin."
+        },
+        "leagues": {
+          "title": "Des ligues hebdo qui roulent toutes seules",
+          "body": "Les joueurs confirment leur semaine, tu génères la feuille de parties en un geste, et Rallia tient le classement de la saison."
+        },
+        "payments": {
+          "title": "Paiements intégrés",
+          "body": "Pour les événements payants, les joueurs paient à l'inscription et l'argent va directement dans ton compte."
+        }
+      }
+    },
+    "videos": {
+      "heading": "Vois-le en action",
+      "intro": "Quatre courtes vidéos, de la création d'un tournoi jusqu'au champion.",
+      "items": {
+        "createTournament": "Créer un tournoi",
+        "runTournament": "Gérer un tournoi",
+        "createLeague": "Créer une ligue",
+        "runLeague": "Gérer une ligue"
+      },
+      "teaserLabel": "Rallia pour les organisateurs en une minute"
+    },
+    "pricing": {
+      "heading": "Des prix simples",
+      "volunteer": {
+        "title": "Organisateurs bénévoles",
+        "price": "Gratuit",
+        "body": "Tu organises pour ton club, ton parc ou ta gang sans faire de profit? Rallia est gratuit. Toutes les fonctionnalités, sans attrape."
+      },
+      "paid": {
+        "title": "Événements payants",
+        "price": "De petits frais de service",
+        "body": "Quand les joueurs paient des frais d'inscription, Rallia garde un petit pourcentage de chaque inscription. Rien à payer d'avance et pas d'abonnement."
+      }
+    },
+    "help": {
+      "heading": "On t'aide à lancer ton premier événement, gratuitement",
+      "body": "Parle-nous de ta ligue ou de ton tournoi. On le monte avec toi, on te montre comment tout fonctionne et on reste là jusqu'au premier champion.",
+      "points": {
+        "setup": "On crée ta première ligue ou ton premier tournoi avec toi",
+        "players": "On t'aide à inviter tes joueurs",
+        "support": "Une vraie personne pour te répondre pendant l'événement"
+      }
+    },
+    "demo": {
+      "heading": "Demander une démo",
+      "intro": "Quelques questions pour préparer une démo qui ressemble à tes événements. On te revient d'ici deux jours ouvrables.",
+      "fields": {
+        "fullName": "Ton nom",
+        "email": "Courriel",
+        "phone": "Téléphone (facultatif)",
+        "organization": "Club ou organisation (facultatif)",
+        "city": "Ville",
+        "organizerType": "Tu organises en tant que",
+        "formats": "Qu'est-ce que tu organises?",
+        "sports": "Quels sports?",
+        "playerCount": "Combien de joueurs par événement, d'habitude?",
+        "paidEvents": "Tes événements sont gratuits ou payants?",
+        "currentTools": "Qu'est-ce que tu utilises aujourd'hui? (facultatif)",
+        "currentToolsPlaceholder": "Tableur, groupe Facebook, une autre app...",
+        "message": "Autre chose qu'on devrait savoir? (facultatif)",
+        "consent": "J'accepte que Rallia me contacte au sujet de cette démo."
+      },
+      "options": {
+        "organizerType": {
+          "volunteer": "Bénévole",
+          "club": "Club ou association",
+          "business": "Entreprise",
+          "coach": "Entraîneur ou académie",
+          "other": "Autre"
+        },
+        "formats": {
+          "league": "Des ligues",
+          "tournament": "Des tournois"
+        },
+        "sports": {
+          "tennis": "Tennis",
+          "pickleball": "Pickleball",
+          "other": "Autre"
+        },
+        "playerCount": {
+          "under_16": "Moins de 16",
+          "16_32": "16 à 32",
+          "33_64": "33 à 64",
+          "over_64": "Plus de 64"
+        },
+        "paidEvents": {
+          "free": "Gratuits",
+          "paid": "Payants",
+          "both": "Les deux",
+          "unsure": "Je ne sais pas encore"
+        }
+      },
+      "submit": "Demander ma démo",
+      "submitting": "Envoi...",
+      "errors": {
+        "fullName": "Dis-nous ton nom.",
+        "email": "Entre une adresse courriel valide.",
+        "city": "Dis-nous ta ville.",
+        "organizerType": "Choisis une option.",
+        "formats": "Choisis au moins une option.",
+        "sports": "Choisis au moins une option.",
+        "consent": "On a besoin de ta permission pour te contacter.",
+        "submit": "Oups, ça n'a pas marché. Réessaie dans un instant."
+      },
+      "done": {
+        "heading": "Merci, on a bien reçu ta demande!",
+        "body": "On te contacte d'ici deux jours ouvrables pour fixer ta démo. En attendant, les vidéos plus haut montrent tout le parcours."
+      }
+    },
+    "faq": {
+      "heading": "Questions",
+      "items": {
+        "sports": {
+          "q": "Quels sports Rallia prend en charge?",
+          "a": "Le tennis et le pickleball, en simple et en double."
+        },
+        "players": {
+          "q": "Mes joueurs ont-ils besoin de l'app?",
+          "a": "Oui. L'app Rallia est gratuite sur iPhone et Android. Les joueurs s'y inscrivent, planifient leurs parties et entrent leurs scores."
+        },
+        "free": {
+          "q": "C'est vraiment gratuit?",
+          "a": "Oui pour les organisateurs bénévoles. Pour les événements avec des frais d'inscription, Rallia garde un petit pourcentage de chaque inscription payée. Il n'y a pas d'abonnement."
+        },
+        "formats": {
+          "q": "Quels formats je peux organiser?",
+          "a": "Des poules à la ronde, des tableaux à élimination, des poules suivies d'un tableau, et des ligues hebdomadaires avec un classement de saison."
+        }
+      }
+    }
+  },
+  "tennisSurvey": {
+    "seo": {
+      "title": "Étude sur le tennis récréatif à Montréal",
+      "description": "Trois minutes pour nous aider à comprendre comment on joue et on prend des cours de tennis dans le Grand Montréal."
+    },
+    "footer": {
+      "privacy": "Politique de confidentialité"
+    },
+    "intro": {
+      "kicker": "Étude 2026",
+      "title": "Le tennis récréatif à Montréal",
+      "body": "Aidez-nous à comprendre comment les joueurs du Grand Montréal jouent au tennis et prennent des cours.",
+      "point1": "Environ 3 minutes, surtout des choix à cocher",
+      "point2": "Vos réponses restent confidentielles",
+      "point3": "Une étude de Rallia, une application montréalaise pour trouver des partenaires de tennis",
+      "start": "Commencer"
+    },
+    "nav": {
+      "continue": "Continuer",
+      "back": "Retour",
+      "submit": "Envoyer mes réponses",
+      "sending": "Envoi…",
+      "progress": "Progression du sondage"
+    },
+    "errors": {
+      "pickOne": "Choisissez au moins une réponse.",
+      "fsa": "Entrez les 3 premiers caractères de votre code postal, par exemple H2T.",
+      "priceBoth": "Choisissez un prix sur chaque ligne.",
+      "priceOrder": "Le prix trop cher devrait être au moins égal au bon prix.",
+      "email": "Entrez une adresse courriel valide.",
+      "consent": "Cochez la case pour qu'on puisse vous écrire.",
+      "submit": "L'envoi n'a pas fonctionné. Réessayez dans un instant."
+    },
+    "q": {
+      "played": {
+        "title": "Avez-vous joué au tennis dans le Grand Montréal en 2026?",
+        "options": {
+          "yes": "Oui",
+          "no": "Non"
+        }
+      },
+      "startInterest": {
+        "title": "Aimeriez-vous commencer ou reprendre le tennis la saison prochaine?",
+        "options": {
+          "yes": "Oui",
+          "maybe": "Peut-être",
+          "no": "Non, pas pour l'instant"
+        }
+      },
+      "area": {
+        "title": "Dans quel secteur jouez-vous, ou aimeriez-vous jouer?",
+        "lead": "Les 3 premiers caractères du code postal suffisent.",
+        "label": "Début du code postal",
+        "placeholder": "H2T",
+        "skip": "Je préfère ne pas répondre"
+      },
+      "level": {
+        "title": "Quel est votre niveau approximatif?",
+        "options": {
+          "new": "Je n'ai jamais joué, ou presque",
+          "beginner": "Débutant",
+          "intermediate": "Intermédiaire",
+          "advancedIntermediate": "Intermédiaire avancé",
+          "advanced": "Avancé ou compétitif"
+        },
+        "hints": {
+          "new": "On part de zéro.",
+          "beginner": "NTRP 1.5 à 2.5. Je travaille encore à garder la balle en jeu.",
+          "intermediate": "NTRP 3.0 à 3.5. Je tiens des échanges, mais les balles rapides me causent problème.",
+          "advancedIntermediate": "NTRP 4.0. Coups fiables, je monte au filet et je varie mon jeu.",
+          "advanced": "NTRP 4.5 et plus. Puissance, effets et expérience en tournoi."
+        }
+      },
+      "frequency": {
+        "title": "Pendant l'été 2026, à quelle fréquence jouiez-vous?",
+        "options": {
+          "lt1": "Moins d'une fois par semaine",
+          "once": "Une fois par semaine",
+          "twice": "Deux fois par semaine",
+          "threePlus": "Trois fois par semaine ou plus"
+        }
+      },
+      "paidLessons": {
+        "title": "En 2026, avez-vous payé pour des cours ou de l'entraînement de tennis, pour vous-même?",
+        "options": {
+          "yes": "Oui",
+          "no": "Non"
+        }
+      },
+      "lessonTypes": {
+        "title": "Quels types de cours avez-vous pris?",
+        "lead": "Plusieurs choix possibles.",
+        "options": {
+          "private": "Privé (seul avec le coach)",
+          "semi": "Semi-privé (à deux)",
+          "group": "Petit groupe ou clinique (3 à 8 joueurs)",
+          "camp": "Camp intensif"
+        }
+      },
+      "spend": {
+        "title": "Environ combien avez-vous dépensé en cours en 2026, pour vous-même?",
+        "options": {
+          "lt100": "Moins de 100 $",
+          "s100": "100 à 249 $",
+          "s250": "250 à 499 $",
+          "s500": "500 à 999 $",
+          "s1000": "1 000 à 2 499 $",
+          "s2500": "2 500 $ ou plus"
+        }
+      },
+      "foundVia": {
+        "title": "Comment avez-vous trouvé votre coach ou votre cours principal?",
+        "options": {
+          "club": "Par mon club",
+          "municipal": "Tennis Montréal ou un programme municipal",
+          "friend": "Un ami me l'a recommandé",
+          "social": "Un groupe Facebook ou un autre réseau social",
+          "search": "Une recherche Google ou un site web",
+          "knownCoach": "Je connaissais déjà le coach",
+          "other": "Autrement"
+        }
+      },
+      "difficulties": {
+        "title": "Qu'est-ce qui a été difficile pour trouver ou réserver vos cours?",
+        "lead": "Plusieurs choix possibles.",
+        "options": {
+          "schedule": "Trouver un coach libre à mes heures",
+          "area": "Trouver un coach dans mon secteur",
+          "level": "Trouver un coach adapté à mon niveau",
+          "price": "Trouver un prix abordable",
+          "compare": "Comparer les coachs (prix, avis, qualifications)",
+          "partners": "Trouver d'autres joueurs pour un semi-privé ou un groupe",
+          "response": "Avoir une réponse rapide",
+          "none": "Rien de particulier"
+        }
+      },
+      "noLessonReason": {
+        "title": "Pourquoi surtout n'avez-vous pas pris de cours en 2026?",
+        "options": {
+          "noNeed": "Je n'en ressens pas le besoin",
+          "tooExpensive": "C'est trop cher",
+          "noFit": "Je n'ai pas trouvé de coach qui me convient (horaire, secteur ou niveau)",
+          "noPartners": "Je n'ai pas trouvé de partenaires pour partager un cours",
+          "noTime": "Je n'ai pas eu le temps",
+          "didntKnow": "Je ne savais pas où chercher",
+          "other": "Une autre raison"
+        }
+      },
+      "kids": {
+        "title": "Vos enfants de moins de 18 ans ont-ils suivi des cours de tennis payants en 2026?",
+        "options": {
+          "yes": "Oui",
+          "no": "Non",
+          "na": "Pas d'enfant concerné"
+        }
+      },
+      "groupInterest": {
+        "title": "Des cours en semi-privé ou en petit groupe, ça vous intéresserait la saison prochaine?",
+        "lead": "De 2 à 4 joueurs de votre niveau, près de chez vous, avec un coach certifié.",
+        "options": {
+          "definitely": "Certainement",
+          "probably": "Probablement",
+          "maybe": "Peut-être",
+          "unlikely": "Peu probable",
+          "notAtAll": "Pas du tout"
+        }
+      },
+      "priceSemi": {
+        "title": "Semi-privé (2 joueurs), 1 heure avec un coach",
+        "lead": "Prix par personne pour une séance, en dollars."
+      },
+      "priceGroup": {
+        "title": "Petit groupe (3 ou 4 joueurs), 1 heure avec un coach",
+        "lead": "Prix par personne pour une séance, en dollars."
+      },
+      "price": {
+        "fair": "Un bon prix pour moi",
+        "tooHigh": "Trop cher pour que je m'inscrive",
+        "buckets": {
+          "lt20": "< 20",
+          "p20": "20-29",
+          "p30": "30-39",
+          "p40": "40-49",
+          "p50": "50 +"
+        }
+      },
+      "bestOption": {
+        "title": "Si une seule de ces options existait, laquelle vous serait la plus utile?",
+        "options": {
+          "privateCoach": "Trouver facilement un coach privé qui me convient",
+          "partnerShare": "Trouver un partenaire de mon niveau pour partager un coach",
+          "joinGroup": "Rejoindre un petit groupe déjà formé, à mon niveau",
+          "none": "Aucune ne m'intéresse"
+        }
+      },
+      "notify": {
+        "title": "Voulez-vous recevoir les détails en priorité?",
+        "lead": "Rallia prépare une offre de semi-privés et de petits groupes pour la saison 2027.",
+        "options": {
+          "yes": "Oui, tenez-moi au courant",
+          "no": "Non merci"
+        }
+      },
+      "contact": {
+        "title": "Où peut-on vous écrire?",
+        "lead": "On vous écrira seulement au sujet de cette offre.",
+        "emailLabel": "Courriel",
+        "emailPlaceholder": "vous@exemple.com",
+        "consent": "J'accepte que Rallia m'écrive par courriel au sujet de cette offre. Je peux me désabonner en tout temps.",
+        "privacy": "Politique de confidentialité",
+        "call": "Je veux bien faire un appel de 15 minutes pour en dire plus.",
+        "decline": "Finalement, non merci"
+      },
+      "comment": {
+        "title": "Un commentaire sur les cours de tennis à Montréal?",
+        "lead": "Facultatif.",
+        "placeholder": "Écrivez ici…"
+      }
+    },
+    "done": {
+      "title": "Merci beaucoup!",
+      "body": "Vos réponses vont nous aider à mieux comprendre le tennis récréatif à Montréal. Vous connaissez d'autres joueurs? Envoyez-leur le sondage.",
+      "shareText": "Un court sondage sur le tennis récréatif à Montréal (3 minutes)",
+      "share": "Partager le sondage",
+      "copy": "Copier le lien",
+      "copied": "C'est fait, merci!"
     }
   },
   "update": {
@@ -13341,6 +13926,127 @@
       "pastTitle": "Cette heure est passée",
       "pastBody": "On t'a placé au prochain créneau. Choisis-en un autre si tu préfères.",
       "createFailed": "Impossible de lancer la partie. Réessaie."
+    }
+  },
+  "usTest": {
+    "footer": {
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions"
+    },
+    "landing": {
+      "kicker": "Pour les joueurs de tennis de {city}",
+      "cta": "Trouver ma première partie",
+      "sampleLabel": "Ta partie de la semaine",
+      "howTitle": "Comment ça marche",
+      "how1": "Dis-nous ton calibre, ton quartier et quand tu peux jouer. Deux minutes.",
+      "how2": "On organise des parties en simple ou en double avec des joueurs de ton calibre, près de chez toi.",
+      "courtsTitle": "Terrains près de {hood}",
+      "courtsMetaLights": "{count} terrains · éclairés · publics",
+      "courtsMetaNoLights": "{count} terrains · publics",
+      "fine": "Gratuit. Simple ou double. Tennis seulement pour l'instant. Pas besoin de télécharger l'app pour commencer.",
+      "title": "Joue plus. Rencontre plus de monde. Reste en forme sans y penser.",
+      "body": "Dis-nous combien de fois tu veux jouer par semaine et on s'occupe des parties : en simple ou en double, à ton calibre, près de chez toi. Chaque semaine, tu rencontres quelques joueurs de plus dans ton coin.",
+      "tail": "Tu rates une semaine? Un joker sauve ta streak. Tu perds une partie? Il ne se passe rien, à part que t'as quelqu'un de nouveau à battre la semaine prochaine.",
+      "how3": "Présente-toi et joue. Chaque semaine, tu rencontres quelqu'un de nouveau.",
+      "trust1Title": "Ton objectif hebdo",
+      "trust1Body": "Choisis combien de fois tu veux jouer. On te garde sur la bonne voie.",
+      "trust2Title": "Du nouveau monde chaque semaine",
+      "trust2Body": "Des joueurs différents à ton calibre, à quelques rues de chez toi.",
+      "sampleFormat": "Double",
+      "sampleLine1": "Sam. 9 h · 4 joueurs",
+      "sampleLine2": "Tout le monde au calibre 3.5 · {court}"
+    },
+    "wizard": {
+      "stepOf": "Étape {current} sur {total}",
+      "continue": "Continuer",
+      "back": "Retour",
+      "steps": {
+        "format": "Format",
+        "level": "Calibre",
+        "where": "Où",
+        "when": "Quand",
+        "account": "Compte"
+      },
+      "format": {
+        "title": "Simple, double ou les deux?",
+        "lead": "Tu pourras changer ça en tout temps.",
+        "singles": "Simple",
+        "doubles": "Double",
+        "both": "Les deux"
+      },
+      "level": {
+        "title": "C'est quoi ton calibre?",
+        "lead": "Échelle NTRP. Sois honnête, tes premiers adversaires seront exactement à ce calibre.",
+        "error": "Choisis le calibre qui correspond à ton jeu actuel."
+      },
+      "where": {
+        "title": "Où joues-tu?",
+        "lead": "On te jumelle avec des joueurs et des terrains à quelques minutes de chez toi.",
+        "zipLabel": "Code ZIP",
+        "near": "Près de {zip} : {courts}.",
+        "error": "Entre un code ZIP à 5 chiffres.",
+        "zipPlaceholder": "ex. {zip}"
+      },
+      "when": {
+        "title": "Quand peux-tu jouer?",
+        "lead": "Coche toutes les plages qui marchent d'habitude. Plus de plages, des parties plus vite.",
+        "morning": "Matin",
+        "day": "Jour",
+        "evening": "Soir",
+        "countOne": "1 plage choisie",
+        "countOther": "{count} plages choisies",
+        "error": "Coche au moins une plage qui marche d'habitude."
+      },
+      "account": {
+        "title": "On y est presque",
+        "lead": "Où t'envoie-t-on ta première partie?",
+        "nameLabel": "Prénom",
+        "namePlaceholder": "Jordan",
+        "emailLabel": "Courriel",
+        "emailPlaceholder": "toi@exemple.com",
+        "submit": "Trouver des joueurs à mon calibre",
+        "consentPrefix": "En continuant, tu acceptes les ",
+        "consentTerms": "conditions",
+        "consentAnd": " et la ",
+        "consentPrivacy": "politique de confidentialité",
+        "consentSuffix": " de Rallia. On ne vend jamais ton courriel.",
+        "errorName": "Entre ton prénom.",
+        "errorEmail": "Entre une adresse courriel pour recevoir ta première partie.",
+        "errorSubmit": "Quelque chose a planté de notre côté. Réessaie."
+      },
+      "finding": {
+        "title": "On cherche des joueurs de calibre {level} près de {zip}",
+        "body": "On vérifie les calibres, les horaires et les terrains dans {hood}."
+      },
+      "reveal": {
+        "title": "On n'est pas encore ouvert à {city}.",
+        "lead": "T'es sur la liste, et {city} ouvre quand assez de joueurs de ton calibre sont prêts. Voici ce qu'on peut te donner aujourd'hui.",
+        "leadNamed": "{name}, t'es sur la liste, et {city} ouvre quand assez de joueurs de ton calibre sont prêts. Voici ce qu'on peut te donner aujourd'hui.",
+        "position": "sur la liste de {city} au calibre {level}. Accès en priorité à l'ouverture.",
+        "courtsTitle": "Terrains près de {hood}",
+        "notifyTitle": "Préviens-moi quand Rallia ouvre à {city}",
+        "notifyYes": "Oui, préviens-moi en premier",
+        "notifyYesDone": "T'es en tête de liste",
+        "notifyNo": "Non merci",
+        "notifyNoDone": "D'accord",
+        "inviteTitle": "Tu connais quelqu'un que ça intéresserait?",
+        "inviteBody": "{city} ouvre plus vite quand tes partenaires de jeu sont aussi sur la liste.",
+        "copy": "Copier le lien",
+        "copied": "Copié",
+        "questionTitle": "Une dernière question",
+        "questionLabel": "Comment trouves-tu des gens avec qui jouer aujourd'hui?",
+        "questionPlaceholder": "Groupe Facebook, mon club, ligue USTA, je n'en trouve pas...",
+        "done": "Terminer",
+        "errorNotify": "Dis-nous si tu veux qu'on te prévienne à l'ouverture.",
+        "share": "Partager",
+        "shareText": "Viens sur Rallia trouver des joueurs de tennis à ton calibre à {city}."
+      },
+      "done": {
+        "title": "Merci. Tu vas le savoir en premier.",
+        "body": "On t'écrit le jour où Rallia ouvre à {city}.",
+        "titleNoNotify": "Merci pour tes réponses.",
+        "bodyNoNotify": "On ne t'écrira pas au sujet de {city}."
+      }
     }
   }
 }

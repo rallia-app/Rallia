@@ -189,6 +189,10 @@ export const EmailStep: React.FC<EmailStepProps> = ({
         autoCorrect={false}
         autoComplete="email"
         textContentType="emailAddress"
+        returnKeyType="go"
+        enablesReturnKeyAutomatically
+        onSubmitEditing={canContinue ? onContinue : undefined}
+        submitBehavior="submit"
       />
 
       {/* Continue Button */}

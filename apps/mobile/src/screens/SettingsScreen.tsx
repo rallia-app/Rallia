@@ -467,7 +467,7 @@ const SettingsScreen: React.FC = () => {
               }
               title={
                 subscriptionStatus === 'active' || subscriptionStatus === 'cancelling'
-                  ? `Rallia Plus — ${t('subscription.status_active')}`
+                  ? `Rallia Plus · ${t('subscription.status_active')}`
                   : 'Rallia Plus'
               }
               onPress={() => navigation.navigate('SubscriptionManagement')}

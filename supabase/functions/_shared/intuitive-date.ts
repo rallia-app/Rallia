@@ -116,13 +116,3 @@ export function formatIntuitiveDate(
     label: formatted,
   };
 }
-
-/**
- * Cheap heuristic — pick a sensible IANA timezone from the user's preferred
- * locale when we don't have a per-row timezone. Good enough for "is this
- * Today vs Tomorrow" labels in the digest.
- */
-export function timezoneForLocale(locale: string): string {
-  if (locale.startsWith('fr')) return 'America/Montreal';
-  return 'America/New_York';
-}

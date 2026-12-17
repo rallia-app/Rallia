@@ -2188,10 +2188,7 @@ export const LeagueDetail: React.FC = () => {
                 style={styles.scrimText}
               >
                 {[
-                  t('leagueDetail.hero.membersCount').replace(
-                    '{count}',
-                    String(activeMembers.length)
-                  ),
+                  t('leagueDetail.hero.membersCount', { count: activeMembers.length }),
                   league.venue_name,
                 ]
                   .filter(Boolean)

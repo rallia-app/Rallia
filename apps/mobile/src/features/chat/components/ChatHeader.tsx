@@ -8,7 +8,7 @@ import React, { memo, useState, useCallback } from 'react';
 import { View, TouchableOpacity, StyleSheet, Image, Modal, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text } from '@rallia/shared-components';
+import { Avatar, Text } from '@rallia/shared-components';
 import { lightHaptic } from '@rallia/shared-utils';
 import { spacingPixels, fontSizePixels, primary, status } from '@rallia/design-system';
 
@@ -18,6 +18,8 @@ interface ChatHeaderProps {
   title: string;
   subtitle?: string;
   imageUrl?: string | null;
+  /** Other player's id, keeps the direct-chat avatar tint stable */
+  avatarSeed?: string | null;
   onBack: () => void;
   onTitlePress?: () => void;
   /** Whether this is a direct (user-to-user) chat */
@@ -55,6 +57,7 @@ function ChatHeaderComponent({
   title,
   subtitle,
   imageUrl,
+  avatarSeed,
   onBack,
   onTitlePress,
   isDirectChat = false,
@@ -167,11 +170,13 @@ function ChatHeaderComponent({
       >
         {/* Avatar */}
         <View style={styles.avatarContainer}>
-          {imageUrl ? (
+          {isDirectChat ? (
+            <Avatar uri={imageUrl} name={title} seed={avatarSeed} size={40} />
+          ) : imageUrl ? (
             <Image source={{ uri: imageUrl }} style={styles.avatar} />
           ) : (
             <View style={[styles.avatarPlaceholder, { backgroundColor: primary[100] }]}>
-              <Ionicons name={isDirectChat ? 'person' : 'people'} size={20} color={primary[500]} />
+              <Ionicons name="people" size={20} color={primary[500]} />
             </View>
           )}
         </View>

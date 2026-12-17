@@ -9,14 +9,13 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  Image,
   Pressable,
   Animated,
   PanResponder,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { getShortName, getProfilePictureUrl, lightHaptic } from '@rallia/shared-utils';
+import { Avatar, Text } from '@rallia/shared-components';
+import { getHumanName, getShortName, lightHaptic } from '@rallia/shared-utils';
 import { spacingPixels, fontSizePixels, primary, status } from '@rallia/design-system';
 import type { MessageWithSender, ReactionSummary } from '@rallia/shared-services';
 
@@ -122,8 +121,6 @@ function MessageBubbleComponent({
   const replyIconScale = useMemo(() => new Animated.Value(0.5), []);
 
   const senderName = getShortName(message.sender?.profile, 'Unknown');
-
-  const senderAvatar = getProfilePictureUrl(message.sender?.profile?.profile_picture_url);
 
   const formattedTime = formatTimeOfDay(new Date(message.created_at), locale, { hour: '2-digit' });
 
@@ -335,13 +332,12 @@ function MessageBubbleComponent({
               disabled={!onAvatarPress}
               activeOpacity={onAvatarPress ? 0.7 : 1}
             >
-              {senderAvatar ? (
-                <Image source={{ uri: senderAvatar }} style={styles.avatar} />
-              ) : (
-                <View style={[styles.avatarPlaceholder, { backgroundColor: colors.border }]}>
-                  <Ionicons name="person-outline" size={16} color={colors.textMuted} />
-                </View>
-              )}
+              <Avatar
+                uri={message.sender?.profile?.profile_picture_url}
+                name={getHumanName(message.sender?.profile, '')}
+                seed={message.sender?.id}
+                size={32}
+              />
             </TouchableOpacity>
           )}
 
@@ -551,18 +547,6 @@ const styles = StyleSheet.create({
   avatarContainer: {
     marginRight: spacingPixels[2],
     marginTop: spacingPixels[1],
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-  },
-  avatarPlaceholder: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   avatarSpacer: {
     width: 32 + spacingPixels[2],

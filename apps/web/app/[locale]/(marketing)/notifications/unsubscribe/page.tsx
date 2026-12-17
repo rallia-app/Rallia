@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card';
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; scope?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -16,12 +16,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NotificationsUnsubscribePage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { status } = await searchParams;
+  const { status, scope } = await searchParams;
   const t = await getTranslations({ locale, namespace: 'notificationsUnsubscribe' });
 
   const isSuccess = status === 'success';
   const title = isSuccess ? t('successTitle') : t('errorTitle');
-  const message = isSuccess ? t('successMessage') : t('errorMessage');
+  const successMessage = scope === 'type' ? t('successMessageScoped') : t('successMessage');
+  const message = isSuccess ? successMessage : t('errorMessage');
 
   return (
     <div className="mx-auto max-w-md px-6 py-16">

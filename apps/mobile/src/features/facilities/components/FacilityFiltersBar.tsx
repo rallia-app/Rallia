@@ -36,8 +36,9 @@ import {
 } from '@rallia/design-system';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useThemeStyles, useTranslation } from '#/hooks';
+import { useDistanceUnit, useThemeStyles, useTranslation } from '#/hooks';
 import { selectionHaptic, lightHaptic } from '#/utils/haptics';
+import { formatRadiusKm } from '@rallia/shared-utils';
 
 // =============================================================================
 // FILTER OPTIONS
@@ -533,6 +534,7 @@ export default function FacilityFiltersBar({
   const { theme } = useTheme();
   const { colors } = useThemeStyles();
   const { t, locale } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const isDark = theme === 'dark';
 
   // Dropdown visibility states
@@ -580,9 +582,9 @@ export default function FacilityFiltersBar({
   const getDistanceLabel = useCallback(
     (v: FacilityDistanceFilter) => {
       if (v === 'all') return t('facilitiesTab.filters.distance.all');
-      return `< ${v} km`;
+      return `< ${formatRadiusKm(v, distanceUnit)}`;
     },
-    [t]
+    [t, distanceUnit]
   );
 
   const getFacilityTypeLabel = useCallback(
@@ -678,7 +680,7 @@ export default function FacilityFiltersBar({
   const distanceDisplay =
     filters.distance === 'all'
       ? t('facilitiesTab.filters.distance.label')
-      : `< ${filters.distance} km`;
+      : `< ${formatRadiusKm(filters.distance, distanceUnit)}`;
   const facilityTypeDisplay =
     filters.facilityType === 'all'
       ? t('facilitiesTab.filters.facilityType.label')

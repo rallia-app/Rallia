@@ -27,7 +27,7 @@ import {
 } from '@rallia/shared-hooks';
 import type { Court } from '@rallia/shared-types';
 import type { FacilityWithDetails } from '@rallia/shared-services';
-import { Logger } from '@rallia/shared-services';
+import { Logger, getCourtLabelNumber } from '@rallia/shared-services';
 import { lightHaptic, mediumHaptic, selectionHaptic } from '@rallia/shared-utils';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
@@ -101,6 +101,10 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
 
   const { colors, isDark } = useThemeStyles();
   const { t, locale } = useTranslation();
+  const courtLabel = (court: { name: string | null; court_number: number | null }) => {
+    const n = getCourtLabelNumber(court.name, court.court_number);
+    return n != null ? t('matchCreation.booking.courtNumber', { number: n }) : (court.name ?? '');
+  };
   const { selectedSport } = useSport();
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const toast = useToast();
@@ -605,7 +609,7 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
                           weight={isSelected ? 'semibold' : 'regular'}
                           color={themeColors.text}
                         >
-                          {court.name || `Court ${court.court_number}`}
+                          {courtLabel(court)}
                         </Text>
                         <Text size="xs" color={themeColors.textMuted}>
                           {t('booking.available')}
@@ -657,7 +661,7 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
                 </View>
                 <View style={styles.infoContent}>
                   <Text size="sm" weight="medium" color={themeColors.text}>
-                    {selectedCourt.name || `Court ${selectedCourt.court_number}`}
+                    {courtLabel(selectedCourt)}
                   </Text>
                 </View>
               </View>

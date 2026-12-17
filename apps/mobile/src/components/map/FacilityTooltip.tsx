@@ -4,8 +4,9 @@ import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
-import { lightHaptic } from '@rallia/shared-utils';
+import { formatDistance, lightHaptic } from '@rallia/shared-utils';
 import type { MapFacility } from '@rallia/shared-hooks';
+import { useDistanceUnit } from '#/hooks';
 
 interface FacilityTooltipProps {
   facility: MapFacility;
@@ -20,16 +21,9 @@ interface FacilityTooltipProps {
   onPress: (facilityId: string) => void;
 }
 
-function formatDistance(meters: number | null | undefined): string | null {
-  if (meters === null || meters === undefined) return null;
-  if (meters < 1000) {
-    return `${Math.round(meters)} m`;
-  }
-  return `${(meters / 1000).toFixed(1)} km`;
-}
-
 export function FacilityTooltip({ facility, colors, t, onPress }: FacilityTooltipProps) {
-  const distance = formatDistance(facility.distance_meters);
+  const distanceUnit = useDistanceUnit();
+  const distance = formatDistance(facility.distance_meters, distanceUnit) || null;
   const courtCount = facility.court_count ?? 0;
   const courtLabel =
     courtCount === 1

@@ -8,14 +8,23 @@
  * Uses useFacilitySearch hook for searching facilities by name and location.
  */
 
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { View, StyleSheet, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  TextInput,
+  Platform,
+  type ScrollView,
+} from 'react-native';
 import { ScrollView as SheetScrollView } from 'react-native-actions-sheet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, EmptyState } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
 import {
+  formatDistance,
   lightHaptic,
   selectionHaptic,
   successHaptic,
@@ -35,6 +44,7 @@ import { useEffectiveLocation } from '#/hooks/useEffectiveLocation';
 import { SearchBar } from '#/components/SearchBar';
 
 import TennisCourtIcon from '../../../../../../assets/icons/tennis-court.svg';
+import { useDistanceUnit } from '#/hooks';
 
 // =============================================================================
 // TYPES
@@ -95,17 +105,6 @@ const FALLBACK_SPORT_SLUGS = ['tennis', 'pickleball'];
 // =============================================================================
 
 /**
- * Format distance in meters to human-readable string
- */
-function formatDistance(meters: number | null): string {
-  if (meters === null) return '';
-  if (meters < 1000) {
-    return `${Math.round(meters)}m`;
-  }
-  return `${(meters / 1000).toFixed(1)}km`;
-}
-
-/**
  * Get the display labels for sports a facility supports.
  */
 function getSportLabels(
@@ -144,77 +143,80 @@ const FacilityCard: React.FC<FacilityCardProps> = ({
   colors,
   showSportTags,
   sportLabels,
-}) => (
-  <TouchableOpacity
-    style={[
-      styles.facilityCard,
-      {
-        backgroundColor: isSelected ? `${colors.buttonActive}15` : colors.buttonInactive,
-        borderColor: isSelected ? colors.buttonActive : colors.border,
-      },
-    ]}
-    onPress={onPress}
-    activeOpacity={0.7}
-  >
-    <View style={styles.facilityCardContent}>
-      {/* Facility icon */}
-      <View
-        style={[
-          styles.facilityIconContainer,
-          { backgroundColor: isSelected ? colors.buttonActive : colors.border },
-        ]}
-      >
-        <View style={{ transform: [{ rotate: '90deg' }] }}>
-          <TennisCourtIcon
-            width={20}
-            height={20}
-            stroke={isSelected ? colors.buttonTextActive : colors.textMuted}
-          />
+}) => {
+  const distanceUnit = useDistanceUnit();
+  return (
+    <TouchableOpacity
+      style={[
+        styles.facilityCard,
+        {
+          backgroundColor: isSelected ? `${colors.buttonActive}15` : colors.buttonInactive,
+          borderColor: isSelected ? colors.buttonActive : colors.border,
+        },
+      ]}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <View style={styles.facilityCardContent}>
+        {/* Facility icon */}
+        <View
+          style={[
+            styles.facilityIconContainer,
+            { backgroundColor: isSelected ? colors.buttonActive : colors.border },
+          ]}
+        >
+          <View style={{ transform: [{ rotate: '90deg' }] }}>
+            <TennisCourtIcon
+              width={20}
+              height={20}
+              stroke={isSelected ? colors.buttonTextActive : colors.textMuted}
+            />
+          </View>
+        </View>
+
+        {/* Facility info */}
+        <View style={styles.facilityInfo}>
+          <Text
+            size="base"
+            weight={isSelected ? 'semibold' : 'medium'}
+            color={isSelected ? colors.buttonActive : colors.text}
+            numberOfLines={1}
+          >
+            {facility.name}
+          </Text>
+          <Text size="sm" color={colors.textMuted} numberOfLines={1}>
+            {[facility.address, facility.city].filter(Boolean).join(', ')}
+          </Text>
+          {/* Sport tags */}
+          {showSportTags && sportLabels.length > 0 && (
+            <View style={styles.sportTagsRow}>
+              {sportLabels.map(label => (
+                <View
+                  key={label}
+                  style={[styles.sportTag, { backgroundColor: `${colors.buttonActive}20` }]}
+                >
+                  <Text size="xs" weight="medium" color={colors.buttonActive}>
+                    {label}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+
+        {/* Distance and selection indicator */}
+        <View style={styles.facilityCardRight}>
+          {facility.distance_meters !== null && (
+            <Text size="xs" color={colors.textSecondary} style={styles.distanceText}>
+              {formatDistance(facility.distance_meters, distanceUnit)}
+            </Text>
+          )}
+          {isSelected && <Ionicons name="checkmark-circle" size={22} color={colors.buttonActive} />}
         </View>
       </View>
-
-      {/* Facility info */}
-      <View style={styles.facilityInfo}>
-        <Text
-          size="base"
-          weight={isSelected ? 'semibold' : 'medium'}
-          color={isSelected ? colors.buttonActive : colors.text}
-          numberOfLines={1}
-        >
-          {facility.name}
-        </Text>
-        <Text size="sm" color={colors.textMuted} numberOfLines={1}>
-          {[facility.address, facility.city].filter(Boolean).join(', ')}
-        </Text>
-        {/* Sport tags */}
-        {showSportTags && sportLabels.length > 0 && (
-          <View style={styles.sportTagsRow}>
-            {sportLabels.map(label => (
-              <View
-                key={label}
-                style={[styles.sportTag, { backgroundColor: `${colors.buttonActive}20` }]}
-              >
-                <Text size="xs" weight="medium" color={colors.buttonActive}>
-                  {label}
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
-      </View>
-
-      {/* Distance and selection indicator */}
-      <View style={styles.facilityCardRight}>
-        {facility.distance_meters !== null && (
-          <Text size="xs" color={colors.textSecondary} style={styles.distanceText}>
-            {formatDistance(facility.distance_meters)}
-          </Text>
-        )}
-        {isSelected && <Ionicons name="checkmark-circle" size={22} color={colors.buttonActive} />}
-      </View>
-    </View>
-  </TouchableOpacity>
-);
+    </TouchableOpacity>
+  );
+};
 
 interface SelectedFacilityBadgeProps {
   facility: FacilitySearchResult;
@@ -491,6 +493,21 @@ export const FavoriteSitesStep: React.FC<FavoriteSitesStepProps> = ({
     return searchResults.filter(f => !selectedFacilityIds.includes(f.id));
   }, [searchResults, selectedFacilityIds]);
 
+  // Lift the search field to the top on focus so results stay visible above the keyboard.
+  const scrollViewRef = useRef<ScrollView>(null);
+  const searchSectionY = useRef(0);
+  const handleSearchFocus = useCallback(() => {
+    setTimeout(
+      () => {
+        scrollViewRef.current?.scrollTo({
+          y: Math.max(0, searchSectionY.current - spacingPixels[2]),
+          animated: true,
+        });
+      },
+      Platform.OS === 'ios' ? 300 : 100
+    );
+  }, []);
+
   // Handle scroll to load more
   const handleScroll = useCallback(
     (event: {
@@ -574,6 +591,7 @@ export const FavoriteSitesStep: React.FC<FavoriteSitesStepProps> = ({
 
   return (
     <SheetScrollView
+      ref={scrollViewRef}
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
       showsVerticalScrollIndicator={false}
@@ -647,7 +665,12 @@ export const FavoriteSitesStep: React.FC<FavoriteSitesStepProps> = ({
       )}
 
       {/* Search input */}
-      <View style={styles.searchSection}>
+      <View
+        style={styles.searchSection}
+        onLayout={e => {
+          searchSectionY.current = e.nativeEvent.layout.y;
+        }}
+      >
         <Text size="sm" weight="semibold" color={colors.textSecondary} style={styles.label}>
           {t('onboarding.favoriteSitesStep.searchLabel')}
         </Text>
@@ -657,6 +680,7 @@ export const FavoriteSitesStep: React.FC<FavoriteSitesStepProps> = ({
           placeholder={t('onboarding.favoriteSitesStep.searchPlaceholder')}
           colors={colors}
           InputComponent={TextInput}
+          onFocus={handleSearchFocus}
         />
       </View>
 

@@ -246,6 +246,27 @@ export function preOnboardingCompleted(props: { sport_count: number }): void {
   capture('pre_onboarding_completed', props);
 }
 
+/** The first-game screen at the end of signup. Creation itself is quick_game_created (source onboarding). */
+export function onboardingFirstGameAction(props: {
+  action: 'shown' | 'join_instead' | 'later';
+}): void {
+  capture('onboarding_first_game_action', props);
+}
+
+/** 'fork' = guest after pre-onboarding (create account vs explore); others = tour offer. */
+export type WelcomeScreenVariant = 'fork' | 'welcome' | 'returning';
+
+export function welcomeScreenShown(props: { variant: WelcomeScreenVariant }): void {
+  capture('welcome_screen_shown', props);
+}
+
+export function welcomeScreenChoice(props: {
+  variant: WelcomeScreenVariant;
+  choice: 'create_account' | 'explore' | 'tour' | 'skip';
+}): void {
+  capture('welcome_screen_choice', props);
+}
+
 export function matchShared(props: { sport_id: string; sport_name: string }): void {
   capture('match_shared', props);
 }
@@ -628,17 +649,51 @@ export function acquisitionChannelSelected(props: { channel: string }): void {
   capture('acquisition_channel_selected', props);
 }
 
+/** launch_prompt = after the wizard or on a later launch; first_game / first_join = right after posting or joining one. */
+export type NotificationPermissionSource =
+  | 'launch_prompt'
+  | 'first_game'
+  | 'first_join'
+  | 'game_created'
+  | 'notifications_off_banner';
+
+/** Where the location primer was opened from: the first visit of a distance-driven screen. */
+export type LocationPermissionSource = 'games_directory' | 'courts';
+
+export function locationPrimerShown(props: { source: LocationPermissionSource }): void {
+  capture('location_primer_shown', props);
+}
+
+export function locationPermissionResult(props: {
+  granted: boolean;
+  source: LocationPermissionSource;
+}): void {
+  capture('location_permission_result', props);
+}
+
+export function notificationPrimerShown(props: { source: NotificationPermissionSource }): void {
+  capture('notification_primer_shown', props);
+}
+
 export function notificationPermissionResult(props: {
   granted: boolean;
-  source: 'pre_onboarding';
+  source: NotificationPermissionSource;
 }): void {
   capture('notification_permission_result', props);
+}
+
+export function notificationsOffBannerAction(props: {
+  action: 'enable' | 'dismiss';
+  can_ask_again: boolean;
+}): void {
+  capture('notifications_off_banner_action', props);
 }
 
 /**
  * Why a device ended up without a stored Expo push token.
  *
  * - `not_physical_device` — simulator/emulator, dev only, never fires in prod
+ * - `permission_undetermined` — never asked yet; the primer launch prompt asks
  * - `permission_denied`   — OS notification permission refused (or previously
  *                           refused, so the prompt returns denied immediately)
  * - `token_fetch_failed`  — Expo's token endpoint failed after retries
@@ -648,6 +703,7 @@ export function notificationPermissionResult(props: {
  */
 export type PushTokenFailureReason =
   | 'not_physical_device'
+  | 'permission_undetermined'
   | 'permission_denied'
   | 'token_fetch_failed'
   | 'missing_player_row'
@@ -1265,6 +1321,9 @@ export function quickGameOpened(props: {
 }
 
 /** An open game was created and announced in the community chat. */
+/** Where a quick game was posted from: a community chat or the signup wizard. */
+export type QuickGameSource = 'community' | 'onboarding';
+
 export function quickGameCreated(props: {
   match_id: string;
   sport_id: string;
@@ -1276,6 +1335,7 @@ export function quickGameCreated(props: {
   has_facility: boolean;
   /** 0 = today. The whole point is measuring how short-notice these are. */
   days_ahead: number;
+  source: QuickGameSource;
 }): void {
   capture('quick_game_created', props);
 }

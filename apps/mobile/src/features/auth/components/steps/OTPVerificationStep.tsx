@@ -5,7 +5,7 @@
  * Migrated from AuthOverlay with theme-aware colors and i18n support.
  */
 
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback, useRef } from 'react';
 import type { RefObject } from 'react';
 import { View, StyleSheet, TouchableOpacity, TextInput, Pressable, Platform } from 'react-native';
 import { ScrollView as SheetScrollView } from 'react-native-actions-sheet';
@@ -81,6 +81,18 @@ export const OTPVerificationStep: React.FC<OTPVerificationStepProps> = ({
     }
   }, [isActive, hiddenInputRef]);
 
+  // Submit on the 6th digit so the Continue button never has to be reached past the keyboard.
+  const autoSubmittedCodeRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (code.length !== 6) {
+      autoSubmittedCodeRef.current = null;
+      return;
+    }
+    if (!isActive || isLoading || autoSubmittedCodeRef.current === code) return;
+    autoSubmittedCodeRef.current = code;
+    onVerify();
+  }, [code, isActive, isLoading, onVerify]);
+
   // Handler for code input changes - memoized for performance
   const handleCodeChange = useCallback(
     (text: string) => {
@@ -119,6 +131,9 @@ export const OTPVerificationStep: React.FC<OTPVerificationStepProps> = ({
         <Text size="base" weight="semibold" color={colors.text}>
           {email}
         </Text>
+      </Text>
+      <Text size="sm" color={colors.textMuted} style={styles.hint}>
+        {t('auth.codeHint')}
       </Text>
 
       {/* Hidden TextInput for smooth OTP entry.
@@ -230,6 +245,10 @@ const styles = StyleSheet.create({
   description: {
     textAlign: 'center',
     lineHeight: 22,
+    marginBottom: spacingPixels[2],
+  },
+  hint: {
+    textAlign: 'center',
     marginBottom: spacingPixels[6],
   },
   hiddenInput: {

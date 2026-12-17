@@ -11,12 +11,10 @@ import {
   TouchableOpacity,
   StyleSheet,
   TouchableWithoutFeedback,
-  Image,
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text } from '@rallia/shared-components';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
 
@@ -67,7 +65,7 @@ export function ChatMemberOptionsModal({
               {/* Member Header */}
               <View style={[styles.memberHeader, { borderBottomColor: colors.border }]}>
                 <TouchableOpacity
-                  style={[styles.avatar, { backgroundColor: colors.inputBackground }]}
+                  style={styles.avatar}
                   onPress={() => {
                     if (member.playerId && onAvatarPress) {
                       onClose();
@@ -77,14 +75,12 @@ export function ChatMemberOptionsModal({
                   activeOpacity={0.7}
                   disabled={!member.playerId || !onAvatarPress}
                 >
-                  {member.profilePictureUrl ? (
-                    <Image
-                      source={{ uri: getProfilePictureUrl(member.profilePictureUrl) ?? '' }}
-                      style={styles.avatarImage}
-                    />
-                  ) : (
-                    <Ionicons name="person" size={32} color={colors.textMuted} />
-                  )}
+                  <Avatar
+                    uri={member.profilePictureUrl}
+                    name={member.name}
+                    seed={member.playerId}
+                    size={56}
+                  />
                 </TouchableOpacity>
                 <View style={styles.memberInfo}>
                   <Text weight="semibold" size="lg" style={{ color: colors.text }}>
@@ -217,17 +213,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginRight: 14,
-  },
-  avatarImage: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
   },
   memberInfo: {
     flex: 1,

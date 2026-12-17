@@ -7,7 +7,12 @@
  * badges, severity pills, metadata blocks, screenshots) lives here.
  */
 
-import { renderDetailCard, renderEyebrow, wrapInLayout } from '../_shared/email-layout.ts';
+import {
+  EMAIL_TOKENS,
+  renderDetailCard,
+  renderEyebrow,
+  wrapInLayout,
+} from '../_shared/email-layout.ts';
 
 export interface FeedbackMetadata {
   // Bug
@@ -45,13 +50,13 @@ export interface FeedbackPayload {
 // Structural colours mirror the shared design tokens; the category/severity
 // values below stay semantic (they encode meaning, not brand chrome).
 const BRAND = {
-  primary: '#0d9488',
-  neutral50: '#fafafa',
-  neutral200: '#e5e5e5',
-  neutral400: '#a3a3a3',
-  neutral600: '#525252',
-  neutral800: '#262626',
-  neutral900: '#171717',
+  primary: EMAIL_TOKENS.primary600,
+  neutral50: EMAIL_TOKENS.neutral50,
+  neutral200: EMAIL_TOKENS.neutral200,
+  neutral400: EMAIL_TOKENS.darkMutedText,
+  neutral600: EMAIL_TOKENS.neutral600,
+  neutral800: EMAIL_TOKENS.darkContainerBg,
+  neutral900: EMAIL_TOKENS.neutral900,
 };
 
 function getCategoryLabel(category: string): string {
@@ -76,7 +81,7 @@ function getCategoryEmoji(category: string): string {
 
 function getCategoryColor(category: string): string {
   const colors: Record<string, string> = {
-    bug: '#EF4444',
+    bug: EMAIL_TOKENS.statusRed,
     feature: '#8B5CF6',
     improvement: '#3B82F6',
     other: '#6B7280',
@@ -170,9 +175,9 @@ function getSeverityLabel(severity: string): string {
 
 function getSeverityColor(severity: string): string {
   const colors: Record<string, string> = {
-    minor: '#F59E0B',
+    minor: EMAIL_TOKENS.accent500,
     major: '#F97316',
-    critical: '#EF4444',
+    critical: EMAIL_TOKENS.statusRed,
   };
   return colors[severity] || '#6B7280';
 }
@@ -214,7 +219,7 @@ function renderPillBlock(label: string, value: string, color: string): string {
 
 /**
  * A free-text block with a coloured left accent, as a content-table row.
- * `label` is optional — the main message body passes an empty label.
+ * `label` is optional: the main message body passes an empty label.
  */
 function renderMetadataBlock(
   label: string,
@@ -368,7 +373,7 @@ export function renderFeedbackEmail(payload: FeedbackPayload): { subject: string
                 </table>`;
 
   const html = wrapInLayout({
-    title: 'New feedback — Rallia',
+    title: 'New feedback on Rallia',
     preheader: `${categoryLabel}: ${subjectText}`,
     content,
     footerNote: `Feedback ID ${escapeHtml(payload.feedback_id)} &middot; Sent from the Rallia feedback system`,

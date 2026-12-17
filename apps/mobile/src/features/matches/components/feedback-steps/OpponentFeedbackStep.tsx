@@ -6,12 +6,12 @@
  */
 
 import React, { useCallback, type ComponentProps } from 'react';
-import { View, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import { ScrollView as SheetScrollView, SheetManager } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
+import { Avatar, Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels, primary } from '@rallia/design-system';
-import { lightHaptic, getProfilePictureUrl, successHaptic } from '@rallia/shared-utils';
+import { lightHaptic, successHaptic } from '@rallia/shared-utils';
 import type {
   OpponentForFeedback,
   OpponentFeedbackFormState,
@@ -246,9 +246,6 @@ export const OpponentFeedbackStep: React.FC<OpponentFeedbackStepProps> = ({
     [feedback, onFeedbackChange]
   );
 
-  // Avatar URL
-  const avatarUrl = opponent.avatarUrl ? getProfilePictureUrl(opponent.avatarUrl) : null;
-
   return (
     <SheetScrollView
       style={styles.container}
@@ -258,22 +255,13 @@ export const OpponentFeedbackStep: React.FC<OpponentFeedbackStepProps> = ({
     >
       {/* Opponent Header */}
       <View style={styles.header}>
-        <View
-          style={[
-            styles.avatar,
-            {
-              backgroundColor: avatarUrl ? colors.buttonActive : colors.buttonInactive,
-              borderWidth: 1.5,
-              borderColor: primary[500],
-            },
-          ]}
-        >
-          {avatarUrl ? (
-            <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
-          ) : (
-            <Ionicons name="person-outline" size={32} color={colors.textMuted} />
-          )}
-        </View>
+        <Avatar
+          uri={opponent.avatarUrl}
+          name={opponent.fullName}
+          seed={opponent.playerId}
+          size={80}
+          style={[styles.avatar, { borderWidth: 1.5, borderColor: primary[500] }]}
+        />
         <Text size="xl" weight="bold" color={colors.text} style={styles.opponentName}>
           {opponent.fullName}
         </Text>
@@ -461,17 +449,7 @@ const styles = StyleSheet.create({
     marginBottom: spacingPixels[6],
   },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: spacingPixels[3],
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
   },
   opponentName: {
     marginBottom: spacingPixels[1],

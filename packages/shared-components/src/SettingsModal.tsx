@@ -7,16 +7,16 @@ import {
   Animated,
   Dimensions,
   ScrollView,
-  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { supabase } from '@rallia/shared-services';
 import { useProfile } from '@rallia/shared-hooks';
-import { getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { getHumanName } from '@rallia/shared-utils';
 import { primary, neutral } from '@rallia/design-system';
 import { Text } from './foundation/Text';
 import { Heading } from './foundation/Heading';
+import { Avatar } from './foundation/Avatar';
 
 interface SettingsModalProps {
   visible: boolean;
@@ -39,7 +39,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ visible, onClose }) => {
   // Extract user data from profile
   const userName = getHumanName(profile, '');
   const userEmail = profile?.email || '';
-  const profilePictureUrl = getProfilePictureUrl(profile?.profile_picture_url) || null;
 
   useEffect(() => {
     if (visible) {
@@ -121,13 +120,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ visible, onClose }) => {
             <View style={styles.profileCard}>
               {/* User Profile Section */}
               <View style={styles.profileSection}>
-                {profilePictureUrl ? (
-                  <Image source={{ uri: profilePictureUrl }} style={styles.profileImage} />
-                ) : (
-                  <View style={styles.profileImagePlaceholder}>
-                    <Ionicons name="person" size={24} color="#999" />
-                  </View>
-                )}
+                <Avatar
+                  uri={profile?.profile_picture_url}
+                  name={userName}
+                  seed={profile?.id}
+                  size={48}
+                />
                 <View style={styles.profileInfo}>
                   <Text weight="semibold" size="base">
                     {userName}
@@ -358,20 +356,6 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 16,
     backgroundColor: '#E8F8F5',
-  },
-  profileImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#E0E0E0',
-  },
-  profileImagePlaceholder: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#E0E0E0',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   profileInfo: {
     marginLeft: 12,

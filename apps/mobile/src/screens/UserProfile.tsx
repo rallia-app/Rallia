@@ -26,6 +26,7 @@ import { supabase, Logger, OnboardingService } from '@rallia/shared-services';
 import { useProfile, usePlayer, useProfileCompleteness } from '@rallia/shared-hooks';
 import type { CompletenessItem } from '@rallia/shared-hooks';
 import {
+  formatRadiusKm,
   getProfilePictureUrl,
   lightHaptic,
   mediumHaptic,
@@ -48,6 +49,7 @@ import {
 import { useAppNavigation } from '#/navigation/hooks';
 import { replaceImage } from '#/services/imageUpload';
 import {
+  useDistanceUnit,
   useImagePicker,
   useThemeStyles,
   useTranslation,
@@ -90,6 +92,7 @@ const UserProfile = () => {
   const navigation = useAppNavigation();
   const { colors, isDark } = useThemeStyles();
   const { t, locale } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const bottomInset = useScrollBottomInset();
   const toast = useToast();
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
@@ -1069,7 +1072,9 @@ const UserProfile = () => {
                     {t('profile.fields.maxTravelDistance')}
                   </Text>
                   <Text style={[styles.fieldValue, { color: colors.text }]}>
-                    {player?.max_travel_distance ? `${player.max_travel_distance} km` : '-'}
+                    {player?.max_travel_distance
+                      ? formatRadiusKm(player.max_travel_distance, distanceUnit)
+                      : '-'}
                   </Text>
                 </View>
               </View>
@@ -1171,7 +1176,15 @@ const UserProfile = () => {
                     </Text>
                     {(player?.province || player?.postal_code) && (
                       <Text style={[styles.value, { color: colors.textMuted }]} numberOfLines={1}>
-                        {[player?.province, player?.postal_code, 'Canada']
+                        {[
+                          player?.province,
+                          player?.postal_code,
+                          t(
+                            player?.country === 'US'
+                              ? 'onboarding.locationStep.countryUS'
+                              : 'onboarding.locationStep.countryCA'
+                          ),
+                        ]
                           .filter(Boolean)
                           .join(', ')}
                       </Text>

@@ -1,5 +1,5 @@
 /**
- * TrackingPermissionStep — Fifth step of the iOS pre-onboarding wizard.
+ * TrackingPermissionStep — Third step of the iOS pre-onboarding wizard.
  *
  * Informational pre-prompt screen that runs before Apple's system ATT
  * (App Tracking Transparency) dialog, explaining what the next system

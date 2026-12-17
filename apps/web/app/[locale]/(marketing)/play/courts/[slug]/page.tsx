@@ -288,6 +288,9 @@ export default async function FacilityPage({
             </Badge>
           )}
         </div>
+        {facility.is_first_come_first_serve && (
+          <p className="text-xs text-muted-foreground">{tCourts('firstComeNote')}</p>
+        )}
         {facility.description && (
           <p className="text-sm leading-relaxed text-muted-foreground">{facility.description}</p>
         )}

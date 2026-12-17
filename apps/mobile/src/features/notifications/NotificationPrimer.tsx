@@ -1,9 +1,6 @@
 /**
- * NotificationPermissionStep - Fourth step of the pre-onboarding wizard
- *
- * Requests push notification permission. Persuasive UI mirroring
- * LocationPermissionStep so the user understands the value before the
- * native system dialog appears.
+ * NotificationPrimer - explains push notifications, then hands off to the OS
+ * prompt. One neutral Continue and no skip (Apple 5.1.1(iv)).
  */
 
 import React, { useCallback, useState } from 'react';
@@ -11,57 +8,62 @@ import { View, StyleSheet } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import * as Notifications from 'expo-notifications';
 import { Text, Button } from '@rallia/shared-components';
+import { Logger } from '@rallia/shared-services';
 import {
   spacingPixels,
   radiusPixels,
+  base,
   primary,
   neutral,
   shadowsNative,
 } from '@rallia/design-system';
 import { mediumHaptic } from '@rallia/shared-utils';
 
-import { useThemeStyles, useTranslation, usePermissions } from '#/hooks';
+import { useThemeStyles, useTranslation } from '#/hooks';
+import { requestPushTokenRegistration } from '#/hooks/usePushNotifications';
 import * as Analytics from '#/services/analytics';
 import { SportIcon } from '#/components/SportIcon';
 
-interface NotificationPermissionStepProps {
-  /** Called when user enables notifications or dismisses the system dialog */
-  onContinue: (notificationsEnabled: boolean) => void;
+export type NotificationPrimerSource = Analytics.NotificationPermissionSource;
+
+interface NotificationPrimerProps {
+  /** Called once the OS prompt resolves, whatever the answer. */
+  onDone: (granted: boolean) => void;
+  source: NotificationPrimerSource;
   /** Sport name to render in the mock notification icon (defaults to tennis). */
   primarySportName?: string;
-  /** Whether the step is currently active */
-  isActive?: boolean;
 }
 
-export function NotificationPermissionStep({
-  onContinue,
-  primarySportName,
-  isActive: _isActive = true,
-}: NotificationPermissionStepProps) {
+export function NotificationPrimer({ onDone, source, primarySportName }: NotificationPrimerProps) {
   const { colors, isDark } = useThemeStyles();
   const { t } = useTranslation();
-  const { requestNotificationPermission } = usePermissions();
   const [isRequesting, setIsRequesting] = useState(false);
 
-  const handleEnableNotifications = useCallback(async () => {
+  const handleContinue = useCallback(() => {
     if (isRequesting) return;
-
     setIsRequesting(true);
-    mediumHaptic();
+    void mediumHaptic();
 
-    try {
-      const granted = await requestNotificationPermission();
-      Analytics.notificationPermissionResult({ granted, source: 'pre_onboarding' });
-      onContinue(granted);
-    } catch (error) {
-      console.error('Failed to request notifications:', error);
-      Analytics.notificationPermissionResult({ granted: false, source: 'pre_onboarding' });
-      onContinue(false);
-    } finally {
-      setIsRequesting(false);
-    }
-  }, [isRequesting, requestNotificationPermission, onContinue]);
+    // Promise chaining rather than try/catch: React Compiler bails on try.
+    void Notifications.requestPermissionsAsync()
+      .then(async ({ status }) => {
+        const granted = status === Notifications.PermissionStatus.GRANTED;
+        // Permission alone stores no token.
+        if (granted) await requestPushTokenRegistration();
+        return granted;
+      })
+      .catch((error: unknown) => {
+        Logger.error('Notification permission request failed', error as Error);
+        return false;
+      })
+      .then(granted => {
+        Analytics.notificationPermissionResult({ granted, source });
+        setIsRequesting(false);
+        onDone(granted);
+      });
+  }, [isRequesting, source, onDone]);
 
   return (
     <View style={styles.container}>
@@ -80,11 +82,11 @@ export function NotificationPermissionStep({
           </LinearGradient>
 
           <Text size="xl" weight="bold" color={colors.foreground} style={styles.title}>
-            {t('preOnboarding.notificationPermission.title')}
+            {t('notificationPrimer.title')}
           </Text>
 
           <Text size="sm" color={colors.textMuted} style={styles.subtitle}>
-            {t('preOnboarding.notificationPermission.subtitle')}
+            {t('notificationPrimer.subtitle')}
           </Text>
         </Animated.View>
 
@@ -128,7 +130,7 @@ export function NotificationPermissionStep({
                 { backgroundColor: isDark ? primary[600] : primary[500] },
               ]}
             >
-              <SportIcon sportName={primarySportName ?? 'tennis'} size={22} color="#ffffff" />
+              <SportIcon sportName={primarySportName ?? 'tennis'} size={22} color={base.white} />
             </View>
             <View style={styles.previewContent}>
               <View style={styles.previewTitleRow}>
@@ -139,10 +141,10 @@ export function NotificationPermissionStep({
                   numberOfLines={1}
                   style={styles.previewTitle}
                 >
-                  {t('preOnboarding.notificationPermission.preview.title')}
+                  {t('notificationPrimer.preview.title')}
                 </Text>
                 <Text size="xs" color={isDark ? neutral[400] : neutral[500]}>
-                  {t('preOnboarding.notificationPermission.preview.timestamp')}
+                  {t('notificationPrimer.preview.timestamp')}
                 </Text>
               </View>
               <Text
@@ -151,7 +153,7 @@ export function NotificationPermissionStep({
                 numberOfLines={2}
                 style={styles.previewBody}
               >
-                {t('preOnboarding.notificationPermission.preview.body')}
+                {t('notificationPrimer.preview.body')}
               </Text>
             </View>
           </View>
@@ -162,24 +164,18 @@ export function NotificationPermissionStep({
           {[
             {
               icon: 'megaphone' as const,
-              title: t('preOnboarding.notificationPermission.benefits.matchInvites.title'),
-              description: t(
-                'preOnboarding.notificationPermission.benefits.matchInvites.description'
-              ),
+              title: t('notificationPrimer.benefits.gameInvites.title'),
+              description: t('notificationPrimer.benefits.gameInvites.description'),
             },
             {
-              icon: 'flash' as const,
-              title: t('preOnboarding.notificationPermission.benefits.matchAlerts.title'),
-              description: t(
-                'preOnboarding.notificationPermission.benefits.matchAlerts.description'
-              ),
+              icon: 'hand-left' as const,
+              title: t('notificationPrimer.benefits.joinRequests.title'),
+              description: t('notificationPrimer.benefits.joinRequests.description'),
             },
             {
               icon: 'checkmark-done' as const,
-              title: t('preOnboarding.notificationPermission.benefits.confirmations.title'),
-              description: t(
-                'preOnboarding.notificationPermission.benefits.confirmations.description'
-              ),
+              title: t('notificationPrimer.benefits.confirmations.title'),
+              description: t('notificationPrimer.benefits.confirmations.description'),
             },
           ].map((benefit, index) => (
             <Animated.View
@@ -218,11 +214,12 @@ export function NotificationPermissionStep({
       <Animated.View entering={FadeInUp.delay(400).springify()} style={styles.bottomSection}>
         <Button
           variant="primary"
-          onPress={handleEnableNotifications}
+          onPress={handleContinue}
+          loading={isRequesting}
           disabled={isRequesting}
           style={styles.enableButton}
         >
-          {isRequesting ? t('common.loading') : t('preOnboarding.notificationPermission.enable')}
+          {t('common.continue')}
         </Button>
 
         <View style={styles.privacyContainer}>
@@ -232,7 +229,7 @@ export function NotificationPermissionStep({
             color={isDark ? primary[400] : primary[600]}
           />
           <Text size="xs" color={colors.textMuted} style={styles.privacyText}>
-            {t('preOnboarding.notificationPermission.privacyNote')}
+            {t('notificationPrimer.privacyNote')}
           </Text>
         </View>
       </Animated.View>
@@ -251,7 +248,7 @@ const styles = StyleSheet.create({
 
   // Header section
   headerSection: {
-    paddingTop: spacingPixels[2],
+    paddingTop: spacingPixels[8],
     alignItems: 'center',
   },
   iconContainer: {
@@ -308,7 +305,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: StyleSheet.hairlineWidth,
     gap: spacingPixels[3],
-    shadowColor: '#000',
+    shadowColor: base.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.12,
     shadowRadius: 24,
@@ -391,4 +388,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default NotificationPermissionStep;
+export default NotificationPrimer;

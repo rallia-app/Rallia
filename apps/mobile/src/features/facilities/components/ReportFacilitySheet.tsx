@@ -8,9 +8,13 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { View, TouchableOpacity, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import ActionSheet, { SheetManager, SheetProps, ScrollView } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, useToast } from '@rallia/shared-components';
+import { Input, SelectableChip, Text, useToast } from '@rallia/shared-components';
 import { useTheme } from '@rallia/shared-hooks';
-import { createFacilityReport, type FacilityReportReason } from '@rallia/shared-services';
+import {
+  createFacilityReport,
+  type CreateFacilityReportParams,
+  type FacilityReportReason,
+} from '@rallia/shared-services';
 import {
   lightTheme,
   darkTheme,
@@ -51,18 +55,47 @@ const REASON_ICONS: Record<FacilityReportReason, keyof typeof Ionicons.glyphMap>
   wrong_surface_types: 'layers-outline',
   outdated_contact_info: 'call-outline',
   wrong_amenities: 'list-outline',
+  booking_rules: 'calendar-outline',
+  permanently_closed: 'close-circle-outline',
   other: 'ellipsis-horizontal-circle-outline',
 };
 
+type Suggestion = NonNullable<CreateFacilityReportParams['suggestedValue']>;
+
 const REASONS: FacilityReportReason[] = [
+  'booking_rules',
   'wrong_address',
   'incorrect_hours',
   'wrong_court_count',
   'wrong_surface_types',
   'outdated_contact_info',
   'wrong_amenities',
+  'permanently_closed',
   'other',
 ];
+
+function buildSuggestion(
+  reason: FacilityReportReason,
+  firstCome: boolean | null,
+  membership: boolean | null,
+  courtCount: string,
+  address: string
+): Suggestion | undefined {
+  if (reason === 'booking_rules') {
+    const value: Suggestion = {};
+    if (firstCome !== null) value.first_come = firstCome;
+    if (membership !== null) value.membership_required = membership;
+    return Object.keys(value).length ? value : undefined;
+  }
+  if (reason === 'wrong_court_count') {
+    const count = parseInt(courtCount, 10);
+    return count > 0 && count < 100 ? { court_count: count } : undefined;
+  }
+  if (reason === 'wrong_address') {
+    return address.trim() ? { address: address.trim() } : undefined;
+  }
+  return undefined;
+}
 
 // =============================================================================
 // MAIN COMPONENT
@@ -96,14 +129,60 @@ export function ReportFacilityActionSheet({ payload }: SheetProps<'report-facili
 
   const [selectedReason, setSelectedReason] = useState<FacilityReportReason | null>(null);
   const [description, setDescription] = useState('');
+  const [firstCome, setFirstCome] = useState<boolean | null>(null);
+  const [membership, setMembership] = useState<boolean | null>(null);
+  const [courtCount, setCourtCount] = useState('');
+  const [address, setAddress] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const resetForm = useCallback(() => {
+    setSelectedReason(null);
+    setDescription('');
+    setFirstCome(null);
+    setMembership(null);
+    setCourtCount('');
+    setAddress('');
+  }, []);
 
   const handleClose = useCallback(() => {
     lightHaptic();
-    setSelectedReason(null);
-    setDescription('');
+    resetForm();
     SheetManager.hide('report-facility');
-  }, []);
+  }, [resetForm]);
+
+  const canSubmit =
+    !!selectedReason &&
+    (selectedReason !== 'booking_rules' ||
+      firstCome !== null ||
+      membership !== null ||
+      description.trim().length > 0);
+
+  const renderYesNo = (
+    question: string,
+    value: boolean | null,
+    onChange: (next: boolean | null) => void
+  ) => (
+    <View style={styles.questionBlock}>
+      <Text size="sm" style={{ color: colors.text, marginBottom: spacingPixels[2] }}>
+        {question}
+      </Text>
+      <View style={styles.chipRow}>
+        {[true, false].map(option => (
+          <SelectableChip
+            key={String(option)}
+            label={t(
+              option ? 'facilityDetail.reportFacility.yes' : 'facilityDetail.reportFacility.no'
+            )}
+            selected={value === option}
+            onPress={() => {
+              selectionHaptic();
+              onChange(value === option ? null : option);
+            }}
+          />
+        ))}
+      </View>
+    </View>
+  );
 
   const handleSelectReason = useCallback((reason: FacilityReportReason) => {
     selectionHaptic();
@@ -111,7 +190,7 @@ export function ReportFacilityActionSheet({ payload }: SheetProps<'report-facili
   }, []);
 
   const handleSubmit = useCallback(async () => {
-    if (!selectedReason) return;
+    if (!selectedReason || !canSubmit) return;
 
     setIsSubmitting(true);
     try {
@@ -120,11 +199,10 @@ export function ReportFacilityActionSheet({ payload }: SheetProps<'report-facili
         facilityId,
         reason: selectedReason,
         description: description.trim() || undefined,
+        suggestedValue: buildSuggestion(selectedReason, firstCome, membership, courtCount, address),
       });
 
-      // Close and reset
-      setSelectedReason(null);
-      setDescription('');
+      resetForm();
       SheetManager.hide('report-facility');
 
       toast.success(t('facilityDetail.reportFacility.successMessage'));
@@ -137,7 +215,19 @@ export function ReportFacilityActionSheet({ payload }: SheetProps<'report-facili
     } finally {
       setIsSubmitting(false);
     }
-  }, [selectedReason, description, reporterId, facilityId, t]);
+  }, [
+    selectedReason,
+    canSubmit,
+    description,
+    firstCome,
+    membership,
+    courtCount,
+    address,
+    reporterId,
+    facilityId,
+    resetForm,
+    t,
+  ]);
 
   return (
     <ActionSheet
@@ -234,6 +324,48 @@ export function ReportFacilityActionSheet({ payload }: SheetProps<'report-facili
           })}
         </View>
 
+        {selectedReason === 'booking_rules' ||
+        selectedReason === 'wrong_court_count' ||
+        selectedReason === 'wrong_address' ? (
+          <View style={{ marginTop: spacingPixels[5] }}>
+            <Text weight="semibold" style={{ color: colors.text, marginBottom: spacingPixels[3] }}>
+              {t('facilityDetail.reportFacility.correction')}
+            </Text>
+            {selectedReason === 'booking_rules' && (
+              <>
+                {renderYesNo(
+                  t('facilityDetail.reportFacility.firstComeQuestion'),
+                  firstCome,
+                  setFirstCome
+                )}
+                {renderYesNo(
+                  t('facilityDetail.reportFacility.membershipQuestion'),
+                  membership,
+                  setMembership
+                )}
+              </>
+            )}
+            {selectedReason === 'wrong_court_count' && (
+              <Input
+                type="number"
+                label={t('facilityDetail.reportFacility.courtCountLabel')}
+                value={courtCount}
+                onChangeText={text => setCourtCount(text.replace(/[^0-9]/g, ''))}
+                maxLength={2}
+              />
+            )}
+            {selectedReason === 'wrong_address' && (
+              <Input
+                label={t('facilityDetail.reportFacility.addressLabel')}
+                placeholder={t('facilityDetail.reportFacility.addressPlaceholder')}
+                value={address}
+                onChangeText={setAddress}
+                maxLength={200}
+              />
+            )}
+          </View>
+        ) : null}
+
         {/* Description input */}
         <Text
           weight="semibold"
@@ -276,12 +408,12 @@ export function ReportFacilityActionSheet({ payload }: SheetProps<'report-facili
           style={[
             styles.submitButton,
             {
-              backgroundColor: selectedReason ? colors.buttonActive : colors.buttonInactive,
+              backgroundColor: canSubmit ? colors.buttonActive : colors.buttonInactive,
             },
             isSubmitting && styles.buttonDisabled,
           ]}
           onPress={handleSubmit}
-          disabled={!selectedReason || isSubmitting}
+          disabled={!canSubmit || isSubmitting}
           activeOpacity={0.8}
         >
           {isSubmitting ? (
@@ -291,14 +423,14 @@ export function ReportFacilityActionSheet({ payload }: SheetProps<'report-facili
               <Text
                 size="lg"
                 weight="semibold"
-                color={selectedReason ? colors.buttonTextActive : colors.buttonActive}
+                color={canSubmit ? colors.buttonTextActive : colors.buttonActive}
               >
                 {t('facilityDetail.reportFacility.submit')}
               </Text>
               <Ionicons
                 name="arrow-forward-outline"
                 size={20}
-                color={selectedReason ? colors.buttonTextActive : colors.buttonActive}
+                color={canSubmit ? colors.buttonTextActive : colors.buttonActive}
               />
             </>
           )}
@@ -362,6 +494,13 @@ const styles = StyleSheet.create({
   },
   reasonCards: {
     gap: spacingPixels[3],
+  },
+  questionBlock: {
+    marginBottom: spacingPixels[4],
+  },
+  chipRow: {
+    flexDirection: 'row',
+    gap: spacingPixels[2],
   },
   reasonOption: {
     flexDirection: 'row',

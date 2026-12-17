@@ -18,7 +18,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Image,
   ActivityIndicator,
   Alert,
   RefreshControl,
@@ -29,7 +28,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text } from '@rallia/shared-components';
+import { Avatar, Text } from '@rallia/shared-components';
 import {
   Logger,
   banUser,
@@ -57,12 +56,7 @@ import {
   neutral,
   status,
 } from '@rallia/design-system';
-import {
-  lightHaptic,
-  mediumHaptic,
-  getHumanName,
-  getProfilePictureUrl,
-} from '@rallia/shared-utils';
+import { lightHaptic, mediumHaptic, getHumanName } from '@rallia/shared-utils';
 
 import type { RootStackParamList } from '#/navigation/types';
 import { useTranslation, useAuth } from '#/hooks';
@@ -74,7 +68,6 @@ type RouteParams = RouteProp<RootStackParamList, 'AdminUserDetail'>;
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const BASE_WHITE = '#ffffff';
-const DEFAULT_AVATAR = 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y';
 
 // =============================================================================
 // COMPONENT
@@ -836,9 +829,11 @@ const AdminUserDetailScreen: React.FC = () => {
             { backgroundColor: colors.cardBackground, borderColor: colors.border },
           ]}
         >
-          <Image
-            source={{ uri: getProfilePictureUrl(user.profile_picture_url) ?? DEFAULT_AVATAR }}
-            style={styles.profileAvatar}
+          <Avatar
+            uri={user.profile_picture_url}
+            name={getHumanName(user, '')}
+            seed={user.id}
+            size={80}
           />
           <View style={styles.profileInfo}>
             <Text size="xl" weight="bold" color={colors.text}>
@@ -1215,11 +1210,6 @@ const styles = StyleSheet.create({
     borderRadius: radiusPixels.lg,
     borderWidth: StyleSheet.hairlineWidth,
     gap: spacingPixels[4],
-  },
-  profileAvatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
   },
   profileInfo: {
     flex: 1,

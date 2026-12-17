@@ -21,6 +21,7 @@ const PUBLIC_PATHS: ReadonlyArray<{
   { path: '/events', changeFrequency: 'daily', priority: 0.8 },
   { path: '/communities', changeFrequency: 'daily', priority: 0.8 },
   { path: '/guides', changeFrequency: 'weekly', priority: 0.6 },
+  { path: '/organizers', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/about', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/donate', changeFrequency: 'monthly', priority: 0.4 },
   { path: '/privacy', changeFrequency: 'yearly', priority: 0.2 },

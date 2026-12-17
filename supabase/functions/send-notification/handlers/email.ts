@@ -10,6 +10,7 @@ import type { NotificationRecord, DeliveryResult, OrganizationInfo } from '../ty
 import { renderOrgEmail } from '../templates/organization.ts';
 import { generateEmailHtml, generateEmailSubject } from '../templates/match.ts';
 import { isFakeSeedEmail } from '../../_shared/email-guards.ts';
+import { createSendThrottle, sendWithRateLimitRetry } from '../../_shared/send-throttle.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const FROM_EMAIL = Deno.env.get('FROM_EMAIL') || 'Rallia <no-reply@updates.rallia.ca>';
@@ -21,14 +22,25 @@ const SITE_URL = Deno.env.get('NEXT_PUBLIC_BASE_URL') || 'https://rallia.app';
 // across Vercel and the Supabase function secrets.
 const JWT_SECRET = Deno.env.get('JWT_SECRET') ?? Deno.env.get('SUPABASE_JWT_SECRET');
 const ENC = new TextEncoder();
+// One send per invocation, but invitation bursts run many at once: pace per isolate and retry 429s with jitter.
+const throttle = createSendThrottle(4);
+const jitteredSleep = (ms: number) =>
+  new Promise<void>(resolve => setTimeout(resolve, ms + Math.random() * 1000));
 
 /**
  * Build a signed one-click unsubscribe URL for a user. Returns null when no
  * signing secret is configured so callers degrade gracefully (no header/link).
  */
-async function buildUnsubscribeUrl(userId: string): Promise<string | null> {
+async function buildUnsubscribeUrl(
+  userId: string,
+  notificationType?: string
+): Promise<string | null> {
   if (!JWT_SECRET) return null;
-  const token = await new SignJWT({ aud: 'notification_email_unsub' })
+  // ntype scopes the unsubscribe to one notification type instead of all email.
+  const claims = notificationType
+    ? { aud: 'notification_email_unsub', ntype: notificationType }
+    : { aud: 'notification_email_unsub' };
+  const token = await new SignJWT(claims)
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
     .setIssuedAt()
@@ -43,7 +55,8 @@ async function buildUnsubscribeUrl(userId: string): Promise<string | null> {
 export async function sendEmail(
   notification: NotificationRecord,
   recipientEmail: string,
-  locale: string = 'en-US'
+  locale: string = 'en-US',
+  options: { unsubscribeType?: string } = {}
 ): Promise<DeliveryResult> {
   if (!RESEND_API_KEY) {
     return {
@@ -62,23 +75,29 @@ export async function sendEmail(
   }
 
   try {
-    const unsubscribeUrl = (await buildUnsubscribeUrl(notification.user_id)) ?? undefined;
+    const unsubscribeUrl =
+      (await buildUnsubscribeUrl(notification.user_id, options.unsubscribeType)) ?? undefined;
     const htmlContent = generateEmailHtml(notification, locale, SITE_URL, unsubscribeUrl);
     const subject = generateEmailSubject(notification);
 
     const resend = new Resend(RESEND_API_KEY);
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: recipientEmail,
-      subject,
-      html: htmlContent,
-      ...(unsubscribeUrl && {
-        headers: {
-          'List-Unsubscribe': `<${unsubscribeUrl}>`,
-          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        },
-      }),
-    });
+    const { data, error } = await sendWithRateLimitRetry(
+      throttle,
+      () =>
+        resend.emails.send({
+          from: FROM_EMAIL,
+          to: recipientEmail,
+          subject,
+          html: htmlContent,
+          ...(unsubscribeUrl && {
+            headers: {
+              'List-Unsubscribe': `<${unsubscribeUrl}>`,
+              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+            },
+          }),
+        }),
+      jitteredSleep
+    );
 
     if (error) {
       return {
@@ -135,12 +154,11 @@ export async function sendOrgEmail(
     const fromEmail = organization.email || FROM_EMAIL;
 
     const resend = new Resend(RESEND_API_KEY);
-    const { data, error } = await resend.emails.send({
-      from: fromEmail,
-      to: recipientEmail,
-      subject,
-      html,
-    });
+    const { data, error } = await sendWithRateLimitRetry(
+      throttle,
+      () => resend.emails.send({ from: fromEmail, to: recipientEmail, subject, html }),
+      jitteredSleep
+    );
 
     if (error) {
       return {

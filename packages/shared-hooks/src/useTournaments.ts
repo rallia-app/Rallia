@@ -69,6 +69,7 @@ import {
   getProfilesByIds,
   getPlayersRatingReputation,
   listTournamentParticipants,
+  type TournamentParticipant,
   getOrCreateTournamentInvite,
   resetTournamentInvite,
   getTournamentByInviteToken,
@@ -97,7 +98,6 @@ import {
   type LinkableMatch,
   type PlayerProfile,
   type PlayerRatingReputation,
-  type PlayerSearchResult,
   type TournamentFeeQuote,
   type ParticipationTerms,
   type EventEarnings,
@@ -189,7 +189,7 @@ export function usePlayersRatingReputation(playerIds: string[], sportId: string 
  * Players tab can render them as roster rows. Seed-ordered.
  */
 export function useTournamentParticipants(tournamentId: string | undefined) {
-  return useQuery<PlayerSearchResult[]>({
+  return useQuery<TournamentParticipant[]>({
     queryKey: tournamentKeys.participants(tournamentId ?? ''),
     queryFn: () => listTournamentParticipants(tournamentId!),
     enabled: !!tournamentId,

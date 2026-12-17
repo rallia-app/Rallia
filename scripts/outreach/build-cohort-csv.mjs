@@ -68,6 +68,7 @@ async function main() {
     .from('profile')
     .select('id, email, first_name, created_at, last_active_at')
     .eq('account_status', 'active')
+    .eq('is_demo', false)
     .not('first_name', 'is', null)
     .neq('first_name', '');
 

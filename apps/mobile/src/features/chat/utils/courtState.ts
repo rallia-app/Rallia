@@ -14,7 +14,7 @@
 import type { TranslationKey } from '@rallia/shared-translations';
 import type { MatchOrganizerOption } from '@rallia/shared-services';
 
-export type CourtState = 'confirmed' | 'not_published_yet' | 'booked' | 'untracked';
+export type CourtState = 'confirmed' | 'not_published_yet' | 'booked' | 'untracked' | 'first_come';
 
 /**
  * Cards snapshotted before court_state existed only knew whether a court was
@@ -40,6 +40,8 @@ export function courtStateLabel(
         : courtCount === 1
           ? t('matchOrganizer.tier.courtsOne')
           : t('matchOrganizer.tier.courtAvailable');
+    case 'first_come':
+      return t('matchOrganizer.tier.firstCome');
     default:
       // Not published yet, fully booked, and untracked all mean the same thing
       // to a player: there is no court here they can count on. They differ only
@@ -49,9 +51,9 @@ export function courtStateLabel(
 }
 
 /**
- * Ionicons name for the chip. Only a confirmed court gets the court glyph; every
- * unconfirmed reason shares one, matching the single grey chip.
+ * Ionicons name for the chip. Only a confirmed court gets the court glyph; a
+ * walk-in park gets the walk glyph; every other unconfirmed reason shares one.
  */
-export function courtStateIcon(_state: CourtState): 'help-circle-outline' {
-  return 'help-circle-outline';
+export function courtStateIcon(state: CourtState): 'help-circle-outline' | 'walk-outline' {
+  return state === 'first_come' ? 'walk-outline' : 'help-circle-outline';
 }

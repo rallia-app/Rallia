@@ -6,9 +6,8 @@
 
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { neutral, radiusPixels, spacingPixels } from '@rallia/design-system';
+import { Avatar, Text } from '@rallia/shared-components';
+import { radiusPixels, spacingPixels } from '@rallia/design-system';
 import type { NetworkPulseRivalry } from '@rallia/shared-hooks';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
@@ -19,7 +18,7 @@ interface RivalryCardProps {
 }
 
 export function RivalryCard({ rivalry, onPress }: RivalryCardProps) {
-  const { colors, isDark } = useThemeStyles();
+  const { colors } = useThemeStyles();
   const { t } = useTranslation();
 
   return (
@@ -36,13 +35,13 @@ export function RivalryCard({ rivalry, onPress }: RivalryCardProps) {
         ]}
       >
         <View style={styles.players}>
-          <Player name={rivalry.a_first_name} score={rivalry.a_wins} isDark={isDark} />
+          <Player id={rivalry.player_a_id} name={rivalry.a_first_name} score={rivalry.a_wins} />
           <View style={styles.vs}>
             <Text size="xs" weight="semibold" style={{ color: colors.textMuted }}>
               vs
             </Text>
           </View>
-          <Player name={rivalry.b_first_name} score={rivalry.b_wins} isDark={isDark} />
+          <Player id={rivalry.player_b_id} name={rivalry.b_first_name} score={rivalry.b_wins} />
         </View>
         <Text
           size="xs"
@@ -60,18 +59,16 @@ export function RivalryCard({ rivalry, onPress }: RivalryCardProps) {
 }
 
 interface PlayerProps {
+  id: string;
   name: string;
   score: number;
-  isDark: boolean;
 }
 
-function Player({ name, score, isDark }: PlayerProps) {
+function Player({ id, name, score }: PlayerProps) {
   const { colors } = useThemeStyles();
   return (
     <View style={styles.player}>
-      <View style={[styles.avatar, { backgroundColor: isDark ? neutral[800] : neutral[200] }]}>
-        <Ionicons name="person-outline" size={20} color={colors.textMuted} />
-      </View>
+      <Avatar name={name} seed={id} size={44} />
       <Text size="sm" weight="semibold" style={{ color: colors.text, marginTop: 4 }}>
         {name}
       </Text>
@@ -103,13 +100,6 @@ const styles = StyleSheet.create({
   player: {
     alignItems: 'center',
     flex: 1,
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: radiusPixels.full,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   vs: {
     paddingHorizontal: spacingPixels[3],
