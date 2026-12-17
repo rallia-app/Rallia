@@ -96,8 +96,10 @@ export async function POST(request: NextRequest) {
     .lte('created_at', data.created_at);
   const position = Math.max(1, count ?? 1);
 
-  // Consent cookie is "am" style: second char 'm' = marketing granted.
-  const marketingConsent = request.cookies.get(CONSENT_COOKIE_NAME)?.value?.[1] === 'm';
+  // Consent cookie is "am" style: second char 'm' = marketing granted. GPC overrides it.
+  const marketingConsent =
+    request.headers.get('sec-gpc') !== '1' &&
+    request.cookies.get(CONSENT_COOKIE_NAME)?.value?.[1] === 'm';
 
   after(async () => {
     if (isLikelyBot(userAgent)) return;
