@@ -8,6 +8,7 @@
  */
 
 import { supabase } from '../supabase';
+import { getCourtLabelNumber } from '../courts/courtService';
 import type { AvailabilityResult, AvailabilitySlot } from './types';
 
 // =============================================================================
@@ -152,8 +153,9 @@ export async function fetchLocalAvailability(
     const courtNumbers = new Map<string, number>();
     for (const court of courts) {
       courtNames.set(court.id, court.name ?? `Court ${court.court_number ?? '?'}`);
-      if (court.court_number) {
-        courtNumbers.set(court.id, court.court_number);
+      const labelNumber = getCourtLabelNumber(court.name, court.court_number);
+      if (labelNumber) {
+        courtNumbers.set(court.id, labelNumber);
       }
     }
 

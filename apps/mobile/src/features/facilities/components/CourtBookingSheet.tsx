@@ -51,8 +51,8 @@ interface ThemeColors {
 /**
  * Format price (already in dollars) to display string
  */
-function formatPrice(price: number | undefined): string {
-  if (price === undefined || price === 0) return 'Free';
+function formatPrice(price: number | undefined, freeLabel: string): string {
+  if (price === undefined || price === 0) return freeLabel;
   return `$${price.toFixed(2)}`;
 }
 
@@ -96,6 +96,7 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
         facilityId: string;
         courtId: string;
         courtNumber: number | null;
+        courtName?: string | null;
       }) => void)
     | undefined;
 
@@ -125,6 +126,7 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
     facilityId: string;
     courtId: string;
     courtNumber: number | null;
+    courtName?: string | null;
   } | null>(null);
 
   // Success step animation (match MatchCreationWizard)
@@ -156,19 +158,15 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
   }, []);
 
   // Success step: "Create game" – call onSuccess or onCreateGameFromBooking then close
-  const handleCreateGame = useCallback(() => {
+  const handleCreateGame = useCallback(async () => {
     if (!lastBookingResult) return;
     lightHaptic();
+    await SheetManager.hide('court-booking');
     if (onSuccess) {
       onSuccess(lastBookingResult);
     } else if (onCreateGameFromBooking && facility && slot) {
-      onCreateGameFromBooking({
-        facility,
-        slot,
-        ...lastBookingResult,
-      });
+      onCreateGameFromBooking({ facility, slot, ...lastBookingResult });
     }
-    SheetManager.hide('court-booking');
     setBookingSuccess(false);
     setLastBookingResult(null);
   }, [lastBookingResult, onSuccess, onCreateGameFromBooking, facility, slot]);
@@ -371,6 +369,7 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
         facilityId: facility.id,
         courtId: selectedCourt.id,
         courtNumber: selectedCourt.court_number ?? null,
+        courtName: selectedCourt.name ?? null,
       });
       setBookingSuccess(true);
       toast.success(t('booking.success.title'));
@@ -558,7 +557,7 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
                   weight="semibold"
                   color={isFree ? status.success.light : themeColors.text}
                 >
-                  {formatPrice(displayPrice)}
+                  {formatPrice(displayPrice, t('facilityDetail.free'))}
                 </Text>
               </View>
             </View>
@@ -700,7 +699,7 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
                 {displayPrice !== undefined && displayPrice > 0 && (
                   <Text size="base" weight="bold" color="#fff">
                     {' '}
-                    • {formatPrice(displayPrice)}
+                    • {formatPrice(displayPrice, t('facilityDetail.free'))}
                   </Text>
                 )}
               </>
@@ -728,10 +727,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   modalContent: {
-    flex: 1,
+    flexShrink: 1,
   },
   scrollView: {
-    flex: 1,
+    flexGrow: 0,
+    flexShrink: 1,
   },
   scrollContent: {
     padding: spacingPixels[4],
@@ -842,7 +842,6 @@ const styles = StyleSheet.create({
 
   // Success step (match MatchCreationWizard success step)
   successContainer: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacingPixels[6],
