@@ -10866,6 +10866,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      anonymize_account: { Args: { p_user_id: string }; Returns: Json }
       approve_community_member: {
         Args: {
           p_approver_id?: string
