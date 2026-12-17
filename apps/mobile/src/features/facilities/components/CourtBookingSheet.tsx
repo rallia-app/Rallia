@@ -31,6 +31,7 @@ import { Logger, getCourtLabelNumber } from '@rallia/shared-services';
 import { lightHaptic, mediumHaptic, selectionHaptic } from '@rallia/shared-utils';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 import { useSport } from '#/context';
 import { SportIcon } from '#/components/SportIcon';
 
@@ -533,7 +534,8 @@ export function CourtBookingActionSheet({ payload }: SheetProps<'court-booking'>
               <View style={styles.infoContent}>
                 <View style={styles.timeRow}>
                   <Text size="sm" color={themeColors.text}>
-                    {slot.time} - {slot.endTime}
+                    {formatTimeOfDay(slot.datetime, locale)} -{' '}
+                    {formatTimeOfDay(slot.endDateTime, locale)}
                   </Text>
                   <View
                     style={[styles.durationBadge, { backgroundColor: themeColors.primaryLight }]}
