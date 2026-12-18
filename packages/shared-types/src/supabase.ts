@@ -10866,6 +10866,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      anonymize_account: { Args: { p_user_id: string }; Returns: Json }
       approve_community_member: {
         Args: {
           p_approver_id?: string
@@ -15527,6 +15528,10 @@ export type Database = {
       snapshot_try_lock_facility: {
         Args: { p_facility_id: string }
         Returns: boolean
+      }
+      sport_board_month: {
+        Args: { p_at?: string; p_market_id: string; p_viewer_id: string }
+        Returns: string
       }
       sport_ranked_board: {
         Args: { p_month: string; p_sport_id: string }

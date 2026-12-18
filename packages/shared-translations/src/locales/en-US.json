@@ -736,13 +736,13 @@
     "logout": "Sign Out",
     "deleteAccount": "Delete Account",
     "deleteAccountConfirmTitle": "Delete Account?",
-    "deleteAccountConfirmMessage": "This will permanently delete your account and all your data, including your profile, matches, messages, and communities. This action cannot be undone.",
+    "deleteAccountConfirmMessage": "This will permanently delete your account and your data, including your profile, games, messages and communities. If you played in a tournament or league, your results stay in the event history without your name. This action cannot be undone.",
     "deleteAccountConfirmButton": "Delete My Account",
     "deleteAccountFinalTitle": "Are you absolutely sure?",
     "deleteAccountFinalMessage": "All your data will be permanently removed. You will not be able to recover your account.",
     "deleteAccountSuccess": "Your account has been deleted.",
-    "deleteAccountBlockedTitle": "Account still linked to events",
-    "deleteAccountBlockedMessage": "Your account is linked to tournament or league records (registrations, results or payments). Withdraw from any active events first, then write to contact@rallia.ca and we'll finish the deletion for you.",
+    "deleteAccountBlockedTitle": "You're in an active event",
+    "deleteAccountBlockedMessage": "You're registered in, or organizing, a tournament or league that isn't over yet. Withdraw or wait until it ends, then delete your account. Need help? Write to contact@rallia.ca.",
     "deleteAccountSessionExpiredTitle": "Session expired",
     "deleteAccountSessionExpiredMessage": "Your session expired before we could confirm it was you. Sign out, sign back in, then try deleting your account again.",
     "contactSupport": "Contact Support",
@@ -7146,7 +7146,7 @@
     "customize": "Customize",
     "learnMore": "Read our Privacy Policy",
     "savePreferences": "Save preferences",
-    "footerLink": "Cookie preferences",
+    "privacyChoices": "Your privacy choices",
     "preferencesTitle": "Cookie preferences",
     "preferencesIntro": "Choose which categories of cookies Rallia can use on your device. Under Quebec Law 25, only strictly necessary cookies run before you opt in.",
     "categories": {
@@ -7160,7 +7160,8 @@
       },
       "marketing": {
         "title": "Marketing & attribution",
-        "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID). Off until you opt in."
+        "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID, Meta ad measurement on our campaign pages). Off until you opt in.",
+        "gpcNotice": "Your browser sends a Global Privacy Control signal, so marketing cookies stay off."
       }
     },
     "compactBody": "We use cookies to measure our ads and improve the site.",

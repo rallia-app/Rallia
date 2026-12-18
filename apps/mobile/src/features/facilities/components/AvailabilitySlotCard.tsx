@@ -11,7 +11,9 @@ import { Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels, primary, neutral, status } from '@rallia/design-system';
 import type { FormattedSlot } from '@rallia/shared-hooks';
 
+import { useTranslation } from '#/hooks';
 import type { TranslationKey, TranslationOptions } from '#/hooks';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 
 interface AvailabilitySlotCardProps {
   slot: FormattedSlot;
@@ -75,6 +77,7 @@ export default function AvailabilitySlotCard({
   isDark,
   t,
 }: AvailabilitySlotCardProps) {
+  const { locale } = useTranslation();
   const isLocalSlot = slot.isLocalSlot === true;
   const scaleAnim = useMemo(() => new Animated.Value(1), []);
   const fadeAnim = useMemo(() => new Animated.Value(0), []);
@@ -166,7 +169,7 @@ export default function AvailabilitySlotCard({
       >
         {/* Time - Hero element */}
         <Text size="xl" weight="bold" color={colors.text} style={styles.time}>
-          {slot.time}
+          {formatTimeOfDay(slot.datetime, locale)}
         </Text>
 
         {/* Availability indicator */}

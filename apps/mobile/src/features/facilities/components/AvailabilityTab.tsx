@@ -492,6 +492,7 @@ export default function AvailabilityTab({
               facilityId: string;
               courtId: string;
               courtNumber: number | null;
+              courtName?: string | null;
             }) => openSheetForMatchCreationFromBooking(data),
           },
         });

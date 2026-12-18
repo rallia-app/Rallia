@@ -736,13 +736,13 @@
     "logout": "Se déconnecter",
     "deleteAccount": "Supprimer le compte",
     "deleteAccountConfirmTitle": "Supprimer le compte ?",
-    "deleteAccountConfirmMessage": "Cela supprimera définitivement votre compte et toutes vos données, incluant votre profil, matchs, messages et communautés. Cette action est irréversible.",
+    "deleteAccountConfirmMessage": "Cela supprimera définitivement votre compte et vos données, incluant votre profil, vos parties, vos messages et vos communautés. Si vous avez joué dans un tournoi ou une ligue, vos résultats restent dans l'historique de l'événement, sans votre nom. Cette action est irréversible.",
     "deleteAccountConfirmButton": "Supprimer mon compte",
     "deleteAccountFinalTitle": "Êtes-vous absolument certain ?",
     "deleteAccountFinalMessage": "Toutes vos données seront définitivement supprimées. Vous ne pourrez pas récupérer votre compte.",
     "deleteAccountSuccess": "Votre compte a été supprimé.",
-    "deleteAccountBlockedTitle": "Compte encore lié à des événements",
-    "deleteAccountBlockedMessage": "Votre compte est lié à des tournois ou des ligues (inscriptions, résultats ou paiements). Retirez-vous d'abord des événements en cours, puis écrivez-nous à contact@rallia.ca et nous finaliserons la suppression pour vous.",
+    "deleteAccountBlockedTitle": "Vous êtes dans un événement en cours",
+    "deleteAccountBlockedMessage": "Vous êtes inscrit à un tournoi ou une ligue qui n'est pas terminé, ou vous l'organisez. Retirez-vous ou attendez la fin, puis supprimez votre compte. Besoin d'aide ? Écrivez-nous à contact@rallia.ca.",
     "deleteAccountSessionExpiredTitle": "Session expirée",
     "deleteAccountSessionExpiredMessage": "Votre session a expiré avant qu'on puisse confirmer votre identité. Déconnectez-vous, reconnectez-vous, puis réessayez de supprimer votre compte.",
     "contactSupport": "Contacter le support",
@@ -7146,7 +7146,7 @@
     "customize": "Personnaliser",
     "learnMore": "Consulter notre Politique de confidentialité",
     "savePreferences": "Enregistrer mes préférences",
-    "footerLink": "Préférences de témoins",
+    "privacyChoices": "Vos choix de confidentialité",
     "preferencesTitle": "Préférences de témoins",
     "preferencesIntro": "Choisissez les catégories de témoins que Rallia peut utiliser sur votre appareil. Conformément à la Loi 25 du Québec, seuls les témoins strictement nécessaires sont activés tant que vous n'avez pas consenti.",
     "categories": {
@@ -7160,7 +7160,8 @@
       },
       "marketing": {
         "title": "Marketing et attribution",
-        "description": "Permet de mesurer quelles campagnes et quels référents vous amènent sur Rallia (témoin UTM de première visite, identifiant visiteur PostHog). Désactivés tant que vous n'avez pas consenti."
+        "description": "Permet de mesurer quelles campagnes et quels référents vous amènent sur Rallia (témoin UTM de première visite, identifiant visiteur PostHog, mesure des publicités Meta sur nos pages de campagne). Désactivés tant que vous n'avez pas consenti.",
+        "gpcNotice": "Votre navigateur envoie un signal Global Privacy Control : les témoins marketing restent donc désactivés."
       }
     },
     "compactBody": "On utilise des témoins pour mesurer nos pubs et améliorer le site.",
