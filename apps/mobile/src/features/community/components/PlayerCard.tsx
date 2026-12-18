@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { View, StyleSheet, Image, Animated, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Animated, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text } from '@rallia/shared-components';
+import { type DistanceUnit, formatDistance } from '@rallia/shared-utils';
 import {
   spacingPixels,
   radiusPixels,
   primary,
-  neutral,
   status,
   lightTheme,
   darkTheme,
@@ -16,7 +15,7 @@ import type { PlayerSearchResult, ReputationDisplay } from '@rallia/shared-servi
 
 import RatingBadge from '#/components/RatingBadge';
 import ReputationBadge from '#/components/ReputationBadge';
-import { useTranslation, useThemeStyles } from '#/hooks';
+import { useDistanceUnit, useTranslation, useThemeStyles } from '#/hooks';
 
 // Match MatchCard token usage: same background tier, same border alpha,
 // same shadow / radius / spacing. Card surface comes from primary[50/950]
@@ -60,10 +59,14 @@ export type PlayerCardTrailingAction = {
   onPress: (player: PlayerSearchResult) => void;
 };
 
-function formatDistance(meters: number | null, nearbyLabel: string): string {
+function formatPlayerDistance(
+  meters: number | null,
+  nearbyLabel: string,
+  unit: DistanceUnit
+): string {
   if (meters === null || meters === undefined) return '';
   if (meters < 1000) return nearbyLabel;
-  return `${(meters / 1000).toFixed(1)} km`;
+  return formatDistance(meters, unit);
 }
 
 const AVATAR_SIZE = 60;
@@ -83,13 +86,18 @@ const PlayerCard: React.FC<PlayerCardProps> = ({
   trailingActions,
 }) => {
   const { t } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   // Use the app's theme context (not device colorScheme) — the rest of the
   // app honors a user-selected theme override, so `useColorScheme` would
   // disagree and render the card in the wrong mode.
   const { isDark } = useThemeStyles();
 
   const displayName = `${player.first_name || ''} ${player.last_name || ''}`.trim() || 'Unknown';
-  const distanceText = formatDistance(player.distance_meters, t('playerDirectory.nearby'));
+  const distanceText = formatPlayerDistance(
+    player.distance_meters,
+    t('playerDirectory.nearby'),
+    distanceUnit
+  );
 
   const scaleAnim = useMemo(() => new Animated.Value(1), []);
   const pulseAnim = useMemo(() => new Animated.Value(1), []);
@@ -204,25 +212,12 @@ const PlayerCard: React.FC<PlayerCardProps> = ({
                 },
               ]}
             >
-              {player.profile_picture_url ? (
-                <Image
-                  source={{ uri: getProfilePictureUrl(player.profile_picture_url) ?? '' }}
-                  style={styles.avatar}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.avatarPlaceholder,
-                    { backgroundColor: isDark ? neutral[700] : neutral[200] },
-                  ]}
-                >
-                  <Ionicons
-                    name="person-outline"
-                    size={26}
-                    color={isDark ? neutral[400] : neutral[500]}
-                  />
-                </View>
-              )}
+              <Avatar
+                uri={player.profile_picture_url}
+                name={`${player.first_name ?? ''} ${player.last_name ?? ''}`}
+                seed={player.id}
+                size={AVATAR_SIZE}
+              />
             </View>
           </View>
 
@@ -366,18 +361,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-  },
-  avatarPlaceholder: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   infoContainer: {
     flex: 1,

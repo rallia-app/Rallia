@@ -11,17 +11,16 @@
  */
 
 import React, { useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Skeleton } from '@rallia/shared-components';
+import { Avatar, Text, Skeleton } from '@rallia/shared-components';
 import { usePlayerMatchHistory } from '@rallia/shared-hooks';
 import type { PlayerMatchHistoryItem } from '@rallia/shared-types';
-import { getHumanName, getProfilePictureUrl, lightHaptic } from '@rallia/shared-utils';
+import { getHumanName, lightHaptic } from '@rallia/shared-utils';
 import {
   spacingPixels,
   radiusPixels,
   fontSizePixels,
-  primary,
   neutral,
   status,
 } from '@rallia/design-system';
@@ -152,7 +151,6 @@ const HistoryRow: React.FC<{ item: PlayerMatchHistoryItem }> = ({ item }) => {
       {/* Avatar(s) with an outcome-coloured ring. */}
       <View style={styles.avatars}>
         {opponents.slice(0, 2).map((o, i) => {
-          const uri = getProfilePictureUrl(o.player?.profile?.profile_picture_url);
           const ringColor = i === 0 ? outcomeColor : colors.card;
           return (
             <View
@@ -163,15 +161,12 @@ const HistoryRow: React.FC<{ item: PlayerMatchHistoryItem }> = ({ item }) => {
                 i > 0 && { marginLeft: -14, zIndex: 2 - i },
               ]}
             >
-              {uri ? (
-                <Image source={{ uri }} style={styles.avatarImg} />
-              ) : (
-                <View style={[styles.avatarPlaceholder, { backgroundColor: primary[100] }]}>
-                  <Text style={styles.avatarInitial}>
-                    {getHumanName(o.player?.profile, '?').charAt(0).toUpperCase()}
-                  </Text>
-                </View>
-              )}
+              <Avatar
+                uri={o.player?.profile?.profile_picture_url}
+                name={getHumanName(o.player?.profile, '')}
+                seed={o.player_id}
+                size={AVATAR - 4}
+              />
             </View>
           );
         })}
@@ -350,21 +345,6 @@ const styles = StyleSheet.create({
     borderRadius: AVATAR / 2,
     overflow: 'hidden',
     borderWidth: 2,
-  },
-  avatarImg: {
-    width: '100%',
-    height: '100%',
-  },
-  avatarPlaceholder: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitial: {
-    color: primary[500],
-    fontWeight: '600',
-    fontSize: fontSizePixels.base,
   },
   middle: {
     flex: 1,

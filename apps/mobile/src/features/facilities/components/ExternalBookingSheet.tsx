@@ -16,6 +16,7 @@ import type { FacilityWithDetails } from '@rallia/shared-services';
 import { lightHaptic, mediumHaptic, selectionHaptic } from '@rallia/shared-utils';
 
 import { useThemeStyles, useTranslation, useOpenExternalBooking } from '#/hooks';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 import { useSport } from '#/context';
 import { SportIcon } from '#/components/SportIcon';
 
@@ -188,7 +189,8 @@ export function ExternalBookingActionSheet({ payload }: SheetProps<'external-boo
             <View style={styles.infoContent}>
               <View style={styles.timeRow}>
                 <Text size="sm" color={colors.text}>
-                  {slot.time} - {slot.endTime}
+                  {formatTimeOfDay(slot.datetime, locale)} -{' '}
+                  {formatTimeOfDay(slot.endDateTime, locale)}
                 </Text>
               </View>
             </View>

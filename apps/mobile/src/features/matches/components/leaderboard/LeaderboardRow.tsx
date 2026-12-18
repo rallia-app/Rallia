@@ -6,11 +6,11 @@
  */
 
 import React from 'react';
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { neutral, primary, radiusPixels, spacingPixels, status } from '@rallia/design-system';
-import { getHumanName, getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text } from '@rallia/shared-components';
+import { primary, radiusPixels, spacingPixels, status } from '@rallia/design-system';
+import { getHumanName } from '@rallia/shared-utils';
 import type { NetworkPulseLeaderboardEntry } from '@rallia/shared-hooks';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
@@ -65,16 +65,12 @@ export function LeaderboardRow({
     >
       <RankPill rank={rank} isDark={isDark} />
 
-      <View style={[styles.avatar, { backgroundColor: isDark ? neutral[800] : neutral[200] }]}>
-        {entry.profile_picture_url ? (
-          <Image
-            source={{ uri: getProfilePictureUrl(entry.profile_picture_url) ?? '' }}
-            style={styles.avatarImage}
-          />
-        ) : (
-          <Ionicons name="person-outline" size={16} color={colors.textMuted} />
-        )}
-      </View>
+      <Avatar
+        uri={entry.profile_picture_url}
+        name={getHumanName(entry, '')}
+        seed={entry.player_id}
+        size={32}
+      />
 
       <View style={styles.main}>
         <Text
@@ -202,18 +198,6 @@ const styles = StyleSheet.create({
     borderRadius: radiusPixels.md,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: radiusPixels.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
   },
   main: {
     flex: 1,

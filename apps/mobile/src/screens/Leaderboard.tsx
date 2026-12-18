@@ -1,5 +1,5 @@
 /**
- * Monthly Challenge — GMA per-sport participation rankings
+ * Monthly Challenge: per-sport participation rankings within the viewer's market
  *
  * Participation-based rankings (games played) over the canonical
  * qualifying_played_game definition. Hosted as the "Défi du mois" tab of
@@ -15,6 +15,7 @@ import { Text } from '@rallia/shared-components';
 import { spacingPixels, primary } from '@rallia/design-system';
 import {
   useAuth,
+  useMarket,
   useSportLeaderboard,
   useMySportRank,
   type SportLeaderboardEntry,
@@ -25,6 +26,7 @@ import {
   useThemeStyles,
   useScrollBottomInset,
   useRequireOnboarding,
+  useViewerMarketId,
 } from '../hooks';
 import { useSport } from '../context';
 import type { RootStackParamList } from '../navigation';
@@ -48,8 +50,12 @@ export const Leaderboard: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { guardAction } = useRequireOnboarding();
 
+  const viewerMarketId = useViewerMarketId();
   const { items, isLoading, isError, isRefetching, isFetchingNextPage, fetchNextPage, refetch } =
-    useSportLeaderboard(sportId);
+    useSportLeaderboard(sportId, undefined, {
+      marketId: viewerMarketId,
+      enabled: viewerMarketId !== undefined,
+    });
   const { data: myRank } = useMySportRank(sportId);
 
   const accentColor = isDark ? primary[300] : primary[600];
@@ -57,6 +63,8 @@ export const Leaderboard: React.FC = () => {
     const label = new Date().toLocaleDateString(locale, { month: 'long', year: 'numeric' });
     return label.charAt(0).toUpperCase() + label.slice(1);
   }, [locale]);
+  const market = useMarket(viewerMarketId);
+  const areaLabel = market?.slug === 'montreal' ? t('leaderboard.greaterMontreal') : market?.name;
 
   const theme: ThemeBits = useMemo(
     () => ({
@@ -78,6 +86,7 @@ export const Leaderboard: React.FC = () => {
         item.playerId === userId
           ? `${item.displayName} ${t('leaderboard.youSuffix')}`
           : item.displayName,
+      avatarName: item.displayName,
       avatarUrl: item.avatarUrl,
       value: item.games,
       isMe: item.playerId === userId,
@@ -100,7 +109,9 @@ export const Leaderboard: React.FC = () => {
       <BoardHeader
         icon="calendar"
         title={t('leaderboard.title')}
-        subtitle={t('leaderboard.subtitle', { month: monthLabel })}
+        subtitle={
+          areaLabel ? t('leaderboard.subtitle', { month: monthLabel, area: areaLabel }) : monthLabel
+        }
         note={t('leaderboard.pointsNote')}
         theme={theme}
       />

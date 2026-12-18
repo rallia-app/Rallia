@@ -12,19 +12,13 @@ import {
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
-  Image,
   RefreshControl,
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SelectableChip, Text, useToast } from '@rallia/shared-components';
+import { Avatar, SelectableChip, Text, useToast } from '@rallia/shared-components';
 import { base, spacingPixels, radiusPixels } from '@rallia/design-system';
-import {
-  lightHaptic,
-  selectionHaptic,
-  successHaptic,
-  getProfilePictureUrl,
-} from '@rallia/shared-utils';
+import { lightHaptic, selectionHaptic, successHaptic } from '@rallia/shared-utils';
 import { usePlayerSearch, useInviteToMatch, useMatchInviteCandidates } from '@rallia/shared-hooks';
 import type { InviteCandidate } from '@rallia/shared-hooks';
 import type {
@@ -127,21 +121,6 @@ interface PlayerInviteStepProps {
 }
 
 // =============================================================================
-// HELPER FUNCTIONS
-// =============================================================================
-
-/**
- * Get initials from a name for avatar fallback
- */
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
-}
-
-// =============================================================================
 // PLAYER ROW COMPONENT
 // =============================================================================
 // Mirrors ParticipantRow (tournament/league rosters): flat surface, hairline
@@ -195,24 +174,7 @@ const PlayerRow: React.FC<PlayerRowProps> = ({
       accessibilityState={{ checked: isSelected }}
       accessibilityLabel={fullName}
     >
-      {player.profile_picture_url ? (
-        <Image
-          source={{ uri: getProfilePictureUrl(player.profile_picture_url) || '' }}
-          style={styles.avatar}
-        />
-      ) : (
-        <View
-          style={[
-            styles.avatar,
-            styles.avatarFallback,
-            { backgroundColor: `${colors.buttonActive}1A` },
-          ]}
-        >
-          <Text size="sm" weight="semibold" color={colors.buttonActive}>
-            {getInitials(fullName)}
-          </Text>
-        </View>
-      )}
+      <Avatar uri={player.profile_picture_url} name={fullName} seed={player.id} size={40} />
 
       <View style={styles.playerInfo}>
         <Text size="base" weight="medium" color={colors.text} numberOfLines={1}>
@@ -943,15 +905,6 @@ const styles = StyleSheet.create({
     gap: spacingPixels[3],
     paddingVertical: spacingPixels[3],
     paddingHorizontal: spacingPixels[2],
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
-  avatarFallback: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   playerInfo: {
     flex: 1,

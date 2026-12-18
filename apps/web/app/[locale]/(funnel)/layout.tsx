@@ -2,6 +2,7 @@ import type { Locale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { ConsentedMetaPixel } from '@/components/consent/consented-meta-pixel';
+import { CookiePreferencesTrigger } from '@/components/consent/cookie-preferences-trigger';
 import ThemeLogo from '@/components/theme-logo';
 import { Link } from '@/i18n/navigation';
 
@@ -35,6 +36,7 @@ export default async function FunnelLayout({
         <Link href="/terms" className="hover:text-foreground">
           {t('terms')}
         </Link>
+        <CookiePreferencesTrigger className="hover:text-foreground" />
       </footer>
     </>
   );

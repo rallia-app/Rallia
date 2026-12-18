@@ -6,8 +6,8 @@ import { useConsent } from './consent-provider';
 
 /**
  * Footer link that re-opens the cookie preferences dialog. Required by
- * Quebec Law 25 — visitors must be able to change their tracking choices
- * at any time, not just on their first visit.
+ * Quebec Law 25 (choices revisitable at any time) and labelled "Your privacy
+ * choices" as California's opt-out link for sharing.
  */
 export function CookiePreferencesTrigger({ className }: { className?: string }) {
   const t = useTranslations('cookieConsent');
@@ -21,7 +21,7 @@ export function CookiePreferencesTrigger({ className }: { className?: string }) 
         'text-left text-gray-600 dark:text-gray-400 hover:text-foreground transition-colors'
       }
     >
-      {t('footerLink')}
+      {t('privacyChoices')}
     </button>
   );
 }

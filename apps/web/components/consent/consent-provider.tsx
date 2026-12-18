@@ -7,6 +7,7 @@ import {
   CONSENT_EVENT,
   clearConsent,
   type ConsentState,
+  hasGlobalPrivacyControl,
   readConsent,
   writeConsent,
 } from '@/lib/consent';
@@ -16,6 +17,8 @@ interface ConsentContextValue {
   consent: ConsentState | null;
   /** Hydrated from localStorage; false on the very first client paint. */
   ready: boolean;
+  /** Browser sends Global Privacy Control: marketing stays off whatever the choice. */
+  gpc: boolean;
   /** Set both opt-in categories at once. */
   acceptAll: () => void;
   /** Refuse both opt-in categories (necessary stays on). */
@@ -43,11 +46,19 @@ const ConsentContext = createContext<ConsentContextValue | null>(null);
 export function ConsentProvider({ children }: { children: React.ReactNode }) {
   const [consent, setConsent] = useState<ConsentState | null>(null);
   const [ready, setReady] = useState(false);
+  const [gpc, setGpc] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [posthogReady, setPosthogReady] = useState(false);
 
   useEffect(() => {
-    setConsent(readConsent());
+    const gpcOn = hasGlobalPrivacyControl();
+    let stored = readConsent();
+    if (gpcOn && stored?.marketing) {
+      stored = { ...stored, marketing: false };
+      writeConsent(stored);
+    }
+    setGpc(gpcOn);
+    setConsent(stored);
     setReady(true);
 
     const onChange = (event: Event) => {
@@ -59,19 +70,22 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const acceptAll = useCallback(() => {
-    writeConsent(buildConsent(true, true));
+    writeConsent(buildConsent(true, !gpc));
     setPreferencesOpen(false);
-  }, []);
+  }, [gpc]);
 
   const rejectAll = useCallback(() => {
     writeConsent(buildConsent(false, false));
     setPreferencesOpen(false);
   }, []);
 
-  const save = useCallback((prefs: { analytics: boolean; marketing: boolean }) => {
-    writeConsent(buildConsent(prefs.analytics, prefs.marketing));
-    setPreferencesOpen(false);
-  }, []);
+  const save = useCallback(
+    (prefs: { analytics: boolean; marketing: boolean }) => {
+      writeConsent(buildConsent(prefs.analytics, prefs.marketing && !gpc));
+      setPreferencesOpen(false);
+    },
+    [gpc]
+  );
 
   const revoke = useCallback(() => {
     clearConsent();
@@ -86,6 +100,7 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
     () => ({
       consent,
       ready,
+      gpc,
       acceptAll,
       rejectAll,
       save,
@@ -99,6 +114,7 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
     [
       consent,
       ready,
+      gpc,
       acceptAll,
       rejectAll,
       save,

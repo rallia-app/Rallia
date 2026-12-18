@@ -22,10 +22,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text, Skeleton } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels, primary, lightTheme, darkTheme } from '@rallia/design-system';
 import type { FacilitySearchResult } from '@rallia/shared-types';
-import { lightHaptic } from '@rallia/shared-utils';
+import { formatDistance, lightHaptic } from '@rallia/shared-utils';
 import { formatInlineSnapshotSlots, type FormattedSlot } from '@rallia/shared-hooks';
 
-import { useRequireOnboarding, useThemeStyles } from '#/hooks';
+import { useDistanceUnit, useRequireOnboarding, useThemeStyles, useTranslation } from '#/hooks';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 import type { TranslationKey, TranslationOptions } from '#/hooks';
 
 /** Fixed carousel slot width — leaves a peek of the next card. */
@@ -42,12 +43,6 @@ interface FavoriteAvailabilityCardProps {
   t: (key: TranslationKey, options?: TranslationOptions) => string;
 }
 
-function formatDistance(meters: number | null): string {
-  if (meters === null || meters === undefined) return '';
-  if (meters < 1000) return `${Math.round(meters)} m`;
-  return `${(meters / 1000).toFixed(1)} km`;
-}
-
 function FavoriteAvailabilityCard({
   facility,
   onPress,
@@ -55,8 +50,10 @@ function FavoriteAvailabilityCard({
   fullWidth = false,
   t,
 }: FavoriteAvailabilityCardProps) {
+  const distanceUnit = useDistanceUnit();
   const { guardAction } = useRequireOnboarding();
   const { isDark } = useThemeStyles();
+  const { locale } = useTranslation();
 
   const themeColors = isDark ? darkTheme : lightTheme;
   const cardBackground = isDark ? primary[950] : primary[50];
@@ -110,7 +107,7 @@ function FavoriteAvailabilityCard({
     [facility, onSlotPress, guardAction]
   );
 
-  const distanceText = formatDistance(facility.distance_meters);
+  const distanceText = formatDistance(facility.distance_meters, distanceUnit);
 
   return (
     <Animated.View
@@ -220,7 +217,7 @@ function FavoriteAvailabilityCard({
                             weight="medium"
                             color={isTappable ? tierAccent : mutedColor}
                           >
-                            {slot.time}
+                            {formatTimeOfDay(slot.datetime, locale)}
                           </Text>
                           {slot.courtCount > 0 && (
                             <View

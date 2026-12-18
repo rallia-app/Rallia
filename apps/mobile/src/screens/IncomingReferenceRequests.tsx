@@ -18,15 +18,14 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  Image,
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { EmptyState, Text } from '@rallia/shared-components';
+import { Avatar, EmptyState, Text } from '@rallia/shared-components';
 import { supabase, Logger } from '@rallia/shared-services';
-import { lightHaptic, getProfilePictureUrl } from '@rallia/shared-utils';
+import { lightHaptic, getHumanName } from '@rallia/shared-utils';
 import {
   spacingPixels,
   radiusPixels,
@@ -272,22 +271,12 @@ const IncomingReferenceRequests: React.FC = () => {
             style={styles.requesterInfo}
             onPress={() => handleViewRequesterProfile(item.requester.id)}
           >
-            {item.requester.profile_picture_url ? (
-              <Image
-                source={{ uri: getProfilePictureUrl(item.requester.profile_picture_url) ?? '' }}
-                style={styles.avatar}
-              />
-            ) : (
-              <View
-                style={[
-                  styles.avatar,
-                  styles.avatarPlaceholder,
-                  { backgroundColor: colors.inputBackground },
-                ]}
-              >
-                <Ionicons name="person-outline" size={20} color={colors.textMuted} />
-              </View>
-            )}
+            <Avatar
+              uri={item.requester.profile_picture_url}
+              name={getHumanName(item.requester, '')}
+              seed={item.requester.id}
+              size={44}
+            />
             <View style={styles.requesterText}>
               <Text style={[styles.requesterName, { color: colors.text }]}>
                 {item.requester.first_name} {item.requester.last_name}
@@ -445,15 +434,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacingPixels[3],
     flex: 1,
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-  },
-  avatarPlaceholder: {
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   requesterText: {
     flex: 1,

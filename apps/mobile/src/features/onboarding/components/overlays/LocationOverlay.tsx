@@ -9,7 +9,8 @@ import { usePlacesAutocomplete, usePostalCodeGeocode } from '@rallia/shared-hook
 import {
   lightHaptic,
   mediumHaptic,
-  isValidCanadianPostalCode,
+  detectPostalCodeCountry,
+  normalizePostalCode,
   formatPostalCodeInput,
 } from '@rallia/shared-utils';
 import type { PlacePrediction } from '@rallia/shared-types';
@@ -58,6 +59,7 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
     searchQuery: addressQuery,
     minQueryLength: 3,
     debounceMs: 300,
+    near: latitude != null && longitude != null ? { latitude, longitude } : null,
   });
 
   // Postal code editing handlers
@@ -78,12 +80,13 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
       return;
     }
 
-    if (!isValidCanadianPostalCode(trimmed)) {
+    const normalized = normalizePostalCode(trimmed);
+    if (!normalized) {
       setPostalCodeError(t('preOnboarding.postalCode.errors.invalid'));
       return;
     }
 
-    const location = await geocode(trimmed);
+    const location = await geocode(normalized.normalized);
     if (location) {
       try {
         const inCoverage = await checkPostalCodeCoverage(location.latitude, location.longitude);
@@ -95,11 +98,11 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
         setPostalCodeError(t('preOnboarding.postalCode.errors.coverageCheckFailed'));
         return;
       }
-      setPostalCode(trimmed);
+      setPostalCode(normalized.normalized);
       setLatitude(location.latitude);
       setLongitude(location.longitude);
     } else {
-      setPostalCode(trimmed);
+      setPostalCode(normalized.normalized);
     }
 
     setPostalCodeError(null);
@@ -147,7 +150,7 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
           if (details.city) setCity(details.city);
           if (details.province) setProvince(details.province);
 
-          if (details.postalCode && isValidCanadianPostalCode(details.postalCode)) {
+          if (details.postalCode && !!normalizePostalCode(details.postalCode)) {
             try {
               const inCoverage = await checkPostalCodeCoverage(details.latitude, details.longitude);
               if (inCoverage) {
@@ -245,7 +248,7 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
       if (postalCode && finalLat != null && finalLng != null) {
         await setHomeLocation({
           postalCode,
-          country: 'CA',
+          country: detectPostalCodeCountry(postalCode) ?? 'CA',
           formattedAddress: address || postalCode,
           latitude: finalLat,
           longitude: finalLng,
@@ -266,7 +269,7 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
     }
   };
 
-  const isFormValid = postalCode.length > 0 && isValidCanadianPostalCode(postalCode);
+  const isFormValid = postalCode.length > 0 && !!normalizePostalCode(postalCode);
 
   return (
     <ActionSheet
@@ -326,7 +329,7 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
                     placeholderTextColor={colors.textMuted}
                     autoCapitalize="characters"
                     autoCorrect={false}
-                    maxLength={7}
+                    maxLength={10}
                     autoFocus
                   />
                   <TouchableOpacity
@@ -418,7 +421,18 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
                     {selectedAddressName || address}
                   </Text>
                   <Text size="sm" color={colors.textMuted} numberOfLines={1}>
-                    {[city, province, postalCode, 'Canada'].filter(Boolean).join(', ')}
+                    {[
+                      city,
+                      province,
+                      postalCode,
+                      t(
+                        detectPostalCodeCountry(postalCode) === 'US'
+                          ? 'onboarding.locationStep.countryUS'
+                          : 'onboarding.locationStep.countryCA'
+                      ),
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
                   </Text>
                 </View>
               </View>

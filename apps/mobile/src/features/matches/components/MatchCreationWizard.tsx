@@ -63,6 +63,7 @@ import { shareMatch } from '#/utils';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
 import { ConfirmationModal } from '#/components/ConfirmationModal';
 import * as Analytics from '#/services/analytics';
+import { promptNotificationsAfterJoin } from '#/features/notifications/promptNotificationsAfterJoin';
 import { useSport, type MatchDetailData, type MatchCreationPrefill } from '#/context';
 
 import { WhenFormatStep } from './steps/WhenFormatStep';
@@ -91,6 +92,7 @@ export interface InitialBookingForWizard {
   facilityId: string;
   courtId: string;
   courtNumber: number | null;
+  courtName?: string | null;
   price?: number;
 }
 
@@ -508,6 +510,7 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
         clearDraft();
         setSuccessMatchId(match.id);
         setShowSuccess(true);
+        promptNotificationsAfterJoin('game_created');
       }, 800); // 800ms delay for perceived effort
     },
     onError: err => {
@@ -1412,6 +1415,7 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
                       timezone: (initialBookingForWizard.facility as { timezone?: string | null })
                         ?.timezone,
                       courtNumber: initialBookingForWizard.courtNumber,
+                      courtName: initialBookingForWizard.courtName,
                     }
                   : null
               }

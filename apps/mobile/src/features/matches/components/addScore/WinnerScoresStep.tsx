@@ -6,19 +6,11 @@
  */
 
 import React, { useState, useCallback, useMemo } from 'react';
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  Image,
-  Alert,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity, TextInput, ScrollView, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Button } from '@rallia/shared-components';
+import { Avatar, Text, Button } from '@rallia/shared-components';
 import { useProfile } from '@rallia/shared-hooks';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { getHumanName } from '@rallia/shared-utils';
 import { primary } from '@rallia/design-system';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
@@ -167,28 +159,16 @@ export function WinnerScoresStep({ onSubmit, isSubmitting }: WinnerScoresStepPro
   const renderAvatar = (
     imageUrl: string | undefined | null,
     name: string,
-    isPrimary: boolean,
+    seed: string | undefined,
     isOverlap: boolean = false
   ) => (
-    <View
-      style={[
-        styles.teamAvatarCircle,
-        isOverlap && styles.avatarOverlap,
-        { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' },
-      ]}
-    >
-      {imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={styles.avatarImage} />
-      ) : (
-        <Text
-          weight="bold"
-          size="lg"
-          style={{ color: isPrimary ? colors.primary : colors.textMuted }}
-        >
-          {(name || 'P')[0].toUpperCase()}
-        </Text>
-      )}
-    </View>
+    <Avatar
+      uri={imageUrl}
+      name={name}
+      seed={seed}
+      size={48}
+      style={[styles.teamAvatarCircle, isOverlap && styles.avatarOverlap]}
+    />
   );
 
   // Get team 1 display name
@@ -246,13 +226,13 @@ export function WinnerScoresStep({ onSubmit, isSubmitting }: WinnerScoresStepPro
 
           {/* Team 1 avatars */}
           <View style={styles.teamAvatarsRow}>
-            {renderAvatar(getProfilePictureUrl(profile?.profile_picture_url), 'You', true)}
+            {renderAvatar(profile?.profile_picture_url, getHumanName(profile, ''), profile?.id)}
             {isDoubles &&
               partner &&
               renderAvatar(
-                getProfilePictureUrl(partner.profilePictureUrl),
-                partner.firstName,
-                true,
+                partner.profilePictureUrl,
+                `${partner.firstName} ${partner.lastName ?? ''}`,
+                partner.id,
                 true
               )}
           </View>
@@ -290,16 +270,16 @@ export function WinnerScoresStep({ onSubmit, isSubmitting }: WinnerScoresStepPro
           <View style={styles.teamAvatarsRow}>
             {team2Players[0] &&
               renderAvatar(
-                getProfilePictureUrl(team2Players[0].profilePictureUrl),
-                team2Players[0].firstName,
-                false
+                team2Players[0].profilePictureUrl,
+                `${team2Players[0].firstName} ${team2Players[0].lastName ?? ''}`,
+                team2Players[0].id
               )}
             {isDoubles &&
               team2Players[1] &&
               renderAvatar(
-                getProfilePictureUrl(team2Players[1].profilePictureUrl),
-                team2Players[1].firstName,
-                false,
+                team2Players[1].profilePictureUrl,
+                `${team2Players[1].firstName} ${team2Players[1].lastName ?? ''}`,
+                team2Players[1].id,
                 true
               )}
           </View>
@@ -468,22 +448,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   teamAvatarCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
     borderWidth: 2,
     borderColor: '#fff',
   },
   avatarOverlap: {
     marginLeft: -12,
-  },
-  avatarImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
   },
   teamName: {
     textAlign: 'center',

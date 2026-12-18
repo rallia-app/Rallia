@@ -6,9 +6,8 @@
 
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { neutral, radiusPixels, spacingPixels, status } from '@rallia/design-system';
+import { Avatar, Text } from '@rallia/shared-components';
+import { radiusPixels, spacingPixels, status } from '@rallia/design-system';
 import type { NetworkPulsePowerPair } from '@rallia/shared-hooks';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
@@ -18,7 +17,7 @@ interface PowerPairCardProps {
 }
 
 export function PowerPairCard({ pair }: PowerPairCardProps) {
-  const { colors, isDark } = useThemeStyles();
+  const { colors } = useThemeStyles();
   const { t } = useTranslation();
 
   return (
@@ -33,18 +32,13 @@ export function PowerPairCard({ pair }: PowerPairCardProps) {
         ]}
       >
         <View style={styles.avatars}>
-          <View style={[styles.avatar, { backgroundColor: isDark ? neutral[800] : neutral[200] }]}>
-            <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-          </View>
-          <View
-            style={[
-              styles.avatar,
-              styles.avatarOverlap,
-              { backgroundColor: isDark ? neutral[800] : neutral[200] },
-            ]}
-          >
-            <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-          </View>
+          <Avatar name={pair.a_first_name} seed={pair.player_a_id} size={32} />
+          <Avatar
+            name={pair.b_first_name}
+            seed={pair.player_b_id}
+            size={32}
+            style={styles.avatarOverlap}
+          />
         </View>
         <View style={{ flex: 1, marginLeft: spacingPixels[3] }}>
           <Text size="sm" weight="semibold" style={{ color: colors.text }}>
@@ -87,13 +81,6 @@ const styles = StyleSheet.create({
   avatars: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: radiusPixels.full,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   avatarOverlap: {
     marginLeft: -10,

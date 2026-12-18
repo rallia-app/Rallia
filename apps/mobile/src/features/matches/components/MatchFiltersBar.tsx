@@ -53,9 +53,10 @@ import {
 } from '@rallia/design-system';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useThemeStyles, useTranslation } from '#/hooks';
+import { useDistanceUnit, useThemeStyles, useTranslation } from '#/hooks';
 import { selectionHaptic, lightHaptic } from '#/utils/haptics';
 import { formatTimeOfDay } from '#/utils/dateFormatting';
+import { formatRadiusKm } from '@rallia/shared-utils';
 
 // =============================================================================
 // TYPES & OPTIONS
@@ -554,6 +555,7 @@ export default function MatchFiltersBar({
   const { theme } = useTheme();
   const { colors } = useThemeStyles();
   const { t, locale } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const isDark = theme === 'dark';
 
   // Dropdown visibility states
@@ -658,9 +660,9 @@ export default function MatchFiltersBar({
   const getDistanceLabel = useCallback(
     (v: DistanceFilter) => {
       if (v === 'all') return t('publicMatches.filters.distance.all');
-      return `< ${v} km`;
+      return `< ${formatRadiusKm(v, distanceUnit)}`;
     },
-    [t]
+    [t, distanceUnit]
   );
 
   // Icon getters for dropdowns
@@ -723,7 +725,9 @@ export default function MatchFiltersBar({
   const joinModeDisplay =
     joinMode === 'all' ? t('publicMatches.filters.joinMode.label') : getJoinModeLabel(joinMode);
   const distanceDisplay =
-    distance === 'all' ? t('publicMatches.filters.distance.label') : `< ${distance} km`;
+    distance === 'all'
+      ? t('publicMatches.filters.distance.label')
+      : `< ${formatRadiusKm(distance, distanceUnit)}`;
   const durationDisplay =
     duration === 'all' ? t('publicMatches.filters.duration.label') : getDurationLabel(duration);
   const reputationDisplay =

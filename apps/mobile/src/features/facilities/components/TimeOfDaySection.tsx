@@ -20,7 +20,9 @@ import { spacingPixels, radiusPixels, accent, status } from '@rallia/design-syst
 import { lightHaptic } from '@rallia/shared-utils';
 import type { FormattedSlot } from '@rallia/shared-hooks';
 
+import { useTranslation } from '#/hooks';
 import type { TranslationKey, TranslationOptions } from '#/hooks';
+import { formatHourOfDay } from '#/utils/dateFormatting';
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -50,20 +52,24 @@ const TIME_OF_DAY_CONFIG: Record<
   TimeOfDay,
   {
     icon: keyof typeof Ionicons.glyphMap;
-    timeRange: string;
+    startHour: number;
+    endHour: number;
   }
 > = {
   morning: {
     icon: 'sunny-outline',
-    timeRange: '6am - 12pm',
+    startHour: 6,
+    endHour: 12,
   },
   afternoon: {
     icon: 'partly-sunny-outline',
-    timeRange: '12pm - 5pm',
+    startHour: 12,
+    endHour: 17,
   },
   evening: {
     icon: 'moon-outline',
-    timeRange: '5pm - 10pm',
+    startHour: 17,
+    endHour: 22,
   },
 };
 
@@ -104,6 +110,7 @@ export default function TimeOfDaySection({
   t,
   initiallyExpanded = true,
 }: TimeOfDaySectionProps) {
+  const { locale } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(initiallyExpanded);
   const rotateAnim = useMemo(
     () => new Animated.Value(initiallyExpanded ? 1 : 0),
@@ -156,7 +163,9 @@ export default function TimeOfDaySection({
               {t(`facilityDetail.timeOfDay.${timeOfDay}`)}
             </Text>
             <Text size="xs" color={colors.textMuted}>
-              {config.timeRange} • {slots.length} {slots.length === 1 ? 'slot' : 'slots'}
+              {formatHourOfDay(config.startHour, locale)} -{' '}
+              {formatHourOfDay(config.endHour, locale)} •{' '}
+              {t('facilityDetail.slotCount', { count: slots.length })}
             </Text>
           </View>
         </View>

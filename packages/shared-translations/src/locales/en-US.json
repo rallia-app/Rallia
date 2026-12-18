@@ -179,7 +179,7 @@
     "continueWithEmail": "or continue with email",
     "benefitFindPartners": "Find the best playing partners and instantly see their skill level and credibility",
     "benefitCreateGames": "Create and join games that match your level and expectations",
-    "benefitJoinCommunity": "Explore availabilities and book courts across Greater Montreal 10x faster"
+    "benefitJoinCommunity": "Explore availabilities and book courts near you 10x faster"
   },
   "navigation": {
     "home": "Home",
@@ -736,13 +736,13 @@
     "logout": "Sign Out",
     "deleteAccount": "Delete Account",
     "deleteAccountConfirmTitle": "Delete Account?",
-    "deleteAccountConfirmMessage": "This will permanently delete your account and all your data, including your profile, matches, messages, and communities. This action cannot be undone.",
+    "deleteAccountConfirmMessage": "This will permanently delete your account and your data, including your profile, games, messages and communities. If you played in a tournament or league, your results stay in the event history without your name. This action cannot be undone.",
     "deleteAccountConfirmButton": "Delete My Account",
     "deleteAccountFinalTitle": "Are you absolutely sure?",
     "deleteAccountFinalMessage": "All your data will be permanently removed. You will not be able to recover your account.",
     "deleteAccountSuccess": "Your account has been deleted.",
-    "deleteAccountBlockedTitle": "Account still linked to events",
-    "deleteAccountBlockedMessage": "Your account is linked to tournament or league records (registrations, results or payments). Withdraw from any active events first, then write to contact@rallia.ca and we'll finish the deletion for you.",
+    "deleteAccountBlockedTitle": "You're in an active event",
+    "deleteAccountBlockedMessage": "You're registered in, or organizing, a tournament or league that isn't over yet. Withdraw or wait until it ends, then delete your account. Need help? Write to contact@rallia.ca.",
     "deleteAccountSessionExpiredTitle": "Session expired",
     "deleteAccountSessionExpiredMessage": "Your session expired before we could confirm it was you. Sign out, sign back in, then try deleting your account again.",
     "contactSupport": "Contact Support",
@@ -1676,6 +1676,7 @@
   "notificationsUnsubscribe": {
     "successTitle": "You're unsubscribed",
     "successMessage": "You won't receive notification emails from Rallia anymore. You can re-enable specific emails anytime in the app under Settings → Notifications.",
+    "successMessageScoped": "You won't get these emails anymore. Other Rallia emails, like join requests, will keep coming. You can change this anytime in the app under Settings → Notifications.",
     "errorTitle": "Couldn't unsubscribe",
     "errorMessage": "This unsubscribe link looks invalid or expired. You can still turn off emails in the app under Settings → Notifications."
   },
@@ -1955,7 +1956,7 @@
     "complete": "Complete",
     "locationStep": {
       "title": "Confirm your location",
-      "subtitle": "Add your address for more precise match finding, or continue with your postal code",
+      "subtitle": "Add your address to find games closer to you, or continue with your postal code",
       "postalCodeTitle": "Where do you play?",
       "postalCodeSubtitle": "Enter your postal code so we can find games and players near you.",
       "savedPostalCode": "Your saved location",
@@ -1967,7 +1968,9 @@
       "city": "City",
       "cityPlaceholder": "Enter your city",
       "postalCode": "Postal Code",
-      "postalCodePlaceholder": "A1A 1A1",
+      "postalCodePlaceholder": "A1A 1A1 or 94110",
+      "countryCA": "Canada",
+      "countryUS": "United States",
       "privacyTitle": "Your privacy is protected",
       "privacyDescription": "Your exact location is never shared with other players. We only use it to find courts and games nearby.",
       "warningTitle": "Location Not Set",
@@ -4368,7 +4371,8 @@
   },
   "leaderboard": {
     "title": "Monthly Challenge",
-    "subtitle": "{month} · Greater Montreal",
+    "subtitle": "{month} · {area}",
+    "greaterMontreal": "Greater Montreal",
     "pointsNote": "Ranked by games played. Play more to climb the challenge.",
     "yourRank": "You're #{rank} in the challenge",
     "gamesPlayed": "{count} games played",
@@ -4378,7 +4382,7 @@
     "error": "Couldn't load the challenge. Pull to retry.",
     "empty": {
       "title": "The challenge is on",
-      "description": "Play a game to join and start climbing. Every match counts."
+      "description": "Play a game to join and start climbing. Every game counts."
     }
   },
   "classements": {
@@ -6458,7 +6462,7 @@
     },
     "nearbyEmpty": {
       "title": "No nearby games found",
-      "description": "There are no upcoming games within your {distance} km travel distance",
+      "description": "There are no upcoming games within your {distance} travel distance",
       "suggestion": "Try increasing your maximum travel distance in your profile to see more games.",
       "updateSettings": "Update Settings",
       "guestDescription": "Sign in to see games near your location."
@@ -6479,7 +6483,7 @@
     "secondSportBanner": {
       "message": "Ready to expand your game? Activate your {sportName} profile!",
       "bannerTitle": "Try {sportName} too",
-      "bannerDescription": "Activate {sportName} to find more matches and players nearby.",
+      "bannerDescription": "Activate {sportName} to find more games and players nearby.",
       "activate": "Activate"
     },
     "availabilityRefreshBanner": {
@@ -6487,6 +6491,11 @@
       "description": "Set your goal and confirm when you're free over the next few days.",
       "descriptionStreak": "You're on a {count}-week streak 🔥 Confirm your next few days.",
       "cta": "Start"
+    },
+    "notificationsOffBanner": {
+      "title": "Notifications are off",
+      "description": "You won't know when players join your games or message you.",
+      "cta": "Turn on"
     },
     "header": {
       "ctaButton": "Download",
@@ -7110,6 +7119,7 @@
     "guides": "Guides",
     "play": "Games & Courts",
     "events": "Tournaments",
+    "organizers": "For organizers",
     "communities": "Communities",
     "donate": "Support Rallia",
     "legal": "Legal",
@@ -7136,7 +7146,7 @@
     "customize": "Customize",
     "learnMore": "Read our Privacy Policy",
     "savePreferences": "Save preferences",
-    "footerLink": "Cookie preferences",
+    "privacyChoices": "Your privacy choices",
     "preferencesTitle": "Cookie preferences",
     "preferencesIntro": "Choose which categories of cookies Rallia can use on your device. Under Quebec Law 25, only strictly necessary cookies run before you opt in.",
     "categories": {
@@ -7150,7 +7160,8 @@
       },
       "marketing": {
         "title": "Marketing & attribution",
-        "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID). Off until you opt in."
+        "description": "Lets us measure which campaigns and referrers bring you to Rallia (first-touch UTM cookie, PostHog visitor ID, Meta ad measurement on our campaign pages). Off until you opt in.",
+        "gpcNotice": "Your browser sends a Global Privacy Control signal, so marketing cookies stay off."
       }
     },
     "compactBody": "We use cookies to measure our ads and improve the site.",
@@ -8310,7 +8321,8 @@
       "settings": "Settings",
       "map": "Map",
       "broadcasts": "Broadcasts",
-      "referralContests": "Referral Contests"
+      "referralContests": "Referral Contests",
+      "facilityReports": "Facility Reports"
     },
     "emails": {
       "titleMeta": "Emails - Admin - Rallia",
@@ -8638,6 +8650,9 @@
         "languageHint": "Based on the language each player uses in the app.",
         "sportLabel": "Sport",
         "sportAll": "All sports",
+        "marketLabel": "City",
+        "marketAll": "All cities",
+        "marketHint": "Based on where each player lives.",
         "audienceCount": "Reaches {count, plural, one {# player} other {# players}}",
         "audienceUnknown": "Counting players...",
         "confirmWarningUnknown": "This posts to the selected players and sends them a push notification. Continue?"
@@ -8659,6 +8674,7 @@
         "CHANNEL_NOT_FOUND": "The announcement channel is missing.",
         "INVALID_LANGUAGE": "Pick English, French or everyone.",
         "INVALID_SPORT": "That sport doesn't exist anymore. Reload the page.",
+        "INVALID_MARKET": "That city doesn't exist anymore. Reload the page.",
         "generic": "Something went wrong. Try again."
       }
     },
@@ -10618,6 +10634,91 @@
       "version": "Version",
       "environment": "Environment",
       "adminRole": "Admin Role"
+    },
+    "facilityReports": {
+      "title": "Facility Reports",
+      "subtitle": "Inaccuracies players flagged on facilities. Apply the simple fixes in one click, or fix the facility by hand and mark it fixed.",
+      "loadError": "Couldn't load facility reports. Try again in a moment.",
+      "empty": "No facility reports for these filters.",
+      "unknownReporter": "Unknown player",
+      "unknownFacility": "Deleted facility",
+      "facilityHidden": "Hidden from players",
+      "status": {
+        "pending": "Pending",
+        "under_review": "Under review",
+        "escalated": "Escalated",
+        "action_taken": "Fixed",
+        "dismissed": "Dismissed"
+      },
+      "reason": {
+        "wrong_address": "Wrong address",
+        "incorrect_hours": "Incorrect hours",
+        "wrong_court_count": "Wrong court count",
+        "wrong_surface_types": "Wrong surface types",
+        "outdated_contact_info": "Outdated contact info",
+        "wrong_amenities": "Wrong amenities",
+        "booking_rules": "Booking rules",
+        "permanently_closed": "Permanently closed",
+        "other": "Other"
+      },
+      "table": {
+        "facility": "Facility",
+        "reason": "Reason",
+        "change": "Current vs suggested",
+        "description": "Details",
+        "reporter": "Reported by",
+        "reportedOn": "Reported on",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "change": {
+        "yes": "Yes",
+        "no": "No",
+        "unknown": "Unknown",
+        "firstCome": "First come, first served:",
+        "membership": "Membership required:",
+        "activeNow": "Visible to players now:",
+        "suggestedCourts": "Suggested:",
+        "courtCount": "{count, plural, one {# court} other {# courts}}",
+        "currentAddress": "Now:",
+        "suggestedAddress": "Suggested:"
+      },
+      "actions": {
+        "apply": "Apply",
+        "resolve": "Mark fixed",
+        "dismiss": "Dismiss"
+      },
+      "dialog": {
+        "applyTitle": "Apply this suggestion?",
+        "applyDescription": "The suggested booking rules will be saved on {facility} and the report marked as fixed.",
+        "closeTitle": "Hide this facility?",
+        "closeDescription": "{facility} will be marked as inactive and hidden from players everywhere in the app. You can turn it back on from the facility page.",
+        "closeConfirm": "Hide facility",
+        "resolveTitle": "Mark as fixed?",
+        "resolveDescription": "Use this once you've corrected {facility} by hand. The report moves out of the open queue.",
+        "dismissTitle": "Dismiss this report?",
+        "dismissDescription": "Nothing changes on {facility}. The report moves out of the open queue.",
+        "notesLabel": "Note (optional)",
+        "notesPlaceholder": "What did you check or change?",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "ALREADY_RESOLVED": "Someone already handled this report. Refresh to see the latest.",
+        "REPORT_NOT_FOUND": "This report no longer exists.",
+        "NOT_APPLICABLE": "This report can't be applied automatically. Fix the facility by hand, then mark it fixed.",
+        "NOTHING_TO_APPLY": "This report has no suggested value to apply.",
+        "NOTES_TOO_LONG": "The note is too long (2000 characters max).",
+        "generic": "Something went wrong. Try again."
+      },
+      "filters": {
+        "open": "Open",
+        "all": "All statuses",
+        "clearFilters": "Clear"
+      },
+      "pagination": {
+        "showing": "Showing {start} to {end} of {total} reports",
+        "page": "Page {current} of {total}"
+      }
     }
   },
   "sportSelectionOverlay": {
@@ -10642,7 +10743,7 @@
       "placeholderUS": "e.g., 90210",
       "verifying": "Finding your area...",
       "verified": "Perfect! We found your area",
-      "statusHint": "We currently only support Canadian postal codes",
+      "statusHint": "Enter a Canadian postal code or a US ZIP code",
       "continue": "Find Games Near Me",
       "benefits": {
         "title": "With your postal code, you'll:",
@@ -11730,11 +11831,25 @@
       "showAll": "Show all {count} communities",
       "hideCommunities": "Hide communities"
     },
+    "osmCredit": {
+      "mapAndData": "Map and court data © OpenStreetMap contributors",
+      "map": "Map © OpenStreetMap contributors",
+      "data": "Court data © OpenStreetMap contributors",
+      "carto": "© CARTO"
+    },
     "reportInaccuracy": "Report inaccuracy",
     "reportFacility": {
       "title": "Report Inaccuracy",
       "description": "Help us keep facility information accurate. Select the type of inaccuracy you've noticed.",
       "selectReason": "What's incorrect?",
+      "correction": "What's correct?",
+      "firstComeQuestion": "Can you play without a reservation (first come, first served)?",
+      "membershipQuestion": "Do you need a membership to play here?",
+      "yes": "Yes",
+      "no": "No",
+      "courtCountLabel": "How many courts are there?",
+      "addressLabel": "Correct address",
+      "addressPlaceholder": "Street, city",
       "reasons": {
         "wrong_address": "Wrong address",
         "incorrect_hours": "Incorrect hours",
@@ -11742,6 +11857,8 @@
         "wrong_surface_types": "Wrong surface types",
         "outdated_contact_info": "Outdated contact info",
         "wrong_amenities": "Wrong amenities",
+        "booking_rules": "Booking or access rules",
+        "permanently_closed": "Permanently closed",
         "other": "Other"
       },
       "additionalDetails": "Additional details (optional)",
@@ -11866,7 +11983,7 @@
       },
       "nearbyMatches": {
         "title": "Nearby Games",
-        "description": "Discover games happening near you. Tap any match to view details and join."
+        "description": "Discover games happening near you. Tap any game to view details and join."
       },
       "quickActions": {
         "title": "Quick Actions",
@@ -11884,7 +12001,7 @@
     "matchesScreen": {
       "matchList": {
         "title": "Available Games",
-        "description": "Browse games in your area. Use filters to find the perfect match."
+        "description": "Browse games in your area. Use filters to find the perfect game."
       },
       "filters": {
         "title": "Filters",
@@ -11946,7 +12063,7 @@
       },
       "availability": {
         "title": "Availability",
-        "description": "Set when you're free to play. This helps others find you for matches at convenient times."
+        "description": "Set when you're free to play. This helps others find you for games at convenient times."
       },
       "stats": {
         "title": "Your Stats",
@@ -11973,7 +12090,7 @@
     },
     "complete": {
       "title": "You're all set! 🎉",
-      "description": "You now know the basics of Rallia. Time to find matches and connect with players!",
+      "description": "You now know the basics of Rallia. Time to find games and connect with players!",
       "button": "Start Exploring",
       "tip": "Tip: You can replay this tour anytime from Settings"
     }
@@ -12411,7 +12528,7 @@
     "subtitle": "Find tennis and pickleball courts near you and see what's open.",
     "searchPlaceholder": "Search by name or city",
     "allSports": "All sports",
-    "kmAway": "{distance} km away",
+    "distanceAway": "{distance} away",
     "courtCount": "{count} courts",
     "courtCountSingular": "1 court",
     "badgePublic": "Public",
@@ -12450,7 +12567,7 @@
     "waitlistButton": "Join Waitlist",
     "loadMore": "Load More",
     "noMatches": "No upcoming games right now. Check back soon!",
-    "kmAway": "{distance} km away",
+    "distanceAway": "{distance} away",
     "spotsLeft": "{count, plural, =1 {1 spot left} other {# spots left}}",
     "matchFull": "Full",
     "openSpotsOnly": "Open spots",
@@ -13056,7 +13173,26 @@
     "manage_via_apple": "Manage your subscription via Apple Settings",
     "free_plan": "Free Plan",
     "privacy_policy": "Privacy Policy",
-    "terms_of_service": "Terms of Service"
+    "terms_of_service": "Terms of Service",
+    "paywall_tagline": "Find more games, faster, for the price of two cans of balls a month.",
+    "paywall_feature_suggestions": "Smarter game suggestions",
+    "paywall_feature_calendar": "Calendar export (ICS)",
+    "paywall_feature_cost_split": "Cost splitting with Stripe",
+    "paywall_feature_history": "Full performance history",
+    "paywall_plan_monthly": "Monthly",
+    "paywall_plan_six_month": "Seasonal",
+    "paywall_plan_annual": "Annual",
+    "paywall_best_value": "Best value",
+    "paywall_cancel_anytime": "Cancel anytime",
+    "paywall_billed_six_months": "Billed {price} every 6 months",
+    "paywall_billed_yearly": "Billed {price} per year",
+    "paywall_save_percent": "Save {percent}%",
+    "paywall_per_month": "/mo",
+    "paywall_plans_unavailable": "Plans unavailable. Please try again later.",
+    "paywall_purchase_failed": "Purchase failed. Please try again later.",
+    "paywall_cta": "Start Rallia Plus",
+    "paywall_cancel_store_ios": "Cancel anytime from your App Store settings.",
+    "paywall_cancel_store_android": "Cancel anytime from your Google Play settings."
   },
   "weeklyCheckIn": {
     "loadError": "Couldn't load your check-in",
@@ -13269,6 +13405,194 @@
     "cta": {
       "heading": "Get on the court",
       "body": "Rallia is available on iOS and Android. Set your level, pick your home courts, and start finding games near you."
+    }
+  },
+  "organizers": {
+    "seo": {
+      "title": "Rallia for organizers: run tennis and pickleball leagues and tournaments",
+      "description": "Registrations, pools, draws, scheduling, scores and standings in one app. Free for volunteer organizers. Request a demo.",
+      "ogTitle": "Run your league or tournament without the spreadsheets",
+      "ogDescription": "Rallia handles registrations, pools, draws, scores and standings. Free for volunteer organizers."
+    },
+    "hero": {
+      "eyebrow": "Rallia for organizers",
+      "heading": "Run your league or tournament without the spreadsheets",
+      "subheading": "Registrations, pools, draws, scheduling, scores and standings, all in one app your players already use. You keep the best part: the game.",
+      "ctaPrimary": "Request a demo",
+      "ctaSecondary": "See how it works",
+      "free": "Free for volunteer organizers"
+    },
+    "pain": {
+      "heading": "Sound familiar?",
+      "intro": "Organizing a league or a tournament usually means a second job on top of the one you signed up for.",
+      "items": {
+        "registrations": {
+          "title": "Registrations everywhere",
+          "body": "Forms, texts, emails and Messenger threads. You copy names into a spreadsheet and hope nobody slipped through."
+        },
+        "scheduling": {
+          "title": "Chasing every game",
+          "body": "You play middleman between players who can never find a time, then chase them again for the score."
+        },
+        "standings": {
+          "title": "Standings by hand",
+          "body": "Pools, tiebreaks and draws on a whiteboard or in a formula that breaks the night before the playoffs."
+        },
+        "communication": {
+          "title": "Everyone asks you",
+          "body": "Who do I play? Where? When is the deadline? The same questions, one player at a time."
+        }
+      }
+    },
+    "solution": {
+      "heading": "Rallia does the busywork for you",
+      "intro": "You set the format once. Rallia runs the event, and every player sees what concerns them in the app.",
+      "items": {
+        "registration": {
+          "title": "A registration page in two minutes",
+          "body": "Pick the format, the dates and the levels. Share one link. Players sign up in the app and the list fills itself."
+        },
+        "draws": {
+          "title": "Pools and draws generated for you",
+          "body": "Round robin pools, knockout draws or both, seeded by rating. Rallia builds the schedule and the bracket."
+        },
+        "scheduling": {
+          "title": "Players book their own games",
+          "body": "Each game gets its own chat. Players agree on a time and a court together, with reminders before every deadline."
+        },
+        "scores": {
+          "title": "Scores and standings, live",
+          "body": "A player enters the score once and the standings and the bracket update on their own. The opponent can contest it if something is off."
+        },
+        "leagues": {
+          "title": "Weekly leagues on autopilot",
+          "body": "Players confirm their week, you generate the game sheet in one tap, and Rallia keeps the season ranking."
+        },
+        "payments": {
+          "title": "Payments built in",
+          "body": "For paid events, players pay when they register and the money goes straight to your account."
+        }
+      }
+    },
+    "videos": {
+      "heading": "See it in action",
+      "intro": "Four short videos, from creating a tournament to crowning a champion.",
+      "items": {
+        "createTournament": "Create a tournament",
+        "runTournament": "Run a tournament",
+        "createLeague": "Create a league",
+        "runLeague": "Run a league"
+      },
+      "teaserLabel": "Rallia for organizers in one minute"
+    },
+    "pricing": {
+      "heading": "Simple pricing",
+      "volunteer": {
+        "title": "Volunteer organizers",
+        "price": "Free",
+        "body": "You organize for your club, your park or your group of friends without making a profit? Rallia is free. Every feature, no catch."
+      },
+      "paid": {
+        "title": "Paid events",
+        "price": "A small service fee",
+        "body": "When players pay an entry fee, Rallia takes a small percentage of each registration. Nothing to pay upfront and no subscription."
+      }
+    },
+    "help": {
+      "heading": "We help you launch your first event, for free",
+      "body": "Tell us about your league or tournament. We set it up with you, walk you through it, and stay with you until the first champion is crowned.",
+      "points": {
+        "setup": "We set up your first league or tournament with you",
+        "players": "We help you invite your players",
+        "support": "A real person to answer you during the event"
+      }
+    },
+    "demo": {
+      "heading": "Request a demo",
+      "intro": "A few questions so we can prepare a demo that looks like your events. We get back to you within two business days.",
+      "fields": {
+        "fullName": "Your name",
+        "email": "Email",
+        "phone": "Phone (optional)",
+        "organization": "Club or organization (optional)",
+        "city": "City",
+        "organizerType": "You organize as",
+        "formats": "What do you organize?",
+        "sports": "Which sports?",
+        "playerCount": "How many players per event, usually?",
+        "paidEvents": "Are your events free or paid?",
+        "currentTools": "What do you use today? (optional)",
+        "currentToolsPlaceholder": "Spreadsheets, Facebook group, another app...",
+        "message": "Anything else we should know? (optional)",
+        "consent": "I agree to be contacted by Rallia about this demo."
+      },
+      "options": {
+        "organizerType": {
+          "volunteer": "A volunteer",
+          "club": "A club or association",
+          "business": "A business",
+          "coach": "A coach or academy",
+          "other": "Other"
+        },
+        "formats": {
+          "league": "Leagues",
+          "tournament": "Tournaments"
+        },
+        "sports": {
+          "tennis": "Tennis",
+          "pickleball": "Pickleball",
+          "other": "Other"
+        },
+        "playerCount": {
+          "under_16": "Fewer than 16",
+          "16_32": "16 to 32",
+          "33_64": "33 to 64",
+          "over_64": "More than 64"
+        },
+        "paidEvents": {
+          "free": "Free",
+          "paid": "Paid",
+          "both": "Both",
+          "unsure": "Not sure yet"
+        }
+      },
+      "submit": "Request my demo",
+      "submitting": "Sending...",
+      "errors": {
+        "fullName": "Tell us your name.",
+        "email": "Enter a valid email address.",
+        "city": "Tell us your city.",
+        "organizerType": "Pick one.",
+        "formats": "Pick at least one.",
+        "sports": "Pick at least one.",
+        "consent": "We need your permission to contact you.",
+        "submit": "Something went wrong. Try again in a moment."
+      },
+      "done": {
+        "heading": "Thanks, we got your request!",
+        "body": "We will reach out within two business days to book your demo. In the meantime, the videos above show the whole flow."
+      }
+    },
+    "faq": {
+      "heading": "Questions",
+      "items": {
+        "sports": {
+          "q": "Which sports does Rallia support?",
+          "a": "Tennis and pickleball, in singles and doubles."
+        },
+        "players": {
+          "q": "Do my players need the app?",
+          "a": "Yes. The Rallia app is free on iPhone and Android. Players register, book their games and enter their scores there."
+        },
+        "free": {
+          "q": "Is it really free?",
+          "a": "Yes for volunteer organizers. For events with an entry fee, Rallia keeps a small percentage of each paid registration. There is no subscription."
+        },
+        "formats": {
+          "q": "Which formats can I run?",
+          "a": "Round robin pools, knockout draws, pools followed by a draw, and weekly leagues with a season ranking."
+        }
+      }
     }
   },
   "tennisSurvey": {

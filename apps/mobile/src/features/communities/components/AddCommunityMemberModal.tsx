@@ -8,11 +8,11 @@
  */
 
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, TouchableOpacity, StyleSheet, ActivityIndicator, Image, Switch } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator, Switch } from 'react-native';
 import ActionSheet, { SheetManager, SheetProps, FlatList } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, Skeleton, EmptyState, useToast } from '@rallia/shared-components';
-import { lightHaptic, successHaptic, getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Text, Skeleton, EmptyState, useToast } from '@rallia/shared-components';
+import { lightHaptic, successHaptic } from '@rallia/shared-utils';
 import {
   usePlayerSearch,
   useAddCommunityMember,
@@ -206,16 +206,7 @@ export function AddCommunityMemberActionSheet({ payload }: SheetProps<'add-commu
 
       return (
         <View style={[styles.playerItem, { borderBottomColor: colors.border }]}>
-          <View style={[styles.playerAvatar, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]}>
-            {item.profile_picture_url ? (
-              <Image
-                source={{ uri: getProfilePictureUrl(item.profile_picture_url) ?? '' }}
-                style={styles.avatarImage}
-              />
-            ) : (
-              <Ionicons name="person-outline" size={24} color={colors.textMuted} />
-            )}
-          </View>
+          <Avatar uri={item.profile_picture_url} name={fullName} seed={item.id} size={48} />
           <View style={styles.playerInfo}>
             <Text weight="medium" style={{ color: colors.text }}>
               {fullName}
@@ -240,7 +231,7 @@ export function AddCommunityMemberActionSheet({ payload }: SheetProps<'add-commu
         </View>
       );
     },
-    [colors, isDark, handleAddOrReferMember, addingMemberId]
+    [colors, handleAddOrReferMember, addingMemberId]
   );
 
   return (
@@ -397,19 +388,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-  },
-  playerAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
   },
   playerInfo: {
     flex: 1,

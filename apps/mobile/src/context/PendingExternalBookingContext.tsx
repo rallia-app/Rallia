@@ -35,6 +35,7 @@ import {
 } from '@rallia/shared-services';
 
 import { useTranslation } from '#/hooks/useTranslation';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 import * as Analytics from '#/services/analytics';
 
 import { useActionsSheet } from './ActionsSheetContext';
@@ -240,7 +241,7 @@ export const PendingExternalBookingProvider: React.FC<PendingExternalBookingProv
         day: 'numeric',
       });
 
-      const timeLabel = `${booking.slot.time} - ${booking.slot.endTime}`;
+      const timeLabel = `${formatTimeOfDay(booking.slot.datetime, locale)} - ${formatTimeOfDay(booking.slot.endDateTime, locale)}`;
 
       const price = booking.selectedCourt?.price ?? booking.slot.price;
       const priceLabel =
@@ -362,7 +363,7 @@ export const PendingExternalBookingProvider: React.FC<PendingExternalBookingProv
         void SheetManager.show('booking-confirmation', {
           payload: {
             facilityName: facility.name,
-            slotTime: `${slot.time} - ${slot.endTime}`,
+            slotTime: `${formatTimeOfDay(slot.datetime, locale)} - ${formatTimeOfDay(slot.endDateTime, locale)}`,
             slotDate,
             onConfirm: () => {
               void handleDirectoryConfirm(pendingBooking);

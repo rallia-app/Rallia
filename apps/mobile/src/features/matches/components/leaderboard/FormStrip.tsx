@@ -7,9 +7,8 @@
 
 import React from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
-import { neutral, radiusPixels, spacingPixels } from '@rallia/design-system';
+import { Avatar, Text } from '@rallia/shared-components';
+import { radiusPixels, spacingPixels } from '@rallia/design-system';
 import type { NetworkPulseFormStripEntry } from '@rallia/shared-hooks';
 
 import { useThemeStyles } from '#/hooks';
@@ -41,9 +40,7 @@ export function FormStrip({ entries, onPlayerPress }: FormStripProps) {
             { backgroundColor: colors.cardBackground, borderColor: colors.border },
           ]}
         >
-          <View style={[styles.avatar, { backgroundColor: isDark ? neutral[700] : neutral[200] }]}>
-            <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-          </View>
+          <Avatar name={entry.first_name} seed={entry.player_id} size={36} />
           <Text size="xs" weight="semibold" style={{ color: colors.text, marginTop: 6 }}>
             {entry.first_name}
           </Text>
@@ -68,13 +65,6 @@ const styles = StyleSheet.create({
     borderRadius: radiusPixels.lg,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: radiusPixels.full,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
 

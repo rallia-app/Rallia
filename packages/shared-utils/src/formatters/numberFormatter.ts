@@ -73,13 +73,38 @@ export const formatRating = (rating: number): string => {
   return rating.toFixed(1);
 };
 
+export type DistanceUnit = 'km' | 'mi';
+
+export const METERS_PER_MILE = 1609.344;
+
 /**
- * Format a distance in meters (e.g., "850 m", "1.2 km"). Empty string when unknown.
+ * Format a distance in meters (e.g., "850 m", "1.2 km", "0.7 mi"). Empty string when unknown.
  */
-export const formatDistance = (meters: number | null | undefined): string => {
+export const formatDistance = (
+  meters: number | null | undefined,
+  unit: DistanceUnit = 'km'
+): string => {
   if (meters === null || meters === undefined) return '';
+  if (unit === 'mi') return `${Math.max(meters / METERS_PER_MILE, 0.1).toFixed(1)} mi`;
   if (meters < 1000) return `${Math.round(meters)} m`;
   return `${(meters / 1000).toFixed(1)} km`;
+};
+
+/** Whole km for a radius given in miles (radii are stored in whole km). */
+export const radiusMilesToKm = (miles: number): number =>
+  Math.round((miles * METERS_PER_MILE) / 1000);
+
+/** Whole miles for a radius stored in km. */
+export const radiusKmToMiles = (km: number): number => Math.round((km * 1000) / METERS_PER_MILE);
+
+/**
+ * Format a radius stored in km (filters, max travel distance): "25 km" or "16 mi".
+ * Miles are whole so km presets read as round numbers ("6 mi", not "6.2 mi").
+ */
+export const formatRadiusKm = (km: number, unit: DistanceUnit = 'km'): string => {
+  if (unit === 'km') return `${km} km`;
+  const miles = (km * 1000) / METERS_PER_MILE;
+  return `${miles < 1 ? Number(miles.toFixed(1)) : Math.round(miles)} mi`;
 };
 
 /**

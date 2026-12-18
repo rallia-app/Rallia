@@ -33,7 +33,10 @@ import type { FacilitySearchResult } from '@rallia/shared-types';
 
 import { SearchBar } from '#/components/SearchBar';
 import type { KeyboardAwareInputProps } from '#/hooks/useKeyboardAwareSheetScroll';
+import { useTranslation } from '#/hooks/useTranslation';
 import type { TranslationKey, TranslationOptions } from '#/hooks/useTranslation';
+import { useDistanceUnit } from '#/hooks';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 
 // =============================================================================
 // TYPES
@@ -171,6 +174,8 @@ const FacilityItem: React.FC<FacilityItemProps> = ({
   isFavorite = false,
   sportName,
 }) => {
+  const distanceUnit = useDistanceUnit();
+  const { locale } = useTranslation();
   // Fetch availability using the unified system (local-first, then external provider)
   const { slotsByDate, isLoading } = useCourtAvailability({
     facilityId: facility.id,
@@ -252,7 +257,7 @@ const FacilityItem: React.FC<FacilityItemProps> = ({
           {facility.distance_meters !== null && (
             <View style={styles.distanceBadge}>
               <Text size="xs" color={colors.textSecondary}>
-                {formatDistance(facility.distance_meters)}
+                {formatDistance(facility.distance_meters, distanceUnit)}
               </Text>
             </View>
           )}
@@ -322,7 +327,7 @@ const FacilityItem: React.FC<FacilityItemProps> = ({
                           weight="medium"
                           color={isTappable ? colors.buttonActive : colors.textMuted}
                         >
-                          {slot.time}
+                          {formatTimeOfDay(slot.datetime, locale)}
                         </Text>
                         {/* Show court count badge for external slots, building icon for local */}
                         {slot.isLocalSlot ? (

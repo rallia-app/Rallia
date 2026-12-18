@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   MapPin,
+  MapPinOff,
   Network,
   Radio,
   ScrollText,
@@ -131,6 +132,12 @@ export function AdminSidebar() {
       href: '/admin/bug-reports',
       label: t('bugReports'),
       icon: Bug,
+      exactMatch: false,
+    },
+    {
+      href: '/admin/facility-reports',
+      label: t('facilityReports'),
+      icon: MapPinOff,
       exactMatch: false,
     },
     {

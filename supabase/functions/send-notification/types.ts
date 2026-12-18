@@ -176,6 +176,10 @@ export interface UserContactInfo {
   expo_push_token: string | null;
   push_notifications_enabled: boolean;
   preferred_locale: string;
+  /** 'ok', 'bouncing' or 'complained' (set by resend-webhook). */
+  email_status: string;
+  /** App heartbeat, written every ~2 min while foregrounded. */
+  last_seen_at: string | null;
 }
 
 /**

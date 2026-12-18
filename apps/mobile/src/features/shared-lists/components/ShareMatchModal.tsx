@@ -15,7 +15,6 @@ import {
   ScrollView,
   Keyboard,
   Dimensions,
-  Image,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -25,9 +24,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import ActionSheet, { SheetManager, SheetProps } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, useToast, EmptyState } from '@rallia/shared-components';
+import { Avatar, Text, useToast, EmptyState } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels, primary, neutral, base } from '@rallia/design-system';
-import { lightHaptic, getProfilePictureUrl } from '@rallia/shared-utils';
+import { lightHaptic, getHumanName } from '@rallia/shared-utils';
 import {
   getSharedContactLists,
   getSharedContacts,
@@ -55,13 +54,19 @@ interface MatchItem {
   participants?: Array<{
     status: string;
     is_host?: boolean;
+    player_id?: string;
     player?: {
       profile?: {
+        first_name?: string | null;
+        last_name?: string | null;
         profile_picture_url?: string | null;
       } | null;
     } | null;
   }> | null;
 }
+
+/** Fills the 32px slot inside its 2px ring. */
+const SLOT_AVATAR_SIZE = 28;
 
 type Step = 'select-match' | 'select-contacts' | 'confirm';
 const TOTAL_STEPS = 3;
@@ -496,9 +501,6 @@ export function ShareMatchActionSheet({ payload }: SheetProps<'share-match'>) {
               {Array.from({ length: totalSlots }).map((_, i) => {
                 const participant = orderedParticipants[i];
                 const isHost = participant?.is_host ?? false;
-                const avatarUrl = participant
-                  ? getProfilePictureUrl(participant.player?.profile?.profile_picture_url)
-                  : null;
                 const avatarBorderColor = isDark ? primary[400] : primary[500];
                 return (
                   <View key={i} style={styles.slotWrapper}>
@@ -508,13 +510,6 @@ export function ShareMatchActionSheet({ payload }: SheetProps<'share-match'>) {
                         i > 0 && { marginLeft: -8 },
                         participant
                           ? {
-                              backgroundColor: avatarUrl
-                                ? isDark
-                                  ? primary[400]
-                                  : primary[500]
-                                : isDark
-                                  ? neutral[700]
-                                  : neutral[200],
                               borderWidth: 2,
                               borderColor: avatarBorderColor,
                               shadowColor: avatarBorderColor,
@@ -532,15 +527,12 @@ export function ShareMatchActionSheet({ payload }: SheetProps<'share-match'>) {
                       ]}
                     >
                       {participant ? (
-                        avatarUrl ? (
-                          <Image source={{ uri: avatarUrl }} style={styles.slotAvatar} />
-                        ) : (
-                          <Ionicons
-                            name="person-outline"
-                            size={14}
-                            color={isDark ? neutral[400] : neutral[500]}
-                          />
-                        )
+                        <Avatar
+                          uri={participant.player?.profile?.profile_picture_url}
+                          name={getHumanName(participant.player?.profile, '')}
+                          seed={participant.player_id}
+                          size={SLOT_AVATAR_SIZE}
+                        />
                       ) : (
                         <Ionicons
                           name="add-outline"
@@ -924,11 +916,6 @@ export function ShareMatchActionSheet({ payload }: SheetProps<'share-match'>) {
                             {Array.from({ length: totalSlots }).map((_, i) => {
                               const participant = orderedParticipants[i];
                               const isHost = participant?.is_host ?? false;
-                              const avatarUrl = participant
-                                ? getProfilePictureUrl(
-                                    participant.player?.profile?.profile_picture_url
-                                  )
-                                : null;
                               const avatarBorderColor = isDark ? primary[400] : primary[500];
                               return (
                                 <View key={i} style={styles.slotWrapper}>
@@ -938,13 +925,6 @@ export function ShareMatchActionSheet({ payload }: SheetProps<'share-match'>) {
                                       i > 0 && { marginLeft: -8 },
                                       participant
                                         ? {
-                                            backgroundColor: avatarUrl
-                                              ? isDark
-                                                ? primary[400]
-                                                : primary[500]
-                                              : isDark
-                                                ? neutral[700]
-                                                : neutral[200],
                                             borderWidth: 2,
                                             borderColor: avatarBorderColor,
                                             shadowColor: avatarBorderColor,
@@ -962,18 +942,12 @@ export function ShareMatchActionSheet({ payload }: SheetProps<'share-match'>) {
                                     ]}
                                   >
                                     {participant ? (
-                                      avatarUrl ? (
-                                        <Image
-                                          source={{ uri: avatarUrl }}
-                                          style={styles.slotAvatar}
-                                        />
-                                      ) : (
-                                        <Ionicons
-                                          name="person-outline"
-                                          size={14}
-                                          color={isDark ? neutral[400] : neutral[500]}
-                                        />
-                                      )
+                                      <Avatar
+                                        uri={participant.player?.profile?.profile_picture_url}
+                                        name={getHumanName(participant.player?.profile, '')}
+                                        seed={participant.player_id}
+                                        size={SLOT_AVATAR_SIZE}
+                                      />
                                     ) : (
                                       <Ionicons
                                         name="add-outline"
@@ -1289,11 +1263,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  slotAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
   },
   hostIndicator: {
     position: 'absolute',

@@ -91,6 +91,7 @@ interface ActionsSheetContextType {
     facilityId: string;
     courtId: string;
     courtNumber: number | null;
+    courtName?: string | null;
     price?: number;
   }) => void;
 
@@ -143,6 +144,7 @@ interface ActionsSheetContextType {
     facilityId: string;
     courtId: string;
     courtNumber: number | null;
+    courtName?: string | null;
     price?: number;
   } | null;
 
@@ -196,6 +198,7 @@ export const ActionsSheetProvider: React.FC<ActionsSheetProviderProps> = ({ chil
     facilityId: string;
     courtId: string;
     courtNumber: number | null;
+    courtName?: string | null;
     price?: number;
   } | null>(null);
 
@@ -378,6 +381,7 @@ export const ActionsSheetProvider: React.FC<ActionsSheetProviderProps> = ({ chil
       facilityId: string;
       courtId: string;
       courtNumber: number | null;
+      courtName?: string | null;
     }) => {
       const mode = computeInitialMode();
       if (mode !== 'actions') {

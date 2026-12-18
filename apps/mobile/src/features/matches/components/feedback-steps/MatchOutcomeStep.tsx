@@ -6,12 +6,12 @@
  */
 
 import React, { useCallback, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, TextInput } from 'react-native';
 import { ScrollView as SheetScrollView } from 'react-native-actions-sheet';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
+import { Avatar, Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels, primary } from '@rallia/design-system';
-import { lightHaptic, selectionHaptic, getProfilePictureUrl } from '@rallia/shared-utils';
+import { lightHaptic, selectionHaptic } from '@rallia/shared-utils';
 import type {
   MatchOutcomeEnum,
   CancellationReasonEnum,
@@ -321,50 +321,22 @@ const MatchContextCard: React.FC<MatchContextCardProps> = ({
           (() => {
             const isSingles = opponents.length === 1;
             const size = isSingles ? 40 : 32;
-            const iconSize = isSingles ? 20 : 16;
             return (
               <View style={styles.matchContextAvatars}>
-                {opponents.map((opponent, index) => {
-                  const avatarUrl = getProfilePictureUrl(opponent.avatarUrl);
-                  return (
-                    <View
-                      key={opponent.playerId}
-                      style={[styles.matchContextAvatarWrapper, index > 0 && { marginLeft: -8 }]}
-                    >
-                      {avatarUrl ? (
-                        <Image
-                          source={{ uri: avatarUrl }}
-                          style={{
-                            width: size,
-                            height: size,
-                            borderRadius: size / 2,
-                            borderWidth: 1.5,
-                            borderColor: primary[500],
-                          }}
-                        />
-                      ) : (
-                        <View
-                          style={{
-                            width: size,
-                            height: size,
-                            borderRadius: size / 2,
-                            borderWidth: 1.5,
-                            borderColor: primary[500],
-                            backgroundColor: colors.border,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                        >
-                          <Ionicons
-                            name="person-outline"
-                            size={iconSize}
-                            color={colors.textMuted}
-                          />
-                        </View>
-                      )}
-                    </View>
-                  );
-                })}
+                {opponents.map((opponent, index) => (
+                  <View
+                    key={opponent.playerId}
+                    style={[styles.matchContextAvatarWrapper, index > 0 && { marginLeft: -8 }]}
+                  >
+                    <Avatar
+                      uri={opponent.avatarUrl}
+                      name={opponent.fullName}
+                      seed={opponent.playerId}
+                      size={size}
+                      style={{ borderWidth: 1.5, borderColor: primary[500] }}
+                    />
+                  </View>
+                ))}
               </View>
             );
           })()}
@@ -423,8 +395,6 @@ const PlayerSelectCard: React.FC<PlayerSelectCardProps> = ({
   disabled,
   disabledLabel,
 }) => {
-  const avatarUrl = getProfilePictureUrl(player.avatarUrl);
-
   return (
     <TouchableOpacity
       style={[
@@ -447,13 +417,7 @@ const PlayerSelectCard: React.FC<PlayerSelectCardProps> = ({
       activeOpacity={disabled ? 1 : 0.7}
       disabled={disabled}
     >
-      {avatarUrl ? (
-        <Image source={{ uri: avatarUrl }} style={styles.playerAvatar} />
-      ) : (
-        <View style={[styles.playerAvatarPlaceholder, { backgroundColor: colors.border }]}>
-          <Ionicons name="person-outline" size={20} color={colors.textMuted} />
-        </View>
-      )}
+      <Avatar uri={player.avatarUrl} name={player.fullName} seed={player.playerId} size={40} />
       <View style={styles.playerNameContainer}>
         <Text
           size="base"
@@ -852,18 +816,6 @@ const styles = StyleSheet.create({
     borderRadius: radiusPixels.lg,
     borderWidth: 1,
     gap: spacingPixels[3],
-  },
-  playerAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
-  playerAvatarPlaceholder: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   playerNameContainer: {
     flex: 1,

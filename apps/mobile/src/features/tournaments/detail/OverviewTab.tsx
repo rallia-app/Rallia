@@ -5,10 +5,10 @@
  */
 
 import React from 'react';
-import { View, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Text } from '@rallia/shared-components';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { Avatar, Button, Text } from '@rallia/shared-components';
+import { getHumanName } from '@rallia/shared-utils';
 import type { PlayerSearchResult, Tournament, TournamentMatch } from '@rallia/shared-services';
 
 import type { TranslationKey } from '../../../hooks';
@@ -740,28 +740,26 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           testID="overview-players-preview"
         >
           <View style={styles.playersPreviewAvatars}>
-            {registeredParticipantPlayers.slice(0, 6).map((p, i) => {
-              const uri = getProfilePictureUrl(p.profile_picture_url);
-              return (
-                <View
-                  key={p.id}
-                  style={[
-                    styles.playersPreviewAvatar,
-                    i > 0 && styles.playersPreviewAvatarOverlap,
-                    {
-                      backgroundColor: colors.statusMutedBg,
-                      borderColor: colors.cardBackground,
-                    },
-                  ]}
-                >
-                  {uri ? (
-                    <Image source={{ uri }} style={styles.playersPreviewAvatarImg} />
-                  ) : (
-                    <Ionicons name="person" size={14} color={colors.textMuted} />
-                  )}
-                </View>
-              );
-            })}
+            {registeredParticipantPlayers.slice(0, 6).map((p, i) => (
+              <View
+                key={p.id}
+                style={[
+                  styles.playersPreviewAvatar,
+                  i > 0 && styles.playersPreviewAvatarOverlap,
+                  {
+                    backgroundColor: colors.statusMutedBg,
+                    borderColor: colors.cardBackground,
+                  },
+                ]}
+              >
+                <Avatar
+                  uri={p.profile_picture_url}
+                  name={getHumanName(p, '')}
+                  seed={p.id}
+                  size={28}
+                />
+              </View>
+            ))}
             {registeredParticipantPlayers.length > 6 && (
               <View
                 style={[

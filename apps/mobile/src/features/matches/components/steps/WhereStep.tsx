@@ -25,6 +25,7 @@ import { lightHaptic, successHaptic } from '@rallia/shared-utils';
 import {
   getOrCreateCourt,
   parseCourtNumber,
+  getCourtLabelNumber,
   getFacilityWithDetails,
 } from '@rallia/shared-services';
 import { usePlacesAutocomplete, usePlayer } from '@rallia/shared-hooks';
@@ -42,7 +43,9 @@ import { useEffectiveLocation } from '#/hooks/useEffectiveLocation';
 import { useUserHomeLocation } from '#/context';
 import { SearchBar } from '#/components/SearchBar';
 import { useKeyboardAwareSheetScroll } from '#/hooks/useKeyboardAwareSheetScroll';
+import { useTranslation } from '#/hooks/useTranslation';
 import type { TranslationKey, TranslationOptions } from '#/hooks/useTranslation';
+import { formatTimeOfDay } from '#/utils/dateFormatting';
 import * as Analytics from '#/services/analytics';
 
 import { FacilitySearchSection } from './FacilitySearchSection';
@@ -94,6 +97,7 @@ interface WhereStepProps {
     city?: string | null;
     timezone?: string | null;
     courtNumber?: number | null;
+    courtName?: string | null;
   } | null;
 }
 
@@ -195,12 +199,14 @@ const LocationTypeChip: React.FC<LocationTypeChipProps> = ({
 // SELECTED FACILITY DISPLAY
 // =============================================================================
 
+type BookedCourt = { name: string | null; number: number | null };
+
 interface SelectedFacilityProps {
   facility: FacilitySearchResult;
   onClear: () => void;
   colors: WhereStepProps['colors'];
-  /** Court number from a confirmed booking (only shown if set) */
-  bookedCourtNumber?: number | null;
+  /** Court linked to the game (only shown if set); the name wins over the number */
+  bookedCourt?: BookedCourt | null;
   t: (key: TranslationKey, options?: TranslationOptions) => string;
 }
 
@@ -208,48 +214,57 @@ const SelectedFacility: React.FC<SelectedFacilityProps> = ({
   facility,
   onClear,
   colors,
-  bookedCourtNumber,
+  bookedCourt,
   t,
-}) => (
-  <View
-    style={[
-      styles.selectedFacility,
-      { backgroundColor: `${colors.buttonActive}15`, borderColor: colors.buttonActive },
-    ]}
-  >
-    <View style={styles.selectedFacilityContent}>
-      <Ionicons name="business-outline" size={20} color={colors.buttonActive} />
-      <View style={styles.selectedFacilityText}>
-        <View style={styles.selectedFacilityHeader}>
-          <Text size="base" weight="semibold" color={colors.text}>
-            {facility.name}
-          </Text>
-        </View>
-        <Text size="sm" color={colors.textMuted} numberOfLines={1}>
-          {[facility.address, facility.city].filter(Boolean).join(', ')}
-        </Text>
-        {bookedCourtNumber !== null && bookedCourtNumber !== undefined && (
-          <View style={[styles.courtNumberBadge, { backgroundColor: `${colors.buttonActive}20` }]}>
-            <Text size="xs" weight="semibold" color={colors.buttonActive}>
-              {t('matchCreation.fields.courtNumber', {
-                number: bookedCourtNumber,
-              })}
+}) => {
+  const labelNumber = bookedCourt
+    ? getCourtLabelNumber(bookedCourt.name, bookedCourt.number)
+    : null;
+  const courtLabel =
+    labelNumber != null
+      ? t('matchCreation.fields.courtNumber', { number: labelNumber })
+      : bookedCourt?.name?.trim() || null;
+  return (
+    <View
+      style={[
+        styles.selectedFacility,
+        { backgroundColor: `${colors.buttonActive}15`, borderColor: colors.buttonActive },
+      ]}
+    >
+      <View style={styles.selectedFacilityContent}>
+        <Ionicons name="business-outline" size={20} color={colors.buttonActive} />
+        <View style={styles.selectedFacilityText}>
+          <View style={styles.selectedFacilityHeader}>
+            <Text size="base" weight="semibold" color={colors.text}>
+              {facility.name}
             </Text>
           </View>
-        )}
+          <Text size="sm" color={colors.textMuted} numberOfLines={1}>
+            {[facility.address, facility.city].filter(Boolean).join(', ')}
+          </Text>
+          {courtLabel && (
+            <View
+              style={[styles.courtNumberBadge, { backgroundColor: `${colors.buttonActive}20` }]}
+            >
+              <Text size="xs" weight="semibold" color={colors.buttonActive}>
+                {courtLabel}
+              </Text>
+            </View>
+          )}
+        </View>
       </View>
+      <TouchableOpacity
+        onPress={() => {
+          lightHaptic();
+          onClear();
+        }}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+      >
+        <Ionicons name="close-circle" size={24} color={colors.textMuted} />
+      </TouchableOpacity>
     </View>
-    <TouchableOpacity
-      onPress={() => {
-        lightHaptic();
-        onClear();
-      }}
-      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-    >
-      <Ionicons name="close-circle" size={24} color={colors.textMuted} />
-    </TouchableOpacity>
-  </View>
-);
+  );
+};
 
 // =============================================================================
 // PLACE PREDICTION ITEM
@@ -349,6 +364,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
   editMatch,
   initialBookingFacility,
 }) => {
+  const { locale } = useTranslation();
   const {
     setValue,
     control,
@@ -381,7 +397,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
   // would all be asking about something the player cannot do.
   const isFirstComeFacility =
     locationType === 'facility' && !!selectedFacility?.is_first_come_first_serve;
-  const [bookedCourtNumber, setBookedCourtNumber] = useState<number | null>(null);
+  const [bookedCourt, setBookedCourt] = useState<BookedCourt | null>(null);
 
   // Local state for custom location search
   const [placeSearchQuery, setPlaceSearchQuery] = useState('');
@@ -451,10 +467,10 @@ export const WhereStep: React.FC<WhereStepProps> = ({
 
       // Initialize court number if a court is linked to this match
       if (editMatch.court) {
-        // Use court_number from the court record, or parse from name as fallback
-        const courtNum =
-          editMatch.court.court_number ?? parseCourtNumber(editMatch.court.name ?? '');
-        setBookedCourtNumber(courtNum);
+        setBookedCourt({
+          name: editMatch.court.name ?? null,
+          number: editMatch.court.court_number ?? parseCourtNumber(editMatch.court.name ?? ''),
+        });
       }
     }
 
@@ -485,8 +501,11 @@ export const WhereStep: React.FC<WhereStepProps> = ({
       timezone: initialBookingFacility.timezone ?? null,
     };
     setSelectedFacility(facilitySearchResult);
-    if (initialBookingFacility.courtNumber != null) {
-      setBookedCourtNumber(initialBookingFacility.courtNumber);
+    if (initialBookingFacility.courtNumber != null || initialBookingFacility.courtName) {
+      setBookedCourt({
+        name: initialBookingFacility.courtName ?? null,
+        number: initialBookingFacility.courtNumber ?? null,
+      });
     }
   }, [initialBookingFacility]);
 
@@ -495,7 +514,12 @@ export const WhereStep: React.FC<WhereStepProps> = ({
     (
       facility: FacilitySearchResult,
       slot: FormattedSlot,
-      data: { facilityId: string; courtId: string; courtNumber: number | null }
+      data: {
+        facilityId: string;
+        courtId: string;
+        courtNumber: number | null;
+        courtName?: string | null;
+      }
     ) => {
       Analytics.courtBooked({
         facility_id: data.facilityId,
@@ -508,7 +532,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
       setValue('courtId', data.courtId);
       setValue('courtStatus', 'booked');
       setSelectedFacility(facility);
-      setBookedCourtNumber(data.courtNumber);
+      setBookedCourt({ name: data.courtName ?? null, number: data.courtNumber });
 
       // Extract slot data for auto-filling date/time/duration
       const matchDate = formatDateLocal(slot.datetime);
@@ -574,6 +598,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
                 facilityId: string;
                 courtId: string;
                 courtNumber: number | null;
+                courtName?: string | null;
               }) => handleCourtBookingSuccess(facility, slot, data),
             },
           });
@@ -592,7 +617,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
         SheetManager.show('court-selection', {
           payload: {
             courts: slot.courtOptions ?? [],
-            timeLabel: slot.time ?? '',
+            timeLabel: formatTimeOfDay(slot.datetime, locale),
             onSelect: (court: unknown) => handleCourtSelect(court as CourtOption, facility, slot),
             onCancel: handleCourtSelectionCancel,
           },
@@ -623,7 +648,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sportId, sportName, location, handleCourtBookingSuccess]
+    [sportId, sportName, location, handleCourtBookingSuccess, locale]
   );
 
   // Handle court selection from modal (external slots only - local slots use court-booking sheet)
@@ -696,17 +721,16 @@ export const WhereStep: React.FC<WhereStepProps> = ({
           });
           setValue('courtId', court.id);
 
-          // Store the court number to display in the selected facility card
-          // Use the court number from the database if available, otherwise parse from name
-          const courtNum = court.court_number ?? parseCourtNumber(courtName);
-          setBookedCourtNumber(courtNum);
+          setBookedCourt({
+            name: court.name ?? courtName,
+            number: court.court_number ?? parseCourtNumber(courtName),
+          });
         } catch (error) {
           // Log error but don't block the booking confirmation
           // The match can still be created without a specific court link
           console.warn('[WhereStep] Failed to get/create court:', error);
 
-          // Still try to show the court number from the name
-          setBookedCourtNumber(parseCourtNumber(courtName));
+          setBookedCourt({ name: courtName, number: parseCourtNumber(courtName) });
         }
       }
 
@@ -766,7 +790,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
     prevSportIdRef.current = sportId;
 
     setSelectedFacility(null);
-    setBookedCourtNumber(null);
+    setBookedCourt(null);
     setSearchQuery('');
     setPlaceSearchQuery('');
     setHasSelectedPlace(false);
@@ -802,6 +826,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
   } = usePlacesAutocomplete({
     searchQuery: placeSearchQuery,
     enabled: locationType === 'custom' && !hasSelectedPlace,
+    near: location,
   });
 
   // State for fetching place details
@@ -828,7 +853,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
   // Handle clearing selected facility
   const handleClearFacility = useCallback(() => {
     setSelectedFacility(null);
-    setBookedCourtNumber(null);
+    setBookedCourt(null);
     setValue('facilityId', undefined, { shouldValidate: true, shouldDirty: true });
     setValue('courtId', undefined, { shouldDirty: true });
     setValue('locationName', undefined, { shouldDirty: true });
@@ -1022,7 +1047,7 @@ export const WhereStep: React.FC<WhereStepProps> = ({
               facility={selectedFacility}
               onClear={handleClearFacility}
               colors={colors}
-              bookedCourtNumber={bookedCourtNumber}
+              bookedCourt={bookedCourt}
               t={t}
             />
           ) : facilitySectionReady ? (

@@ -1,11 +1,12 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, Modal, ScrollView } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { useProfile, usePlayerSports } from '@rallia/shared-hooks';
-import { getProfilePictureUrl } from '@rallia/shared-utils';
+import { getHumanName } from '@rallia/shared-utils';
 import { Text } from './foundation/Text';
+import { Avatar } from './foundation/Avatar';
 import { primary, lightTheme, darkTheme } from '@rallia/design-system';
 
 interface Sport {
@@ -63,21 +64,9 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   // Store explicit user selection (null means use default/first sport)
   const [userSelectedSportId, setUserSelectedSportId] = useState<string | null>(null);
   const [showSportDropdown, setShowSportDropdown] = useState(false);
-  // Track which URL had an error (instead of boolean) to auto-reset when URL changes
-  const [erroredImageUrl, setErroredImageUrl] = useState<string | null>(null);
 
   // Check if user is logged in (profile exists)
   const isLoggedIn = !!profile;
-
-  // Extract and normalize profile picture URL
-  // This ensures the URL uses the current environment's Supabase URL
-  const profilePictureUrl = useMemo(
-    () => getProfilePictureUrl(profile?.profile_picture_url),
-    [profile?.profile_picture_url]
-  );
-
-  // Only consider it an error if the current URL matches the errored URL
-  const imageLoadError = erroredImageUrl === profilePictureUrl && !!profilePictureUrl;
 
   // Process player sports data when it changes - use useMemo instead of useState + useEffect
   const userSports = useMemo(() => {
@@ -146,24 +135,12 @@ const AppHeader: React.FC<AppHeaderProps> = ({
         <View style={styles.leftSection}>
           {isLoggedIn && (
             <TouchableOpacity style={styles.iconButton} onPress={handleProfilePress}>
-              {profilePictureUrl && !imageLoadError ? (
-                <Image
-                  source={{ uri: profilePictureUrl }}
-                  style={styles.profileImage}
-                  onError={error => {
-                    console.error(
-                      '❌ AppHeader - Failed to load profile image:',
-                      error.nativeEvent.error
-                    );
-                    setErroredImageUrl(profilePictureUrl);
-                  }}
-                  onLoad={() => {
-                    setErroredImageUrl(null);
-                  }}
-                />
-              ) : (
-                <Ionicons name="person-circle-outline" size={28} color={colors.icon} />
-              )}
+              <Avatar
+                uri={profile?.profile_picture_url}
+                name={getHumanName(profile, '')}
+                seed={profile?.id}
+                size={28}
+              />
             </TouchableOpacity>
           )}
 
@@ -281,12 +258,6 @@ const styles = StyleSheet.create({
   },
   iconButton: {
     padding: 4,
-  },
-  profileImage: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    // backgroundColor will be set dynamically
   },
   sportSelector: {
     flexDirection: 'row',

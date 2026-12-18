@@ -13,10 +13,10 @@
  */
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View, Alert } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SheetManager } from 'react-native-actions-sheet';
-import { Button, Text } from '@rallia/shared-components';
+import { Avatar, Button, Text } from '@rallia/shared-components';
 import { base, spacingPixels, radiusPixels, status as statusColors } from '@rallia/design-system';
 import { getMatchWithDetails } from '@rallia/shared-services';
 import {
@@ -24,7 +24,7 @@ import {
   successHaptic,
   warningHaptic,
   formatIntuitiveDateInTimezone,
-  getProfilePictureUrl,
+  getHumanName,
 } from '@rallia/shared-utils';
 import type {
   MatchOrganizerMetadata,
@@ -583,27 +583,16 @@ export function MatchOrganizerCard({ message }: MatchOrganizerCardProps) {
                       stack says these are likes, not just members. */}
                   {otherVoters.length > 0 ? (
                     <View style={styles.voterCluster} accessibilityLabel={votersA11y}>
-                      {otherVoters.slice(0, 3).map((id, i) => {
-                        const uri = getProfilePictureUrl(
-                          opponentProfiles[id]?.profile_picture_url ?? null
-                        );
-                        return (
-                          <View
-                            key={id}
-                            style={[
-                              styles.voterAvatar,
-                              i > 0 && styles.voterAvatarOverlap,
-                              { backgroundColor: colors.buttonInactive },
-                            ]}
-                          >
-                            {uri ? (
-                              <Image source={{ uri }} style={styles.voterAvatarImg} />
-                            ) : (
-                              <Ionicons name="person" size={15} color={colors.textMuted} />
-                            )}
-                          </View>
-                        );
-                      })}
+                      {otherVoters.slice(0, 3).map((id, i) => (
+                        <Avatar
+                          key={id}
+                          uri={opponentProfiles[id]?.profile_picture_url}
+                          name={getHumanName(opponentProfiles[id], '')}
+                          seed={id}
+                          size={32}
+                          style={i > 0 && styles.voterAvatarOverlap}
+                        />
+                      ))}
                       <View style={[styles.voterBadge, { backgroundColor: accent }]}>
                         <Ionicons name="thumbs-up" size={9} color={base.white} />
                       </View>
@@ -847,21 +836,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexShrink: 0,
   },
-  // 32pt matches the thumb button's height, so faces and button sit flush.
-  voterAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
   voterAvatarOverlap: {
     marginLeft: -spacingPixels[2.5],
-  },
-  voterAvatarImg: {
-    width: '100%',
-    height: '100%',
   },
   voterBadge: {
     width: 15,
