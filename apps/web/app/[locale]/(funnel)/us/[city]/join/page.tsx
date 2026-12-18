@@ -7,6 +7,7 @@ import { UsFunnelWizard, type UsFunnelAttribution } from './us-funnel-wizard';
 
 import { getLandingContext } from '@/lib/landing-attribution';
 import { US_TEST_CITY_CONFIG, isUsTestCity } from '@/lib/us-test/cities';
+import { validFbclid } from '@/lib/us-test/click-key';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -28,6 +29,7 @@ export default async function UsTestJoinPage({ params, searchParams }: Props) {
 
   const query = await searchParams;
   const { utm } = await getLandingContext(query);
+  const fbclid = validFbclid(Array.isArray(query.fbclid) ? query.fbclid[0] : query.fbclid);
 
   const attribution: UsFunnelAttribution = {
     ...(utm
@@ -42,6 +44,7 @@ export default async function UsTestJoinPage({ params, searchParams }: Props) {
           ...(utm.referrer_host ? { referrerHost: utm.referrer_host } : {}),
         }
       : {}),
+    ...(fbclid ? { fbclid } : {}),
   };
 
   return (

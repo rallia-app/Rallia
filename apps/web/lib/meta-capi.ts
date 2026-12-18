@@ -13,17 +13,26 @@ function sha256(value: string): string {
   return createHash('sha256').update(value.trim().toLowerCase()).digest('hex');
 }
 
+// Meta's documented fbc format when the _fbc cookie is missing: fb.1.<ms>.<fbclid>, unhashed.
+function fbcFromFbclid(fbclid: string): string {
+  return `fb.1.${Date.now()}.${fbclid}`;
+}
+
 export async function sendMetaLead(input: {
   eventId: string;
   email: string;
+  firstName: string;
+  postalCode: string;
   city: string;
   sourceUrl: string | null;
   ip: string | null;
   userAgent: string;
   fbp: string | null;
   fbc: string | null;
+  fbclid: string | null;
 }): Promise<void> {
   if (!PIXEL_ID || !ACCESS_TOKEN) return;
+  const fbc = input.fbc ?? (input.fbclid ? fbcFromFbclid(input.fbclid) : null);
   try {
     const res = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${PIXEL_ID}/events`, {
       method: 'POST',
@@ -39,10 +48,14 @@ export async function sendMetaLead(input: {
             ...(input.sourceUrl ? { event_source_url: input.sourceUrl } : {}),
             user_data: {
               em: [sha256(input.email)],
+              fn: [sha256(input.firstName)],
+              zp: [sha256(input.postalCode)],
+              country: [sha256('us')],
+              external_id: [sha256(input.eventId)],
               ...(input.ip ? { client_ip_address: input.ip } : {}),
               ...(input.userAgent ? { client_user_agent: input.userAgent } : {}),
               ...(input.fbp ? { fbp: input.fbp } : {}),
-              ...(input.fbc ? { fbc: input.fbc } : {}),
+              ...(fbc ? { fbc } : {}),
             },
             custom_data: { content_name: input.city },
           },

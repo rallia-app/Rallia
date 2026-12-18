@@ -36,6 +36,7 @@ import { cn } from '@/lib/utils';
 export interface UsFunnelAttribution {
   utm?: { source?: string; medium?: string; campaign?: string; term?: string; content?: string };
   referrerHost?: string;
+  fbclid?: string;
 }
 
 type Step = UsTestStep | 'finding' | 'reveal' | 'done';
@@ -201,6 +202,7 @@ export function UsFunnelWizard({
           email: email.trim(),
           utm: attribution.utm,
           referrerHost: attribution.referrerHost,
+          fbclid: attribution.fbclid,
           website,
         }),
       });
