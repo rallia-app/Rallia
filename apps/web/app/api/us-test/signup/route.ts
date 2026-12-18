@@ -5,6 +5,7 @@ import { CONSENT_COOKIE_NAME } from '@/lib/consent';
 import { sendMetaLead } from '@/lib/meta-capi';
 import { captureServerEvent, isLikelyBot } from '@/lib/posthog-server';
 import { createServiceRoleClient } from '@/lib/supabase/server';
+import { clickDistinctId, metaClickKey, validFbclid } from '@/lib/us-test/click-key';
 import {
   US_TEST_CITIES,
   US_TEST_FORMATS,
@@ -36,6 +37,7 @@ const SignupSchema = z.object({
     })
     .optional(),
   referrerHost: z.string().trim().max(200).optional(),
+  fbclid: z.string().trim().max(500).optional(),
   /** Honeypot: humans never see it, so a value means a bot filled the form. */
   website: z.string().max(200).optional(),
 });
@@ -57,6 +59,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ id: crypto.randomUUID(), position: 1 });
   }
 
+  const fbclid = validFbclid(body.fbclid);
+  const utm = body.utm || fbclid ? { ...body.utm, ...(fbclid ? { fbclid } : {}) } : null;
   const userAgent = request.headers.get('user-agent') ?? '';
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
 
@@ -73,7 +77,7 @@ export async function POST(request: NextRequest) {
         availability: body.availability,
         first_name: body.firstName,
         email: body.email,
-        utm: body.utm ?? null,
+        utm,
         referrer_host: body.referrerHost ?? null,
         ip_address: ip,
         user_agent: userAgent || null,
@@ -107,21 +111,31 @@ export async function POST(request: NextRequest) {
       await sendMetaLead({
         eventId: data.id,
         email: body.email,
+        firstName: body.firstName,
+        postalCode: body.postalCode,
         city: body.city,
         sourceUrl: request.headers.get('referer'),
         ip,
         userAgent,
         fbp: request.cookies.get('_fbp')?.value ?? null,
         fbc: request.cookies.get('_fbc')?.value ?? null,
+        fbclid,
       });
     }
-    await captureServerEvent('us_test_signup_recorded', {
-      city: body.city,
-      format: body.format,
-      level: body.level,
-      slots: body.availability.length,
-      position,
-    });
+    const clickKey = metaClickKey(fbclid);
+    await captureServerEvent(
+      'us_test_signup_recorded',
+      {
+        city: body.city,
+        format: body.format,
+        level: body.level,
+        slots: body.availability.length,
+        position,
+        utm_content: body.utm?.content ?? null,
+        click_key: clickKey,
+      },
+      { distinctId: clickDistinctId(clickKey) }
+    );
   });
 
   return NextResponse.json({ id: data.id, position });

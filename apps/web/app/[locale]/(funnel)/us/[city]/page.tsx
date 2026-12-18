@@ -10,6 +10,7 @@ import { UsTestCta, UsTestStickyCta } from './us-test-cta';
 import { captureServerEvent, isLikelyBot } from '@/lib/posthog-server';
 import { buildPageMetadata } from '@/lib/seo';
 import { US_TEST_CITY_CONFIG, isUsTestCity } from '@/lib/us-test/cities';
+import { clickDistinctId, metaClickKey } from '@/lib/us-test/click-key';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -41,14 +42,21 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
 
   // Cookieless denominator: consent-gated client analytics would undercount views.
   const userAgent = (await headers()).get('user-agent') ?? '';
+  const clickKey = metaClickKey(firstString(query.fbclid));
   after(async () => {
     if (isLikelyBot(userAgent)) return;
-    await captureServerEvent('us_test_landing_viewed', {
-      city,
-      utm_source: firstString(query.utm_source) ?? null,
-      utm_campaign: firstString(query.utm_campaign) ?? null,
-      utm_content: firstString(query.utm_content) ?? null,
-    });
+    await captureServerEvent(
+      'us_test_landing_viewed',
+      {
+        city,
+        utm_source: firstString(query.utm_source) ?? null,
+        utm_medium: firstString(query.utm_medium) ?? null,
+        utm_campaign: firstString(query.utm_campaign) ?? null,
+        utm_content: firstString(query.utm_content) ?? null,
+        click_key: clickKey,
+      },
+      { distinctId: clickDistinctId(clickKey) }
+    );
   });
 
   return (
