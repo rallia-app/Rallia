@@ -14062,7 +14062,7 @@
         "title": "Merci. Tu vas le savoir en premier.",
         "body": "On t'écrit le jour où Rallia ouvre à {city}.",
         "titleNoNotify": "Merci pour tes réponses.",
-        "bodyNoNotify": "On ne t'écrira pas au sujet de {city}."
+        "bodyNoNotify": "On t'écrira seulement pour vérifier que ça t'intéresse encore. Tu peux te désabonner en tout temps."
       }
     },
     "notice": {
@@ -14071,13 +14071,13 @@
       "collectTitle": "Ce qu'on recueille",
       "collectBody": "Ton prénom, ton courriel, ton code ZIP, ton calibre, ton format préféré, tes disponibilités et ta réponse à notre dernière question. On garde aussi la pub ou le lien qui t'a amené ici, ton adresse IP et le type de navigateur.",
       "emailTitle": "Ce qu'on va t'envoyer par courriel",
-      "emailBody": "Un seul courriel, au maximum : le jour où Rallia ouvre à {city}, et seulement si tu touches « Oui, préviens-moi en premier » après ton inscription. Pas d'infolettre, pas d'offres d'autres entreprises. Si tu dis non, on ne t'écrira pas au sujet de {city}.",
+      "emailBody": "Quelques courriels sur l'arrivée de Rallia à {city}, par exemple pour vérifier que ça t'intéresse encore et pour te dire quand on ouvre. Si t'as répondu « Non merci » aux nouvelles de l'ouverture, on t'écrira seulement pour vérifier que ça t'intéresse encore. Pas d'infolettre, pas d'offres d'autres entreprises. Tu peux te désabonner en tout temps, à partir de n'importe lequel de nos courriels ou en nous écrivant.",
       "useTitle": "Ce qu'on en fait",
       "useBody": "Décider si et où ouvrir Rallia à {city}, puis te jumeler avec des joueurs de ton calibre une fois ouvert. On ne vend jamais tes informations.",
       "adsTitle": "Mesure des pubs",
       "adsBody": "Si tu acceptes les témoins publicitaires, on indique à Meta qu'une personne s'est inscrite depuis sa pub. Ton courriel, ton prénom et ton code ZIP sont brouillés (hachés) avant de quitter nos serveurs. Si tu refuses ces témoins, Meta ne reçoit rien de cette page.",
       "choicesTitle": "Tes choix",
-      "choicesBody": "Pour quitter la liste ou faire effacer tes informations, écris à {email}.",
+      "choicesBody": "Pour te désabonner, quitter la liste ou faire effacer tes informations, écris à {email}.",
       "fullPolicy": "Lire la politique de confidentialité complète"
     }
   }
