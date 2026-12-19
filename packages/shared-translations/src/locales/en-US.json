@@ -10714,6 +10714,7 @@
     "tapToRemove": "Tap to remove"
   },
   "preOnboarding": {
+    "language": "Language",
     "step": "Step {current} of {total}",
     "postalCode": {
       "title": "Where do you play?",
