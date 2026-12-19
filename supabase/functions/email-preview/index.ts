@@ -13,7 +13,7 @@ import { renderInvitationEmail } from '../send-email/templates/invitation.ts';
 import { renderNotificationEmail } from '../send-email/templates/notification.ts';
 import { renderMatchInterestEmail } from '../send-email/templates/match-interest.ts';
 import { renderWelcomeEmail } from '../send-email/templates/welcome.ts';
-import { renderMorningDigestEmail } from '../send-morning-digest/template.ts';
+import { MAX_DIGEST_ITEMS, renderMorningDigestEmail } from '../send-morning-digest/template.ts';
 import { renderBroadcastEmail } from '../send-broadcast/template.ts';
 import { renderFeedbackEmail } from '../send-feedback-notification/template.ts';
 import type { NotificationRecord, OrganizationInfo } from '../send-notification/types.ts';
@@ -1451,13 +1451,12 @@ const TEMPLATES: TemplateEntry[] = [
           end_time: '16:00:00',
         },
       ];
-      // Build a single tennis section (matches first, then suggestions to
-      // pad to 5) mirroring what `composeJustForYou` produces in prod.
-      const matchItems = matches.slice(0, 5).map(m => ({
+      // Single tennis section capped like prod: games first, then suggestions.
+      const matchItems = matches.slice(0, MAX_DIGEST_ITEMS).map(m => ({
         kind: 'match' as const,
         data: m,
       }));
-      const padCount = Math.max(0, 5 - matchItems.length);
+      const padCount = Math.max(0, MAX_DIGEST_ITEMS - matchItems.length);
       const suggestionItems = suggestions.slice(0, padCount).map(s => ({
         kind: 'suggestion' as const,
         data: s,
