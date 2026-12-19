@@ -32,18 +32,17 @@ import { composeJustForYou, type ComposedSuggestion } from '../_shared/justForYo
 import type { Scorable, MatchScoringPreferences } from '../_shared/matchScoring.ts';
 
 import {
+  MAX_DIGEST_ITEMS,
   renderMorningDigestEmail,
   type DigestSection,
   type DigestMatch,
   type DigestSuggestion,
 } from './template.ts';
+import { selectDigestSections, type SportCandidates } from './select.ts';
 
 // =============================================================================
 // CONFIGURATION
 // =============================================================================
-
-/** Per-section cap (matches + suggestion padding). */
-const MAX_PER_SECTION = 5;
 
 /** Bounded concurrency for the per-user processing loop. */
 const USER_CONCURRENCY = 10;
@@ -224,16 +223,12 @@ async function getScoringPreferences(
   };
 }
 
-/**
- * Build one section per active sport for the given user. Calls the shared
- * composer for each sport, converts results into the email-friendly shapes,
- * and skips sports that produced zero content.
- */
+/** Ask the composer per sport, then keep the best MAX_DIGEST_ITEMS overall. */
 async function buildSectionsForUser(
   supabase: SupabaseClient,
   user: DigestUser
 ): Promise<DigestSection[]> {
-  const sections: DigestSection[] = [];
+  const perSport: SportCandidates[] = [];
 
   for (const sport of user.sports) {
     const scoringPreferences = await getScoringPreferences(supabase, user.userId, sport.sportId);
@@ -250,7 +245,7 @@ async function buildSectionsForUser(
         userGender: scoringPreferences.playerGender,
         scoringPreferences,
         excludeUserIds: [user.userId],
-        matchLimit: MAX_PER_SECTION,
+        matchLimit: MAX_DIGEST_ITEMS,
       });
     } catch (err) {
       console.warn(
@@ -261,24 +256,21 @@ async function buildSectionsForUser(
       continue;
     }
 
-    const matchItems = composed.matches.map(m => toDigestMatch(m, sport.sportName));
-    const suggestionItems = composed.suggestions.map(s =>
-      toDigestSuggestion(s, sport.sportId, sport.sportName)
-    );
-
-    if (matchItems.length === 0 && suggestionItems.length === 0) continue;
-
-    sections.push({
+    perSport.push({
       sportId: sport.sportId,
       sportName: sport.sportName,
-      items: [
-        ...matchItems.map(data => ({ kind: 'match' as const, data })),
-        ...suggestionItems.map(data => ({ kind: 'suggestion' as const, data })),
-      ],
+      games: composed.matches.map((m, i) => ({
+        score: composed.matchScores[i] ?? 0,
+        data: toDigestMatch(m, sport.sportName),
+      })),
+      suggestions: composed.suggestions.map(s => ({
+        score: s.matchupScore,
+        data: toDigestSuggestion(s, sport.sportId, sport.sportName),
+      })),
     });
   }
 
-  return sections;
+  return selectDigestSections(perSport, MAX_DIGEST_ITEMS);
 }
 
 /** Convert a Scorable returned by the composer to the email-friendly shape. */
