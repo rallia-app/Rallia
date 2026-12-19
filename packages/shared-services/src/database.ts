@@ -1176,10 +1176,12 @@ export const OnboardingService = {
    * staleness UI and refresh cron treat the player as current.
    */
   async saveAvailability(
-    availabilities: OnboardingAvailability[]
+    availabilities: OnboardingAvailability[],
+    knownUserId?: string
   ): Promise<DatabaseResponse<PlayerAvailability[]>> {
     try {
-      const userId = await getCurrentUserId();
+      // RLS still scopes the writes to auth.uid(); a caller-known id only skips a GoTrue round trip.
+      const userId = knownUserId ?? (await getCurrentUserId());
       if (!userId) {
         throw new Error('User not authenticated');
       }

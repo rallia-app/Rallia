@@ -1120,7 +1120,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             availabilityData.push({ day, hour_of_day: hour, is_active: true });
           }
 
-          const { error } = await OnboardingService.saveAvailability(availabilityData);
+          // Local session read: avoids one GoTrue getUser round trip per lookup below.
+          const {
+            data: { session: completionSession },
+          } = await supabase.auth.getSession();
+          const sessionUser = completionSession?.user ?? null;
+
+          const { error } = await OnboardingService.saveAvailability(
+            availabilityData,
+            sessionUser?.id
+          );
 
           if (error) {
             Logger.error('Failed to save availability', error as Error);
@@ -1208,10 +1217,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             if (pendingForSource) {
               const pending: PendingReferral = pendingForSource;
 
-              const userId = await DatabaseService.Auth.getCurrentUserId();
-              const {
-                data: { user },
-              } = await supabase.auth.getUser();
+              const userId = sessionUser?.id ?? null;
               if (userId) {
                 // Only attribute referral if a referral code is present
                 // (non-referral links like /join/{code} or /match/{id} have empty code)
@@ -1219,7 +1225,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   const result = await attributeReferral(
                     pending.code,
                     userId,
-                    user?.email ?? undefined,
+                    sessionUser?.email ?? undefined,
                     pending.type,
                     pending.targetId
                   );
@@ -1303,25 +1309,25 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             Logger.warn('Failed to attribute referral', { error: referralError });
           }
 
-          // Persist acquisition channel from pre-onboarding
-          try {
-            if (channelRaw) {
-              const channelUserId = await DatabaseService.Auth.getCurrentUserId();
-              if (channelUserId) {
-                await supabase
-                  .from('profile')
-                  .update({ acquisition_channel: channelRaw })
-                  .eq('id', channelUserId);
+          // Acquisition bookkeeping runs after the step moves on; nothing on screen waits for it.
+          const acquisitionUserId = sessionUser?.id ?? null;
+          void (async () => {
+            try {
+              if (channelRaw) {
+                if (acquisitionUserId) {
+                  await supabase
+                    .from('profile')
+                    .update({ acquisition_channel: channelRaw })
+                    .eq('id', acquisitionUserId);
+                }
+                await AsyncStorage.removeItem(ACQUISITION_CHANNEL_KEY);
               }
-              await AsyncStorage.removeItem(ACQUISITION_CHANNEL_KEY);
+            } catch (channelError) {
+              Logger.warn('Failed to persist acquisition channel', { error: channelError });
             }
-          } catch (channelError) {
-            Logger.warn('Failed to persist acquisition channel', { error: channelError });
-          }
+          })();
 
-          // Fire a unified `user_acquired` event with a single mutually-exclusive
-          // source bucket so growth dashboards can show a clean stacked view.
-          // Resolution priority: referral_link > referral_code > discovery_<chip> > unknown.
+          // Unified `user_acquired` event: referral_link > referral_code > discovery_<chip> > unknown.
           try {
             const source = resolveAcquisitionSource(pendingForSource, channelRaw);
             Analytics.userAcquired({
@@ -1329,9 +1335,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               has_referral: Boolean(pendingForSource?.code),
               referral_invitation_type: pendingForSource?.code ? pendingForSource.type : undefined,
             });
-            const acquiredUserId = await DatabaseService.Auth.getCurrentUserId();
-            if (acquiredUserId) {
-              posthogClient?.identify(acquiredUserId, { acquisition_source: source });
+            if (acquisitionUserId) {
+              posthogClient?.identify(acquisitionUserId, { acquisition_source: source });
             }
           } catch (sourceError) {
             Logger.warn('Failed to fire user_acquired', { error: sourceError });
