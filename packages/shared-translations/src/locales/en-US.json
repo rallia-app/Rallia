@@ -8387,6 +8387,10 @@
           "subscribers": "Subscribers",
           "nonSubscribers": "Non-subscribers",
           "onlySubscribers": "Subscribers only",
+          "onboardingLabel": "Onboarding",
+          "onboardingCompleted": "Finished onboarding",
+          "onboardingIncomplete": "Didn't finish onboarding",
+          "onboardingAny": "All signups",
           "genderLabel": "Gender",
           "gender": {
             "male": "Male",
@@ -9622,10 +9626,14 @@
           "deleted": "Deleted",
           "pending_verification": "Pending"
         },
+        "onboardingIncomplete": "Onboarding not finished",
         "filters": {
-          "searchPlaceholder": "Search players...",
+          "searchPlaceholder": "Search by name or email...",
           "allGenders": "All genders",
           "allStatuses": "All statuses",
+          "allOnboarding": "All signups",
+          "onboardingCompleted": "Finished onboarding",
+          "onboardingIncomplete": "Didn't finish onboarding",
           "clearFilters": "Clear filters"
         },
         "pagination": {

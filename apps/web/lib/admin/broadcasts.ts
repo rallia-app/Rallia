@@ -21,6 +21,7 @@ export type ActivityFilter =
   | 'inactive_90';
 export type JoinedFilter = 'any' | 'last_7' | 'last_30' | 'last_90' | 'over_90';
 export type SubscriptionFilter = 'all' | 'subscribers' | 'non_subscribers';
+export type OnboardingFilter = 'completed' | 'incomplete' | 'any';
 
 /** Audience filters that map 1:1 onto the get_broadcast_recipients RPC. */
 export interface SegmentFilters {
@@ -32,6 +33,7 @@ export interface SegmentFilters {
   activity: ActivityFilter;
   joined: JoinedFilter;
   subscription: SubscriptionFilter;
+  onboarding: OnboardingFilter;
   genders: string[];
   minAge: number | null;
   maxAge: number | null;
@@ -130,6 +132,10 @@ export function parseSegment(raw: unknown): SegmentFilters {
     s.subscription === 'subscribers' || s.subscription === 'non_subscribers'
       ? (s.subscription as SubscriptionFilter)
       : 'all';
+  const onboarding =
+    s.onboarding === 'incomplete' || s.onboarding === 'any'
+      ? (s.onboarding as OnboardingFilter)
+      : 'completed';
   return {
     sportIds: toStringArray(s.sportIds),
     locales: toStringArray(s.locales).filter(v => LOCALE_VALUES.has(v)),
@@ -139,6 +145,7 @@ export function parseSegment(raw: unknown): SegmentFilters {
     activity,
     joined,
     subscription,
+    onboarding,
     genders: toStringArray(s.genders).filter(v => GENDER_VALUES.has(v)),
     minAge: toAge(s.minAge),
     maxAge: toAge(s.maxAge),
@@ -156,6 +163,7 @@ export function parseSegmentFromQuery(params: URLSearchParams): SegmentFilters {
     activity: params.get('activity') ?? undefined,
     joined: params.get('joined') ?? undefined,
     subscription: params.get('subscription') ?? undefined,
+    onboarding: params.get('onboarding') ?? undefined,
     genders: params.get('genders') ?? undefined,
     minAge: params.get('minAge') ?? undefined,
     maxAge: params.get('maxAge') ?? undefined,
@@ -187,6 +195,8 @@ function buildSegmentArgs(f: SegmentFilters): SegmentArgs {
   if (f.subscription === 'subscribers') args.p_subscription = 'subscribers';
   else if (f.subscription === 'non_subscribers') args.p_subscription = 'non_subscribers';
 
+  if (f.onboarding !== 'completed') args.p_onboarding = f.onboarding;
+
   if (f.genders.length) args.p_genders = f.genders;
   if (f.minAge != null) args.p_min_age = f.minAge;
   if (f.maxAge != null) args.p_max_age = f.maxAge;
@@ -195,7 +205,7 @@ function buildSegmentArgs(f: SegmentFilters): SegmentArgs {
 
 /**
  * Resolve the eligible recipient list for a segment. The RPC already enforces
- * onboarding/active/healthy-email and the admin_broadcast opt-out, so the rows
+ * the onboarding filter, active/healthy-email and the admin_broadcast opt-out, so the rows
  * map straight onto Recipient without further filtering.
  */
 export async function resolveSegmentRecipients(
