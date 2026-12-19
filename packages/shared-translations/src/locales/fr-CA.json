@@ -10704,12 +10704,12 @@
   },
   "sportSelectionOverlay": {
     "welcomeBadge": "👋 Bienvenue sur Rallia",
-    "title": "Trouvons votre partie",
-    "subtitle": "Choisissez les sports que vous aimez pratiquer. Vous pourrez en ajouter d'autres plus tard!",
+    "title": "Trouvons ta partie",
+    "subtitle": "Choisis les sports que tu aimes jouer. Tu pourras en ajouter d'autres plus tard!",
     "loading": "Chargement des sports...",
     "getStarted": "C'est parti!",
-    "selectAtLeastOne": "Sélectionnez un sport pour continuer",
-    "selectionHint": "Vous commencerez avec {sport}",
+    "selectAtLeastOne": "Choisis un sport pour continuer",
+    "selectionHint": "Tu commenceras avec {sport}",
     "tapToSelect": "Ajouter",
     "tapToRemove": "Retirer"
   },
@@ -10717,49 +10717,49 @@
     "language": "Langue",
     "step": "Étape {current} sur {total}",
     "postalCode": {
-      "title": "Où jouez-vous?",
-      "subtitle": "Pour trouver des parties et joueurs près de vous.",
-      "whyNeeded": "Nous utilisons cela pour vous montrer des parties que vous pouvez réellement atteindre",
-      "placeholder": "Entrez votre code postal",
+      "title": "Où joues-tu?",
+      "subtitle": "Pour trouver des parties et des joueurs près de chez toi.",
+      "whyNeeded": "On s'en sert pour te montrer des parties à une distance raisonnable",
+      "placeholder": "Entre ton code postal",
       "placeholderCA": "ex. H2X 1Y4",
       "placeholderUS": "ex. 90210",
-      "verifying": "Recherche de votre région...",
-      "verified": "Parfait! Nous avons trouvé votre région",
-      "statusHint": "Nous prenons uniquement en charge les codes postaux canadiens",
+      "verifying": "Recherche de ta région...",
+      "verified": "Parfait! On a trouvé ta région",
+      "statusHint": "On accepte seulement les codes postaux canadiens",
       "continue": "Trouver des parties près de moi",
       "benefits": {
-        "title": "Avec votre code postal, vous pourrez:",
+        "title": "Avec ton code postal, tu pourras:",
         "item1": "Voir des parties à distance raisonnable",
-        "item2": "Vous connecter avec des joueurs locaux",
+        "item2": "Te connecter avec des joueurs du coin",
         "item3": "Être notifié des parties à proximité",
         "findPlayers": {
-          "title": "Trouvez des joueurs près de vous",
-          "description": "Jouez avec des joueurs de votre niveau"
+          "title": "Trouve des joueurs près de chez toi",
+          "description": "Joue avec des joueurs de ton niveau"
         },
         "discoverCourts": {
-          "title": "Découvrez les terrains locaux",
-          "description": "Trouvez les meilleurs courts et clubs à proximité"
+          "title": "Découvre les terrains du coin",
+          "description": "Trouve les meilleurs terrains et clubs à proximité"
         },
         "joinEvents": {
-          "title": "Ne manquez jamais une partie",
+          "title": "Ne manque jamais une partie",
           "description": "Alertes pour les parties à proximité"
         }
       },
-      "privacy": "Nous ne partageons jamais votre adresse exacte",
+      "privacy": "On ne partage jamais ton adresse exacte",
       "errors": {
-        "invalid": "Veuillez entrer un code postal valide",
-        "invalidCA": "Veuillez entrer un code postal canadien valide (ex. H2X 1Y4)",
-        "invalidUS": "Veuillez entrer un code ZIP américain valide (ex. 90210)",
-        "notFound": "Nous n'avons pas trouvé ce code postal. Veuillez vérifier et réessayer.",
-        "networkError": "Erreur de connexion. Veuillez réessayer.",
-        "outOfCoverage": "Il n'y a pas encore de terrains disponibles près de ce code postal. Nous grandissons, restez à l'affût!",
-        "coverageCheckFailed": "Impossible de vérifier la couverture. Veuillez réessayer."
+        "invalid": "Entre un code postal valide",
+        "invalidCA": "Entre un code postal canadien valide (ex. H2X 1Y4)",
+        "invalidUS": "Entre un code ZIP américain valide (ex. 90210)",
+        "notFound": "On n'a pas trouvé ce code postal. Vérifie-le et réessaie.",
+        "networkError": "Erreur de connexion. Réessaie.",
+        "outOfCoverage": "Il n'y a pas encore de terrains près de ce code postal. On grandit, reste à l'affût!",
+        "coverageCheckFailed": "Impossible de vérifier la couverture. Réessaie."
       },
-      "coverageNote": "La couverture dépend des terrains disponibles près de chez vous."
+      "coverageNote": "La couverture dépend des terrains disponibles autour de toi."
     },
     "trackingPermission": {
-      "title": "Aidez-nous à améliorer Rallia",
-      "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des parties.",
+      "title": "Aide-nous à améliorer Rallia",
+      "subtitle": "À l'écran suivant, iOS va te demander si Rallia peut suivre ton activité. Ça nous aide à te proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des parties.",
       "benefits": {
         "betterMatches": {
           "title": "Meilleures suggestions de parties",
@@ -10771,11 +10771,11 @@
         },
         "privacy": {
           "title": "Toujours privé",
-          "description": "On ne vend jamais vos données. Elles servent uniquement à améliorer Rallia"
+          "description": "On ne vend jamais tes données. Elles servent seulement à améliorer Rallia"
         }
       },
       "enable": "Continuer",
-      "privacyNote": "Vous choisissez à l'écran suivant. Modifiable dans Réglages."
+      "privacyNote": "Tu choisis à l'écran suivant. Modifiable dans Réglages."
     }
   },
   "notificationPrimer": {

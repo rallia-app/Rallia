@@ -120,6 +120,7 @@ export function SportStep({
               <Animated.View
                 key={sport.name}
                 entering={FadeInDown.delay(150 + index * 100).springify()}
+                style={styles.sportCardSlot}
               >
                 <TouchableOpacity
                   style={[
@@ -293,8 +294,13 @@ const styles = StyleSheet.create({
   },
 
   // Sport card
+  // Cards shrink to the space left on short phones instead of spilling over the header.
+  sportCardSlot: {
+    flex: 1,
+    maxHeight: 180,
+  },
   sportCard: {
-    height: 180,
+    flex: 1,
     borderRadius: radiusPixels.xl,
     overflow: 'hidden',
     position: 'relative',
