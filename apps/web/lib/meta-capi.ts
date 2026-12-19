@@ -8,6 +8,8 @@ import { createHash } from 'node:crypto';
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const ACCESS_TOKEN = process.env.META_CAPI_ACCESS_TOKEN;
 const GRAPH_VERSION = 'v23.0';
+// Set only while checking delivery in Events Manager > Test events.
+const TEST_EVENT_CODE = process.env.META_CAPI_TEST_EVENT_CODE;
 
 function sha256(value: string): string {
   return createHash('sha256').update(value.trim().toLowerCase()).digest('hex');
@@ -39,6 +41,7 @@ export async function sendMetaLead(input: {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         access_token: ACCESS_TOKEN,
+        ...(TEST_EVENT_CODE ? { test_event_code: TEST_EVENT_CODE } : {}),
         data: [
           {
             event_name: 'Lead',
