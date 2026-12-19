@@ -59,6 +59,7 @@ import {
   duration,
 } from '@rallia/design-system';
 import {
+  formatDistance,
   lightHaptic,
   mediumHaptic,
   selectionHaptic,
@@ -109,7 +110,13 @@ import { useMatchDetailSheet } from '#/context/MatchDetailSheetContext';
 import { useActionsSheet } from '#/context/ActionsSheetContext';
 import { usePlayerInviteSheet } from '#/context/PlayerInviteSheetContext';
 import { useFeedbackSheet } from '#/context/FeedbackSheetContext';
-import { useTranslation, usePermissions, useRequireOnboarding, type TranslationKey } from '#/hooks';
+import {
+  useDistanceUnit,
+  useTranslation,
+  usePermissions,
+  useRequireOnboarding,
+  type TranslationKey,
+} from '#/hooks';
 import { openInMaps } from '#/utils/openInMaps';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
 import type { MatchDetailData } from '#/context/MatchDetailSheetContext';
@@ -250,17 +257,6 @@ function formatCountdown(ms: number): string {
     return `${hours}:${mm}:${ss}`;
   }
   return `${minutes}:${ss}`;
-}
-
-/**
- * Format distance in human readable form
- */
-function formatDistance(meters: number | null | undefined): string | null {
-  if (meters === null || meters === undefined) return null;
-  if (meters < 1000) {
-    return `${Math.round(meters)} m`;
-  }
-  return `${(meters / 1000).toFixed(1)} km`;
 }
 
 /**
@@ -786,6 +782,7 @@ export const MatchDetailSheet: React.FC = () => {
   const { isReady } = useRequireOnboarding();
   const { theme } = useTheme();
   const { t, locale } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const { player } = usePlayer();
   const { code: referralCode } = useReferral(player?.id);
   const { location: locationPermission } = usePermissions();
@@ -2043,7 +2040,7 @@ export const MatchDetailSheet: React.FC = () => {
     locale,
     t
   );
-  const distanceDisplay = formatDistance(match.distance_meters);
+  const distanceDisplay = formatDistance(match.distance_meters, distanceUnit) || null;
   const creatorProfile = match.created_by_player?.profile;
   const creatorName = getHumanName(creatorProfile, t('matchDetail.host'));
   const isFull = participantInfo.spotsLeft === 0;

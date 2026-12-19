@@ -193,6 +193,7 @@ export default async function AdminUsersPage({
         `,
         { count: 'exact' }
       );
+      query.eq('profile.is_demo', false);
 
       // Apply joined-field filters manually (buildTableQuery can't filter on joined tables)
       const nameFilter = tableParams.filters?.name_like;

@@ -91,6 +91,7 @@ export * from './useProfileCompleteness';
 export * from './useOnboardingGaps';
 export * from './onboardingGapItems';
 export * from './useCoverageCheck';
+export * from './useMarket';
 
 // Platform-specific exports - Metro resolves .native.ts for React Native builds
 // Web bundlers will use the stub .ts files which throw helpful errors at runtime

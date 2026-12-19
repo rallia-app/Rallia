@@ -22,10 +22,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text, Skeleton } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels, primary, lightTheme, darkTheme } from '@rallia/design-system';
 import type { FacilitySearchResult } from '@rallia/shared-types';
-import { lightHaptic } from '@rallia/shared-utils';
+import { formatDistance, lightHaptic } from '@rallia/shared-utils';
 import { formatInlineSnapshotSlots, type FormattedSlot } from '@rallia/shared-hooks';
 
-import { useRequireOnboarding, useThemeStyles, useTranslation } from '#/hooks';
+import { useDistanceUnit, useRequireOnboarding, useThemeStyles, useTranslation } from '#/hooks';
 import { formatTimeOfDay } from '#/utils/dateFormatting';
 import type { TranslationKey, TranslationOptions } from '#/hooks';
 
@@ -43,12 +43,6 @@ interface FavoriteAvailabilityCardProps {
   t: (key: TranslationKey, options?: TranslationOptions) => string;
 }
 
-function formatDistance(meters: number | null): string {
-  if (meters === null || meters === undefined) return '';
-  if (meters < 1000) return `${Math.round(meters)} m`;
-  return `${(meters / 1000).toFixed(1)} km`;
-}
-
 function FavoriteAvailabilityCard({
   facility,
   onPress,
@@ -56,6 +50,7 @@ function FavoriteAvailabilityCard({
   fullWidth = false,
   t,
 }: FavoriteAvailabilityCardProps) {
+  const distanceUnit = useDistanceUnit();
   const { guardAction } = useRequireOnboarding();
   const { isDark } = useThemeStyles();
   const { locale } = useTranslation();
@@ -112,7 +107,7 @@ function FavoriteAvailabilityCard({
     [facility, onSlotPress, guardAction]
   );
 
-  const distanceText = formatDistance(facility.distance_meters);
+  const distanceText = formatDistance(facility.distance_meters, distanceUnit);
 
   return (
     <Animated.View

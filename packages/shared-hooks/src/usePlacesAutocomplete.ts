@@ -7,7 +7,7 @@
 
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import type { PlacePrediction, AddressComponent } from '@rallia/shared-types';
-import { shouldUseApiMocks } from '@rallia/shared-utils';
+import { buildPlacesRestriction, shouldUseApiMocks, type LatLng } from '@rallia/shared-utils';
 import { useDebounce } from './useDebounce';
 import { mockPlaceDetails, mockPlacePredictions } from './devMocks/googlePlaces';
 
@@ -17,7 +17,8 @@ import { mockPlaceDetails, mockPlacePredictions } from './devMocks/googlePlaces'
 
 /**
  * Geographic scope for predictions.
- * 'gma' (default) hard-restricts to the Greater Montreal Area + Canada;
+ * 'gma' (default) hard-restricts to the area around `near` (Canada + US),
+ * or to the Greater Montreal Area when `near` is not given;
  * 'worldwide' removes all geographic restrictions.
  */
 export type PlacesScope = 'gma' | 'worldwide';
@@ -33,6 +34,8 @@ interface UsePlacesAutocompleteOptions {
   minQueryLength?: number;
   /** Geographic scope for predictions (default: 'gma') */
   scope?: PlacesScope;
+  /** Player location the 'gma' scope is restricted around */
+  near?: LatLng | null;
 }
 
 /** Place details with coordinates and optional timezone (from Google Time Zone API) */
@@ -76,21 +79,6 @@ interface UsePlacesAutocompleteReturn {
 const GOOGLE_PLACES_API_URL = 'https://places.googleapis.com/v1/places:autocomplete';
 const GOOGLE_PLACE_DETAILS_URL = 'https://places.googleapis.com/v1/places';
 const GOOGLE_TIMEZONE_API_URL = 'https://maps.googleapis.com/maps/api/timezone/json';
-
-// Greater Montreal Area (CMM) bounding box — covers H1-H9, J3-J7 FSAs:
-// Montreal, Laval, South Shore, North Shore. Hard restriction for the 'gma' scope.
-const GMA_LOCATION_RESTRICTION = {
-  rectangle: {
-    low: { latitude: 45.25, longitude: -74.2 },
-    high: { latitude: 45.75, longitude: -73.1 },
-  },
-};
-
-/** Region/location restriction fields for an autocomplete request, by scope. */
-function buildPlacesScopeRestrictions(scope: PlacesScope): Record<string, unknown> {
-  if (scope === 'worldwide') return {};
-  return { includedRegionCodes: ['ca'], locationRestriction: GMA_LOCATION_RESTRICTION };
-}
 
 // Get API key from environment
 // In Expo, environment variables prefixed with EXPO_PUBLIC_ are embedded at build time
@@ -148,7 +136,11 @@ export function usePlacesAutocomplete(
     enabled = true,
     minQueryLength = 2,
     scope = 'gma',
+    near,
   } = options;
+  // Rounded (~1 km) so GPS jitter doesn't re-run searches.
+  const nearLat = near ? Math.round(near.latitude * 100) / 100 : null;
+  const nearLng = near ? Math.round(near.longitude * 100) / 100 : null;
 
   // State
   const [predictions, setPredictions] = useState<PlacePrediction[]>([]);
@@ -342,7 +334,14 @@ export function usePlacesAutocomplete(
           const response = await fetch('/api/places/autocomplete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ input: query, scope }),
+            body: JSON.stringify({
+              input: query,
+              scope,
+              near:
+                nearLat != null && nearLng != null
+                  ? { latitude: nearLat, longitude: nearLng }
+                  : null,
+            }),
             signal: abortControllerRef.current.signal,
           });
 
@@ -398,7 +397,10 @@ export function usePlacesAutocomplete(
         const requestBody: Record<string, unknown> = {
           input: query,
           sessionToken: sessionTokenRef.current,
-          ...buildPlacesScopeRestrictions(scope),
+          ...buildPlacesRestriction(
+            scope,
+            nearLat != null && nearLng != null ? { latitude: nearLat, longitude: nearLng } : null
+          ),
         };
 
         const response = await fetch(GOOGLE_PLACES_API_URL, {
@@ -458,7 +460,7 @@ export function usePlacesAutocomplete(
         setIsLoading(false);
       }
     },
-    [minQueryLength, scope]
+    [minQueryLength, scope, nearLat, nearLng]
   );
 
   // Effect to trigger search when debounced query changes

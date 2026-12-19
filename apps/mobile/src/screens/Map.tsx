@@ -563,8 +563,8 @@ const Map = () => {
         styleURL={isDark ? Mapbox.StyleURL.Dark : Mapbox.StyleURL.Light}
         onPress={handleMapPress}
         onCameraChanged={handleCameraChanged}
-        attributionEnabled={false}
-        logoEnabled={false}
+        attributionPosition={{ bottom: insets.bottom, right: spacingPixels[2] }}
+        logoPosition={{ bottom: insets.bottom, left: spacingPixels[2] }}
         compassEnabled={false}
         scaleBarEnabled={false}
       >

@@ -27,6 +27,9 @@ LANGUAGE sql SECURITY DEFINER AS $$
   DELETE FROM admin WHERE id = p;
 $$;
 
+-- New functions carry no EXECUTE by default; blocks below call these as authenticated.
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO authenticated;
+
 -- --------------------------------------------------------------------------
 -- 1. league_create -> organizer member; approval join -> pending -> approved
 -- --------------------------------------------------------------------------

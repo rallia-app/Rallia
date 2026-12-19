@@ -98,7 +98,8 @@ import {
 export const leagueKeys = {
   all: ['leagues'] as const,
   lists: () => [...leagueKeys.all, 'list'] as const,
-  publicList: (sportId?: string) => [...leagueKeys.lists(), 'public', sportId ?? 'all'] as const,
+  publicList: (sportId?: string, marketId?: string | null) =>
+    [...leagueKeys.lists(), 'public', sportId ?? 'all', marketId ?? 'all'] as const,
   myList: (userId: string, sportId?: string) =>
     [...leagueKeys.lists(), 'mine', userId, sportId ?? 'all'] as const,
   detail: (leagueId: string) => [...leagueKeys.all, 'detail', leagueId] as const,
@@ -165,10 +166,12 @@ function useSeasonRosterInvalidator() {
   };
 }
 
-export function usePublicLeagues(sportId?: string) {
+/** marketId scopes the list to one market; omitted or null lists every market. */
+export function usePublicLeagues(sportId?: string, marketId?: string | null, enabled = true) {
   return useQuery<LeagueListItem[]>({
-    queryKey: leagueKeys.publicList(sportId),
-    queryFn: () => listPublicLeagues({ sportId }),
+    queryKey: leagueKeys.publicList(sportId, marketId),
+    queryFn: () => listPublicLeagues({ sportId, marketId }),
+    enabled,
     // A directory is only useful if it lists what exists right now: leagues
     // appear and fill up without this device doing anything, so opening the
     // screen always re-reads rather than serving the 2-minute-fresh cache.

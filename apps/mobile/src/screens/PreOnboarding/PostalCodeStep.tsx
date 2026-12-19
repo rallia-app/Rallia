@@ -75,7 +75,6 @@ export function PostalCodeStep({
   const [outOfCoverage, setOutOfCoverage] = useState(false);
 
   // Effect 1: Debounced geocoding when format is valid
-  // US codes are short-circuited (no US facilities exist yet)
   // If parent already has a cached verifiedResult matching this postal code,
   // skip the geocode so returning to this step doesn't flicker.
   useEffect(() => {
@@ -84,14 +83,6 @@ export function PostalCodeStep({
       clearResult();
       resetCoverage();
       setOutOfCoverage(false);
-      if (verifiedResult) onVerifiedResultChange(null);
-      return;
-    }
-    // US postal codes: show out-of-coverage immediately, skip geocode
-    if (validation.country === 'US') {
-      clearResult();
-      resetCoverage();
-      setOutOfCoverage(true);
       if (verifiedResult) onVerifiedResultChange(null);
       return;
     }
@@ -252,7 +243,7 @@ export function PostalCodeStep({
                 placeholderTextColor={isDark ? neutral[500] : neutral[400]}
                 autoCapitalize="characters"
                 autoCorrect={false}
-                maxLength={7}
+                maxLength={10}
                 returnKeyType="done"
                 onSubmitEditing={() => {
                   Keyboard.dismiss();

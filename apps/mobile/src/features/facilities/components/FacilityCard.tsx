@@ -21,7 +21,7 @@ import { formatDistance, lightHaptic } from '@rallia/shared-utils';
 import { formatInlineSnapshotSlots, type FormattedSlot } from '@rallia/shared-hooks';
 
 import { useAuth } from '#/context';
-import { useRequireOnboarding, useThemeStyles, useTranslation } from '#/hooks';
+import { useDistanceUnit, useRequireOnboarding, useThemeStyles, useTranslation } from '#/hooks';
 import { formatTimeOfDay } from '#/utils/dateFormatting';
 import { SportIcon } from '#/components/SportIcon';
 import * as Analytics from '#/services/analytics';
@@ -69,6 +69,7 @@ function FacilityCard({
   onSlotPress,
   t,
 }: FacilityCardProps) {
+  const distanceUnit = useDistanceUnit();
   const { isAuthenticated } = useAuth();
   const { guardAction } = useRequireOnboarding();
   const { isDark } = useThemeStyles();
@@ -115,7 +116,7 @@ function FacilityCard({
     onToggleFavorite(facility);
   }, [facility, onToggleFavorite]);
 
-  const distanceText = formatDistance(facility.distance_meters);
+  const distanceText = formatDistance(facility.distance_meters, distanceUnit);
   const addressText = [facility.address, facility.city].filter(Boolean).join(', ');
 
   // Court availability — inlined on the facility row by the search RPC.

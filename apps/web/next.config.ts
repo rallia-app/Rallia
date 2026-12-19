@@ -85,6 +85,12 @@ const nextConfig: NextConfig = {
         destination: '/:locale/play',
         permanent: true,
       },
+      // French short link for the organizer page, shared in Facebook groups.
+      {
+        source: '/organisateurs',
+        destination: '/fr-CA/organizers',
+        permanent: false,
+      },
       // Public routes retired without a redirect: /beta (pre-launch signup,
       // removed in a8b3e075) and /find-a-match (WTP smoke test, removed in
       // ea8172c3 — it lived on rallia.ca, which is where the 404s surfaced).

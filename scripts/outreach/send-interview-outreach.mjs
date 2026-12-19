@@ -323,7 +323,7 @@ function refFromUrl(url) {
 async function resolveProfileByEmail(supabase, email) {
   const { data, error } = await supabase
     .from('profile')
-    .select('id, email, first_name, preferred_locale, account_status')
+    .select('id, email, first_name, preferred_locale, account_status, is_demo')
     .ilike('email', email)
     .limit(1)
     .maybeSingle();
@@ -559,6 +559,10 @@ async function main() {
       }
       if (founderIds.includes(profile.id)) {
         console.log(`SKIP  ${r.email}  -> that's a founder account`);
+        continue;
+      }
+      if (profile.is_demo) {
+        console.log(`SKIP  ${r.email}  -> demo account`);
         continue;
       }
       // A profile with no matching player row can't be added to a conversation

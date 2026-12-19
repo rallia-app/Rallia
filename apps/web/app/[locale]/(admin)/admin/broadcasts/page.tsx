@@ -18,11 +18,11 @@ export default async function AdminBroadcastsPage() {
   const t = await getTranslations('admin.broadcasts');
 
   // Active sports power the email segment builder's sport filter.
-  const { data: sports } = await createServiceRoleClient()
-    .from('sport')
-    .select('id, display_name')
-    .eq('is_active', true)
-    .order('display_name');
+  const db = createServiceRoleClient();
+  const [{ data: sports }, { data: markets }] = await Promise.all([
+    db.from('sport').select('id, display_name').eq('is_active', true).order('display_name'),
+    db.from('market').select('id, name').order('name'),
+  ]);
 
   return (
     <div className="flex flex-col w-full gap-8">
@@ -31,7 +31,7 @@ export default async function AdminBroadcastsPage() {
         <p className="text-muted-foreground mt-2">{t('description')}</p>
       </div>
 
-      <AdminBroadcastsView sports={sports ?? []} />
+      <AdminBroadcastsView sports={sports ?? []} markets={markets ?? []} />
     </div>
   );
 }

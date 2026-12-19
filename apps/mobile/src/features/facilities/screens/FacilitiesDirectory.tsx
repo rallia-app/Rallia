@@ -66,7 +66,8 @@ function LoadingSkeleton() {
 const keyExtractor = (item: FacilitySearchResult) => item.id;
 
 // The directory leads with facilities you can actually book, so "Slots open"
-// starts on. Reset still clears it, like any other chip.
+// starts on. Reset still clears it, like any other chip. Where nothing nearby
+// is bookable (first-come cities), it switches off once so the list isn't empty.
 const DIRECTORY_DEFAULT_FILTERS: FacilityFilters = {
   ...DEFAULT_FACILITY_FILTERS,
   hasOpenSlots: true,
@@ -165,6 +166,14 @@ export default function FacilitiesDirectory() {
     playerId: player?.id,
     enabled: showFacilities,
   });
+
+  const [slotsDefaultChecked, setSlotsDefaultChecked] = useState(false);
+  if (!slotsDefaultChecked && showFacilities && !isLoading && !isFetching && !queryError) {
+    setSlotsDefaultChecked(true);
+    if (filters === DIRECTORY_DEFAULT_FILTERS && !hasActiveSearch && facilities.length === 0) {
+      setFilters(DEFAULT_FACILITY_FILTERS);
+    }
+  }
 
   const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {

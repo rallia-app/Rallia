@@ -117,7 +117,7 @@ export interface LeagueMemberWithProfile extends LeagueMember {
 }
 
 export async function listPublicLeagues(
-  opts: { sportId?: string } = {}
+  opts: { sportId?: string; marketId?: string | null } = {}
 ): Promise<LeagueListItem[]> {
   // Paused leagues stay listed on purpose. They take no new members (league_join
   // requires status 'active' and answers LEAGUE_NOT_ACTIVE), but a league that
@@ -136,6 +136,7 @@ export async function listPublicLeagues(
     .eq('league_members.status', 'active')
     .order('created_at', { ascending: false });
   if (opts.sportId) query = query.eq('sport_id', opts.sportId);
+  if (opts.marketId) query = query.eq('market_id', opts.marketId);
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);

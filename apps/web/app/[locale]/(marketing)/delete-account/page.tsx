@@ -45,11 +45,17 @@ export default function DeleteAccountPage() {
         </p>
         <ul className="list-disc list-inside space-y-2 text-muted-foreground">
           <li>Your profile and profile picture</li>
-          <li>Your match history</li>
+          <li>Your game history</li>
           <li>Your messages and chat history</li>
           <li>Your community memberships</li>
           <li>Your sport ratings and preferences</li>
         </ul>
+        <p className="text-muted-foreground">
+          If you played in or organized a tournament or league, its results, standings and payment
+          records are kept for the other players and for accounting, with your name, photo and
+          contact details removed. You can&apos;t delete your account while a tournament or league
+          you&apos;re in or organizing is still running.
+        </p>
         <p className="text-muted-foreground font-medium">
           This action is permanent and cannot be undone.
         </p>
