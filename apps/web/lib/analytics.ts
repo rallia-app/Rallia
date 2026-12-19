@@ -184,3 +184,65 @@ export function webBookCompleted(props: {
 export function webBookRedirected(props: { facility_id: string; has_slot: boolean }): void {
   capture('web_book_redirected', props);
 }
+
+// ---- US city test (/us/[city]) ----
+
+export type UsTestStep = 'format' | 'level' | 'where' | 'when' | 'account';
+
+type UsTestProps = {
+  city: string;
+};
+
+/** Super property so autocaptured pageviews on the funnel carry the city too. */
+export function usTestRegistered(props: UsTestProps): void {
+  if (typeof window === 'undefined') return;
+  posthog.register({ us_test_city: props.city });
+}
+
+export function usTestCtaClicked(
+  props: UsTestProps & { placement: 'hero' | 'foot' | 'sticky' }
+): void {
+  capture('us_test_cta_clicked', props);
+}
+
+export function usTestStepViewed(props: UsTestProps & { step: UsTestStep }): void {
+  capture('us_test_step_viewed', props);
+}
+
+export function usTestStepCompleted(
+  props: UsTestProps & {
+    step: UsTestStep;
+    format?: string;
+    level?: string;
+    slots?: number;
+  }
+): void {
+  capture('us_test_step_completed', props);
+}
+
+export function usTestSignupCompleted(
+  props: UsTestProps & {
+    format: string;
+    level: string;
+    slots: number;
+    position: number;
+  }
+): void {
+  capture('us_test_signup_completed', props);
+}
+
+export function usTestRevealViewed(props: UsTestProps & { position: number }): void {
+  capture('us_test_reveal_viewed', props);
+}
+
+export function usTestNotifyAnswered(props: UsTestProps & { answer: 'yes' | 'no' }): void {
+  capture('us_test_notify_answered', props);
+}
+
+export function usTestInviteCopied(props: UsTestProps): void {
+  capture('us_test_invite_copied', props);
+}
+
+export function usTestQuestionAnswered(props: UsTestProps & { length: number }): void {
+  capture('us_test_question_answered', props);
+}

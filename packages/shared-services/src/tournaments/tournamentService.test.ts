@@ -148,6 +148,18 @@ describe('listPublicTournaments', () => {
 
     expect(calls.eq).toHaveBeenCalledWith('sport_id', 's1');
   });
+
+  it('scopes to a market when given one, and lists every market for null', async () => {
+    const scoped = chain({ data: [], error: null });
+    mockFrom.mockReturnValueOnce(scoped.p);
+    await listPublicTournaments({ marketId: 'm1' });
+    expect(scoped.calls.eq).toHaveBeenCalledWith('market_id', 'm1');
+
+    const unscoped = chain({ data: [], error: null });
+    mockFrom.mockReturnValueOnce(unscoped.p);
+    await listPublicTournaments({ marketId: null });
+    expect(unscoped.calls.eq).not.toHaveBeenCalledWith('market_id', expect.anything());
+  });
 });
 
 // ---------------------------------------------------------------------------

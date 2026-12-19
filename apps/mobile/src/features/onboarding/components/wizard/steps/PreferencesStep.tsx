@@ -16,10 +16,11 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels } from '@rallia/design-system';
-import { selectionHaptic } from '@rallia/shared-utils';
+import { formatRadiusKm, radiusKmToMiles, selectionHaptic } from '@rallia/shared-utils';
 import type { TranslationKey } from '@rallia/shared-translations';
 
 import type { OnboardingFormData } from '#/features/onboarding/hooks/useOnboardingWizard';
+import { useDistanceUnit } from '#/hooks';
 
 interface ThemeColors {
   background: string;
@@ -52,6 +53,7 @@ export const PreferencesStep: React.FC<PreferencesStepProps> = ({
   t,
   isDark: _isDark,
 }) => {
+  const distanceUnit = useDistanceUnit();
   const hasBothSports = hasTennis && hasPickleball;
 
   // State for "Same for all sports" checkboxes (only relevant when user has both sports)
@@ -65,6 +67,11 @@ export const PreferencesStep: React.FC<PreferencesStepProps> = ({
   const MIN = 3;
   const MAX = 50;
   const THUMB_SIZE = 24;
+  // Stored in km; in mile regions the thumb steps in whole miles (2-31 mi = 3-50 km).
+  const isMiles = distanceUnit === 'mi';
+  const STEP_MIN = isMiles ? 2 : MIN;
+  const STEP_MAX = isMiles ? 31 : MAX;
+  const KM_PER_STEP = isMiles ? 1.609344 : 1;
   const trackWidth = useSharedValue(0);
   const translateX = useSharedValue(0);
   const startX = useSharedValue(0);
@@ -86,9 +93,10 @@ export const PreferencesStep: React.FC<PreferencesStepProps> = ({
     (e: LayoutChangeEvent) => {
       const w = e.nativeEvent.layout.width;
       trackWidth.value = w;
-      translateX.value = ((clampedInitial - MIN) / (MAX - MIN)) * w;
+      const initialStep = isMiles ? radiusKmToMiles(clampedInitial) : clampedInitial;
+      translateX.value = ((initialStep - STEP_MIN) / (STEP_MAX - STEP_MIN)) * w;
     },
-    [clampedInitial, trackWidth, translateX]
+    [clampedInitial, trackWidth, translateX, isMiles, STEP_MIN, STEP_MAX]
   );
 
   const updateSliderValue = useCallback((val: number) => {
@@ -111,16 +119,16 @@ export const PreferencesStep: React.FC<PreferencesStepProps> = ({
     .onUpdate(e => {
       const newX = Math.min(Math.max(startX.value + e.translationX, 0), trackWidth.value);
       translateX.value = newX;
-      const val = trackWidth.value
-        ? Math.round(MIN + (newX / trackWidth.value) * (MAX - MIN))
-        : MIN;
-      runOnJS(updateSliderValue)(val);
+      const step = trackWidth.value
+        ? Math.round(STEP_MIN + (newX / trackWidth.value) * (STEP_MAX - STEP_MIN))
+        : STEP_MIN;
+      runOnJS(updateSliderValue)(Math.round(step * KM_PER_STEP));
     })
     .onEnd(() => {
-      const val = trackWidth.value
-        ? Math.round(MIN + (translateX.value / trackWidth.value) * (MAX - MIN))
-        : MIN;
-      runOnJS(commitSliderValue)(val);
+      const step = trackWidth.value
+        ? Math.round(STEP_MIN + (translateX.value / trackWidth.value) * (STEP_MAX - STEP_MIN))
+        : STEP_MIN;
+      runOnJS(commitSliderValue)(Math.round(step * KM_PER_STEP));
     });
 
   const thumbStyle = useAnimatedStyle(() => ({
@@ -248,7 +256,7 @@ export const PreferencesStep: React.FC<PreferencesStepProps> = ({
       </Text>
       <View style={styles.sliderContainer}>
         <Text size="lg" weight="bold" color={colors.text} style={styles.sliderValue}>
-          {sliderValue} km
+          {formatRadiusKm(sliderValue, distanceUnit)}
         </Text>
         <View style={styles.sliderTrackPadding}>
           <GestureDetector gesture={sliderGesture}>

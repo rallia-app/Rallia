@@ -11,20 +11,22 @@ const RPC_ERROR_STATUS: Record<string, number> = {
   CHANNEL_NOT_FOUND: 404,
   INVALID_LANGUAGE: 400,
   INVALID_SPORT: 400,
+  INVALID_MARKET: 400,
 };
 
 const LANGUAGES = new Set(['en', 'fr']);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Optional audience: a language ('en' | 'fr') and a sport id. Anything else means everyone. */
-function parseAudience(language: unknown, sportId: unknown) {
+/** Optional audience: a language ('en' | 'fr'), a sport id and a market id. Anything else means everyone. */
+function parseAudience(language: unknown, sportId: unknown, marketId: unknown) {
   return {
     language: typeof language === 'string' && LANGUAGES.has(language) ? language : null,
     sportId: typeof sportId === 'string' && UUID_RE.test(sportId) ? sportId : null,
+    marketId: typeof marketId === 'string' && UUID_RE.test(marketId) ? marketId : null,
   };
 }
 
-/** GET /api/admin/announcements?language=&sportId= : how many players the audience reaches. */
+/** GET /api/admin/announcements?language=&sportId=&marketId= : how many players the audience reaches. */
 export async function GET(request: NextRequest) {
   try {
     const supabase = await createClient();
@@ -41,10 +43,15 @@ export async function GET(request: NextRequest) {
     }
 
     const params = new URL(request.url).searchParams;
-    const audience = parseAudience(params.get('language'), params.get('sportId'));
+    const audience = parseAudience(
+      params.get('language'),
+      params.get('sportId'),
+      params.get('marketId')
+    );
     const { data, error } = await supabase.rpc('count_announcement_audience', {
       p_language: audience.language ?? undefined,
       p_sport_id: audience.sportId ?? undefined,
+      p_market_id: audience.marketId ?? undefined,
     });
     if (error) {
       Sentry.captureException(error);
@@ -80,8 +87,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const { content, language, sportId } = await request.json();
-    const audience = parseAudience(language, sportId);
+    const { content, language, sportId, marketId } = await request.json();
+    const audience = parseAudience(language, sportId, marketId);
 
     if (!content || typeof content !== 'string' || content.trim() === '') {
       return NextResponse.json({ error: 'EMPTY_CONTENT' }, { status: 400 });
@@ -91,6 +98,7 @@ export async function POST(request: NextRequest) {
       p_content: content.trim(),
       p_language: audience.language ?? undefined,
       p_sport_id: audience.sportId ?? undefined,
+      p_market_id: audience.marketId ?? undefined,
     });
 
     if (error) {
@@ -115,6 +123,7 @@ export async function POST(request: NextRequest) {
           contentLength: content.trim().length,
           language: audience.language,
           sportId: audience.sportId,
+          marketId: audience.marketId,
         },
       });
       if (auditError) {

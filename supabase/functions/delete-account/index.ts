@@ -4,6 +4,8 @@
  * Permanently deletes a user's account and all associated data.
  * Uses auth.admin.deleteUser() which cascades through ON DELETE CASCADE
  * constraints: auth.users → profile → player → all dependent tables.
+ * Players with tournament or league history are anonymized instead
+ * (anonymize_account), since those records are kept for other players.
  */
 
 import { createClient } from '@supabase/supabase-js';
@@ -89,7 +91,7 @@ Deno.serve(async req => {
     // Service-role client for privileged operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // ---- Guard: L&T rows are RESTRICT on purpose; refuse with the breakdown before touching storage ----
+    // ---- Guard: active events block; past L&T history means anonymize instead of delete ----
     const { data: blockers, error: blockersError } = await supabase.rpc(
       'account_deletion_blockers',
       { p_user_id: user.id }
@@ -98,12 +100,14 @@ Deno.serve(async req => {
       console.error('Failed to check deletion blockers:', blockersError);
       return json({ error: 'Failed to check account records', code: 'blockers_check_failed' }, 500);
     }
-    if (blockers && blockers.ok === false) {
-      console.log('Account deletion blocked by L&T records:', JSON.stringify(blockers));
+    const mode: string = blockers?.mode ?? (blockers?.ok === false ? 'blocked' : 'delete');
+    if (mode === 'blocked') {
+      console.log('Account deletion blocked by active events:', JSON.stringify(blockers));
       return json(
         {
-          error: 'Account is linked to tournament or league records',
+          error: 'Account is linked to an active tournament or league',
           code: 'lt_records',
+          reason: 'active_events',
           blockers,
         },
         409
@@ -131,6 +135,20 @@ Deno.serve(async req => {
         console.error(`Failed to clean up ${bucket}:`, storageError);
       }
     }
+    if (mode === 'anonymize') {
+      const { error: anonymizeError } = await supabase.rpc('anonymize_account', {
+        p_user_id: user.id,
+      });
+      if (anonymizeError) {
+        console.error('Failed to anonymize user:', anonymizeError);
+        return json(
+          { error: `Failed to delete account: ${anonymizeError.message}`, code: 'delete_failed' },
+          500
+        );
+      }
+      return json({ success: true, mode: 'anonymized' }, 200);
+    }
+
     // ---- Delete user (cascades all data) ----
     const { error: deleteError } = await supabase.auth.admin.deleteUser(user.id);
     if (deleteError) {

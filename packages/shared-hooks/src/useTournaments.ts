@@ -109,8 +109,8 @@ import {
 export const tournamentKeys = {
   all: ['tournaments'] as const,
   lists: () => [...tournamentKeys.all, 'list'] as const,
-  publicList: (sportId?: string) =>
-    [...tournamentKeys.lists(), 'public', sportId ?? 'all'] as const,
+  publicList: (sportId?: string, marketId?: string | null) =>
+    [...tournamentKeys.lists(), 'public', sportId ?? 'all', marketId ?? 'all'] as const,
   myList: (userId: string, sportId?: string, archived = false) =>
     [...tournamentKeys.lists(), 'mine', userId, sportId ?? 'all', archived] as const,
   detail: (tournamentId: string) => [...tournamentKeys.all, 'detail', tournamentId] as const,
@@ -236,12 +236,14 @@ export function useRecentDoublesPartners(
 }
 
 /**
- * List public tournaments for the discovery surface, optionally scoped to a sport.
+ * List public tournaments for the discovery surface, optionally scoped to a
+ * sport and a market (omitted or null lists every market).
  */
-export function usePublicTournaments(sportId?: string) {
+export function usePublicTournaments(sportId?: string, marketId?: string | null, enabled = true) {
   return useQuery<TournamentListItem[]>({
-    queryKey: tournamentKeys.publicList(sportId),
-    queryFn: () => listPublicTournaments({ sportId }),
+    queryKey: tournamentKeys.publicList(sportId, marketId),
+    queryFn: () => listPublicTournaments({ sportId, marketId }),
+    enabled,
   });
 }
 

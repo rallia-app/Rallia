@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [closed]
     branches: [dev]
+    paths:
+      - 'supabase/**'
   workflow_dispatch:
 
 concurrency:
@@ -27,9 +29,6 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
 
       - name: Preview database migrations (dry-run)
         env:

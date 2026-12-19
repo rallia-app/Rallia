@@ -8,10 +8,10 @@
  * Gate conditions (all must be true to fire):
  *   1. `isSplashComplete` (passed in by AppContent)
  *   2. `profile.onboarding_completed === true` (never interrupt onboarding)
- *   3. Actions-sheet `contentMode !== 'onboarding'` — the wizard's post-
- *      completion steps (success + suggestions) still render after the
- *      `onboarding_completed` flag flips true, so we wait for the sheet to
- *      stop presenting onboarding before firing
+ *   3. The player did not go through onboarding this session. Signup is
+ *      enough for one sitting; the wizard waits for the next launch. (The
+ *      sheet's `contentMode` stays 'onboarding' after it closes, so gating on
+ *      it made the wizard fire on the first `+` tap instead.)
  *   4. `isSportSelectionComplete` (read from OverlayContext)
  *   5. `get_check_in_context().is_pending_check_in === true`
  *   6. `@rallia/availability-refresh-banner-cooldown` is absent or > 24h old
@@ -22,8 +22,10 @@
  *      does NOT read this key: the player can still open the wizard themselves
  *      as often as they like.
  *   8. Per-session ref `autoOpenedThisSession` is false (fire at most once)
+ *   9. The player has not closed the last WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS
+ *      auto-opened wizards in a row; after that only the Home banner remains
  */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SheetManager } from 'react-native-actions-sheet';
 import { Logger } from '@rallia/shared-services';
@@ -39,7 +41,9 @@ import { useCheckInContext } from './api';
 import { isWeeklyCheckInActive } from './isWizardActive';
 import {
   WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY,
+  WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS,
   WEEKLY_CHECKIN_COOLDOWN_KEY,
+  readAutoOpenSkipCount,
 } from './useWeeklyCheckInWizard';
 // This component is rendered OUTSIDE the NavigationContainer (next to
 // WelcomeTourModal in AppContent), so we use the container-ref-based API
@@ -60,13 +64,13 @@ export const WeeklyCheckInAutoOpener: React.FC<WeeklyCheckInAutoOpenerProps> = (
   // Onboarding must be finished before the check-in wizard may auto-open —
   // otherwise it navigates on top of (and dismisses) the onboarding wizard.
   const isOnboardingComplete = !!profile?.onboarding_completed;
-  // The onboarding wizard lives inside the `main-actions` sheet. It flips
-  // `onboarding_completed` true while STILL showing its tail steps (success +
-  // suggestions), so `isOnboardingComplete` alone isn't enough — we also wait
-  // until the sheet is no longer presenting onboarding content before firing.
-  // `contentMode` is the single source of truth for what that sheet shows.
+  // Latches true once onboarding is seen this session (sheet or profile flag).
   const { contentMode } = useActionsSheet();
-  const isOnboardingSheetOpen = contentMode === 'onboarding';
+  const isOnboardingNow = contentMode === 'onboarding' || profile?.onboarding_completed === false;
+  const [onboardedThisSession, setOnboardedThisSession] = useState(false);
+  if (isOnboardingNow && !onboardedThisSession) {
+    setOnboardedThisSession(true);
+  }
   const { isSportSelectionComplete } = useOverlay();
 
   // Don't fetch the context until splash is done AND the user is authenticated
@@ -91,15 +95,10 @@ export const WeeklyCheckInAutoOpener: React.FC<WeeklyCheckInAutoOpenerProps> = (
     if (autoOpenedSportsRef.current.has(sportKey)) return;
     if (!isSplashComplete) return;
     if (!isAuthed) return;
-    // Never auto-open the check-in wizard while the user is still onboarding —
-    // it would navigate on top of (and dismiss) the onboarding wizard. We block
-    // until BOTH:
-    //   1. onboarding is marked complete, and
-    //   2. the onboarding wizard sheet is no longer presenting — its post-
-    //      completion steps (success + suggestions) still render after the
-    //      `onboarding_completed` flag flips true.
+    // Never auto-open over (or right after) onboarding: it would dismiss the
+    // wizard's tail steps, or hijack the new player's first sheet open.
     if (!isOnboardingComplete) return;
-    if (isOnboardingSheetOpen) return;
+    if (onboardedThisSession) return;
 
     if (!isSportSelectionComplete) return;
     if (!context) return;
@@ -108,10 +107,12 @@ export const WeeklyCheckInAutoOpener: React.FC<WeeklyCheckInAutoOpenerProps> = (
     let cancelled = false;
     (async () => {
       try {
-        const [cooldownRaw, lastAutoOpenRaw] = await Promise.all([
+        const [cooldownRaw, lastAutoOpenRaw, skipCount] = await Promise.all([
           AsyncStorage.getItem(WEEKLY_CHECKIN_COOLDOWN_KEY),
           AsyncStorage.getItem(WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY),
+          readAutoOpenSkipCount(),
         ]);
+        if (skipCount >= WEEKLY_CHECKIN_AUTO_OPEN_MAX_SKIPS) return;
         if (cooldownRaw) {
           const dismissedAt = parseInt(cooldownRaw, 10);
           if (Number.isFinite(dismissedAt) && Date.now() - dismissedAt < COOLDOWN_MS) {
@@ -175,7 +176,7 @@ export const WeeklyCheckInAutoOpener: React.FC<WeeklyCheckInAutoOpenerProps> = (
     isSplashComplete,
     isAuthed,
     isOnboardingComplete,
-    isOnboardingSheetOpen,
+    onboardedThisSession,
     isSportSelectionComplete,
     context,
     sportKey,

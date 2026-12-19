@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import { View, StyleSheet, Animated, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, Text } from '@rallia/shared-components';
+import { type DistanceUnit, formatDistance } from '@rallia/shared-utils';
 import {
   spacingPixels,
   radiusPixels,
@@ -14,7 +15,7 @@ import type { PlayerSearchResult, ReputationDisplay } from '@rallia/shared-servi
 
 import RatingBadge from '#/components/RatingBadge';
 import ReputationBadge from '#/components/ReputationBadge';
-import { useTranslation, useThemeStyles } from '#/hooks';
+import { useDistanceUnit, useTranslation, useThemeStyles } from '#/hooks';
 
 // Match MatchCard token usage: same background tier, same border alpha,
 // same shadow / radius / spacing. Card surface comes from primary[50/950]
@@ -58,10 +59,14 @@ export type PlayerCardTrailingAction = {
   onPress: (player: PlayerSearchResult) => void;
 };
 
-function formatDistance(meters: number | null, nearbyLabel: string): string {
+function formatPlayerDistance(
+  meters: number | null,
+  nearbyLabel: string,
+  unit: DistanceUnit
+): string {
   if (meters === null || meters === undefined) return '';
   if (meters < 1000) return nearbyLabel;
-  return `${(meters / 1000).toFixed(1)} km`;
+  return formatDistance(meters, unit);
 }
 
 const AVATAR_SIZE = 60;
@@ -81,13 +86,18 @@ const PlayerCard: React.FC<PlayerCardProps> = ({
   trailingActions,
 }) => {
   const { t } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   // Use the app's theme context (not device colorScheme) — the rest of the
   // app honors a user-selected theme override, so `useColorScheme` would
   // disagree and render the card in the wrong mode.
   const { isDark } = useThemeStyles();
 
   const displayName = `${player.first_name || ''} ${player.last_name || ''}`.trim() || 'Unknown';
-  const distanceText = formatDistance(player.distance_meters, t('playerDirectory.nearby'));
+  const distanceText = formatPlayerDistance(
+    player.distance_meters,
+    t('playerDirectory.nearby'),
+    distanceUnit
+  );
 
   const scaleAnim = useMemo(() => new Animated.Value(1), []);
   const pulseAnim = useMemo(() => new Animated.Value(1), []);

@@ -3,6 +3,11 @@ name: OTA Update — Preview
 on:
   push:
     branches: [dev]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
 
 concurrency:
@@ -21,7 +26,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '22'
           package-manager-cache: false
 
       - name: Install dependencies
@@ -54,7 +59,7 @@ jobs:
         run: npx sentry-expo-upload-sourcemaps dist
 
       - name: Notify Discord
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |

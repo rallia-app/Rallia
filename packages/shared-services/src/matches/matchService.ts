@@ -3393,6 +3393,8 @@ export interface SearchPublicMatchesParams {
   userGender?: string | null;
   /** Filter by specific facility ID - when set, only returns matches at that facility */
   facilityId?: string | null;
+  /** Only games at the caller's favourite courts or hosted by their favourite players */
+  favoritesOnly?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -3437,6 +3439,7 @@ export async function getPublicMatches(params: SearchPublicMatchesParams) {
     ratingScoreIds,
     userGender,
     facilityId,
+    favoritesOnly = false,
     limit = 20,
     offset = 0,
   } = params;
@@ -3469,6 +3472,8 @@ export async function getPublicMatches(params: SearchPublicMatchesParams) {
     p_specific_time: specificTime || null,
     p_reputation_tier: reputation === 'all' ? null : reputation,
     p_rating_score_ids: ratingScoreIds?.length ? ratingScoreIds : null,
+    // Only sent when on, so clients stay compatible with servers predating the param.
+    ...(favoritesOnly ? { p_favorites_only: true } : {}),
   };
 
   // Step 1: Get match IDs using RPC with filters + count on first page

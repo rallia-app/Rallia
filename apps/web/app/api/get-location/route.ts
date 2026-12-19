@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
 
     let location = 'unknown, unknown';
     let country = 'unknown';
+    let countryCode: string | null = request.headers.get('x-vercel-ip-country');
     let latitude: number | null = null;
     let longitude: number | null = null;
 
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
           if (data.city && data.country_name) {
             location = `${data.city}, ${data.country_name}`;
             country = data.country_name;
+            countryCode = countryCode ?? (data as { country_code?: string }).country_code ?? null;
             latitude = data.latitude ?? null;
             longitude = data.longitude ?? null;
           } else if (data.error) {
@@ -49,6 +51,7 @@ export async function GET(request: NextRequest) {
       ipAddress,
       location,
       country,
+      countryCode,
       latitude,
       longitude,
     });

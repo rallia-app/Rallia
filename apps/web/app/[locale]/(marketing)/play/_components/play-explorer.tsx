@@ -15,6 +15,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FacilitySearchResult } from '@rallia/shared-types';
 
+import { DistanceUnitProvider, distanceUnitForCountry } from './distance-unit';
 import FacilityCard, { type PublicFacility, type SlotGroupRef } from './facility-card';
 import FacilityCardSkeleton from './facility-card-skeleton';
 import { getMatchCounts } from './match-card-parts';
@@ -77,6 +78,7 @@ export default function PlayExplorer({ initialMatches, initialFacilities }: Play
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [paramsApplied, setParamsApplied] = useState(false);
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [countryCode, setCountryCode] = useState<string | null>(null);
   const [locationResolved, setLocationResolved] = useState(false);
   const [locating, setLocating] = useState(false);
   const [usedPreciseLocation, setUsedPreciseLocation] = useState(false);
@@ -198,7 +200,12 @@ export default function PlayExplorer({ initialMatches, initialFacilities }: Play
       try {
         const res = await fetch('/api/get-location');
         if (res.ok) {
-          const data = await res.json();
+          const data = (await res.json()) as {
+            latitude: number | null;
+            longitude: number | null;
+            countryCode?: string | null;
+          };
+          if (!cancelled && data.countryCode) setCountryCode(data.countryCode);
           if (!cancelled && data.latitude != null && data.longitude != null) {
             setCoords({ latitude: data.latitude, longitude: data.longitude });
           }
@@ -846,10 +853,12 @@ export default function PlayExplorer({ initialMatches, initialFacilities }: Play
 
   const mapCenter: [number, number] | null = coords ? [coords.latitude, coords.longitude] : null;
 
+  const distanceUnit = distanceUnitForCountry(countryCode);
+
   // Map view ----------------------------------------------------------------
   if (viewMode === 'map') {
     return (
-      <>
+      <DistanceUnitProvider value={distanceUnit}>
         {filterControls}
         <PlayMap
           matches={kind === 'courts' ? [] : visibleMapMatches}
@@ -863,13 +872,13 @@ export default function PlayExplorer({ initialMatches, initialFacilities }: Play
           onJoin={handleJoin}
           onBook={handleBook}
         />
-      </>
+      </DistanceUnitProvider>
     );
   }
 
   // List views --------------------------------------------------------------
   return (
-    <>
+    <DistanceUnitProvider value={distanceUnit}>
       {filterControls}
       {widenedNotice}
 
@@ -999,7 +1008,7 @@ export default function PlayExplorer({ initialMatches, initialFacilities }: Play
           </Button>
         </div>
       )}
-    </>
+    </DistanceUnitProvider>
   );
 }
 

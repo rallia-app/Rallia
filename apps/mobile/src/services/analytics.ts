@@ -650,7 +650,12 @@ export function acquisitionChannelSelected(props: { channel: string }): void {
 }
 
 /** launch_prompt = after the wizard or on a later launch; first_game / first_join = right after posting or joining one. */
-export type NotificationPermissionSource = 'launch_prompt' | 'first_game' | 'first_join';
+export type NotificationPermissionSource =
+  | 'launch_prompt'
+  | 'first_game'
+  | 'first_join'
+  | 'game_created'
+  | 'notifications_off_banner';
 
 /** Where the location primer was opened from: the first visit of a distance-driven screen. */
 export type LocationPermissionSource = 'games_directory' | 'courts';
@@ -675,6 +680,13 @@ export function notificationPermissionResult(props: {
   source: NotificationPermissionSource;
 }): void {
   capture('notification_permission_result', props);
+}
+
+export function notificationsOffBannerAction(props: {
+  action: 'enable' | 'dismiss';
+  can_ask_again: boolean;
+}): void {
+  capture('notifications_off_banner_action', props);
 }
 
 /**

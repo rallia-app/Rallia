@@ -73,10 +73,13 @@ export async function getTournamentRankingPage(params: {
   ratingScoreFilter?: string;
   /** Doubles results rank on their own board; defaults to singles. */
   board?: RankingBoard;
+  /** Used server-side only when the caller has no market of their own (guests). */
+  marketId?: string | null;
   limit: number;
   offset: number;
 }): Promise<TournamentRankingPage> {
-  const { sportId, seasonCode, levelFilter, ratingScoreFilter, board, limit, offset } = params;
+  const { sportId, seasonCode, levelFilter, ratingScoreFilter, board, marketId, limit, offset } =
+    params;
   const { data, error } = await supabase.rpc('get_tournament_leaderboard', {
     p_sport_id: sportId,
     p_season_code: seasonCode,
@@ -85,6 +88,7 @@ export async function getTournamentRankingPage(params: {
     p_limit: limit,
     p_offset: offset,
     p_board: board ?? 'singles',
+    p_market_id: marketId ?? undefined,
   });
 
   if (error) {

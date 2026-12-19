@@ -27,7 +27,7 @@ import {
   SkeletonMyMatchCard,
   useToast,
 } from '@rallia/shared-components';
-import { lightHaptic } from '@rallia/shared-utils';
+import { formatRadiusKm, lightHaptic } from '@rallia/shared-utils';
 import { SheetManager } from 'react-native-actions-sheet';
 import {
   useNearbyOpenCourtCount,
@@ -93,6 +93,7 @@ import {
   useSubscription,
 } from '#/context';
 import {
+  useDistanceUnit,
   useAuth,
   useThemeStyles,
   useTranslation,
@@ -120,6 +121,7 @@ import { SuggestionCard } from '#/components/SuggestionCard';
 import BillingIssueBanner from '#/components/BillingIssueBanner';
 import ReferenceRequestsBanner from '#/components/ReferenceRequestsBanner';
 import HomeBanner, { HomeBannerLayoutProvider } from '#/components/HomeBanner';
+import { useNotificationsOffBanner } from '#/features/notifications/useNotificationsOffBanner';
 import { runWhenIdle } from '#/utils/runWhenIdle';
 
 import TennisIcon from '../../assets/icons/tennis.svg';
@@ -194,7 +196,7 @@ const jfyItemKey = (item: JustForYouItem): string =>
 
 const SECOND_SPORT_BANNER_COOLDOWN_KEY = '@rallia/second-sport-banner-cooldown';
 const SECOND_SPORT_BANNER_OPT_OUT_KEY = '@rallia/second-sport-banner-opt-out';
-const SECOND_SPORT_BANNER_COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 hours
+const SECOND_SPORT_BANNER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const SECOND_SPORT_BANNER_FADE_MS = 10 * 60 * 1000; // 10 minutes
 
 // Weekly check-in banner cooldown — shared key with the wizard's exit-confirm
@@ -226,6 +228,7 @@ const Home = () => {
   const { openSheet: openMatchDetail } = useMatchDetailSheet();
   const { colors } = useThemeStyles();
   const { t, locale } = useTranslation();
+  const distanceUnit = useDistanceUnit();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -677,6 +680,7 @@ const Home = () => {
   // whether it will actually render, which keeps the carousel/full-width
   // switch in sync with the number of *visible* banners.
   const [billingBannerDismissed, setBillingBannerDismissed] = useState(false);
+  const notificationsOffBanner = useNotificationsOffBanner(!!isOnboarded);
 
   // Tournament action banners are dismissible per tournament (in-session). They
   // still clear themselves once a game is linked; this just lets the player mute
@@ -1557,8 +1561,8 @@ const Home = () => {
 
     // Banners go first so they sit above everything else on the home screen.
     // Only signed-in + onboarded users see them. Bucket order IS priority
-    // order (billing > competitive actions > weekly check-in > references >
-    // profile completion > cross-sport > second sport) — only the first card
+    // order (billing > competitive actions > weekly check-in > notifications
+    // off > references > profile completion > cross-sport > second sport) — only the first card
     // renders.
     const bannerCards: React.ReactNode[] = [];
 
@@ -1714,6 +1718,23 @@ const Home = () => {
               onPress: handleAvailabilityBannerAction,
             }}
             onDismiss={handleDismissAvailabilityBanner}
+          />
+        );
+      }
+
+      if (notificationsOffBanner.visible) {
+        bannerCards.push(
+          <HomeBanner
+            key="notifications-off"
+            variant="warning"
+            icon="notifications-off-outline"
+            title={t('home.notificationsOffBanner.title')}
+            description={t('home.notificationsOffBanner.description')}
+            primaryAction={{
+              label: t('home.notificationsOffBanner.cta'),
+              onPress: notificationsOffBanner.enable,
+            }}
+            onDismiss={notificationsOffBanner.dismiss}
           />
         );
       }
@@ -2031,6 +2052,9 @@ const Home = () => {
     weeklyCheckinCooldownActive,
     handleAvailabilityBannerAction,
     handleDismissAvailabilityBanner,
+    notificationsOffBanner.visible,
+    notificationsOffBanner.enable,
+    notificationsOffBanner.dismiss,
     isAdmin,
     navigation,
     myLeaderboardRank,
@@ -2146,7 +2170,9 @@ const Home = () => {
                     {t('home.nearbyEmpty.title')}
                   </Text>
                   <Text size="xs" color={colors.textMuted} style={styles.myMatchesEmptyDescription}>
-                    {t('home.nearbyEmpty.description', { distance: searchRadiusKm })}
+                    {t('home.nearbyEmpty.description', {
+                      distance: formatRadiusKm(searchRadiusKm, distanceUnit),
+                    })}
                   </Text>
                   <Button
                     variant="primary"

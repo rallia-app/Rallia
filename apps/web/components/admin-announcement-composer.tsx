@@ -28,15 +28,27 @@ interface SportOption {
   display_name: string;
 }
 
+interface MarketOption {
+  id: string;
+  name: string;
+}
+
 const LANGUAGES = ['en', 'fr'] as const;
 type Language = (typeof LANGUAGES)[number];
 
-export function AdminAnnouncementComposer({ sports }: { sports: SportOption[] }) {
+export function AdminAnnouncementComposer({
+  sports,
+  markets,
+}: {
+  sports: SportOption[];
+  markets: MarketOption[];
+}) {
   const t = useTranslations('admin.announcements');
 
   const [content, setContent] = useState('');
   const [language, setLanguage] = useState<Language | null>(null);
   const [sportId, setSportId] = useState<string | null>(null);
+  const [marketId, setMarketId] = useState<string | null>(null);
   const [audienceCount, setAudienceCount] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
@@ -52,6 +64,7 @@ export function AdminAnnouncementComposer({ sports }: { sports: SportOption[] })
     const params = new URLSearchParams();
     if (language) params.set('language', language);
     if (sportId) params.set('sportId', sportId);
+    if (marketId) params.set('marketId', marketId);
     fetch(`/api/admin/announcements?${params.toString()}`)
       .then(res => (res.ok ? (res.json() as Promise<{ count?: unknown }>) : null))
       .then(body => {
@@ -63,11 +76,16 @@ export function AdminAnnouncementComposer({ sports }: { sports: SportOption[] })
     return () => {
       cancelled = true;
     };
-  }, [language, sportId]);
+  }, [language, sportId, marketId]);
 
-  const chooseAudience = (next: { language?: Language | null; sportId?: string | null }) => {
+  const chooseAudience = (next: {
+    language?: Language | null;
+    sportId?: string | null;
+    marketId?: string | null;
+  }) => {
     if (next.language !== undefined) setLanguage(next.language);
     if (next.sportId !== undefined) setSportId(next.sportId);
+    if (next.marketId !== undefined) setMarketId(next.marketId);
     setConfirming(false);
   };
 
@@ -78,6 +96,7 @@ export function AdminAnnouncementComposer({ sports }: { sports: SportOption[] })
       case 'CHANNEL_NOT_FOUND':
       case 'INVALID_LANGUAGE':
       case 'INVALID_SPORT':
+      case 'INVALID_MARKET':
         return t(`errors.${code}`);
       default:
         return t('errors.generic');
@@ -90,7 +109,7 @@ export function AdminAnnouncementComposer({ sports }: { sports: SportOption[] })
       const response = await fetch('/api/admin/announcements', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: trimmed, language, sportId }),
+        body: JSON.stringify({ content: trimmed, language, sportId, marketId }),
       });
 
       if (response.ok) {
@@ -195,6 +214,36 @@ export function AdminAnnouncementComposer({ sports }: { sports: SportOption[] })
                   </Button>
                 ))}
               </div>
+            </div>
+          )}
+
+          {markets.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <Label>{t('form.marketLabel')}</Label>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-7"
+                  variant={marketId === null ? 'default' : 'outline'}
+                  onClick={() => chooseAudience({ marketId: null })}
+                >
+                  {t('form.marketAll')}
+                </Button>
+                {markets.map(m => (
+                  <Button
+                    key={m.id}
+                    type="button"
+                    size="sm"
+                    className="h-7"
+                    variant={marketId === m.id ? 'default' : 'outline'}
+                    onClick={() => chooseAudience({ marketId: m.id })}
+                  >
+                    {m.name}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">{t('form.marketHint')}</p>
             </div>
           )}
 
