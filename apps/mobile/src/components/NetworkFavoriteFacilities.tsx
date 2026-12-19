@@ -5,7 +5,7 @@ import { SheetManager } from 'react-native-actions-sheet';
 import { Text, Skeleton } from '@rallia/shared-components';
 import { supabase, Logger } from '@rallia/shared-services';
 import { useCommunityFavoriteFacilities } from '@rallia/shared-hooks';
-import { selectionHaptic } from '@rallia/shared-utils';
+import { formatDistance, selectionHaptic } from '@rallia/shared-utils';
 import {
   spacingPixels,
   radiusPixels,
@@ -14,7 +14,7 @@ import {
 } from '@rallia/design-system';
 import type { TranslationKey } from '@rallia/shared-translations';
 
-import { useThemeStyles, useTranslation } from '#/hooks';
+import { useDistanceUnit, useThemeStyles, useTranslation } from '#/hooks';
 
 import TennisCourtIcon from '../../assets/icons/tennis-court.svg';
 
@@ -28,12 +28,6 @@ interface NetworkFavoriteFacilitiesProps {
   onNavigateToFacility?: (facilityId: string) => void;
 }
 
-function formatDistance(meters: number | null): string {
-  if (meters === null) return '';
-  if (meters < 1000) return `${Math.round(meters)}m`;
-  return `${(meters / 1000).toFixed(1)}km`;
-}
-
 export const NetworkFavoriteFacilities: React.FC<NetworkFavoriteFacilitiesProps> = ({
   networkId,
   currentPlayerId,
@@ -43,6 +37,7 @@ export const NetworkFavoriteFacilities: React.FC<NetworkFavoriteFacilitiesProps>
   translationPrefix,
   onNavigateToFacility,
 }) => {
+  const distanceUnit = useDistanceUnit();
   const { colors, isDark } = useThemeStyles();
   const { t } = useTranslation();
 
@@ -184,7 +179,7 @@ export const NetworkFavoriteFacilities: React.FC<NetworkFavoriteFacilitiesProps>
                     <View style={styles.facilityDetailItem}>
                       <Ionicons name="navigate-outline" size={14} color={colors.textMuted} />
                       <Text style={[styles.facilityDetailText, { color: colors.textMuted }]}>
-                        {formatDistance(fav.distanceMeters)}
+                        {formatDistance(fav.distanceMeters, distanceUnit)}
                       </Text>
                     </View>
                   )}

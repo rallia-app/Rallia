@@ -48,6 +48,7 @@ import { AllSetStep } from './steps/AllSetStep';
 import {
   PLAN_STEP_ENABLED,
   WEEKLY_CHECKIN_AUTO_OPEN_AT_KEY,
+  recordAutoOpenSkip,
   useWeeklyCheckInWizard,
 } from './useWeeklyCheckInWizard';
 import { useJoinOpportunity } from './useJoinOpportunity';
@@ -289,6 +290,7 @@ export function WeeklyCheckInScreen() {
               step_index: currentStepForClose,
               duration_seconds: Math.round((Date.now() - startedAt) / 1000),
             });
+            if (source === 'auto_opener') recordAutoOpenSkip();
             // Let the Alert's native dismissal finish before popping the modal:
             // racing both native transitions on iOS strands a touch-eating layer.
             setTimeout(dismissModal, ALERT_DISMISS_MS);
@@ -297,7 +299,7 @@ export function WeeklyCheckInScreen() {
       ],
       { cancelable: true }
     );
-  }, [t, currentStepForClose, startedAt, dismissModal]);
+  }, [t, currentStepForClose, startedAt, dismissModal, source]);
 
   // Android hardware back mirrors the X: confirm-to-exit on the flow steps,
   // finish on the final recap. Scoped to focus so it doesn't hijack back while

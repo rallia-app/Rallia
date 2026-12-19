@@ -63,6 +63,7 @@ import { shareMatch } from '#/utils';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
 import { ConfirmationModal } from '#/components/ConfirmationModal';
 import * as Analytics from '#/services/analytics';
+import { promptNotificationsAfterJoin } from '#/features/notifications/promptNotificationsAfterJoin';
 import { useSport, type MatchDetailData, type MatchCreationPrefill } from '#/context';
 
 import { WhenFormatStep } from './steps/WhenFormatStep';
@@ -509,6 +510,7 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
         clearDraft();
         setSuccessMatchId(match.id);
         setShowSuccess(true);
+        promptNotificationsAfterJoin('game_created');
       }, 800); // 800ms delay for perceived effort
     },
     onError: err => {

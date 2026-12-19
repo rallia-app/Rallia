@@ -13,6 +13,7 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { View, StyleSheet, TextInput as RNTextInput, ViewStyle, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLocales } from 'expo-localization';
 import { Text } from '@rallia/shared-components';
 import { COUNTRIES, Country } from '@rallia/shared-constants';
 import { useTheme } from '@rallia/shared-hooks';
@@ -58,7 +59,7 @@ export interface PhoneInputProps {
 /**
  * Find the best matching country for given dial digits (exact match only).
  */
-function findCountryByDialDigits(digits: string): Country | undefined {
+function findCountryByDialDigits(digits: string, preferredCode?: string): Country | undefined {
   if (!digits) return undefined;
 
   const withPlus = `+${digits}`;
@@ -67,7 +68,11 @@ function findCountryByDialDigits(digits: string): Country | undefined {
   if (exactMatches.length === 0) return undefined;
   if (exactMatches.length === 1) return exactMatches[0];
 
-  // Multiple exact matches (e.g., +1 for US/CA) - always prefer Canada for +1
+  // Shared dial codes (+1 for US/CA): the phone's region, else Canada
+  const preferredMatch = preferredCode
+    ? exactMatches.find(c => c.code.toUpperCase() === preferredCode.toUpperCase())
+    : undefined;
+  if (preferredMatch) return preferredMatch;
   const canadaMatch = exactMatches.find(c => c.code === 'CA');
   if (canadaMatch) return canadaMatch;
   return exactMatches[0];
@@ -162,6 +167,8 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   const isDark = theme === 'dark';
   const themeColors = isDark ? darkTheme : lightTheme;
   const { locale } = useLocale();
+  const [deviceLocale] = useLocales();
+  const deviceRegion = deviceLocale?.regionCode ?? undefined;
 
   const colors = useMemo(
     () => ({
@@ -223,7 +230,10 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   }, [value]);
 
   // Derive country from dial digits
-  const selectedCountry = useMemo(() => findCountryByDialDigits(dialDigits), [dialDigits]);
+  const selectedCountry = useMemo(
+    () => findCountryByDialDigits(dialDigits, deviceRegion),
+    [dialDigits, deviceRegion]
+  );
 
   // Format phone digits for display
   const formattedPhone = useMemo(
@@ -241,11 +251,11 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       setDialDigits(digits);
 
       // Emit change
-      const country = findCountryByDialDigits(digits);
+      const country = findCountryByDialDigits(digits, deviceRegion);
       const fullNumber = phoneDigits ? `+${digits}${phoneDigits}` : '';
       onChangePhone(fullNumber, country?.code || '', phoneDigits);
     },
-    [phoneDigits, onChangePhone]
+    [phoneDigits, onChangePhone, deviceRegion]
   );
 
   // Handle phone number changes

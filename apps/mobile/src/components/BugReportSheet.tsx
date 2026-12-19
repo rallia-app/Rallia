@@ -56,7 +56,13 @@ import {
   secondary,
 } from '@rallia/design-system';
 
-import { useAuth, useTranslation, type TranslationKey, useImagePicker } from '#/hooks';
+import {
+  useEffectiveLocation,
+  useAuth,
+  useTranslation,
+  type TranslationKey,
+  useImagePicker,
+} from '#/hooks';
 import { useActionsSheet } from '#/context';
 import { uploadImage } from '#/services/imageUpload';
 
@@ -172,6 +178,7 @@ export function FeedbackReportActionSheet({ payload }: SheetProps<'feedback-repo
   const initialCategory = payload?.initialCategory ?? null;
   const { theme } = useTheme();
   const { session } = useAuth();
+  const { location } = useEffectiveLocation();
   const { t } = useTranslation();
   const toast = useToast();
   const isDark = theme === 'dark';
@@ -249,6 +256,7 @@ export function FeedbackReportActionSheet({ payload }: SheetProps<'feedback-repo
   } = usePlacesAutocomplete({
     searchQuery: placeSearchQuery,
     enabled: selectedCategory === 'missing_court' && !hasSelectedPlace,
+    near: location,
   });
 
   // Theme colors

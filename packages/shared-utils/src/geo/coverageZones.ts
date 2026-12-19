@@ -69,12 +69,17 @@ export function normalizePostalCode(
 }
 
 /**
- * Format raw input into LDL DLD (Canadian postal code) pattern as the user types.
- * Filters characters to enforce strict alternating Letter-Digit-Letter Digit-Letter-Digit.
- * Returns the formatted string with auto-inserted space (e.g. "H2X 1Y4").
+ * Format raw input as the user types. Input starting with a digit is a US ZIP
+ * ("94110" or "94110-1234"); otherwise the Canadian LDL DLD pattern is enforced
+ * with an auto-inserted space (e.g. "H2X 1Y4").
  */
 export function formatPostalCodeInput(raw: string): string {
   const cleaned = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  if (/^[0-9]/.test(cleaned)) {
+    const digits = cleaned.replace(/[^0-9]/g, '').slice(0, 9);
+    return digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+  }
 
   let filtered = '';
   for (let i = 0; i < cleaned.length && i < 6; i++) {

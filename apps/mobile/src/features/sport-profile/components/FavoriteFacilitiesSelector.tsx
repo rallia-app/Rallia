@@ -27,6 +27,7 @@ import {
 import { useFacilitySearch, useFavoriteFacilities } from '@rallia/shared-hooks';
 import type { FacilitySearchResult } from '@rallia/shared-types';
 import { TranslationKey } from '@rallia/shared-translations';
+import { useDistanceUnit } from '#/hooks';
 
 // =============================================================================
 // TYPES
@@ -129,39 +130,42 @@ const FacilitySearchItem: React.FC<FacilitySearchItemProps> = ({
   isSelected,
   onPress,
   colors,
-}) => (
-  <TouchableOpacity
-    style={[
-      styles.searchResultItem,
-      { borderBottomColor: colors.border },
-      isSelected && { backgroundColor: `${colors.primary}10` },
-    ]}
-    onPress={onPress}
-    activeOpacity={0.7}
-  >
-    <View style={styles.searchResultContent}>
-      <View style={styles.searchResultInfo}>
-        <Text
-          style={[styles.searchResultName, { color: isSelected ? colors.primary : colors.text }]}
-          numberOfLines={1}
-        >
-          {facility.name}
-        </Text>
-        <Text style={[styles.searchResultAddress, { color: colors.textMuted }]} numberOfLines={1}>
-          {[facility.address, facility.city].filter(Boolean).join(', ')}
-        </Text>
-      </View>
-      <View style={styles.searchResultRight}>
-        {facility.distance_meters !== null && (
-          <Text style={[styles.distanceText, { color: colors.textMuted }]}>
-            {formatDistance(facility.distance_meters)}
+}) => {
+  const distanceUnit = useDistanceUnit();
+  return (
+    <TouchableOpacity
+      style={[
+        styles.searchResultItem,
+        { borderBottomColor: colors.border },
+        isSelected && { backgroundColor: `${colors.primary}10` },
+      ]}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <View style={styles.searchResultContent}>
+        <View style={styles.searchResultInfo}>
+          <Text
+            style={[styles.searchResultName, { color: isSelected ? colors.primary : colors.text }]}
+            numberOfLines={1}
+          >
+            {facility.name}
           </Text>
-        )}
-        {isSelected && <Ionicons name="checkmark-circle" size={20} color={colors.primary} />}
+          <Text style={[styles.searchResultAddress, { color: colors.textMuted }]} numberOfLines={1}>
+            {[facility.address, facility.city].filter(Boolean).join(', ')}
+          </Text>
+        </View>
+        <View style={styles.searchResultRight}>
+          {facility.distance_meters !== null && (
+            <Text style={[styles.distanceText, { color: colors.textMuted }]}>
+              {formatDistance(facility.distance_meters, distanceUnit)}
+            </Text>
+          )}
+          {isSelected && <Ionicons name="checkmark-circle" size={20} color={colors.primary} />}
+        </View>
       </View>
-    </View>
-  </TouchableOpacity>
-);
+    </TouchableOpacity>
+  );
+};
 
 // =============================================================================
 // MAIN COMPONENT
