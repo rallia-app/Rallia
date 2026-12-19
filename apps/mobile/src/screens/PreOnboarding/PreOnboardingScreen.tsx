@@ -30,13 +30,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { spacingPixels, primary, secondary, neutral } from '@rallia/design-system';
-import { mediumHaptic } from '@rallia/shared-utils';
+import { mediumHaptic, selectionHaptic } from '@rallia/shared-utils';
+import { SelectableChip } from '@rallia/shared-components';
+import { locales, localeConfigs, type Locale } from '@rallia/shared-translations';
 import type { PostalCodeLocation } from '@rallia/shared-hooks';
 import { SportService, Logger, makeFallbackSportId } from '@rallia/shared-services';
 import type { Sport as DatabaseSport } from '@rallia/shared-types';
 
-import { useThemeStyles } from '#/hooks';
-import { useOverlay, useSport, useLocationMode } from '#/context';
+import { useThemeStyles, useTranslation } from '#/hooks';
+import { useOverlay, useSport, useLocationMode, useLocale } from '#/context';
 import * as Analytics from '#/services/analytics';
 
 import { SportStep, type Sport } from './SportStep';
@@ -55,6 +57,19 @@ type WizardStep = 1 | 2 | 3;
 
 export function PreOnboardingScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
+  const { locale, setLocale } = useLocale();
+
+  const handleLocaleChange = useCallback(
+    (next: Locale) => {
+      if (next === locale) return;
+      void selectionHaptic();
+      setLocale(next).catch(error =>
+        Logger.error('Failed to change language from pre-onboarding', error as Error)
+      );
+    },
+    [locale, setLocale]
+  );
   const { isDark } = useThemeStyles();
   const { isSplashComplete, onSportSelectionComplete } = useOverlay();
   const { setSelectedSportsOrdered } = useSport();
@@ -342,7 +357,7 @@ export function PreOnboardingScreen() {
           <View style={styles.backButtonPlaceholder} />
         )}
 
-        <View style={styles.progressContainer}>
+        <View style={[styles.progressContainer, styles.progressCentered]} pointerEvents="none">
           {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map(step => (
             <View
               key={step}
@@ -358,7 +373,23 @@ export function PreOnboardingScreen() {
           ))}
         </View>
 
-        <View style={styles.backButtonPlaceholder} />
+        <View
+          style={styles.languageSwitch}
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('preOnboarding.language')}
+        >
+          {locales.map(code => (
+            <SelectableChip
+              key={code}
+              label={code.slice(0, 2).toUpperCase()}
+              selected={locale === code}
+              onPress={() => handleLocaleChange(code)}
+              variant="tinted"
+              accessibilityLabel={localeConfigs[code].nativeName}
+              testID={`pre-onboarding-locale-${code}`}
+            />
+          ))}
+        </View>
       </Animated.View>
 
       {/* Step Content — horizontal pager. All steps render side-by-side and
@@ -460,6 +491,17 @@ const styles = StyleSheet.create({
   backButtonPlaceholder: {
     width: 40,
     height: 40,
+  },
+  progressCentered: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+  languageSwitch: {
+    flexDirection: 'row',
+    gap: spacingPixels[1],
   },
   progressContainer: {
     flexDirection: 'row',

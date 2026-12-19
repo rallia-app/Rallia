@@ -141,15 +141,15 @@
     "verifyCode": "Vérifier le code",
     "resendCode": "Renvoyer le code",
     "codeSent": "Code envoyé à {email}",
-    "codeExpired": "Ce code a expiré. Veuillez en demander un nouveau.",
-    "invalidCode": "Ce code n'est pas correct. Veuillez réessayer.",
+    "codeExpired": "Ce code a expiré. Demandes-en un nouveau.",
+    "invalidCode": "Ce code n'est pas le bon. Réessaie.",
     "welcomeBack": "Bon retour!",
-    "createAccount": "Créez un compte pour commencer",
+    "createAccount": "Crée un compte pour commencer",
     "enterCode": "Entrer le code",
     "codeSentTo": "On t'a envoyé un code à 6 chiffres par courriel à",
     "codeHint": "Tu ne le trouves pas? Jette un œil dans tes courriels indésirables ou promotions.",
-    "termsText": "En continuant, vous acceptez les Conditions d'utilisation et la Politique de confidentialité de Rallia.",
-    "termsPrefix": "En continuant, vous acceptez les ",
+    "termsText": "En continuant, tu acceptes les Conditions d'utilisation et la Politique de confidentialité de Rallia.",
+    "termsPrefix": "En continuant, tu acceptes les ",
     "termsLink": "Conditions d'utilisation",
     "termsMiddle": " et la ",
     "privacyLink": "Politique de confidentialité",
@@ -161,7 +161,7 @@
       "termsPrefix": "J'ai lu et j'accepte les ",
       "termsLink": "Conditions générales d'utilisation",
       "termsSuffix": " de la plateforme et du site web de Rallia.",
-      "required": "Veuillez accepter la Politique de confidentialité et les Conditions générales d'utilisation pour continuer."
+      "required": "Accepte la Politique de confidentialité et les Conditions générales d'utilisation pour continuer."
     },
     "orDivider": "OU",
     "step": "Étape {current} de {total}",
@@ -170,8 +170,8 @@
       "verify": "Vérifier"
     },
     "verificationCodeSent": "Code de vérification envoyé avec succès",
-    "enterAllDigits": "Veuillez entrer les 6 chiffres",
-    "authFailed": "L'authentification a échoué. Veuillez réessayer.",
+    "enterAllDigits": "Entre les 6 chiffres",
+    "authFailed": "L'authentification a échoué. Réessaie.",
     "welcomeTitle": "Bienvenue sur Rallia",
     "welcomeSubtitle": "Ta prochaine partie t'attend.",
     "continueWithGoogle": "Continuer avec Google",
@@ -1724,16 +1724,16 @@
     "creating": "Création...",
     "createButton": "Créer l'organisation",
     "welcome": "Bienvenue sur Rallia",
-    "welcomeSubtitle": "Trouvez vos partenaires de tennis et de pickleball parfaits",
+    "welcomeSubtitle": "Trouve tes partenaires de tennis et de pickleball parfaits",
     "getStarted": "Commencer",
     "personalInfo": "Informations personnelles",
-    "personalInfoSubtitle": "Parlez-nous un peu de vous",
-    "sportSelection": "Sélectionnez vos sports",
-    "sportSelectionSubtitle": "Quels sports pratiquez-vous?",
+    "personalInfoSubtitle": "Parle-nous un peu de toi",
+    "sportSelection": "Choisis tes sports",
+    "sportSelectionSubtitle": "Quels sports pratiques-tu?",
     "tennis": "Tennis",
     "pickleball": "Pickleball",
     "skillLevel": "Niveau de compétence",
-    "skillLevelSubtitle": "Quel est votre niveau actuel?",
+    "skillLevelSubtitle": "Quel est ton niveau actuel?",
     "beginner": "Débutant",
     "intermediate": "Intermédiaire",
     "advanced": "Avancé",
@@ -1742,15 +1742,15 @@
     "selfRated": "Auto-évalué",
     "verified": "Vérifié",
     "availability": "Disponibilité",
-    "availabilitySubtitle": "Quand êtes-vous généralement disponible pour jouer?",
+    "availabilitySubtitle": "Quand es-tu généralement disponible pour jouer?",
     "preferences": "Préférences",
-    "preferencesSubtitle": "Définissez vos préférences de jeu",
-    "allSet": "Vous êtes prêt!",
-    "allSetSubtitle": "Commencez à trouver des parties",
+    "preferencesSubtitle": "Définis tes préférences de jeu",
+    "allSet": "Tu es prêt!",
+    "allSetSubtitle": "Commence à trouver des parties",
     "step": "Étape {current} de {total}",
     "stepNames": {
       "consent": "Conditions et confidentialité",
-      "personal": "À propos de vous",
+      "personal": "À propos de toi",
       "sports": "Sports",
       "tennisRating": "Classement Tennis",
       "pickleballRating": "Classement Pickleball",
@@ -1758,35 +1758,35 @@
       "availability": "Disponibilité",
       "location": "Localisation",
       "favoriteSites": "Terrains favoris",
-      "discovery": "Comment vous nous avez connus"
+      "discovery": "Comment tu nous as connus"
     },
     "consentStep": {
       "title": "Avant de commencer",
-      "subtitle": "Veuillez lire et accepter ce qui suit pour créer votre compte."
+      "subtitle": "Lis et accepte ce qui suit pour créer ton compte."
     },
     "personalInfoStep": {
-      "title": "Parlez-nous de vous",
+      "title": "Parle-nous de toi",
       "firstName": "Prénom",
-      "firstNamePlaceholder": "Entrez votre prénom",
+      "firstNamePlaceholder": "Entre ton prénom",
       "lastName": "Nom de famille",
-      "lastNamePlaceholder": "Entrez votre nom de famille",
+      "lastNamePlaceholder": "Entre ton nom de famille",
       "fullName": "Nom complet",
-      "fullNamePlaceholder": "Entrez votre nom complet",
+      "fullNamePlaceholder": "Entre ton nom complet",
       "dateOfBirth": "Date de naissance",
       "gender": "Genre",
-      "genderPlaceholder": "Sélectionnez votre genre",
+      "genderPlaceholder": "Choisis ton genre",
       "phoneNumber": "Numéro de téléphone",
       "phoneNumberOptional": "Numéro de téléphone (facultatif)",
       "phoneNumberPlaceholder": "Tu peux laisser ce champ vide",
       "required": "*"
     },
     "sportSelectionStep": {
-      "title": "Quels sports souhaitez-vous pratiquer?",
-      "subtitle": "Sélectionnez tous ceux qui s'appliquent"
+      "title": "Quels sports veux-tu pratiquer?",
+      "subtitle": "Choisis tous ceux qui s'appliquent"
     },
     "ratingStep": {
-      "tennisTitle": "Parlez-nous de votre niveau au tennis",
-      "pickleballTitle": "Parlez-nous de votre niveau au pickleball",
+      "tennisTitle": "Parle-nous de ton niveau au tennis",
+      "pickleballTitle": "Parle-nous de ton niveau au pickleball",
       "ntrpBadge": "Classement NTRP",
       "duprBadge": "Classement DUPR",
       "skillLevels": {
@@ -1827,7 +1827,7 @@
       }
     },
     "preferencesStep": {
-      "title": "Parlez-nous de vos préférences",
+      "title": "Parle-nous de tes préférences",
       "playingHand": "Main de jeu préférée",
       "left": "Gauche",
       "right": "Droite",
@@ -1840,7 +1840,7 @@
       "sameForAll": "Identique pour tous les sports"
     },
     "availabilityStep": {
-      "title": "Parlez-nous de votre horaire",
+      "title": "Parle-nous de ton horaire",
       "presets": {
         "afterWork": "Après le travail",
         "weekendsAny": "Fin de semaine",
@@ -1852,37 +1852,37 @@
       "complete": "Terminer"
     },
     "validation": {
-      "fillRequiredFields": "Veuillez remplir tous les champs obligatoires",
-      "selectAtLeastOneSport": "Veuillez sélectionner au moins un sport",
-      "selectTennisRating": "Veuillez sélectionner votre classement de tennis",
-      "selectPickleballRating": "Veuillez sélectionner votre classement de pickleball",
+      "fillRequiredFields": "Remplis tous les champs obligatoires",
+      "selectAtLeastOneSport": "Choisis au moins un sport",
+      "selectTennisRating": "Choisis ton classement de tennis",
+      "selectPickleballRating": "Choisis ton classement de pickleball",
       "userNotAuthenticated": "Utilisateur non authentifié",
-      "failedToSaveInfo": "Échec de l'enregistrement de vos informations. Veuillez réessayer.",
-      "failedToSaveRating": "Échec de l'enregistrement de votre classement. Veuillez réessayer.",
-      "failedToSavePreferences": "Échec de l'enregistrement de vos préférences. Veuillez réessayer.",
-      "failedToSaveAvailability": "Échec de l'enregistrement de vos disponibilités. Veuillez réessayer.",
-      "failedToCompleteOnboarding": "Échec de la complétion de votre profil. Veuillez réessayer.",
-      "failedToLoadSports": "Échec du chargement des sports. Veuillez réessayer.",
-      "failedToLoadRatings": "Échec du chargement des classements. Veuillez réessayer.",
-      "failedToUpdateSportSelection": "Échec de la mise à jour de la sélection du sport. Veuillez réessayer.",
-      "playerNotFound": "Joueur non trouvé. Veuillez réessayer.",
+      "failedToSaveInfo": "On n'a pas pu enregistrer tes informations. Réessaie.",
+      "failedToSaveRating": "On n'a pas pu enregistrer ton classement. Réessaie.",
+      "failedToSavePreferences": "On n'a pas pu enregistrer tes préférences. Réessaie.",
+      "failedToSaveAvailability": "On n'a pas pu enregistrer tes disponibilités. Réessaie.",
+      "failedToCompleteOnboarding": "On n'a pas pu compléter ton profil. Réessaie.",
+      "failedToLoadSports": "On n'a pas pu charger les sports. Réessaie.",
+      "failedToLoadRatings": "On n'a pas pu charger les classements. Réessaie.",
+      "failedToUpdateSportSelection": "On n'a pas pu mettre à jour ton choix de sport. Réessaie.",
+      "playerNotFound": "Joueur introuvable. Réessaie.",
       "invalidRating": "Classement sélectionné invalide",
       "unexpectedError": "Une erreur inattendue s'est produite.",
-      "minimumAge": "Vous devez avoir au moins 18 ans pour utiliser cette application.",
-      "selectDateOfBirth": "Veuillez sélectionner votre date de naissance",
-      "selectGender": "Veuillez sélectionner une option de genre valide",
-      "failedToUpdateProfile": "Échec de la mise à jour de vos informations. Veuillez réessayer.",
+      "minimumAge": "Tu dois avoir au moins 18 ans pour utiliser cette application.",
+      "selectDateOfBirth": "Choisis ta date de naissance",
+      "selectGender": "Choisis une option de genre valide",
+      "failedToUpdateProfile": "On n'a pas pu mettre à jour tes informations. Réessaie.",
       "failedToUploadPicture": "Échec du téléversement de la photo de profil. Continuer sans mettre à jour la photo?",
       "uploadError": "Erreur de téléversement",
-      "enterAllDigits": "Veuillez entrer les 6 chiffres",
-      "authFailed": "Échec de l'authentification - veuillez réessayer",
+      "enterAllDigits": "Entre les 6 chiffres",
+      "authFailed": "L'authentification a échoué. Réessaie.",
       "verificationCodeSent": "Code de vérification envoyé!",
-      "cityRequired": "Veuillez entrer votre ville",
-      "postalCodeRequired": "Le code postal est requis. Veuillez retourner et compléter la configuration de l'emplacement.",
-      "failedToSaveLocation": "Échec de l'enregistrement de votre localisation. Veuillez réessayer.",
-      "verifyPostalCode": "Entrez un code postal que nous pouvons localiser pour continuer.",
+      "cityRequired": "Entre ta ville",
+      "postalCodeRequired": "Le code postal est requis. Retourne compléter ton emplacement.",
+      "failedToSaveLocation": "On n'a pas pu enregistrer ton emplacement. Réessaie.",
+      "verifyPostalCode": "Entre un code postal qu'on peut localiser pour continuer.",
       "missingDetailsTitle": "Presque terminé",
-      "missingDetails": "Il manque encore quelques infos avant de terminer votre profil. On les complète ensemble."
+      "missingDetails": "Il manque encore quelques infos avant de terminer ton profil. On les complète ensemble."
     },
     "successMessages": {
       "personalInfoUpdated": "Informations personnelles mises à jour avec succès",
@@ -1894,19 +1894,19 @@
     },
     "success": {
       "title": "Bienvenue sur Rallia!",
-      "subtitle": "Votre compte a été créé avec succès.",
+      "subtitle": "Ton compte a été créé.",
       "getStarted": "Commencer",
-      "inviteTitle": "Invitez vos amis!",
-      "inviteSubtitle": "Rallia est meilleur entre amis. Partagez votre lien d'invitation!",
+      "inviteTitle": "Invite tes amis!",
+      "inviteSubtitle": "Rallia est meilleur entre amis. Partage ton lien d'invitation!",
       "shareButton": "Partager avec des amis",
       "maybeLater": "Peut-être plus tard",
       "linkCopied": "Lien copié!",
-      "contactsTitle": "Invitez vos amis à jouer",
-      "contactsSubtitle": "Choisissez parmi vos contacts et nous leur enverrons votre invitation par texto. Les joueurs avec des amis sur Rallia trouvent des parties plus vite.",
+      "contactsTitle": "Invite tes amis à jouer",
+      "contactsSubtitle": "Choisis parmi tes contacts et on leur enverra ton invitation par texto. Les joueurs avec des amis sur Rallia trouvent des parties plus vite.",
       "findFromContacts": "Chercher dans mes contacts",
       "shareLinkInstead": "Partager le lien d'invitation",
       "permissionDenied": "Accès aux contacts refusé",
-      "permissionDeniedHint": "Vous pouvez toujours partager votre lien, ou activer les contacts dans les Réglages.",
+      "permissionDeniedHint": "Tu peux toujours partager ton lien, ou activer les contacts dans les Réglages.",
       "openSettings": "Ouvrir les Réglages",
       "sendInvitesCount": "Envoyer les invitations ({count})",
       "searchPlaceholder": "Rechercher des contacts",
@@ -1919,7 +1919,7 @@
     "suggestions": {
       "title": "Tes meilleures parties",
       "sheetTitle": "Suggestions personnalisées",
-      "subtitle": "Des joueurs près de chez vous, sélectionnés selon votre niveau, vos disponibilités et vos terrains préférés",
+      "subtitle": "Des joueurs près de chez toi, choisis selon ton niveau, tes disponibilités et tes terrains préférés",
       "gamesSubtitle": "Des parties ouvertes à ton niveau, tes heures pis tes terrains préférés. Embarque!",
       "sendInvite": "Envoyer l'invitation",
       "confirmTitle": "Envoyer l'invitation?",
@@ -1929,8 +1929,8 @@
       "inviteSent": "Invitation envoyée!",
       "exploreLater": "Explorer plus tard",
       "loading": "Recherche de tes meilleures parties...",
-      "emptyTitle": "Nous cherchons des parties pour vous",
-      "emptySubtitle": "Revenez bientôt sur la page d'accueil!",
+      "emptyTitle": "On cherche des parties pour toi",
+      "emptySubtitle": "Reviens bientôt sur la page d'accueil!",
       "courtsAvailable": "{count} terrains disponibles",
       "reserveCourt": "Réserver un terrain",
       "facility": "Site de jeu",
@@ -1941,64 +1941,64 @@
       "periodAfternoon": "Après-midi",
       "periodEvening": "Soir",
       "feedPromptTitle": "Envie de plus d'options?",
-      "feedPromptSubtitle": "Nous pouvons trouver des joueurs qui correspondent à votre niveau et horaire à proximité.",
+      "feedPromptSubtitle": "On peut trouver des joueurs près de chez toi qui correspondent à ton niveau et à ton horaire.",
       "feedPromptButton": "Générer des suggestions",
       "feedSectionTitle": "Suggestions de matchups",
       "feedSectionSubtitle": "Selon ton sport et ta région",
       "feedRefreshButton": "Voir d'autres matchups",
       "feedEmptyTitle": "Aucune suggestion disponible",
-      "feedEmptySubtitle": "Revenez plus tard quand d'autres joueurs se joindront.",
-      "selectDate": "Sélectionnez une date",
-      "selectTime": "Sélectionnez un horaire",
-      "reassureTitle": "Choisis avec soin pour vous",
-      "reassureMessage": "Ces joueurs ont un niveau semblable au vôtre, sont libres à ce moment-là et jouent sur vos terrains préférés. Ils n'attendent qu'une chose : qu'on leur propose une partie. Vous ne dérangerez personne, au contraire, ça va leur faire plaisir."
+      "feedEmptySubtitle": "Reviens plus tard quand d'autres joueurs se seront joints.",
+      "selectDate": "Choisis une date",
+      "selectTime": "Choisis un horaire",
+      "reassureTitle": "Choisis avec soin pour toi",
+      "reassureMessage": "Ces joueurs ont un niveau semblable au tien, sont libres à ce moment-là et jouent sur tes terrains préférés. Ils n'attendent qu'une chose : qu'on leur propose une partie. Tu ne déranges personne, au contraire, ça va leur faire plaisir."
     },
     "complete": "Terminer",
     "locationStep": {
-      "title": "Confirmez votre emplacement",
-      "subtitle": "Ajoutez votre adresse pour trouver des parties plus près de chez vous, ou continuez avec votre code postal",
-      "postalCodeTitle": "Où jouez-vous?",
-      "postalCodeSubtitle": "Entrez votre code postal pour qu'on trouve des parties et des joueurs près de chez vous.",
-      "savedPostalCode": "Votre emplacement enregistré",
+      "title": "Confirme ton emplacement",
+      "subtitle": "Ajoute ton adresse pour trouver des parties plus près de chez toi, ou continue avec ton code postal",
+      "postalCodeTitle": "Où joues-tu?",
+      "postalCodeSubtitle": "Entre ton code postal pour qu'on trouve des parties et des joueurs près de chez toi.",
+      "savedPostalCode": "Ton emplacement enregistré",
       "editPostalCode": "Modifier",
       "postalCodeUpdated": "Code postal mis à jour",
       "address": "Adresse précise",
-      "addressPlaceholder": "Recherchez votre adresse",
-      "addressHint": "Ajouter votre adresse nous aide à trouver des parties plus près de chez vous",
+      "addressPlaceholder": "Recherche ton adresse",
+      "addressHint": "Ajouter ton adresse nous aide à trouver des parties plus près de chez toi",
       "city": "Ville",
-      "cityPlaceholder": "Entrez votre ville",
+      "cityPlaceholder": "Entre ta ville",
       "postalCode": "Code postal",
       "postalCodePlaceholder": "A1A 1A1 ou 94110",
       "countryCA": "Canada",
       "countryUS": "États-Unis",
-      "privacyTitle": "Votre vie privée est protégée",
-      "privacyDescription": "Votre emplacement exact n'est jamais partagé avec d'autres joueurs. Nous l'utilisons uniquement pour trouver des terrains et des parties à proximité.",
+      "privacyTitle": "Ta vie privée est protégée",
+      "privacyDescription": "Ton emplacement exact n'est jamais partagé avec d'autres joueurs. On s'en sert seulement pour trouver des terrains et des parties à proximité.",
       "warningTitle": "Emplacement non défini",
-      "warningMessage": "Sans adresse complète, nous ne pourrons pas trouver de parties près de chez vous aussi précisément. Vous pouvez mettre cela à jour plus tard dans les paramètres de votre profil."
+      "warningMessage": "Sans adresse complète, on ne pourra pas trouver des parties près de chez toi aussi précisément. Tu peux la mettre à jour plus tard dans les paramètres de ton profil."
     },
     "favoriteSitesStep": {
-      "title": "Sélectionnez vos terrains favoris",
-      "subtitle": "Choisissez au moins 2 sites de jeu où vous aimez jouer. Cela nous aide à vous trouver de meilleures parties.",
-      "subtitleBothSports": "Choisissez au moins 2 sites de jeu par sport. Les sites offrant les deux sports comptent pour chacun.",
+      "title": "Choisis tes terrains favoris",
+      "subtitle": "Choisis au moins 2 sites de jeu où tu aimes jouer. Ça nous aide à te trouver de meilleures parties.",
+      "subtitleBothSports": "Choisis au moins 2 sites de jeu par sport. Les sites qui offrent les deux sports comptent pour chacun.",
       "selected": "sélectionnés",
       "tennisCount": "Tennis",
       "pickleballCount": "Pickleball",
-      "selectMinimum": "Veuillez sélectionner au moins 2 sites de jeu favoris.",
-      "selectMinimumPerSport": "Veuillez sélectionner au moins 2 sites de jeu pour chaque sport (tennis et pickleball).",
+      "selectMinimum": "Choisis au moins 2 sites de jeu favoris.",
+      "selectMinimumPerSport": "Choisis au moins 2 sites de jeu pour chaque sport (tennis et pickleball).",
       "searchLabel": "Rechercher un site de jeu",
-      "searchPlaceholder": "Tapez pour rechercher...",
+      "searchPlaceholder": "Tape pour rechercher...",
       "loading": "Chargement des sites de jeu à proximité...",
-      "noSportSelected": "Veuillez d'abord sélectionner un sport",
+      "noSportSelected": "Choisis d'abord un sport",
       "noLocation": "Localisation nécessaire pour trouver les sites de jeu à proximité",
-      "noResults": "Aucun site de jeu trouvé pour votre recherche",
-      "noFacilitiesNearby": "Aucun site de jeu trouvé à proximité. Essayez d'élargir votre recherche.",
-      "hint": "Vous pouvez modifier vos terrains favoris à tout moment dans les paramètres de votre profil.",
-      "failedToSave": "Échec de l'enregistrement des sites de jeu favoris. Veuillez réessayer."
+      "noResults": "Aucun site de jeu trouvé pour ta recherche",
+      "noFacilitiesNearby": "Aucun site de jeu trouvé à proximité. Essaie d'élargir ta recherche.",
+      "hint": "Tu peux modifier tes terrains favoris en tout temps dans les paramètres de ton profil.",
+      "failedToSave": "On n'a pas pu enregistrer tes sites de jeu favoris. Réessaie."
     },
     "ratingOverlay": {
-      "title": "Sélectionnez votre classement",
-      "editTennisTitle": "Modifier votre classement de tennis",
-      "editPickleballTitle": "Modifier votre classement de pickleball",
+      "title": "Choisis ton classement",
+      "editTennisTitle": "Modifier ton classement de tennis",
+      "editPickleballTitle": "Modifier ton classement de pickleball",
       "tennisSubtitle": "Classement NTRP",
       "pickleballSubtitle": "Classement DUPR",
       "learnMoreNtrp": "En savoir plus sur les classements NTRP",
@@ -2006,9 +2006,9 @@
       "loading": "Chargement des classements...",
       "save": "Enregistrer",
       "continue": "Continuer",
-      "failedToLoadRatings": "Échec du chargement des classements. Veuillez réessayer.",
+      "failedToLoadRatings": "On n'a pas pu charger les classements. Réessaie.",
       "unexpectedError": "Une erreur inattendue s'est produite.",
-      "failedToSaveRating": "Échec de l'enregistrement de votre classement. Veuillez réessayer.",
+      "failedToSaveRating": "On n'a pas pu enregistrer ton classement. Réessaie.",
       "invalidRatingSelected": "Classement sélectionné invalide"
     },
     "createOrganization": {
@@ -2059,8 +2059,8 @@
       "cancel": "Annuler"
     },
     "discovery": {
-      "title": "Comment avez-vous entendu parler de nous?",
-      "subtitle": "Facultatif, mais ça nous aide à rejoindre plus de joueurs comme vous.",
+      "title": "Comment as-tu entendu parler de nous?",
+      "subtitle": "Facultatif, mais ça nous aide à rejoindre plus de joueurs comme toi.",
       "options": {
         "friend": "Ami ou coéquipier",
         "social": "Réseaux sociaux",
@@ -6370,7 +6370,7 @@
   },
   "home": {
     "welcomeBack": "Bon retour! 👋",
-    "yourMatches": "Vos parties",
+    "yourMatches": "Tes parties",
     "signInEmpty": {
       "title": "Aucune partie à afficher",
       "description": "Connecte-toi pour créer et gérer tes parties"
@@ -6463,27 +6463,27 @@
     "nearbyEmpty": {
       "title": "Aucune partie à proximité",
       "description": "Il n'y a pas de parties à venir dans ton rayon de {distance}",
-      "suggestion": "Essayez d'augmenter votre distance maximale de déplacement dans votre profil pour voir plus de parties.",
+      "suggestion": "Essaie d'augmenter ta distance maximale de déplacement dans ton profil pour voir plus de parties.",
       "updateSettings": "Modifier les paramètres",
-      "guestDescription": "Connectez-vous pour voir les parties près de chez vous."
+      "guestDescription": "Connecte-toi pour voir les parties près de chez toi."
     },
     "location": {
       "title": "Sélectionner l'emplacement",
       "current": "Emplacement actuel",
-      "currentDescription": "Utiliser votre position GPS",
+      "currentDescription": "Utiliser ta position GPS",
       "home": "Emplacement domicile",
-      "homeNotSet": "Définissez votre emplacement domicile dans les paramètres"
+      "homeNotSet": "Définis ton emplacement domicile dans les paramètres"
     },
     "crossSportBanner": {
-      "unreadNotifications": "Vous avez {count} notification(s) en attente pour {sportName}",
+      "unreadNotifications": "Tu as {count} notification(s) en attente pour {sportName}",
       "bannerTitle": "{count} mises à jour en {sportName}",
-      "bannerDescription": "Changez de sport pour voir les notifications manquées dans l'autre sport.",
+      "bannerDescription": "Change de sport pour voir les notifications manquées dans l'autre sport.",
       "switch": "Changer"
     },
     "secondSportBanner": {
-      "message": "Prêt à élargir vos horizons? Activez votre profil {sportName}!",
-      "bannerTitle": "Essayez {sportName} aussi",
-      "bannerDescription": "Activez {sportName} pour trouver plus de parties et de joueurs près de chez vous.",
+      "message": "Prêt à élargir tes horizons? Active ton profil {sportName}!",
+      "bannerTitle": "Essaie {sportName} aussi",
+      "bannerDescription": "Active {sportName} pour trouver plus de parties et de joueurs près de chez toi.",
       "activate": "Activer"
     },
     "availabilityRefreshBanner": {
@@ -10723,61 +10723,62 @@
   },
   "sportSelectionOverlay": {
     "welcomeBadge": "👋 Bienvenue sur Rallia",
-    "title": "Trouvons votre partie",
-    "subtitle": "Choisissez les sports que vous aimez pratiquer. Vous pourrez en ajouter d'autres plus tard!",
+    "title": "Trouvons ta partie",
+    "subtitle": "Choisis les sports que tu aimes jouer. Tu pourras en ajouter d'autres plus tard!",
     "loading": "Chargement des sports...",
     "getStarted": "C'est parti!",
-    "selectAtLeastOne": "Sélectionnez un sport pour continuer",
-    "selectionHint": "Vous commencerez avec {sport}",
+    "selectAtLeastOne": "Choisis un sport pour continuer",
+    "selectionHint": "Tu commenceras avec {sport}",
     "tapToSelect": "Ajouter",
     "tapToRemove": "Retirer"
   },
   "preOnboarding": {
+    "language": "Langue",
     "step": "Étape {current} sur {total}",
     "postalCode": {
-      "title": "Où jouez-vous?",
-      "subtitle": "Pour trouver des parties et joueurs près de vous.",
-      "whyNeeded": "Nous utilisons cela pour vous montrer des parties que vous pouvez réellement atteindre",
-      "placeholder": "Entrez votre code postal",
+      "title": "Où joues-tu?",
+      "subtitle": "Pour trouver des parties et des joueurs près de chez toi.",
+      "whyNeeded": "On s'en sert pour te montrer des parties à une distance raisonnable",
+      "placeholder": "Entre ton code postal",
       "placeholderCA": "ex. H2X 1Y4",
       "placeholderUS": "ex. 90210",
-      "verifying": "Recherche de votre région...",
-      "verified": "Parfait! Nous avons trouvé votre région",
+      "verifying": "Recherche de ta région...",
+      "verified": "Parfait! On a trouvé ta région",
       "statusHint": "Entre un code postal canadien ou un code ZIP américain",
       "continue": "Trouver des parties près de moi",
       "benefits": {
-        "title": "Avec votre code postal, vous pourrez:",
+        "title": "Avec ton code postal, tu pourras:",
         "item1": "Voir des parties à distance raisonnable",
-        "item2": "Vous connecter avec des joueurs locaux",
+        "item2": "Te connecter avec des joueurs du coin",
         "item3": "Être notifié des parties à proximité",
         "findPlayers": {
-          "title": "Trouvez des joueurs près de vous",
-          "description": "Jouez avec des joueurs de votre niveau"
+          "title": "Trouve des joueurs près de chez toi",
+          "description": "Joue avec des joueurs de ton niveau"
         },
         "discoverCourts": {
-          "title": "Découvrez les terrains locaux",
-          "description": "Trouvez les meilleurs courts et clubs à proximité"
+          "title": "Découvre les terrains du coin",
+          "description": "Trouve les meilleurs terrains et clubs à proximité"
         },
         "joinEvents": {
-          "title": "Ne manquez jamais une partie",
+          "title": "Ne manque jamais une partie",
           "description": "Alertes pour les parties à proximité"
         }
       },
-      "privacy": "Nous ne partageons jamais votre adresse exacte",
+      "privacy": "On ne partage jamais ton adresse exacte",
       "errors": {
-        "invalid": "Veuillez entrer un code postal valide",
-        "invalidCA": "Veuillez entrer un code postal canadien valide (ex. H2X 1Y4)",
-        "invalidUS": "Veuillez entrer un code ZIP américain valide (ex. 90210)",
-        "notFound": "Nous n'avons pas trouvé ce code postal. Veuillez vérifier et réessayer.",
-        "networkError": "Erreur de connexion. Veuillez réessayer.",
-        "outOfCoverage": "Il n'y a pas encore de terrains disponibles près de ce code postal. Nous grandissons, restez à l'affût!",
-        "coverageCheckFailed": "Impossible de vérifier la couverture. Veuillez réessayer."
+        "invalid": "Entre un code postal valide",
+        "invalidCA": "Entre un code postal canadien valide (ex. H2X 1Y4)",
+        "invalidUS": "Entre un code ZIP américain valide (ex. 90210)",
+        "notFound": "On n'a pas trouvé ce code postal. Vérifie-le et réessaie.",
+        "networkError": "Erreur de connexion. Réessaie.",
+        "outOfCoverage": "Il n'y a pas encore de terrains près de ce code postal. On grandit, reste à l'affût!",
+        "coverageCheckFailed": "Impossible de vérifier la couverture. Réessaie."
       },
-      "coverageNote": "La couverture dépend des terrains disponibles près de chez vous."
+      "coverageNote": "La couverture dépend des terrains disponibles autour de toi."
     },
     "trackingPermission": {
-      "title": "Aidez-nous à améliorer Rallia",
-      "subtitle": "À l'écran suivant, iOS vous demandera si Rallia peut suivre votre activité. Le partager nous aide à vous proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des parties.",
+      "title": "Aide-nous à améliorer Rallia",
+      "subtitle": "À l'écran suivant, iOS va te demander si Rallia peut suivre ton activité. Ça nous aide à te proposer de meilleurs adversaires et à créer des fonctions qui aident les joueurs à trouver des parties.",
       "benefits": {
         "betterMatches": {
           "title": "Meilleures suggestions de parties",
@@ -10789,11 +10790,11 @@
         },
         "privacy": {
           "title": "Toujours privé",
-          "description": "On ne vend jamais vos données. Elles servent uniquement à améliorer Rallia"
+          "description": "On ne vend jamais tes données. Elles servent seulement à améliorer Rallia"
         }
       },
       "enable": "Continuer",
-      "privacyNote": "Vous choisissez à l'écran suivant. Modifiable dans Réglages."
+      "privacyNote": "Tu choisis à l'écran suivant. Modifiable dans Réglages."
     }
   },
   "notificationPrimer": {
@@ -11922,12 +11923,12 @@
     "stepIndicator": "Étape {current} sur {total}",
     "welcome": {
       "title": "Bienvenue sur Rallia!",
-      "subtitle": "Faisons un tour rapide pour vous aider à démarrer",
+      "subtitle": "Faisons un tour rapide pour t'aider à démarrer",
       "startTour": "Commencer la visite",
       "skipTour": "Passer pour l'instant",
       "returnUser": {
-        "title": "Content de vous revoir!",
-        "subtitle": "Voulez-vous un rappel rapide des fonctionnalités de l'application?",
+        "title": "Content de te revoir!",
+        "subtitle": "Veux-tu un petit rappel des fonctionnalités de l'application?",
         "takeTour": "Faites-moi visiter",
         "noThanks": "Non merci"
       }
@@ -11935,147 +11936,147 @@
     "mainNavigation": {
       "home": {
         "title": "Parties",
-        "description": "Vos parties à venir en un coup d'œil, des parties suggérées près de chez vous, et les terrains libres à proximité."
+        "description": "Tes parties à venir en un coup d'œil, des parties suggérées près de chez toi, et les terrains libres à proximité."
       },
       "courts": {
         "title": "Terrains",
-        "description": "Parcourez les terrains et installations à proximité et voyez quand ils sont libres pour jouer."
+        "description": "Parcours les terrains et installations à proximité et vois quand ils sont libres pour jouer."
       },
       "actions": {
         "title": "Créer et inviter",
-        "description": "Créez une partie, invitez des amis ou lancez un groupe, le tout d'ici."
+        "description": "Crée une partie, invite des amis ou lance un groupe, le tout d'ici."
       },
       "community": {
         "title": "Joueurs",
-        "description": "Trouvez des joueurs près de chez vous selon le niveau et les disponibilités, ainsi que vos groupes et communautés."
+        "description": "Trouve des joueurs près de chez toi selon le niveau et les disponibilités, ainsi que tes groupes et communautés."
       },
       "matches": {
         "title": "Parties",
-        "description": "Parcourez les parties ouvertes, créez les vôtres et gérez votre calendrier."
+        "description": "Parcours les parties ouvertes, crée les tiennes et gère ton calendrier."
       },
       "chat": {
         "title": "Messages",
-        "description": "Vos conversations avec les joueurs, pour régler les détails des parties et garder le contact."
+        "description": "Tes conversations avec les joueurs, pour régler les détails des parties et garder le contact."
       },
       "profile": {
         "title": "Profil",
-        "description": "Consultez et modifiez votre profil, gérez vos paramètres et suivez vos statistiques."
+        "description": "Consulte et modifie ton profil, gère tes paramètres et suis tes statistiques."
       }
     },
     "header": {
       "profile": {
-        "title": "Votre profil",
-        "description": "Touchez votre photo pour voir votre profil, votre niveau, vos disponibilités et votre réputation."
+        "title": "Ton profil",
+        "description": "Appuie sur ta photo pour voir ton profil, ton niveau, tes disponibilités et ta réputation."
       },
       "sportToggle": {
-        "title": "Vos sports",
-        "description": "Basculez entre vos sports pour voir les bonnes parties et les bons joueurs."
+        "title": "Tes sports",
+        "description": "Passe d'un sport à l'autre pour voir les bonnes parties et les bons joueurs."
       },
       "actions": {
         "title": "Alertes et réglages",
-        "description": "Retrouvez vos notifications et les réglages de l'application ici."
+        "description": "Retrouve tes notifications et les réglages de l'application ici."
       }
     },
     "homeScreen": {
       "upcomingMatches": {
         "title": "Parties à venir",
-        "description": "Voyez vos parties planifiées en un coup d'œil. Appuyez sur une partie pour plus de détails."
+        "description": "Vois tes parties planifiées en un coup d'œil. Appuie sur une partie pour plus de détails."
       },
       "nearbyMatches": {
         "title": "Parties à proximité",
-        "description": "Découvrez les parties près de chez vous. Appuyez sur une partie pour voir les détails et vous joindre."
+        "description": "Découvre les parties près de chez toi. Appuie sur une partie pour voir les détails et te joindre."
       },
       "quickActions": {
         "title": "Actions rapides",
-        "description": "Créez une nouvelle partie ou trouvez des joueurs en un seul clic."
+        "description": "Crée une nouvelle partie ou trouve des joueurs en un seul geste."
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Restez informé des invitations aux parties, des messages et des alertes importantes."
+        "description": "Reste au courant des invitations aux parties, des messages et des alertes importantes."
       },
       "pullToRefresh": {
         "title": "Tirer pour rafraîchir",
-        "description": "Tirez vers le bas sur la liste pour rafraîchir et voir les dernières parties."
+        "description": "Tire la liste vers le bas pour rafraîchir et voir les dernières parties."
       }
     },
     "matchesScreen": {
       "matchList": {
         "title": "Parties disponibles",
-        "description": "Parcourez les parties dans votre région. Utilisez les filtres pour trouver la partie idéale."
+        "description": "Parcours les parties dans ta région. Utilise les filtres pour trouver la partie idéale."
       },
       "filters": {
         "title": "Filtres",
-        "description": "Filtrez par sport, niveau de compétence, emplacement et plus pour trouver votre partie idéale."
+        "description": "Filtre par sport, niveau, emplacement et plus pour trouver ta partie idéale."
       },
       "createMatch": {
         "title": "Créer une partie",
-        "description": "Appuyez ici pour créer une nouvelle partie et inviter des joueurs."
+        "description": "Appuie ici pour créer une nouvelle partie et inviter des joueurs."
       }
     },
     "createMatch": {
       "sport": {
         "title": "Sélectionner le sport",
-        "description": "Choisissez le sport que vous voulez jouer."
+        "description": "Choisis le sport que tu veux jouer."
       },
       "location": {
         "title": "Définir l'emplacement",
-        "description": "Choisissez un lieu ou laissez-nous vous suggérer des installations à proximité."
+        "description": "Choisis un lieu ou laisse-nous te suggérer des installations à proximité."
       },
       "datetime": {
         "title": "Date et heure",
-        "description": "Choisissez quand vous voulez jouer."
+        "description": "Choisis quand tu veux jouer."
       },
       "skillLevel": {
         "title": "Niveau de compétence",
-        "description": "Définissez le niveau de compétence pour attirer des joueurs de capacité similaire."
+        "description": "Définis le niveau pour attirer des joueurs de ton calibre."
       },
       "players": {
         "title": "Inviter des joueurs",
-        "description": "Invitez des amis ou laissez ouvert pour que n'importe qui puisse rejoindre."
+        "description": "Invite des amis ou laisse la partie ouverte pour que n'importe qui puisse embarquer."
       }
     },
     "chatScreen": {
       "conversations": {
         "title": "Conversations",
-        "description": "Tous vos chats en un seul endroit. Appuyez pour ouvrir une conversation."
+        "description": "Tous tes chats au même endroit. Appuie pour ouvrir une conversation."
       },
       "search": {
         "title": "Recherche",
-        "description": "Recherchez des conversations par nom ou contenu de message."
+        "description": "Recherche des conversations par nom ou par contenu de message."
       },
       "filters": {
         "title": "Filtrer les chats",
-        "description": "Affinez votre boîte de réception par type ou statut. Appuyez sur « Tout » pour effacer."
+        "description": "Affine ta boîte de réception par type ou statut. Appuie sur « Tout » pour effacer."
       },
       "newMessage": {
         "title": "Nouveau message",
-        "description": "Commencez une conversation avec n'importe quel joueur avec qui vous êtes connecté."
+        "description": "Commence une conversation avec n'importe quel joueur avec qui tu es connecté."
       }
     },
     "profileScreen": {
       "picture": {
         "title": "Photo de profil",
-        "description": "Appuyez sur votre photo pour la modifier. Une bonne photo aide les autres joueurs à vous reconnaître!"
+        "description": "Appuie sur ta photo pour la modifier. Une bonne photo aide les autres joueurs à te reconnaître!"
       },
       "sports": {
-        "title": "Vos sports",
-        "description": "Consultez et gérez vos sports. Appuyez sur un sport pour voir votre évaluation et votre statut de certification."
+        "title": "Tes sports",
+        "description": "Consulte et gère tes sports. Appuie sur un sport pour voir ton évaluation et ton statut de certification."
       },
       "availability": {
         "title": "Disponibilités",
-        "description": "Indiquez quand vous êtes libre pour jouer. Cela aide les autres à vous trouver pour des parties à des moments convenables."
+        "description": "Indique quand tu es libre pour jouer. Ça aide les autres à te trouver pour des parties aux bons moments."
       },
       "stats": {
-        "title": "Vos statistiques",
-        "description": "Suivez votre historique de parties, vos évaluations et vos réalisations."
+        "title": "Tes statistiques",
+        "description": "Suis ton historique de parties, tes évaluations et tes réalisations."
       },
       "settings": {
         "title": "Paramètres",
-        "description": "Personnalisez les notifications, la confidentialité et les préférences de l'application."
+        "description": "Personnalise les notifications, la confidentialité et les préférences de l'application."
       },
       "sportProfiles": {
         "title": "Profils sportifs",
-        "description": "Gérez vos évaluations de compétences et préférences pour chaque sport."
+        "description": "Gère tes évaluations et tes préférences pour chaque sport."
       }
     },
     "settings": {
@@ -12084,20 +12085,20 @@
       "tourReset": "Visite réinitialisée. L'écran d'accueil de la visite s'affichera dans un instant."
     },
     "completion": {
-      "title": "Vous êtes prêt!",
-      "message": "Vous connaissez maintenant les bases. Commencez à explorer et amusez-vous à jouer!",
+      "title": "Tu es prêt!",
+      "message": "Tu connais maintenant les bases. Commence à explorer et amuse-toi à jouer!",
       "startPlaying": "Commencer à jouer"
     },
     "complete": {
-      "title": "Vous êtes prêt! 🎉",
-      "description": "Vous connaissez maintenant les bases de Rallia. Il est temps de trouver des parties et de vous connecter avec d'autres joueurs!",
+      "title": "Tu es prêt! 🎉",
+      "description": "Tu connais maintenant les bases de Rallia. Il est temps de trouver des parties et de te connecter avec d'autres joueurs!",
       "button": "Commencer à explorer",
-      "tip": "Conseil: Vous pouvez rejouer cette visite à tout moment depuis les Paramètres"
+      "tip": "Conseil : tu peux revoir cette visite en tout temps depuis les Paramètres"
     }
   },
   "welcomeFork": {
     "title": "Envie de jouer?",
-    "subtitle": "Créez votre compte pour commencer à organiser des parties, ou explorez l'app d'abord.",
+    "subtitle": "Crée ton compte pour commencer à organiser des parties, ou explore l'app d'abord.",
     "createAccount": "Créer mon compte",
     "explore": "Explorer l'app d'abord"
   },
@@ -13076,35 +13077,35 @@
     "percentComplete": "{percentage}% complété",
     "complete": "Profil complété",
     "bannerTitle": "Profil à {percentage}%",
-    "bannerDescription": "Complétez votre profil pour obtenir plus de matchs et vous démarquer.",
+    "bannerDescription": "Complète ton profil pour avoir plus de parties et te démarquer.",
     "bannerCta": "Compléter",
     "tiers": {
-      "getting_started": "Début : remplissez les bases pour de meilleures parties",
-      "growing": "En progression : continuez, vous prenez de l'élan",
+      "getting_started": "Début : remplis les bases pour de meilleures parties",
+      "growing": "En progression : continue, tu prends de l'élan",
       "strong": "Solide : presque terminé, quelques détails de plus",
       "almost_there": "Presque fini : plus qu'un petit effort",
-      "complete": "Complété : vous êtes prêt!"
+      "complete": "Complété : tu es prêt!"
     },
     "items": {
       "profilePicture": "Ajouter une photo de profil",
-      "homeAddress": "Définir votre adresse",
-      "skillRating": "Ajouter votre classement",
+      "homeAddress": "Ajouter ton adresse",
+      "skillRating": "Ajouter ton classement",
       "ratingProof": "Ajouter une preuve de classement",
-      "favoriteCourts": "Ajouter vos terrains favoris",
-      "availability": "Définir vos disponibilités",
+      "favoriteCourts": "Ajouter tes terrains favoris",
+      "availability": "Ajouter tes disponibilités",
       "bio": "Écrire une courte bio",
-      "phone": "Ajouter votre numéro de téléphone",
+      "phone": "Ajouter ton numéro de téléphone",
       "displayName": "Choisir un nom d'affichage",
-      "playStyle": "Définir votre style de jeu"
+      "playStyle": "Définir ton style de jeu"
     },
     "required": "Requis",
-    "gapBannerDescription": "Il manque quelques infos essentielles, alors les joueurs près de chez vous ne vous trouvent pas encore pour des parties. Ça se règle en une minute.",
+    "gapBannerDescription": "Il manque quelques infos essentielles, alors les joueurs près de chez toi ne te trouvent pas encore pour des parties. Ça se règle en une minute.",
     "gapBannerCta": "Corriger",
     "gaps": {
-      "sport": "Choisir votre sport",
-      "rating": "Choisir votre niveau au {sport}",
+      "sport": "Choisir ton sport",
+      "rating": "Choisir ton niveau au {sport}",
       "favorites": "Choisir au moins {count} terrains favoris pour le {sport}",
-      "postalCode": "Ajouter votre code postal"
+      "postalCode": "Ajouter ton code postal"
     }
   },
   "donate": {
@@ -13382,6 +13383,12 @@
       "description": "Dis à Rallia ton calibre et quand tu peux jouer. On organise des parties en simple ou en double avec des joueurs de ton calibre, près de chez toi.",
       "ogTitle": "Rallia : trouve des joueurs de tennis à ton calibre",
       "ogDescription": "Dis-nous quand tu peux jouer. On trouve les joueurs."
+    },
+    "usTestNotice": {
+      "title": "Avis de confidentialité : accès anticipé",
+      "description": "Ce que Rallia recueille sur la liste d'accès anticipé aux États-Unis et ce qu'on envoie aux inscrits.",
+      "ogTitle": "Rallia : avis de confidentialité, accès anticipé",
+      "ogDescription": "Ce qu'on recueille et ce qu'on t'envoie."
     }
   },
   "about": {
@@ -13942,7 +13949,7 @@
     "landing": {
       "kicker": "Pour les joueurs de tennis de {city}",
       "cta": "Trouver ma première partie",
-      "sampleLabel": "Ta partie de la semaine",
+      "sampleLabel": "Exemple : ta partie de la semaine",
       "howTitle": "Comment ça marche",
       "how1": "Dis-nous ton calibre, ton quartier et quand tu peux jouer. Deux minutes.",
       "how2": "On organise des parties en simple ou en double avec des joueurs de ton calibre, près de chez toi.",
@@ -13960,7 +13967,9 @@
       "trust2Body": "Des joueurs différents à ton calibre, à quelques rues de chez toi.",
       "sampleFormat": "Double",
       "sampleLine1": "Sam. 9 h · 4 joueurs",
-      "sampleLine2": "Tout le monde au calibre 3.5 · {court}"
+      "sampleLine2": "Tout le monde au calibre 3.5 · {court}",
+      "earlyAccessBadge": "Accès anticipé",
+      "earlyAccess": "Rallia n'est pas encore ouvert à {city}. Inscris-toi à la liste d'accès anticipé : on ouvre dès qu'assez de joueurs de ton calibre sont inscrits."
     },
     "wizard": {
       "stepOf": "Étape {current} sur {total}",
@@ -14005,7 +14014,7 @@
       },
       "account": {
         "title": "On y est presque",
-        "lead": "Où t'envoie-t-on ta première partie?",
+        "lead": "Où peut-on te joindre quand {city} ouvre?",
         "nameLabel": "Prénom",
         "namePlaceholder": "Jordan",
         "emailLabel": "Courriel",
@@ -14017,8 +14026,10 @@
         "consentPrivacy": "politique de confidentialité",
         "consentSuffix": " de Rallia. On ne vend jamais ton courriel.",
         "errorName": "Entre ton prénom.",
-        "errorEmail": "Entre une adresse courriel pour recevoir ta première partie.",
-        "errorSubmit": "Quelque chose a planté de notre côté. Réessaie."
+        "errorEmail": "Entre une adresse courriel pour qu'on puisse te joindre quand {city} ouvre.",
+        "errorSubmit": "Quelque chose a planté de notre côté. Réessaie.",
+        "earlyAccess": "Accès anticipé : Rallia n'est pas encore ouvert à {city}.",
+        "noticeLink": "Ce qu'on va t'envoyer par courriel"
       },
       "finding": {
         "title": "On cherche des joueurs de calibre {level} près de {zip}",
@@ -14051,8 +14062,23 @@
         "title": "Merci. Tu vas le savoir en premier.",
         "body": "On t'écrit le jour où Rallia ouvre à {city}.",
         "titleNoNotify": "Merci pour tes réponses.",
-        "bodyNoNotify": "On ne t'écrira pas au sujet de {city}."
+        "bodyNoNotify": "On t'écrira seulement pour vérifier que ça t'intéresse encore. Tu peux te désabonner en tout temps."
       }
+    },
+    "notice": {
+      "title": "Avis de confidentialité : accès anticipé",
+      "lead": "Cet avis couvre la liste d'accès anticipé de {city} sur rallia.ca.",
+      "collectTitle": "Ce qu'on recueille",
+      "collectBody": "Ton prénom, ton courriel, ton code ZIP, ton calibre, ton format préféré, tes disponibilités et ta réponse à notre dernière question. On garde aussi la pub ou le lien qui t'a amené ici, ton adresse IP et le type de navigateur.",
+      "emailTitle": "Ce qu'on va t'envoyer par courriel",
+      "emailBody": "Quelques courriels sur l'arrivée de Rallia à {city}, par exemple pour vérifier que ça t'intéresse encore et pour te dire quand on ouvre. Si t'as répondu « Non merci » aux nouvelles de l'ouverture, on t'écrira seulement pour vérifier que ça t'intéresse encore. Pas d'infolettre, pas d'offres d'autres entreprises. Tu peux te désabonner en tout temps, à partir de n'importe lequel de nos courriels ou en nous écrivant.",
+      "useTitle": "Ce qu'on en fait",
+      "useBody": "Décider si et où ouvrir Rallia à {city}, puis te jumeler avec des joueurs de ton calibre une fois ouvert. On ne vend jamais tes informations.",
+      "adsTitle": "Mesure des pubs",
+      "adsBody": "Si tu acceptes les témoins publicitaires, on indique à Meta qu'une personne s'est inscrite depuis sa pub. Ton courriel, ton prénom et ton code ZIP sont brouillés (hachés) avant de quitter nos serveurs. Si tu refuses ces témoins, Meta ne reçoit rien de cette page.",
+      "choicesTitle": "Tes choix",
+      "choicesBody": "Pour te désabonner, quitter la liste ou faire effacer tes informations, écris à {email}.",
+      "fullPolicy": "Lire la politique de confidentialité complète"
     }
   }
 }

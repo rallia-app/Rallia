@@ -11,7 +11,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
+import { Text, Button } from '@rallia/shared-components';
 import { primary, spacingPixels, radiusPixels } from '@rallia/design-system';
 
 export interface PolicyConsentColors {
@@ -99,33 +99,44 @@ export const PolicyConsentCheckbox: React.FC<PolicyConsentCheckboxProps> = ({
       color={checked ? colors.buttonActive : colors.textMuted}
       style={styles.consentCheckboxIcon}
     />
-    <Text size="sm" color={colors.textSecondary} style={styles.consentText}>
-      {prefix}
-      <Text
-        size="sm"
-        weight="semibold"
-        color={primary[500]}
-        style={styles.termsLink}
-        onPress={() => void Linking.openURL(url)}
-      >
-        {linkLabel}
+    {/* Links live in the buttons below so a tap on the sentence only toggles. */}
+    <View style={styles.consentBody}>
+      <Text size="sm" color={colors.textSecondary} style={styles.consentText}>
+        {prefix}
+        <Text size="sm" weight="semibold" color={colors.text}>
+          {linkLabel}
+        </Text>
+        {secondLinkLabel && secondUrl ? (
+          <>
+            {middle}
+            <Text size="sm" weight="semibold" color={colors.text}>
+              {secondLinkLabel}
+            </Text>
+          </>
+        ) : null}
+        {suffix}
       </Text>
-      {secondLinkLabel && secondUrl ? (
-        <>
-          {middle}
-          <Text
-            size="sm"
-            weight="semibold"
-            color={primary[500]}
-            style={styles.termsLink}
+      <View style={styles.linksRow}>
+        <Button
+          variant="link"
+          size="xs"
+          onPress={() => void Linking.openURL(url)}
+          rightIcon={<Ionicons name="open-outline" size={12} color={primary[500]} />}
+        >
+          {linkLabel}
+        </Button>
+        {secondLinkLabel && secondUrl ? (
+          <Button
+            variant="link"
+            size="xs"
             onPress={() => void Linking.openURL(secondUrl)}
+            rightIcon={<Ionicons name="open-outline" size={12} color={primary[500]} />}
           >
             {secondLinkLabel}
-          </Text>
-        </>
-      ) : null}
-      {suffix}
-    </Text>
+          </Button>
+        ) : null}
+      </View>
+    </View>
   </TouchableOpacity>
 );
 
@@ -150,12 +161,17 @@ const styles = StyleSheet.create({
     marginRight: spacingPixels[3],
     marginTop: 1,
   },
-  consentText: {
+  consentBody: {
     flex: 1,
+  },
+  consentText: {
     lineHeight: 20,
   },
-  termsLink: {
-    textDecorationLine: 'underline',
+  linksRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacingPixels[4],
+    marginTop: spacingPixels[1],
   },
 });
 

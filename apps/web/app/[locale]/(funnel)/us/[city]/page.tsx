@@ -7,6 +7,7 @@ import { after } from 'next/server';
 
 import { UsTestCta, UsTestStickyCta } from './us-test-cta';
 
+import { Badge } from '@/components/ui/badge';
 import { captureServerEvent, isLikelyBot } from '@/lib/posthog-server';
 import { buildPageMetadata } from '@/lib/seo';
 import { US_TEST_CITY_CONFIG, isUsTestCity } from '@/lib/us-test/cities';
@@ -52,6 +53,7 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
         utm_source: firstString(query.utm_source) ?? null,
         utm_medium: firstString(query.utm_medium) ?? null,
         utm_campaign: firstString(query.utm_campaign) ?? null,
+        utm_term: firstString(query.utm_term) ?? null,
         utm_content: firstString(query.utm_content) ?? null,
         click_key: clickKey,
       },
@@ -75,12 +77,20 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
           className="pointer-events-none absolute bottom-[30%] left-1/2 top-[30%] border-l-2 border-white/20"
         />
         <div className="relative space-y-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-white/80">
-            {t('kicker', { city: config.name })}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline" className="border-white/40 bg-white/15 text-white">
+              {t('earlyAccessBadge')}
+            </Badge>
+            <p className="text-xs font-medium uppercase tracking-wider text-white/80">
+              {t('kicker', { city: config.name })}
+            </p>
+          </div>
           <h1 className="text-[27px] leading-tight text-white">{t('title')}</h1>
           <p className="text-[15px] leading-relaxed text-white/90">{t('body')}</p>
           <p className="text-sm leading-relaxed text-white/80">{t('tail')}</p>
+          <p className="rounded-xl bg-white/15 px-3.5 py-2.5 text-sm font-medium leading-relaxed text-white">
+            {t('earlyAccess', { city: config.name })}
+          </p>
           <UsTestCta
             city={city}
             placement="hero"

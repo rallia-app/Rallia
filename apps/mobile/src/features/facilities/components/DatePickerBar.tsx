@@ -136,7 +136,7 @@ export default function DatePickerBar({
                   ]}
                 >
                   <Text size="xs" weight="semibold" color={isSelected ? '#fff' : colors.primary}>
-                    {date.slotCount} {t('common.time.slots')}
+                    {t('facilityDetail.slotCount', { count: date.slotCount })}
                   </Text>
                 </View>
               )}

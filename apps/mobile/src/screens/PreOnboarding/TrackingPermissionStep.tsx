@@ -17,7 +17,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -111,7 +111,11 @@ export function TrackingPermissionStep({
 
   return (
     <View style={styles.container}>
-      <View style={styles.inner}>
+      <ScrollView
+        style={styles.inner}
+        contentContainerStyle={styles.innerContent}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header Section */}
         <Animated.View entering={FadeInDown.delay(50).springify()} style={styles.headerSection}>
           <LinearGradient
@@ -183,7 +187,7 @@ export function TrackingPermissionStep({
             </Animated.View>
           ))}
         </View>
-      </View>
+      </ScrollView>
 
       {/* Bottom Section (pinned) */}
       <Animated.View entering={FadeInUp.delay(400).springify()} style={styles.bottomSection}>
@@ -217,7 +221,10 @@ const styles = StyleSheet.create({
   },
   inner: {
     flex: 1,
+  },
+  innerContent: {
     paddingHorizontal: spacingPixels[5],
+    paddingBottom: spacingPixels[4],
   },
 
   // Header section
