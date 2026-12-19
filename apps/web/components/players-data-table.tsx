@@ -109,9 +109,16 @@ export function PlayersDataTable(props: PlayersDataTableProps) {
       render: item => {
         const status = item.account_status ?? 'active';
         return (
-          <Badge variant={status === 'active' ? 'default' : 'secondary'} className="text-xs">
-            {t(`accountStatus.${status}`)}
-          </Badge>
+          <div className="flex flex-wrap gap-1">
+            <Badge variant={status === 'active' ? 'default' : 'secondary'} className="text-xs">
+              {t(`accountStatus.${status}`)}
+            </Badge>
+            {!item.onboarding_completed && (
+              <Badge variant="outline" className="text-xs">
+                {t('onboardingIncomplete')}
+              </Badge>
+            )}
+          </div>
         );
       },
     },
@@ -247,6 +254,15 @@ export function PlayersFilters() {
         { value: 'suspended', label: t('accountStatus.suspended') },
         { value: 'deleted', label: t('accountStatus.deleted') },
         { value: 'pending_verification', label: t('accountStatus.pending_verification') },
+      ],
+    },
+    {
+      key: 'filter[onboarding]',
+      type: 'select',
+      placeholder: t('filters.allOnboarding'),
+      options: [
+        { value: 'completed', label: t('filters.onboardingCompleted') },
+        { value: 'incomplete', label: t('filters.onboardingIncomplete') },
       ],
     },
   ];

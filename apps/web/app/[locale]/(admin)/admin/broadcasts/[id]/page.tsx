@@ -42,6 +42,7 @@ interface AudienceMeta {
     activity?: string;
     joined?: string;
     subscription?: string;
+    onboarding?: string;
     genders?: string[];
     minAge?: number | null;
     maxAge?: number | null;
@@ -177,6 +178,9 @@ export default async function AdminEmailDetailPage({
     if (f.subscription === 'subscribers') audienceChips.push(t('recipients.segment.subscribers'));
     if (f.subscription === 'non_subscribers')
       audienceChips.push(t('recipients.segment.nonSubscribers'));
+    if (f.onboarding === 'incomplete')
+      audienceChips.push(t('recipients.segment.onboardingIncomplete'));
+    if (f.onboarding === 'any') audienceChips.push(t('recipients.segment.onboardingAny'));
     if (f.genders?.length) {
       audienceChips.push(
         ...f.genders.map(g =>
