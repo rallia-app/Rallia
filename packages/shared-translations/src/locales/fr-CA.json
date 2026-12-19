@@ -13383,6 +13383,12 @@
       "description": "Dis à Rallia ton calibre et quand tu peux jouer. On organise des parties en simple ou en double avec des joueurs de ton calibre, près de chez toi.",
       "ogTitle": "Rallia : trouve des joueurs de tennis à ton calibre",
       "ogDescription": "Dis-nous quand tu peux jouer. On trouve les joueurs."
+    },
+    "usTestNotice": {
+      "title": "Avis de confidentialité : accès anticipé",
+      "description": "Ce que Rallia recueille sur la liste d'accès anticipé aux États-Unis et ce qu'on envoie aux inscrits.",
+      "ogTitle": "Rallia : avis de confidentialité, accès anticipé",
+      "ogDescription": "Ce qu'on recueille et ce qu'on t'envoie."
     }
   },
   "about": {
@@ -13943,7 +13949,7 @@
     "landing": {
       "kicker": "Pour les joueurs de tennis de {city}",
       "cta": "Trouver ma première partie",
-      "sampleLabel": "Ta partie de la semaine",
+      "sampleLabel": "Exemple : ta partie de la semaine",
       "howTitle": "Comment ça marche",
       "how1": "Dis-nous ton calibre, ton quartier et quand tu peux jouer. Deux minutes.",
       "how2": "On organise des parties en simple ou en double avec des joueurs de ton calibre, près de chez toi.",
@@ -13961,7 +13967,9 @@
       "trust2Body": "Des joueurs différents à ton calibre, à quelques rues de chez toi.",
       "sampleFormat": "Double",
       "sampleLine1": "Sam. 9 h · 4 joueurs",
-      "sampleLine2": "Tout le monde au calibre 3.5 · {court}"
+      "sampleLine2": "Tout le monde au calibre 3.5 · {court}",
+      "earlyAccessBadge": "Accès anticipé",
+      "earlyAccess": "Rallia n'est pas encore ouvert à {city}. Inscris-toi à la liste d'accès anticipé : on ouvre dès qu'assez de joueurs de ton calibre sont inscrits."
     },
     "wizard": {
       "stepOf": "Étape {current} sur {total}",
@@ -14006,7 +14014,7 @@
       },
       "account": {
         "title": "On y est presque",
-        "lead": "Où t'envoie-t-on ta première partie?",
+        "lead": "Où peut-on te joindre quand {city} ouvre?",
         "nameLabel": "Prénom",
         "namePlaceholder": "Jordan",
         "emailLabel": "Courriel",
@@ -14018,8 +14026,10 @@
         "consentPrivacy": "politique de confidentialité",
         "consentSuffix": " de Rallia. On ne vend jamais ton courriel.",
         "errorName": "Entre ton prénom.",
-        "errorEmail": "Entre une adresse courriel pour recevoir ta première partie.",
-        "errorSubmit": "Quelque chose a planté de notre côté. Réessaie."
+        "errorEmail": "Entre une adresse courriel pour qu'on puisse te joindre quand {city} ouvre.",
+        "errorSubmit": "Quelque chose a planté de notre côté. Réessaie.",
+        "earlyAccess": "Accès anticipé : Rallia n'est pas encore ouvert à {city}.",
+        "noticeLink": "Ce qu'on va t'envoyer par courriel"
       },
       "finding": {
         "title": "On cherche des joueurs de calibre {level} près de {zip}",
@@ -14054,6 +14064,21 @@
         "titleNoNotify": "Merci pour tes réponses.",
         "bodyNoNotify": "On ne t'écrira pas au sujet de {city}."
       }
+    },
+    "notice": {
+      "title": "Avis de confidentialité : accès anticipé",
+      "lead": "Cet avis couvre la liste d'accès anticipé de {city} sur rallia.ca.",
+      "collectTitle": "Ce qu'on recueille",
+      "collectBody": "Ton prénom, ton courriel, ton code ZIP, ton calibre, ton format préféré, tes disponibilités et ta réponse à notre dernière question. On garde aussi la pub ou le lien qui t'a amené ici, ton adresse IP et le type de navigateur.",
+      "emailTitle": "Ce qu'on va t'envoyer par courriel",
+      "emailBody": "Un seul courriel, au maximum : le jour où Rallia ouvre à {city}, et seulement si tu touches « Oui, préviens-moi en premier » après ton inscription. Pas d'infolettre, pas d'offres d'autres entreprises. Si tu dis non, on ne t'écrira pas au sujet de {city}.",
+      "useTitle": "Ce qu'on en fait",
+      "useBody": "Décider si et où ouvrir Rallia à {city}, puis te jumeler avec des joueurs de ton calibre une fois ouvert. On ne vend jamais tes informations.",
+      "adsTitle": "Mesure des pubs",
+      "adsBody": "Si tu acceptes les témoins publicitaires, on indique à Meta qu'une personne s'est inscrite depuis sa pub. Ton courriel, ton prénom et ton code ZIP sont brouillés (hachés) avant de quitter nos serveurs. Si tu refuses ces témoins, Meta ne reçoit rien de cette page.",
+      "choicesTitle": "Tes choix",
+      "choicesBody": "Pour quitter la liste ou faire effacer tes informations, écris à {email}.",
+      "fullPolicy": "Lire la politique de confidentialité complète"
     }
   }
 }

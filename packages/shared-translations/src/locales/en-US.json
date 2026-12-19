@@ -13383,6 +13383,12 @@
       "description": "Tell Rallia your level and when you can play. We line up singles or doubles with players at your level, near you.",
       "ogTitle": "Rallia: find tennis players at your level",
       "ogDescription": "Tell us when you can play. We find the players."
+    },
+    "usTestNotice": {
+      "title": "Early-access privacy notice",
+      "description": "What Rallia collects on the US early-access list and what we email sign-ups.",
+      "ogTitle": "Rallia: early-access privacy notice",
+      "ogDescription": "What we collect and what we email you."
     }
   },
   "about": {
@@ -13943,7 +13949,7 @@
     "landing": {
       "kicker": "For tennis players in {city}",
       "cta": "Find my first game",
-      "sampleLabel": "Your game this week",
+      "sampleLabel": "Example: your game of the week",
       "howTitle": "How it works",
       "how1": "Tell us your level, your neighborhood and when you can play. Two minutes.",
       "how2": "We line up singles or doubles with players at your level, near you.",
@@ -13961,7 +13967,9 @@
       "trust2Body": "Different players at your level, a few blocks away.",
       "sampleFormat": "Doubles",
       "sampleLine1": "Sat 9:00 AM · 4 players",
-      "sampleLine2": "Everyone at level 3.5 · {court}"
+      "sampleLine2": "Everyone at level 3.5 · {court}",
+      "earlyAccessBadge": "Early access",
+      "earlyAccess": "Rallia isn't open in {city} yet. Join the early-access list and we open as soon as enough players at your level are in."
     },
     "wizard": {
       "stepOf": "Step {current} of {total}",
@@ -14006,7 +14014,7 @@
       },
       "account": {
         "title": "Almost there",
-        "lead": "Where should we send your first game?",
+        "lead": "Where can we reach you when {city} opens?",
         "nameLabel": "First name",
         "namePlaceholder": "Jordan",
         "emailLabel": "Email",
@@ -14018,8 +14026,10 @@
         "consentPrivacy": "privacy policy",
         "consentSuffix": ". We never sell your email.",
         "errorName": "Enter your first name.",
-        "errorEmail": "Enter an email address so we can send your first game.",
-        "errorSubmit": "Something went wrong on our side. Try again."
+        "errorEmail": "Enter an email address so we can reach you when {city} opens.",
+        "errorSubmit": "Something went wrong on our side. Try again.",
+        "earlyAccess": "Early access: Rallia isn't open in {city} yet.",
+        "noticeLink": "What we'll email you"
       },
       "finding": {
         "title": "Looking for players at {level} near {zip}",
@@ -14054,6 +14064,21 @@
         "titleNoNotify": "Thanks for your answers.",
         "bodyNoNotify": "We won't email you about {city}."
       }
+    },
+    "notice": {
+      "title": "Early-access privacy notice",
+      "lead": "This notice covers the {city} early-access list on rallia.ca.",
+      "collectTitle": "What we collect",
+      "collectBody": "Your first name, email, ZIP code, tennis level, preferred format, the times you can play and your answer to our last question. We also keep the ad or link that brought you here, your IP address and your browser type.",
+      "emailTitle": "What we'll email you",
+      "emailBody": "At most one email: the day Rallia opens in {city}, and only if you tap \"Yes, tell me first\" after signing up. No newsletter, no offers from other companies. If you say no, we won't email you about {city}.",
+      "useTitle": "How we use it",
+      "useBody": "To decide whether and where to open Rallia in {city}, and to match you with players at your level once we do. We never sell your information.",
+      "adsTitle": "Ad measurement",
+      "adsBody": "If you accept advertising cookies, we tell Meta that someone signed up from its ad. Your email, first name and ZIP code are scrambled (hashed) before they leave our servers. If you refuse those cookies, Meta gets nothing from this page.",
+      "choicesTitle": "Your choices",
+      "choicesBody": "To leave the list or have your information deleted, email {email}.",
+      "fullPolicy": "Read the full privacy policy"
     }
   }
 }

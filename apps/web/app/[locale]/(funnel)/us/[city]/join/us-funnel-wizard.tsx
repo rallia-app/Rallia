@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -178,7 +179,8 @@ export function UsFunnelWizard({
   async function submit() {
     setError(null);
     if (!firstName.trim()) return setError(t('account.errorName'));
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError(t('account.errorEmail'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      return setError(t('account.errorEmail', { city: cityConfig.name }));
     if (!format) return setStep('format');
     if (!level) return setStep('level');
 
@@ -478,8 +480,15 @@ export function UsFunnelWizard({
           <>
             <div>
               <h1 className="text-2xl">{t('account.title')}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">{t('account.lead')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t('account.lead', { city: cityConfig.name })}
+              </p>
             </div>
+            <Alert role="note" className="rounded-xl border-primary/30 bg-primary/5 px-3.5 py-3">
+              <AlertDescription className="font-medium">
+                {t('account.earlyAccess', { city: cityConfig.name })}
+              </AlertDescription>
+            </Alert>
             <div className="space-y-2">
               <Label htmlFor="us-test-name">{t('account.nameLabel')}</Label>
               <Input
@@ -540,6 +549,13 @@ export function UsFunnelWizard({
               </Link>
               {t('account.consentSuffix')}
             </p>
+            <Link
+              href={`/us/${cityConfig.slug}/notice`}
+              target="_blank"
+              className="-mt-2 self-start text-[11.5px] text-muted-foreground underline underline-offset-2"
+            >
+              {t('account.noticeLink')}
+            </Link>
             {footer({ submitLabel: t('account.submit'), nearField: true })}
           </>
         ) : null}
