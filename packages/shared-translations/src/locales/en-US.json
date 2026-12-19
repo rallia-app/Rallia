@@ -14062,7 +14062,7 @@
         "title": "Thanks. You'll hear from us first.",
         "body": "We'll email you the day Rallia opens in {city}.",
         "titleNoNotify": "Thanks for your answers.",
-        "bodyNoNotify": "We won't email you about {city}."
+        "bodyNoNotify": "We'll only write to check that you're still interested. You can unsubscribe anytime."
       }
     },
     "notice": {
@@ -14071,13 +14071,13 @@
       "collectTitle": "What we collect",
       "collectBody": "Your first name, email, ZIP code, tennis level, preferred format, the times you can play and your answer to our last question. We also keep the ad or link that brought you here, your IP address and your browser type.",
       "emailTitle": "What we'll email you",
-      "emailBody": "At most one email: the day Rallia opens in {city}, and only if you tap \"Yes, tell me first\" after signing up. No newsletter, no offers from other companies. If you say no, we won't email you about {city}.",
+      "emailBody": "A few emails about Rallia coming to {city}, like checking that you're still interested and telling you when we open. If you tapped \"No thanks\" to opening news, we'll only write to check that you're still interested. No newsletter, no offers from other companies. You can unsubscribe anytime, from any of our emails or by writing to us.",
       "useTitle": "How we use it",
       "useBody": "To decide whether and where to open Rallia in {city}, and to match you with players at your level once we do. We never sell your information.",
       "adsTitle": "Ad measurement",
       "adsBody": "If you accept advertising cookies, we tell Meta that someone signed up from its ad. Your email, first name and ZIP code are scrambled (hashed) before they leave our servers. If you refuse those cookies, Meta gets nothing from this page.",
       "choicesTitle": "Your choices",
-      "choicesBody": "To leave the list or have your information deleted, email {email}.",
+      "choicesBody": "To unsubscribe, leave the list or have your information deleted, email {email}.",
       "fullPolicy": "Read the full privacy policy"
     }
   }
