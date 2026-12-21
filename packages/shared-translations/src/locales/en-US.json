@@ -13944,7 +13944,8 @@
   "usTest": {
     "footer": {
       "privacy": "Privacy policy",
-      "terms": "Terms"
+      "terms": "Terms",
+      "privacyChoices": "Your privacy choices"
     },
     "landing": {
       "kicker": "For tennis players in {city}",
@@ -14058,11 +14059,11 @@
         "body": "Checking levels and courts in {hood}."
       },
       "reveal": {
-        "title": "Rallia isn't open in {city} yet.",
-        "lead": "Thanks! Your account and your choices are saved. You'll be one of the first to play when we open in {city}.",
-        "leadNamed": "Thanks {name}! Your account and your choices are saved. You'll be one of the first to play when we open in {city}.",
+        "title": "You're on the list, {name}.",
+        "titleNoName": "You're on the list.",
+        "notOpen": "Rallia isn't open in {city} yet.",
+        "lead": "Your account and your choices are saved. You'll be one of the first to play when we open in {city}.",
         "position": "on the {city} list at level {level}. First access when we open.",
-        "courtsTitle": "Courts near {hood}",
         "notifyTitle": "Tell me when Rallia opens in {city}",
         "notifyYes": "Yes, tell me first",
         "notifyYesDone": "You're first on the list",
@@ -14096,7 +14097,7 @@
       },
       "done": {
         "title": "Thanks. You'll hear from us first.",
-        "body": "We'll email you the day Rallia opens in {city}.",
+        "body": "We'll send you a few emails about Rallia in {city}, including one when games start near you. You can unsubscribe anytime.",
         "titleNoNotify": "Thanks for your answers.",
         "bodyNoNotify": "We'll only write to check that you're still interested. You can unsubscribe anytime."
       },

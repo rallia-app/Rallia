@@ -9,7 +9,14 @@ import { useConsent } from './consent-provider';
  * Quebec Law 25 (choices revisitable at any time) and labelled "Your privacy
  * choices" as California's opt-out link for sharing.
  */
-export function CookiePreferencesTrigger({ className }: { className?: string }) {
+export function CookiePreferencesTrigger({
+  className,
+  label,
+}: {
+  className?: string;
+  /** Overrides the default label, e.g. for pages that address the reader with "tu". */
+  label?: string;
+}) {
   const t = useTranslations('cookieConsent');
   const { openPreferences } = useConsent();
   return (
@@ -21,7 +28,7 @@ export function CookiePreferencesTrigger({ className }: { className?: string }) 
         'text-left text-gray-600 dark:text-gray-400 hover:text-foreground transition-colors'
       }
     >
-      {t('privacyChoices')}
+      {label ?? t('privacyChoices')}
     </button>
   );
 }
