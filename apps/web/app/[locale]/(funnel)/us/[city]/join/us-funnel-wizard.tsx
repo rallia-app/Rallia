@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
+import { ShareLinkActions, type ShareMethod } from '@/components/share-link-actions';
 import { OptionButton, Stepper } from '@/components/web-onboarding/wizard-primitives';
 import { Link, useRouter } from '@/i18n/navigation';
 import {
@@ -27,6 +27,7 @@ import {
 import { trackMetaLead } from '@/lib/meta-pixel';
 import {
   US_TEST_FEATURES,
+  US_TEST_FIND_METHODS,
   US_TEST_FORMATS,
   US_TEST_FREQUENCIES,
   US_TEST_INVITE_CAMPAIGN,
@@ -34,6 +35,7 @@ import {
   US_TEST_ORGANIZER,
   type UsTestCityConfig,
   type UsTestFeature,
+  type UsTestFindMethod,
   type UsTestFormat,
   type UsTestFrequency,
   type UsTestLevel,
@@ -91,13 +93,12 @@ export function UsFunnelWizard({
   const [position, setPosition] = useState(1);
   const [notify, setNotify] = useState<boolean | null>(null);
   const [answer, setAnswer] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [findMethods, setFindMethods] = useState<UsTestFindMethod[]>([]);
   const [featureOrder, setFeatureOrder] = useState<UsTestFeature[]>([...US_TEST_FEATURES]);
   const [enabled, setEnabled] = useState<UsTestFeature[]>([]);
   const [frequency, setFrequency] = useState<UsTestFrequency | null>(null);
   const [organizer, setOrganizer] = useState<UsTestOrganizer | null>(null);
   const featuresShownAt = useRef(0);
-  const inviteRef = useRef<HTMLInputElement>(null);
   const submittedRef = useRef(false);
   const advanceTimer = useRef<number | null>(null);
 
@@ -284,36 +285,44 @@ export function UsFunnelWizard({
     usTestNotifyAnswered({ ...cell, answer: value ? 'yes' : 'no' });
   }
 
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const invited = useRef(false);
 
-  async function shareInvite() {
-    if (canShare) {
-      try {
-        await navigator.share({
-          text: t('reveal.shareText', { city: cityConfig.name }),
-          url: inviteUrl,
-        });
-      } catch {
-        return; // dismissed the share sheet
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(inviteUrl);
-      } catch {
-        inviteRef.current?.select();
-      }
-    }
-    setCopied(true);
+  function onInviteShared(method: ShareMethod) {
+    usTestInviteCopied({ ...cell, method });
+    if (invited.current) return;
+    invited.current = true;
     patch({ inviteCopied: true });
-    usTestInviteCopied(cell);
   }
+
+  const inviteBlock = inviteUrl ? (
+    <div className="space-y-2">
+      <h2 className="text-base">{t('reveal.inviteTitle')}</h2>
+      <p className="text-xs text-muted-foreground">
+        {t('reveal.inviteBody', { city: cityConfig.name })}
+      </p>
+      <ShareLinkActions
+        url={inviteUrl}
+        text={t('reveal.shareText', { city: cityConfig.name })}
+        emailSubject={t('reveal.shareEmailSubject', { city: cityConfig.name })}
+        labels={{
+          share: t('reveal.shareCta'),
+          sms: t('reveal.shareSms'),
+          whatsapp: t('reveal.shareWhatsapp'),
+          email: t('reveal.shareEmail'),
+          copy: t('reveal.shareCopy'),
+          copied: t('reveal.copied'),
+        }}
+        onShared={onInviteShared}
+      />
+    </div>
+  ) : null;
 
   function finish() {
     if (notify === null) return setError(t('reveal.errorNotify'));
-    const text = answer.trim();
-    if (text) {
-      patch({ answer: text });
-      usTestQuestionAnswered({ ...cell, length: text.length });
+    const other = findMethods.includes('other') ? answer.trim() : '';
+    if (findMethods.length) {
+      patch({ findMethods, ...(other ? { answer: other } : {}) });
+      usTestQuestionAnswered({ ...cell, methods: findMethods, other_length: other.length });
     }
     setStep('done');
   }
@@ -690,43 +699,39 @@ export function UsFunnelWizard({
               </Button>
             </div>
 
-            <div className="space-y-2">
-              <h2 className="text-base">{t('reveal.inviteTitle')}</h2>
-              <p className="text-xs text-muted-foreground">
-                {t('reveal.inviteBody', { city: cityConfig.name })}
-              </p>
-              <div className="flex gap-2">
-                <Input
-                  ref={inviteRef}
-                  id="us-test-invite"
-                  readOnly
-                  value={inviteUrl}
-                  className="text-xs text-muted-foreground"
-                  aria-label={t('reveal.inviteTitle')}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void shareInvite()}
-                  className="h-10 shrink-0"
-                >
-                  {copied ? t('reveal.copied') : canShare ? t('reveal.share') : t('reveal.copy')}
-                </Button>
-              </div>
-            </div>
+            {inviteBlock}
 
             <div className="space-y-2">
               <h2 className="text-base">{t('reveal.questionTitle')}</h2>
-              <Label htmlFor="us-test-answer" className="font-normal text-muted-foreground">
-                {t('reveal.questionLabel')}
-              </Label>
-              <Textarea
-                id="us-test-answer"
-                rows={3}
-                placeholder={t('reveal.questionPlaceholder')}
-                value={answer}
-                onChange={e => setAnswer(e.target.value)}
-              />
+              <p className="text-sm text-muted-foreground">{t('reveal.questionLabel')}</p>
+              <p className="text-xs text-muted-foreground">{t('reveal.questionHint')}</p>
+              <div className="grid gap-2">
+                {US_TEST_FIND_METHODS.map(m => (
+                  <OptionButton
+                    key={m}
+                    align="start"
+                    selected={findMethods.includes(m)}
+                    onClick={() =>
+                      setFindMethods(prev =>
+                        prev.includes(m) ? prev.filter(x => x !== m) : [...prev, m]
+                      )
+                    }
+                  >
+                    {t(`reveal.find.${m}`)}
+                  </OptionButton>
+                ))}
+              </div>
+              {findMethods.includes('other') ? (
+                <Input
+                  id="us-test-answer"
+                  autoFocus
+                  maxLength={300}
+                  placeholder={t('reveal.questionOtherPlaceholder')}
+                  aria-label={t('reveal.find.other')}
+                  value={answer}
+                  onChange={e => setAnswer(e.target.value)}
+                />
+              ) : null}
             </div>
 
             <div className="space-y-2 pt-2">
@@ -752,6 +757,7 @@ export function UsFunnelWizard({
             <p className="text-sm text-muted-foreground">
               {t(notify ? 'done.body' : 'done.bodyNoNotify', { city: cityConfig.name })}
             </p>
+            {inviteBlock ? <div className="mt-6 w-full text-left">{inviteBlock}</div> : null}
           </div>
         ) : null}
       </div>

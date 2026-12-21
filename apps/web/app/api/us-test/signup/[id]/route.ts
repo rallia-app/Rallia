@@ -2,7 +2,12 @@ import { z } from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { createServiceRoleClient } from '@/lib/supabase/server';
-import { US_TEST_FEATURES, US_TEST_FREQUENCIES, US_TEST_ORGANIZER } from '@/lib/us-test/cities';
+import {
+  US_TEST_FEATURES,
+  US_TEST_FIND_METHODS,
+  US_TEST_FREQUENCIES,
+  US_TEST_ORGANIZER,
+} from '@/lib/us-test/cities';
 
 const IdSchema = z.string().uuid();
 const FeatureKey = z.enum(US_TEST_FEATURES);
@@ -22,6 +27,11 @@ const RevealSchema = z
     features: FeaturesSchema.optional(),
     playFrequency: z.enum(US_TEST_FREQUENCIES).optional(),
     organizer: z.enum(US_TEST_ORGANIZER).optional(),
+    findMethods: z
+      .array(z.enum(US_TEST_FIND_METHODS))
+      .min(1)
+      .max(US_TEST_FIND_METHODS.length)
+      .optional(),
   })
   .refine(
     b =>
@@ -30,7 +40,8 @@ const RevealSchema = z
       b.inviteCopied ||
       b.features ||
       b.playFrequency ||
-      b.organizer,
+      b.organizer ||
+      b.findMethods,
     { message: 'EMPTY' }
   );
 
@@ -58,6 +69,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       ...(body.features ? { features: body.features } : {}),
       ...(body.playFrequency ? { play_frequency: body.playFrequency } : {}),
       ...(body.organizer ? { organizer: body.organizer } : {}),
+      ...(body.findMethods ? { find_methods: [...new Set(body.findMethods)] } : {}),
     })
     .eq('id', id)
     .select('id')
