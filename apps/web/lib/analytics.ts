@@ -237,7 +237,9 @@ export function usTestNotifyAnswered(props: UsTestProps & { answer: 'yes' | 'no'
   capture('us_test_notify_answered', props);
 }
 
-export function usTestInviteCopied(props: UsTestProps): void {
+export function usTestInviteCopied(
+  props: UsTestProps & { method: 'native' | 'sms' | 'whatsapp' | 'email' | 'copy' }
+): void {
   capture('us_test_invite_copied', props);
 }
 

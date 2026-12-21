@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { ShareLinkActions, type ShareMethod } from '@/components/share-link-actions';
 import { OptionButton, Stepper } from '@/components/web-onboarding/wizard-primitives';
 import { Link, useRouter } from '@/i18n/navigation';
 import {
@@ -91,13 +92,11 @@ export function UsFunnelWizard({
   const [position, setPosition] = useState(1);
   const [notify, setNotify] = useState<boolean | null>(null);
   const [answer, setAnswer] = useState('');
-  const [copied, setCopied] = useState(false);
   const [featureOrder, setFeatureOrder] = useState<UsTestFeature[]>([...US_TEST_FEATURES]);
   const [enabled, setEnabled] = useState<UsTestFeature[]>([]);
   const [frequency, setFrequency] = useState<UsTestFrequency | null>(null);
   const [organizer, setOrganizer] = useState<UsTestOrganizer | null>(null);
   const featuresShownAt = useRef(0);
-  const inviteRef = useRef<HTMLInputElement>(null);
   const submittedRef = useRef(false);
   const advanceTimer = useRef<number | null>(null);
 
@@ -284,29 +283,37 @@ export function UsFunnelWizard({
     usTestNotifyAnswered({ ...cell, answer: value ? 'yes' : 'no' });
   }
 
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const invited = useRef(false);
 
-  async function shareInvite() {
-    if (canShare) {
-      try {
-        await navigator.share({
-          text: t('reveal.shareText', { city: cityConfig.name }),
-          url: inviteUrl,
-        });
-      } catch {
-        return; // dismissed the share sheet
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(inviteUrl);
-      } catch {
-        inviteRef.current?.select();
-      }
-    }
-    setCopied(true);
+  function onInviteShared(method: ShareMethod) {
+    usTestInviteCopied({ ...cell, method });
+    if (invited.current) return;
+    invited.current = true;
     patch({ inviteCopied: true });
-    usTestInviteCopied(cell);
   }
+
+  const inviteBlock = inviteUrl ? (
+    <div className="space-y-2">
+      <h2 className="text-base">{t('reveal.inviteTitle')}</h2>
+      <p className="text-xs text-muted-foreground">
+        {t('reveal.inviteBody', { city: cityConfig.name })}
+      </p>
+      <ShareLinkActions
+        url={inviteUrl}
+        text={t('reveal.shareText', { city: cityConfig.name })}
+        emailSubject={t('reveal.shareEmailSubject', { city: cityConfig.name })}
+        labels={{
+          share: t('reveal.shareCta'),
+          sms: t('reveal.shareSms'),
+          whatsapp: t('reveal.shareWhatsapp'),
+          email: t('reveal.shareEmail'),
+          copy: t('reveal.shareCopy'),
+          copied: t('reveal.copied'),
+        }}
+        onShared={onInviteShared}
+      />
+    </div>
+  ) : null;
 
   function finish() {
     if (notify === null) return setError(t('reveal.errorNotify'));
@@ -690,30 +697,7 @@ export function UsFunnelWizard({
               </Button>
             </div>
 
-            <div className="space-y-2">
-              <h2 className="text-base">{t('reveal.inviteTitle')}</h2>
-              <p className="text-xs text-muted-foreground">
-                {t('reveal.inviteBody', { city: cityConfig.name })}
-              </p>
-              <div className="flex gap-2">
-                <Input
-                  ref={inviteRef}
-                  id="us-test-invite"
-                  readOnly
-                  value={inviteUrl}
-                  className="text-xs text-muted-foreground"
-                  aria-label={t('reveal.inviteTitle')}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void shareInvite()}
-                  className="h-10 shrink-0"
-                >
-                  {copied ? t('reveal.copied') : canShare ? t('reveal.share') : t('reveal.copy')}
-                </Button>
-              </div>
-            </div>
+            {inviteBlock}
 
             <div className="space-y-2">
               <h2 className="text-base">{t('reveal.questionTitle')}</h2>
@@ -752,6 +736,7 @@ export function UsFunnelWizard({
             <p className="text-sm text-muted-foreground">
               {t(notify ? 'done.body' : 'done.bodyNoNotify', { city: cityConfig.name })}
             </p>
+            {inviteBlock ? <div className="mt-6 w-full text-left">{inviteBlock}</div> : null}
           </div>
         ) : null}
       </div>
