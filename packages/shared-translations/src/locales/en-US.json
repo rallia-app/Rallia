@@ -13385,9 +13385,9 @@
       "ogDescription": "Tell us when you can play. We find the players."
     },
     "usTestNotice": {
-      "title": "Early-access privacy notice",
-      "description": "What Rallia collects on the US early-access list and what we email sign-ups.",
-      "ogTitle": "Rallia: early-access privacy notice",
+      "title": "Privacy notice",
+      "description": "What Rallia collects on the US sign-up list and what we email you.",
+      "ogTitle": "Rallia: privacy notice",
       "ogDescription": "What we collect and what we email you."
     }
   },
@@ -13968,8 +13968,7 @@
       "sampleFormat": "Doubles",
       "sampleLine1": "Sat 9:00 AM · 4 players",
       "sampleLine2": "Everyone at level 3.5 · {court}",
-      "earlyAccessBadge": "Early access",
-      "earlyAccess": "Rallia isn't open in {city} yet. Join the early-access list and we open as soon as enough players at your level are in."
+      "notOpenYet": "Rallia isn't open in {city} yet. Join the list and we open as soon as enough players at your level are in."
     },
     "wizard": {
       "stepOf": "Step {current} of {total}",
@@ -14028,7 +14027,7 @@
         "errorName": "Enter your first name.",
         "errorEmail": "Enter an email address so we can reach you when {city} opens.",
         "errorSubmit": "Something went wrong on our side. Try again.",
-        "earlyAccess": "Early access: Rallia isn't open in {city} yet.",
+        "notOpenYet": "Rallia isn't open in {city} yet.",
         "noticeLink": "What we'll email you"
       },
       "finding": {
@@ -14066,8 +14065,8 @@
       }
     },
     "notice": {
-      "title": "Early-access privacy notice",
-      "lead": "This notice covers the {city} early-access list on rallia.ca.",
+      "title": "Privacy notice",
+      "lead": "This notice covers the {city} sign-up list on rallia.app.",
       "collectTitle": "What we collect",
       "collectBody": "Your first name, email, ZIP code, tennis level, preferred format, the times you can play and your answer to our last question. We also keep the ad or link that brought you here, your IP address and your browser type.",
       "emailTitle": "What we'll email you",

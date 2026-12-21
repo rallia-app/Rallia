@@ -486,7 +486,7 @@ export function UsFunnelWizard({
             </div>
             <Alert role="note" className="rounded-xl border-primary/30 bg-primary/5 px-3.5 py-3">
               <AlertDescription className="font-medium">
-                {t('account.earlyAccess', { city: cityConfig.name })}
+                {t('account.notOpenYet', { city: cityConfig.name })}
               </AlertDescription>
             </Alert>
             <div className="space-y-2">

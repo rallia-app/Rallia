@@ -13385,9 +13385,9 @@
       "ogDescription": "Dis-nous quand tu peux jouer. On trouve les joueurs."
     },
     "usTestNotice": {
-      "title": "Avis de confidentialité : accès anticipé",
-      "description": "Ce que Rallia recueille sur la liste d'accès anticipé aux États-Unis et ce qu'on envoie aux inscrits.",
-      "ogTitle": "Rallia : avis de confidentialité, accès anticipé",
+      "title": "Avis de confidentialité",
+      "description": "Ce que Rallia recueille sur la liste d'inscription aux États-Unis et ce qu'on t'envoie par courriel.",
+      "ogTitle": "Rallia : avis de confidentialité",
       "ogDescription": "Ce qu'on recueille et ce qu'on t'envoie."
     }
   },
@@ -13968,8 +13968,7 @@
       "sampleFormat": "Double",
       "sampleLine1": "Sam. 9 h · 4 joueurs",
       "sampleLine2": "Tout le monde au calibre 3.5 · {court}",
-      "earlyAccessBadge": "Accès anticipé",
-      "earlyAccess": "Rallia n'est pas encore ouvert à {city}. Inscris-toi à la liste d'accès anticipé : on ouvre dès qu'assez de joueurs de ton calibre sont inscrits."
+      "notOpenYet": "Rallia n'est pas encore ouvert à {city}. Inscris-toi à la liste : on ouvre dès qu'assez de joueurs de ton calibre sont inscrits."
     },
     "wizard": {
       "stepOf": "Étape {current} sur {total}",
@@ -14028,7 +14027,7 @@
         "errorName": "Entre ton prénom.",
         "errorEmail": "Entre une adresse courriel pour qu'on puisse te joindre quand {city} ouvre.",
         "errorSubmit": "Quelque chose a planté de notre côté. Réessaie.",
-        "earlyAccess": "Accès anticipé : Rallia n'est pas encore ouvert à {city}.",
+        "notOpenYet": "Rallia n'est pas encore ouvert à {city}.",
         "noticeLink": "Ce qu'on va t'envoyer par courriel"
       },
       "finding": {
@@ -14066,8 +14065,8 @@
       }
     },
     "notice": {
-      "title": "Avis de confidentialité : accès anticipé",
-      "lead": "Cet avis couvre la liste d'accès anticipé de {city} sur rallia.ca.",
+      "title": "Avis de confidentialité",
+      "lead": "Cet avis couvre la liste d'inscription de {city} sur rallia.app.",
       "collectTitle": "Ce qu'on recueille",
       "collectBody": "Ton prénom, ton courriel, ton code ZIP, ton calibre, ton format préféré, tes disponibilités et ta réponse à notre dernière question. On garde aussi la pub ou le lien qui t'a amené ici, ton adresse IP et le type de navigateur.",
       "emailTitle": "Ce qu'on va t'envoyer par courriel",
