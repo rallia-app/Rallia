@@ -10521,6 +10521,7 @@ export type Database = {
           created_at: string
           email: string
           email_normalized: string | null
+          features: Json | null
           first_name: string
           format: string
           id: string
@@ -10529,6 +10530,8 @@ export type Database = {
           level: number
           locale: string | null
           notify: boolean | null
+          organizer: string | null
+          play_frequency: string | null
           postal_code: string
           referrer_host: string | null
           updated_at: string
@@ -10542,6 +10545,7 @@ export type Database = {
           created_at?: string
           email: string
           email_normalized?: string | null
+          features?: Json | null
           first_name: string
           format: string
           id?: string
@@ -10550,6 +10554,8 @@ export type Database = {
           level: number
           locale?: string | null
           notify?: boolean | null
+          organizer?: string | null
+          play_frequency?: string | null
           postal_code: string
           referrer_host?: string | null
           updated_at?: string
@@ -10563,6 +10569,7 @@ export type Database = {
           created_at?: string
           email?: string
           email_normalized?: string | null
+          features?: Json | null
           first_name?: string
           format?: string
           id?: string
@@ -10571,6 +10578,8 @@ export type Database = {
           level?: number
           locale?: string | null
           notify?: boolean | null
+          organizer?: string | null
+          play_frequency?: string | null
           postal_code?: string
           referrer_host?: string | null
           updated_at?: string
