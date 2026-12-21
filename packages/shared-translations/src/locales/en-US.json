@@ -14079,7 +14079,17 @@
         "shareEmailSubject": "Tennis partners in {city}",
         "questionTitle": "One last question",
         "questionLabel": "How do you find people to play with today?",
-        "questionPlaceholder": "Facebook group, my club, USTA league, I don't...",
+        "questionHint": "Pick all that apply.",
+        "questionOtherPlaceholder": "Tell us how",
+        "find": {
+          "facebook_groups": "Facebook groups",
+          "club_league": "My club or a league (USTA)",
+          "friends": "Friends or coworkers",
+          "apps": "An app or a website",
+          "at_courts": "I just show up at the courts",
+          "struggle": "I don't, that's the problem",
+          "other": "Other"
+        },
         "done": "Done",
         "errorNotify": "Let us know if you want to hear when we open.",
         "shareText": "Join me on Rallia and find tennis players at your level in {city}."

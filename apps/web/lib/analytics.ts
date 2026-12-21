@@ -243,8 +243,14 @@ export function usTestInviteCopied(
   capture('us_test_invite_copied', props);
 }
 
-export function usTestQuestionAnswered(props: UsTestProps & { length: number }): void {
-  capture('us_test_question_answered', props);
+/** Last question, multi-select; `other_length` is the length of the "Other" text. */
+export function usTestQuestionAnswered(
+  props: UsTestProps & { methods: string[]; other_length: number }
+): void {
+  capture('us_test_question_answered', {
+    ...props,
+    ...Object.fromEntries(props.methods.map(key => [`find_${key}`, true])),
+  });
 }
 
 /** Step 6: one event per visitor; `order` is the randomized order the items were shown in. */

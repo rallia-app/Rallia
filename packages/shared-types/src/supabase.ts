@@ -10522,6 +10522,7 @@ export type Database = {
           email: string
           email_normalized: string | null
           features: Json | null
+          find_methods: string[] | null
           first_name: string
           format: string
           id: string
@@ -10546,6 +10547,7 @@ export type Database = {
           email: string
           email_normalized?: string | null
           features?: Json | null
+          find_methods?: string[] | null
           first_name: string
           format: string
           id?: string
@@ -10570,6 +10572,7 @@ export type Database = {
           email?: string
           email_normalized?: string | null
           features?: Json | null
+          find_methods?: string[] | null
           first_name?: string
           format?: string
           id?: string

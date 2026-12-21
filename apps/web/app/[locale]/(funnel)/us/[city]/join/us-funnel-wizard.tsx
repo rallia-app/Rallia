@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
 import { ShareLinkActions, type ShareMethod } from '@/components/share-link-actions';
 import { OptionButton, Stepper } from '@/components/web-onboarding/wizard-primitives';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -28,6 +27,7 @@ import {
 import { trackMetaLead } from '@/lib/meta-pixel';
 import {
   US_TEST_FEATURES,
+  US_TEST_FIND_METHODS,
   US_TEST_FORMATS,
   US_TEST_FREQUENCIES,
   US_TEST_INVITE_CAMPAIGN,
@@ -35,6 +35,7 @@ import {
   US_TEST_ORGANIZER,
   type UsTestCityConfig,
   type UsTestFeature,
+  type UsTestFindMethod,
   type UsTestFormat,
   type UsTestFrequency,
   type UsTestLevel,
@@ -92,6 +93,7 @@ export function UsFunnelWizard({
   const [position, setPosition] = useState(1);
   const [notify, setNotify] = useState<boolean | null>(null);
   const [answer, setAnswer] = useState('');
+  const [findMethods, setFindMethods] = useState<UsTestFindMethod[]>([]);
   const [featureOrder, setFeatureOrder] = useState<UsTestFeature[]>([...US_TEST_FEATURES]);
   const [enabled, setEnabled] = useState<UsTestFeature[]>([]);
   const [frequency, setFrequency] = useState<UsTestFrequency | null>(null);
@@ -317,10 +319,10 @@ export function UsFunnelWizard({
 
   function finish() {
     if (notify === null) return setError(t('reveal.errorNotify'));
-    const text = answer.trim();
-    if (text) {
-      patch({ answer: text });
-      usTestQuestionAnswered({ ...cell, length: text.length });
+    const other = findMethods.includes('other') ? answer.trim() : '';
+    if (findMethods.length) {
+      patch({ findMethods, ...(other ? { answer: other } : {}) });
+      usTestQuestionAnswered({ ...cell, methods: findMethods, other_length: other.length });
     }
     setStep('done');
   }
@@ -701,16 +703,35 @@ export function UsFunnelWizard({
 
             <div className="space-y-2">
               <h2 className="text-base">{t('reveal.questionTitle')}</h2>
-              <Label htmlFor="us-test-answer" className="font-normal text-muted-foreground">
-                {t('reveal.questionLabel')}
-              </Label>
-              <Textarea
-                id="us-test-answer"
-                rows={3}
-                placeholder={t('reveal.questionPlaceholder')}
-                value={answer}
-                onChange={e => setAnswer(e.target.value)}
-              />
+              <p className="text-sm text-muted-foreground">{t('reveal.questionLabel')}</p>
+              <p className="text-xs text-muted-foreground">{t('reveal.questionHint')}</p>
+              <div className="grid gap-2">
+                {US_TEST_FIND_METHODS.map(m => (
+                  <OptionButton
+                    key={m}
+                    align="start"
+                    selected={findMethods.includes(m)}
+                    onClick={() =>
+                      setFindMethods(prev =>
+                        prev.includes(m) ? prev.filter(x => x !== m) : [...prev, m]
+                      )
+                    }
+                  >
+                    {t(`reveal.find.${m}`)}
+                  </OptionButton>
+                ))}
+              </div>
+              {findMethods.includes('other') ? (
+                <Input
+                  id="us-test-answer"
+                  autoFocus
+                  maxLength={300}
+                  placeholder={t('reveal.questionOtherPlaceholder')}
+                  aria-label={t('reveal.find.other')}
+                  value={answer}
+                  onChange={e => setAnswer(e.target.value)}
+                />
+              ) : null}
             </div>
 
             <div className="space-y-2 pt-2">
