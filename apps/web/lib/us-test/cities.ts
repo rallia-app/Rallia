@@ -32,6 +32,17 @@ export type UsTestFrequency = (typeof US_TEST_FREQUENCIES)[number];
 export const US_TEST_ORGANIZER = ['no', 'friends', 'league_club', 'events'] as const;
 export type UsTestOrganizer = (typeof US_TEST_ORGANIZER)[number];
 
+export const US_TEST_FIND_METHODS = [
+  'facebook_groups',
+  'club_league',
+  'friends',
+  'apps',
+  'at_courts',
+  'struggle',
+  'other',
+] as const;
+export type UsTestFindMethod = (typeof US_TEST_FIND_METHODS)[number];
+
 /** utm_campaign on invite links shared from the reveal step. */
 export const US_TEST_INVITE_CAMPAIGN = 'us_test_2027_01';
 
