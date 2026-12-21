@@ -2,20 +2,39 @@ import { z } from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { createServiceRoleClient } from '@/lib/supabase/server';
+import { US_TEST_FEATURES, US_TEST_FREQUENCIES, US_TEST_ORGANIZER } from '@/lib/us-test/cities';
 
 const IdSchema = z.string().uuid();
+const FeatureKey = z.enum(US_TEST_FEATURES);
+
+const FeaturesSchema = z.object({
+  order: z.array(FeatureKey).length(US_TEST_FEATURES.length),
+  enabled: z.array(FeatureKey).max(US_TEST_FEATURES.length),
+  ms: z.number().int().min(0).max(86_400_000),
+  skipped: z.boolean(),
+});
 
 const RevealSchema = z
   .object({
     notify: z.boolean().optional(),
     answer: z.string().trim().max(1000).optional(),
     inviteCopied: z.literal(true).optional(),
+    features: FeaturesSchema.optional(),
+    playFrequency: z.enum(US_TEST_FREQUENCIES).optional(),
+    organizer: z.enum(US_TEST_ORGANIZER).optional(),
   })
-  .refine(b => b.notify !== undefined || b.answer !== undefined || b.inviteCopied, {
-    message: 'EMPTY',
-  });
+  .refine(
+    b =>
+      b.notify !== undefined ||
+      b.answer !== undefined ||
+      b.inviteCopied ||
+      b.features ||
+      b.playFrequency ||
+      b.organizer,
+    { message: 'EMPTY' }
+  );
 
-/** Fills the post-reveal answers on an existing signup. Only these three columns move. */
+/** Fills the post-signup answers on an existing signup. Only these columns move. */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!IdSchema.safeParse(id).success) {
@@ -36,6 +55,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       ...(body.notify !== undefined ? { notify: body.notify } : {}),
       ...(body.answer !== undefined ? { answer: body.answer || null } : {}),
       ...(body.inviteCopied ? { invite_copied_at: new Date().toISOString() } : {}),
+      ...(body.features ? { features: body.features } : {}),
+      ...(body.playFrequency ? { play_frequency: body.playFrequency } : {}),
+      ...(body.organizer ? { organizer: body.organizer } : {}),
     })
     .eq('id', id)
     .select('id')

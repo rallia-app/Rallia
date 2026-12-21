@@ -81,10 +81,6 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
           </p>
           <h1 className="text-[27px] leading-tight text-white">{t('title')}</h1>
           <p className="text-[15px] leading-relaxed text-white/90">{t('body')}</p>
-          <p className="text-sm leading-relaxed text-white/80">{t('tail')}</p>
-          <p className="rounded-xl bg-white/15 px-3.5 py-2.5 text-sm font-medium leading-relaxed text-white">
-            {t('notOpenYet', { city: config.name })}
-          </p>
           <UsTestCta
             city={city}
             placement="hero"
@@ -120,15 +116,6 @@ export default async function UsTestLandingPage({ params, searchParams }: Props)
           <p className="mt-2 font-semibold">{t('sampleLine1')}</p>
           <p className="text-xs text-muted-foreground">{t('sampleLine2', { court: firstCourt })}</p>
         </div>
-      </section>
-
-      <section className="grid grid-cols-2 gap-3 px-6 pt-6">
-        {(['trust1', 'trust2'] as const).map(key => (
-          <div key={key} className="rounded-2xl border bg-card p-3.5">
-            <p className="text-sm font-semibold">{t(`${key}Title`)}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{t(`${key}Body`)}</p>
-          </div>
-        ))}
       </section>
 
       <section className="space-y-3 px-6 pt-6">

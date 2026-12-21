@@ -13380,9 +13380,9 @@
     },
     "usTest": {
       "title": "Find tennis players at your level",
-      "description": "Tell Rallia your level and when you can play. We line up singles or doubles with players at your level, near you.",
+      "description": "Tell Rallia your level and where you play. We line up singles or doubles with players at your level, near you.",
       "ogTitle": "Rallia: find tennis players at your level",
-      "ogDescription": "Tell us when you can play. We find the players."
+      "ogDescription": "Tell us your level. We find the players."
     },
     "usTestNotice": {
       "title": "Privacy notice",
@@ -13951,24 +13951,18 @@
       "cta": "Find my first game",
       "sampleLabel": "Example: your game of the week",
       "howTitle": "How it works",
-      "how1": "Tell us your level, your neighborhood and when you can play. Two minutes.",
-      "how2": "We line up singles or doubles with players at your level, near you.",
+      "how1": "Your level and your area. Two minutes.",
+      "how2": "We line up singles or doubles at your level.",
       "courtsTitle": "Courts near {hood}",
       "courtsMetaLights": "{count} courts · lights · public",
       "courtsMetaNoLights": "{count} courts · public",
-      "fine": "Free to join. Singles or doubles. Tennis only for now. No app download needed to get started.",
+      "fine": "Free. No app to download.",
       "title": "Play more. Meet more people. Stay in shape without trying.",
-      "body": "Tell us how often you want to play and we line up singles or doubles at your level, on courts near you. Every week you meet a few more of the people who play in your neighborhood.",
-      "tail": "Miss a week and a joker saves your streak. Lose a game and nothing happens, except you have someone new to beat next week.",
-      "how3": "Show up and play. Every week you meet someone new.",
-      "trust1Title": "Your weekly goal",
-      "trust1Body": "Pick how often you want to play. We keep you on it.",
-      "trust2Title": "New people every week",
-      "trust2Body": "Different players at your level, a few blocks away.",
+      "body": "Tell us your level and where you play. We line up games near you, every week.",
+      "how3": "Show up and meet someone new every week.",
       "sampleFormat": "Doubles",
       "sampleLine1": "Sat 9:00 AM · 4 players",
-      "sampleLine2": "Everyone at level 3.5 · {court}",
-      "notOpenYet": "Rallia isn't open in {city} yet. Join the list and we open as soon as enough players at your level are in."
+      "sampleLine2": "Everyone at level 3.5 · {court}"
     },
     "wizard": {
       "stepOf": "Step {current} of {total}",
@@ -13978,8 +13972,9 @@
         "format": "Format",
         "level": "Level",
         "where": "Where",
-        "when": "When",
-        "account": "Account"
+        "account": "Account",
+        "features": "Features",
+        "questions": "Questions"
       },
       "format": {
         "title": "Singles, doubles or both?",
@@ -14001,43 +13996,71 @@
         "error": "Enter a 5-digit ZIP code.",
         "zipPlaceholder": "e.g. {zip}"
       },
-      "when": {
-        "title": "When can you play?",
-        "lead": "Tap every slot that usually works. More slots, faster games.",
-        "morning": "Morning",
-        "day": "Day",
-        "evening": "Evening",
-        "countOne": "1 slot selected",
-        "countOther": "{count} slots selected",
-        "error": "Tap at least one slot that usually works."
-      },
       "account": {
-        "title": "Almost there",
-        "lead": "Where can we reach you when {city} opens?",
+        "title": "Create your account",
+        "lead": "Free. All we need is your first name and email.",
         "nameLabel": "First name",
         "namePlaceholder": "Jordan",
         "emailLabel": "Email",
         "emailPlaceholder": "you@example.com",
-        "submit": "Find players at my level",
+        "submit": "Create my account",
         "consentPrefix": "By continuing you agree to Rallia's ",
         "consentTerms": "terms",
         "consentAnd": " and ",
         "consentPrivacy": "privacy policy",
         "consentSuffix": ". We never sell your email.",
         "errorName": "Enter your first name.",
-        "errorEmail": "Enter an email address so we can reach you when {city} opens.",
+        "errorEmail": "Enter a valid email address.",
         "errorSubmit": "Something went wrong on our side. Try again.",
-        "notOpenYet": "Rallia isn't open in {city} yet.",
         "noticeLink": "What we'll email you"
+      },
+      "features": {
+        "created": "Account created",
+        "title": "Turn on what you want",
+        "lead": "Pick what Rallia does for you. You can change it anytime.",
+        "items": {
+          "matchmaking": {
+            "label": "Find players at my level",
+            "body": "We match you with players near you for singles or doubles at your level."
+          },
+          "leagues_tournaments": {
+            "label": "Join leagues and tournaments",
+            "body": "Sign up for local leagues and tournaments that fit your level."
+          },
+          "social_events": {
+            "label": "Go to social events",
+            "body": "Meet other players at casual get-togethers, on and off the court."
+          },
+          "coaching": {
+            "label": "Take lessons with a coach",
+            "body": "Find a coach near you for private or group lessons."
+          }
+        }
+      },
+      "questions": {
+        "title": "Two quick questions",
+        "frequency": {
+          "title": "How often do you want to play?",
+          "weekly": "Once a week",
+          "two_three": "2 to 3 times a week",
+          "more": "More"
+        },
+        "organizer": {
+          "title": "Do you organize games for others?",
+          "no": "No",
+          "friends": "Yes, for a group of friends",
+          "league_club": "Yes, a league or club",
+          "events": "Yes, events"
+        }
       },
       "finding": {
         "title": "Looking for players at {level} near {zip}",
-        "body": "Checking levels, schedules and courts in {hood}."
+        "body": "Checking levels and courts in {hood}."
       },
       "reveal": {
-        "title": "We're not open in {city} yet.",
-        "lead": "You're on the list, and {city} opens when enough players at your level are ready. Here's what we can give you today.",
-        "leadNamed": "{name}, you're on the list, and {city} opens when enough players at your level are ready. Here's what we can give you today.",
+        "title": "Rallia isn't open in {city} yet.",
+        "lead": "Thanks! Your account and your choices are saved. You'll be one of the first to play when we open in {city}.",
+        "leadNamed": "Thanks {name}! Your account and your choices are saved. You'll be one of the first to play when we open in {city}.",
         "position": "on the {city} list at level {level}. First access when we open.",
         "courtsTitle": "Courts near {hood}",
         "notifyTitle": "Tell me when Rallia opens in {city}",
@@ -14062,17 +14085,18 @@
         "body": "We'll email you the day Rallia opens in {city}.",
         "titleNoNotify": "Thanks for your answers.",
         "bodyNoNotify": "We'll only write to check that you're still interested. You can unsubscribe anytime."
-      }
+      },
+      "skip": "Skip"
     },
     "notice": {
       "title": "Privacy notice",
-      "lead": "This notice covers the {city} sign-up list on rallia.app.",
+      "lead": "This notice covers Rallia sign-ups for {city} on rallia.app.",
       "collectTitle": "What we collect",
-      "collectBody": "Your first name, email, ZIP code, tennis level, preferred format, the times you can play and your answer to our last question. We also keep the ad or link that brought you here, your IP address and your browser type.",
+      "collectBody": "Your first name, email, ZIP code, tennis level, preferred format, the features you switch on, how often you want to play, whether you organize games and your answer to our last question. We also keep the ad or link that brought you here, your IP address and your browser type.",
       "emailTitle": "What we'll email you",
-      "emailBody": "A few emails about Rallia coming to {city}, like checking that you're still interested and telling you when we open. If you tapped \"No thanks\" to opening news, we'll only write to check that you're still interested. No newsletter, no offers from other companies. You can unsubscribe anytime, from any of our emails or by writing to us.",
+      "emailBody": "A few emails about your Rallia account in {city}, like checking that you're still interested and telling you when games start near you. If you said no to updates, we'll only write to check that you're still interested. No newsletter, no offers from other companies. You can unsubscribe anytime, from any of our emails or by writing to us.",
       "useTitle": "How we use it",
-      "useBody": "To decide whether and where to open Rallia in {city}, and to match you with players at your level once we do. We never sell your information.",
+      "useBody": "To plan Rallia in {city}, like which neighborhoods and features come first, and to match you with players at your level. We never sell your information.",
       "adsTitle": "Ad measurement",
       "adsBody": "If you accept advertising cookies, we tell Meta that someone signed up from its ad. Your email, first name and ZIP code are scrambled (hashed) before they leave our servers. If you refuse those cookies, Meta gets nothing from this page.",
       "choicesTitle": "Your choices",

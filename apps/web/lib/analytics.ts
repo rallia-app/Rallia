@@ -187,7 +187,7 @@ export function webBookRedirected(props: { facility_id: string; has_slot: boolea
 
 // ---- US city test (/us/[city]) ----
 
-export type UsTestStep = 'format' | 'level' | 'where' | 'when' | 'account';
+export type UsTestStep = 'format' | 'level' | 'where' | 'account' | 'features' | 'questions';
 
 type UsTestProps = {
   city: string;
@@ -214,7 +214,6 @@ export function usTestStepCompleted(
     step: UsTestStep;
     format?: string;
     level?: string;
-    slots?: number;
   }
 ): void {
   capture('us_test_step_completed', props);
@@ -224,7 +223,6 @@ export function usTestSignupCompleted(
   props: UsTestProps & {
     format: string;
     level: string;
-    slots: number;
     position: number;
   }
 ): void {
@@ -245,4 +243,26 @@ export function usTestInviteCopied(props: UsTestProps): void {
 
 export function usTestQuestionAnswered(props: UsTestProps & { length: number }): void {
   capture('us_test_question_answered', props);
+}
+
+/** Step 6: one event per visitor; `order` is the randomized order the items were shown in. */
+export function usTestFeaturesAnswered(
+  props: UsTestProps & { order: string[]; enabled: string[]; ms: number; skipped: boolean }
+): void {
+  capture('us_test_features_answered', {
+    ...props,
+    enabled_count: props.enabled.length,
+    ...Object.fromEntries(props.order.map(key => [`feature_${key}`, props.enabled.includes(key)])),
+  });
+}
+
+/** Step 7: how often they want to play and whether they organize games for others. */
+export function usTestQuestionsAnswered(
+  props: UsTestProps & {
+    play_frequency: string | null;
+    organizer: string | null;
+    skipped: boolean;
+  }
+): void {
+  capture('us_test_questions_answered', props);
 }

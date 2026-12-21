@@ -6,12 +6,7 @@ import { sendMetaLead } from '@/lib/meta-capi';
 import { captureServerEvent, isLikelyBot } from '@/lib/posthog-server';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { clickDistinctId, metaClickKey, validFbclid } from '@/lib/us-test/click-key';
-import {
-  US_TEST_CITIES,
-  US_TEST_FORMATS,
-  US_TEST_LEVELS,
-  US_TEST_SLOTS,
-} from '@/lib/us-test/cities';
+import { US_TEST_CITIES, US_TEST_FORMATS, US_TEST_LEVELS } from '@/lib/us-test/cities';
 
 const utmValue = z.string().trim().min(1).max(200);
 
@@ -21,10 +16,6 @@ const SignupSchema = z.object({
   format: z.enum(US_TEST_FORMATS),
   level: z.enum(US_TEST_LEVELS),
   postalCode: z.string().regex(/^\d{5}$/),
-  availability: z
-    .array(z.object({ day: z.number().int().min(0).max(6), slot: z.enum(US_TEST_SLOTS) }))
-    .min(1)
-    .max(21),
   firstName: z.string().trim().min(1).max(80),
   email: z.string().trim().email().max(254),
   utm: z
@@ -74,7 +65,6 @@ export async function POST(request: NextRequest) {
         format: body.format,
         level: Number(body.level),
         postal_code: body.postalCode,
-        availability: body.availability,
         first_name: body.firstName,
         email: body.email,
         utm,
@@ -129,7 +119,6 @@ export async function POST(request: NextRequest) {
         city: body.city,
         format: body.format,
         level: body.level,
-        slots: body.availability.length,
         position,
         utm_content: body.utm?.content ?? null,
         click_key: clickKey,

@@ -1,19 +1,22 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { OptionButton, Stepper } from '@/components/web-onboarding/wizard-primitives';
 import { Link, useRouter } from '@/i18n/navigation';
 import {
+  usTestFeaturesAnswered,
   usTestInviteCopied,
   usTestNotifyAnswered,
   usTestQuestionAnswered,
+  usTestQuestionsAnswered,
   usTestRegistered,
   usTestRevealViewed,
   usTestSignupCompleted,
@@ -23,14 +26,18 @@ import {
 } from '@/lib/analytics';
 import { trackMetaLead } from '@/lib/meta-pixel';
 import {
+  US_TEST_FEATURES,
   US_TEST_FORMATS,
+  US_TEST_FREQUENCIES,
   US_TEST_INVITE_CAMPAIGN,
   US_TEST_LEVELS,
-  US_TEST_SLOTS,
+  US_TEST_ORGANIZER,
   type UsTestCityConfig,
+  type UsTestFeature,
   type UsTestFormat,
+  type UsTestFrequency,
   type UsTestLevel,
-  type UsTestSlot,
+  type UsTestOrganizer,
 } from '@/lib/us-test/cities';
 import { cn } from '@/lib/utils';
 
@@ -42,19 +49,18 @@ export interface UsFunnelAttribution {
 
 type Step = UsTestStep | 'finding' | 'reveal' | 'done';
 
-const FORM_STEPS: UsTestStep[] = ['format', 'level', 'where', 'when', 'account'];
+const FORM_STEPS: UsTestStep[] = ['format', 'level', 'where', 'account', 'features', 'questions'];
 const FINDING_MS = 1600;
 /** Long enough to see the choice land before the next step slides in. */
 const AUTO_ADVANCE_MS = 220;
 
-function cellKey(day: number, slot: UsTestSlot): string {
-  return `${day}${slot}`;
-}
-
-/** Monday-first short weekday names in the visitor's locale. */
-function weekdayLabels(locale: string): string[] {
-  const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short' });
-  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(Date.UTC(2024, 0, 1 + i, 12))));
+function shuffled<T>(items: readonly T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 export function UsFunnelWizard({
@@ -76,7 +82,6 @@ export function UsFunnelWizard({
   const [format, setFormat] = useState<UsTestFormat | null>(null);
   const [level, setLevel] = useState<UsTestLevel | null>(null);
   const [zip, setZip] = useState('');
-  const [avail, setAvail] = useState<string[]>([]);
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
@@ -87,6 +92,11 @@ export function UsFunnelWizard({
   const [notify, setNotify] = useState<boolean | null>(null);
   const [answer, setAnswer] = useState('');
   const [copied, setCopied] = useState(false);
+  const [featureOrder, setFeatureOrder] = useState<UsTestFeature[]>([...US_TEST_FEATURES]);
+  const [enabled, setEnabled] = useState<UsTestFeature[]>([]);
+  const [frequency, setFrequency] = useState<UsTestFrequency | null>(null);
+  const [organizer, setOrganizer] = useState<UsTestOrganizer | null>(null);
+  const featuresShownAt = useRef(0);
   const inviteRef = useRef<HTMLInputElement>(null);
   const submittedRef = useRef(false);
   const advanceTimer = useRef<number | null>(null);
@@ -98,7 +108,8 @@ export function UsFunnelWizard({
     const onPop = (e: PopStateEvent) => {
       const prev = (e.state as { usStep?: string } | null)?.usStep;
       if (submittedRef.current) {
-        router.replace(`/us/${city}`);
+        if (prev === 'features') setStep('features');
+        else router.replace(`/us/${city}`);
         return;
       }
       if (prev && (FORM_STEPS as string[]).includes(prev)) {
@@ -122,7 +133,6 @@ export function UsFunnelWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
-  const days = weekdayLabels(locale);
   const stepIndex = FORM_STEPS.indexOf(step as UsTestStep);
   const displayZip = zip || cityConfig.defaultZip;
   const inviteUrl =
@@ -158,38 +168,23 @@ export function UsFunnelWizard({
     advanceLater(() => go('where'));
   }
 
-  function toggleCell(key: string) {
-    setAvail(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
-    setError(null);
-  }
-
   function next() {
     setError(null);
     if (step === 'where' && !/^\d{5}$/.test(zip)) return setError(t('where.error'));
-    if (step === 'when' && avail.length === 0) return setError(t('when.error'));
 
-    usTestStepCompleted({
-      ...cell,
-      step: step as UsTestStep,
-      ...(step === 'when' ? { slots: avail.length } : {}),
-    });
+    usTestStepCompleted({ ...cell, step: step as UsTestStep });
     go(FORM_STEPS[stepIndex + 1]);
   }
 
   async function submit() {
     setError(null);
     if (!firstName.trim()) return setError(t('account.errorName'));
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      return setError(t('account.errorEmail', { city: cityConfig.name }));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError(t('account.errorEmail'));
     if (!format) return setStep('format');
     if (!level) return setStep('level');
 
     setSubmitting(true);
     try {
-      const availability = avail.map(key => ({
-        day: Number(key[0]),
-        slot: key.slice(1) as UsTestSlot,
-      }));
       const res = await fetch('/api/us-test/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -199,7 +194,6 @@ export function UsFunnelWizard({
           format,
           level,
           postalCode: zip,
-          availability,
           firstName: firstName.trim(),
           email: email.trim(),
           utm: attribution.utm,
@@ -219,18 +213,11 @@ export function UsFunnelWizard({
         ...cell,
         format,
         level,
-        slots: availability.length,
         position: data.position,
       });
-      setStep('finding');
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.setTimeout(
-        () => {
-          setStep('reveal');
-          usTestRevealViewed({ ...cell, position: data.position });
-        },
-        reduced ? 0 : FINDING_MS
-      );
+      setFeatureOrder(shuffled(US_TEST_FEATURES));
+      featuresShownAt.current = performance.now();
+      go('features');
     } catch {
       setError(t('account.errorSubmit'));
     } finally {
@@ -245,6 +232,49 @@ export function UsFunnelWizard({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }).catch(() => undefined);
+  }
+
+  function toggleFeature(key: UsTestFeature, on: boolean) {
+    setEnabled(prev => (on ? [...prev.filter(k => k !== key), key] : prev.filter(k => k !== key)));
+  }
+
+  function saveFeatures(skipped: boolean) {
+    const features = {
+      order: featureOrder,
+      enabled: skipped ? [] : featureOrder.filter(k => enabled.includes(k)),
+      ms: Math.max(0, Math.round(performance.now() - featuresShownAt.current)),
+      skipped,
+    };
+    patch({ features });
+    usTestFeaturesAnswered({ ...cell, ...features });
+    if (!skipped) usTestStepCompleted({ ...cell, step: 'features' });
+    go('questions');
+  }
+
+  function saveQuestions(skipped: boolean) {
+    const answered = !skipped && (frequency !== null || organizer !== null);
+    if (answered) {
+      patch({
+        ...(frequency ? { playFrequency: frequency } : {}),
+        ...(organizer ? { organizer } : {}),
+      });
+      usTestStepCompleted({ ...cell, step: 'questions' });
+    }
+    usTestQuestionsAnswered({
+      ...cell,
+      play_frequency: answered ? frequency : null,
+      organizer: answered ? organizer : null,
+      skipped: !answered,
+    });
+    setStep('finding');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(
+      () => {
+        setStep('reveal');
+        usTestRevealViewed({ ...cell, position });
+      },
+      reduced ? 0 : FINDING_MS
+    );
   }
 
   function answerNotify(value: boolean) {
@@ -301,7 +331,13 @@ export function UsFunnelWizard({
     ) : null;
 
   const footer = (
-    opts: { submitLabel?: string; nearField?: boolean; hidePrimary?: boolean } = {}
+    opts: {
+      submitLabel?: string;
+      nearField?: boolean;
+      hidePrimary?: boolean;
+      skipLabel?: string;
+      onSkip?: () => void;
+    } = {}
   ) => (
     <div className={cn('space-y-2', opts.nearField ? 'pt-1' : 'mt-auto pt-4')}>
       {error ? (
@@ -319,7 +355,11 @@ export function UsFunnelWizard({
           {opts.submitLabel ?? t('continue')}
         </Button>
       )}
-      {stepIndex > 0 ? (
+      {opts.skipLabel ? (
+        <Button type="button" variant="ghost" className="w-full" onClick={opts.onSkip}>
+          {opts.skipLabel}
+        </Button>
+      ) : stepIndex > 0 ? (
         <Button type="button" variant="ghost" className="w-full" onClick={goBack}>
           {t('back')}
         </Button>
@@ -333,6 +373,8 @@ export function UsFunnelWizard({
       onSubmit={e => {
         e.preventDefault();
         if (step === 'account') void submit();
+        else if (step === 'features') saveFeatures(false);
+        else if (step === 'questions') saveQuestions(false);
         else if (step === 'reveal') finish();
         else if ((FORM_STEPS as string[]).includes(step)) next();
       }}
@@ -424,71 +466,12 @@ export function UsFunnelWizard({
           </>
         ) : null}
 
-        {step === 'when' ? (
-          <>
-            <div>
-              <h1 className="text-2xl">{t('when.title')}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">{t('when.lead')}</p>
-            </div>
-            <div className="grid grid-cols-[44px_repeat(7,1fr)] gap-1 text-center text-[11px]">
-              <span />
-              {days.map(d => (
-                <span key={d} className="py-0.5 font-medium text-muted-foreground">
-                  {d}
-                </span>
-              ))}
-              {US_TEST_SLOTS.map(slot => {
-                const slotLabel = t(
-                  `when.${slot === 'am' ? 'morning' : slot === 'pm' ? 'day' : 'evening'}`
-                );
-                return (
-                  <div key={slot} className="contents">
-                    <span className="self-center text-left text-muted-foreground">{slotLabel}</span>
-                    {days.map((d, i) => {
-                      const key = cellKey(i, slot);
-                      const on = avail.includes(key);
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          aria-pressed={on}
-                          aria-label={`${d} ${slotLabel}`}
-                          onClick={() => toggleCell(key)}
-                          className={cn(
-                            'h-11 rounded-lg border transition-colors active:scale-95',
-                            on
-                              ? 'border-primary bg-primary'
-                              : 'border-border bg-background hover:bg-primary/5'
-                          )}
-                        />
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {avail.length === 1
-                ? t('when.countOne')
-                : t('when.countOther', { count: avail.length })}
-            </p>
-            {footer()}
-          </>
-        ) : null}
-
         {step === 'account' ? (
           <>
             <div>
               <h1 className="text-2xl">{t('account.title')}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t('account.lead', { city: cityConfig.name })}
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{t('account.lead')}</p>
             </div>
-            <Alert role="note" className="rounded-xl border-primary/30 bg-primary/5 px-3.5 py-3">
-              <AlertDescription className="font-medium">
-                {t('account.notOpenYet', { city: cityConfig.name })}
-              </AlertDescription>
-            </Alert>
             <div className="space-y-2">
               <Label htmlFor="us-test-name">{t('account.nameLabel')}</Label>
               <Input
@@ -557,6 +540,87 @@ export function UsFunnelWizard({
               {t('account.noticeLink')}
             </Link>
             {footer({ submitLabel: t('account.submit'), nearField: true })}
+          </>
+        ) : null}
+
+        {step === 'features' ? (
+          <>
+            <p className="-mb-2 flex items-center gap-1.5 text-xs font-medium text-primary">
+              <CheckCircle2 aria-hidden className="size-4" />
+              {t('features.created')}
+            </p>
+            <div>
+              <h1 className="text-2xl">{t('features.title')}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{t('features.lead')}</p>
+            </div>
+            <ul className="space-y-2">
+              {featureOrder.map(key => {
+                const on = enabled.includes(key);
+                return (
+                  <li key={key}>
+                    <label
+                      htmlFor={`us-test-feature-${key}`}
+                      className={cn(
+                        'flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 transition-colors',
+                        on ? 'border-primary bg-primary/10' : 'border-border hover:bg-primary/5'
+                      )}
+                    >
+                      <span className="flex-1">
+                        <span className="block text-sm font-semibold">
+                          {t(`features.items.${key}.label`)}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                          {t(`features.items.${key}.body`)}
+                        </span>
+                      </span>
+                      <Switch
+                        id={`us-test-feature-${key}`}
+                        checked={on}
+                        onCheckedChange={v => toggleFeature(key, v)}
+                      />
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+            {footer({ skipLabel: t('skip'), onSkip: () => saveFeatures(true) })}
+          </>
+        ) : null}
+
+        {step === 'questions' ? (
+          <>
+            <h1 className="text-2xl">{t('questions.title')}</h1>
+            <div className="space-y-2">
+              <h2 className="text-base">{t('questions.frequency.title')}</h2>
+              <div className="grid gap-2">
+                {US_TEST_FREQUENCIES.map(f => (
+                  <OptionButton
+                    key={f}
+                    align="start"
+                    selected={frequency === f}
+                    onClick={() => setFrequency(f)}
+                  >
+                    {t(`questions.frequency.${f}`)}
+                  </OptionButton>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-base">{t('questions.organizer.title')}</h2>
+              <div className="grid gap-2">
+                {US_TEST_ORGANIZER.map(o => (
+                  <OptionButton
+                    key={o}
+                    align="start"
+                    selected={organizer === o}
+                    onClick={() => setOrganizer(o)}
+                  >
+                    {t(`questions.organizer.${o}`)}
+                  </OptionButton>
+                ))}
+              </div>
+            </div>
+            {footer({ skipLabel: t('skip'), onSkip: () => saveQuestions(true) })}
           </>
         ) : null}
 
