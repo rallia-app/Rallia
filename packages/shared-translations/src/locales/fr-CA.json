@@ -13379,10 +13379,10 @@
       "ogDescription": "La mission et l'équipe derrière Rallia : transformer l'intention en vraies parties."
     },
     "usTest": {
-      "title": "Trouve des joueurs de tennis à ton calibre",
-      "description": "Dis à Rallia ton calibre et où tu joues. On organise des parties en simple ou en double avec des joueurs de ton calibre, près de chez toi.",
-      "ogTitle": "Rallia : trouve des joueurs de tennis à ton calibre",
-      "ogDescription": "Dis-nous ton calibre. On trouve les joueurs."
+      "title": "Trouve des joueurs de tennis à ton niveau",
+      "description": "Dis à Rallia ton niveau et où tu joues. On organise des parties en simple ou en double avec des joueurs de ton niveau, près de chez toi.",
+      "ogTitle": "Rallia : trouve des joueurs de tennis à ton niveau",
+      "ogDescription": "Dis-nous ton niveau. On trouve les joueurs."
     },
     "usTestNotice": {
       "title": "Avis de confidentialité",
@@ -13951,18 +13951,18 @@
       "cta": "Trouver ma première partie",
       "sampleLabel": "Exemple : ta partie de la semaine",
       "howTitle": "Comment ça marche",
-      "how1": "Ton calibre et ton coin. Deux minutes.",
-      "how2": "On organise des parties en simple ou en double à ton calibre.",
+      "how1": "Ton niveau et ton coin. Deux minutes.",
+      "how2": "On organise des parties en simple ou en double à ton niveau.",
       "courtsTitle": "Terrains près de {hood}",
       "courtsMetaLights": "{count} terrains · éclairés · publics",
       "courtsMetaNoLights": "{count} terrains · publics",
       "fine": "Gratuit. Aucune app à télécharger.",
       "title": "Joue plus. Rencontre plus de monde. Reste en forme sans y penser.",
-      "body": "Dis-nous ton calibre et où tu joues. On t'organise des parties près de chez toi, chaque semaine.",
+      "body": "Dis-nous ton niveau et où tu joues. On t'organise des parties près de chez toi, chaque semaine.",
       "how3": "Présente-toi et rencontre quelqu'un de nouveau chaque semaine.",
       "sampleFormat": "Double",
       "sampleLine1": "Sam. 9 h · 4 joueurs",
-      "sampleLine2": "Tout le monde au calibre 3.5 · {court}"
+      "sampleLine2": "Tout le monde au niveau 3.5 · {court}"
     },
     "wizard": {
       "stepOf": "Étape {current} sur {total}",
@@ -13970,7 +13970,7 @@
       "back": "Retour",
       "steps": {
         "format": "Format",
-        "level": "Calibre",
+        "level": "Niveau",
         "where": "Où",
         "account": "Compte",
         "features": "Fonctionnalités",
@@ -13984,9 +13984,9 @@
         "both": "Les deux"
       },
       "level": {
-        "title": "C'est quoi ton calibre?",
-        "lead": "Échelle NTRP. Sois honnête, tes premiers adversaires seront exactement à ce calibre.",
-        "error": "Choisis le calibre qui correspond à ton jeu actuel."
+        "title": "C'est quoi ton niveau?",
+        "lead": "Échelle NTRP. Sois honnête, tes premiers adversaires seront exactement à ce niveau.",
+        "error": "Choisis le niveau qui correspond à ton jeu actuel."
       },
       "where": {
         "title": "Où joues-tu?",
@@ -14017,7 +14017,7 @@
       "features": {
         "created": "Compte créé",
         "title": "Active ce que tu veux",
-        "lead": "Active ce que tu veux que Rallia fasse pour toi.",
+        "lead": "Choisis ce que Rallia fait pour toi. Tu peux changer ça en tout temps.",
         "items": {
           "matchmaking": {
             "label": "Trouver des joueurs de mon niveau",
@@ -14054,14 +14054,14 @@
         }
       },
       "finding": {
-        "title": "On cherche des joueurs de calibre {level} près de {zip}",
-        "body": "On vérifie les calibres et les terrains dans {hood}."
+        "title": "On cherche des joueurs de niveau {level} près de {zip}",
+        "body": "On vérifie les niveaux et les terrains dans {hood}."
       },
       "reveal": {
         "title": "Rallia n'est pas encore ouvert à {city}.",
-        "lead": "Ton compte et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
-        "leadNamed": "{name}, ton compte et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
-        "position": "sur la liste de {city} au calibre {level}. Accès en priorité à l'ouverture.",
+        "lead": "Merci! Ton compte et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
+        "leadNamed": "Merci {name}! Ton compte et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
+        "position": "sur la liste de {city} au niveau {level}. Accès en priorité à l'ouverture.",
         "courtsTitle": "Terrains près de {hood}",
         "notifyTitle": "Préviens-moi quand Rallia ouvre à {city}",
         "notifyYes": "Oui, préviens-moi en premier",
@@ -14078,7 +14078,7 @@
         "done": "Terminer",
         "errorNotify": "Dis-nous si tu veux qu'on te prévienne à l'ouverture.",
         "share": "Partager",
-        "shareText": "Viens sur Rallia trouver des joueurs de tennis à ton calibre à {city}."
+        "shareText": "Viens sur Rallia trouver des joueurs de tennis à ton niveau à {city}."
       },
       "done": {
         "title": "Merci. Tu vas le savoir en premier.",
@@ -14092,11 +14092,11 @@
       "title": "Avis de confidentialité",
       "lead": "Cet avis couvre les inscriptions à Rallia pour {city} sur rallia.app.",
       "collectTitle": "Ce qu'on recueille",
-      "collectBody": "Ton prénom, ton courriel, ton code ZIP, ton calibre, ton format préféré, les fonctionnalités que t'actives, combien de fois tu veux jouer, si tu organises des parties et ta réponse à notre dernière question. On garde aussi la pub ou le lien qui t'a amené ici, ton adresse IP et le type de navigateur.",
+      "collectBody": "Ton prénom, ton courriel, ton code ZIP, ton niveau, ton format préféré, les fonctionnalités que t'actives, combien de fois tu veux jouer, si tu organises des parties et ta réponse à notre dernière question. On garde aussi la pub ou le lien qui t'a amené ici, ton adresse IP et le type de navigateur.",
       "emailTitle": "Ce qu'on va t'envoyer par courriel",
       "emailBody": "Quelques courriels sur ton compte Rallia à {city}, par exemple pour vérifier que ça t'intéresse encore et pour te dire quand les parties commencent près de chez toi. Si t'as dit non aux nouvelles, on t'écrira seulement pour vérifier que ça t'intéresse encore. Pas d'infolettre, pas d'offres d'autres entreprises. Tu peux te désabonner en tout temps, à partir de n'importe lequel de nos courriels ou en nous écrivant.",
       "useTitle": "Ce qu'on en fait",
-      "useBody": "Planifier Rallia à {city}, par exemple les quartiers et les fonctionnalités à prioriser, et te jumeler avec des joueurs de ton calibre. On ne vend jamais tes informations.",
+      "useBody": "Planifier Rallia à {city}, par exemple les quartiers et les fonctionnalités à prioriser, et te jumeler avec des joueurs de ton niveau. On ne vend jamais tes informations.",
       "adsTitle": "Mesure des pubs",
       "adsBody": "Si tu acceptes les témoins publicitaires, on indique à Meta qu'une personne s'est inscrite depuis sa pub. Ton courriel, ton prénom et ton code ZIP sont brouillés (hachés) avant de quitter nos serveurs. Si tu refuses ces témoins, Meta ne reçoit rien de cette page.",
       "choicesTitle": "Tes choix",
