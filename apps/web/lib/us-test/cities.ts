@@ -1,9 +1,9 @@
 /**
  * US city test (/us/[city]), January 2027.
  *
- * Two Meta ad cells, San Diego and San Francisco, land on a painted-door funnel:
- * a sign-up page and tennis profile, with the city's not-open status shown before
- * the email field. Everything the page, the wizard and the route handlers agree on
+ * Two Meta ad cells, San Diego and San Francisco, land on a smoke-test funnel:
+ * a sign-up page and tennis profile, with the city's not-open status revealed
+ * right after the account step. Everything the page, the wizard and the route handlers agree on
  * lives here.
  */
 
@@ -17,8 +17,20 @@ export type UsTestLevel = (typeof US_TEST_LEVELS)[number];
 export const US_TEST_FORMATS = ['singles', 'doubles', 'both'] as const;
 export type UsTestFormat = (typeof US_TEST_FORMATS)[number];
 
-export const US_TEST_SLOTS = ['am', 'pm', 'ev'] as const;
-export type UsTestSlot = (typeof US_TEST_SLOTS)[number];
+/** Stable keys for the post-signup steps; copy can change, these must not. */
+export const US_TEST_FEATURES = [
+  'matchmaking',
+  'leagues_tournaments',
+  'social_events',
+  'coaching',
+] as const;
+export type UsTestFeature = (typeof US_TEST_FEATURES)[number];
+
+export const US_TEST_FREQUENCIES = ['weekly', 'two_three', 'more'] as const;
+export type UsTestFrequency = (typeof US_TEST_FREQUENCIES)[number];
+
+export const US_TEST_ORGANIZER = ['no', 'friends', 'league_club', 'events'] as const;
+export type UsTestOrganizer = (typeof US_TEST_ORGANIZER)[number];
 
 /** utm_campaign on invite links shared from the reveal step. */
 export const US_TEST_INVITE_CAMPAIGN = 'us_test_2027_01';
