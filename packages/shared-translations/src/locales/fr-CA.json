@@ -13944,7 +13944,8 @@
   "usTest": {
     "footer": {
       "privacy": "Politique de confidentialité",
-      "terms": "Conditions"
+      "terms": "Conditions",
+      "privacyChoices": "Tes choix de confidentialité"
     },
     "landing": {
       "kicker": "Pour les joueurs de tennis de {city}",
@@ -14024,11 +14025,11 @@
             "body": "On te jumelle avec des joueurs de ton niveau près de chez toi, en simple ou en double."
           },
           "leagues_tournaments": {
-            "label": "Participer à des ligues et des tournois",
+            "label": "Jouer en ligue et en tournoi",
             "body": "Inscris-toi à des ligues et des tournois de ton niveau, près de chez toi."
           },
           "social_events": {
-            "label": "Participer à des événements sociaux",
+            "label": "Aller à des événements sociaux",
             "body": "Rencontre d'autres joueurs lors de soirées décontractées, sur le terrain et en dehors."
           },
           "coaching": {
@@ -14058,11 +14059,11 @@
         "body": "On vérifie les niveaux et les terrains dans {hood}."
       },
       "reveal": {
-        "title": "Rallia n'est pas encore ouvert à {city}.",
-        "lead": "Merci! Ton compte et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
-        "leadNamed": "Merci {name}! Ton compte et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
+        "title": "Tu es sur la liste, {name}.",
+        "titleNoName": "Tu es sur la liste.",
+        "notOpen": "Rallia n'est pas encore ouvert à {city}.",
+        "lead": "Ton compte et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
         "position": "sur la liste de {city} au niveau {level}. Accès en priorité à l'ouverture.",
-        "courtsTitle": "Terrains près de {hood}",
         "notifyTitle": "Préviens-moi quand Rallia ouvre à {city}",
         "notifyYes": "Oui, préviens-moi en premier",
         "notifyYesDone": "T'es en tête de liste",
@@ -14096,7 +14097,7 @@
       },
       "done": {
         "title": "Merci. Tu vas le savoir en premier.",
-        "body": "On t'écrit le jour où Rallia ouvre à {city}.",
+        "body": "On va t'envoyer quelques courriels sur Rallia à {city}, dont un quand les parties commencent près de chez toi. Tu peux te désabonner en tout temps.",
         "titleNoNotify": "Merci pour tes réponses.",
         "bodyNoNotify": "On t'écrira seulement pour vérifier que ça t'intéresse encore. Tu peux te désabonner en tout temps."
       },

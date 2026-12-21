@@ -36,7 +36,7 @@ export default async function FunnelLayout({
         <Link href="/terms" className="hover:text-foreground">
           {t('terms')}
         </Link>
-        <CookiePreferencesTrigger className="hover:text-foreground" />
+        <CookiePreferencesTrigger className="hover:text-foreground" label={t('privacyChoices')} />
       </footer>
     </>
   );
