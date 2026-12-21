@@ -2,9 +2,9 @@
  * US city test (/us/[city]), January 2027.
  *
  * Two Meta ad cells, San Diego and San Francisco, land on a painted-door funnel:
- * an early-access page and tennis profile, with the city's not-open status shown
- * before the email field. Everything the page,
- * the wizard and the route handlers agree on lives here.
+ * a sign-up page and tennis profile, with the city's not-open status shown before
+ * the email field. Everything the page, the wizard and the route handlers agree on
+ * lives here.
  */
 
 export const US_TEST_CITIES = ['san-diego', 'san-francisco'] as const;
