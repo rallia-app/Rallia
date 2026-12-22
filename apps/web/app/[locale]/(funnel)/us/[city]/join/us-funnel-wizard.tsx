@@ -404,10 +404,7 @@ export function UsFunnelWizard({
       >
         {step === 'format' ? (
           <>
-            <div>
-              <h1 className="text-2xl">{t('format.title')}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">{t('format.lead')}</p>
-            </div>
+            <h1 className="text-2xl">{t('format.title')}</h1>
             <div className="grid grid-cols-3 gap-2">
               {US_TEST_FORMATS.map(f => (
                 <OptionButton key={f} selected={format === f} onClick={() => pickFormat(f)}>

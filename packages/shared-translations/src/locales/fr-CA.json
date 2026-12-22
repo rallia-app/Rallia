@@ -13957,7 +13957,7 @@
       "courtsTitle": "Terrains près de {hood}",
       "courtsMetaLights": "{count} terrains · éclairés · publics",
       "courtsMetaNoLights": "{count} terrains · publics",
-      "fine": "Gratuit. Aucune app à télécharger.",
+      "fine": "Gratuit. Rien à télécharger pour t'inscrire.",
       "title": "Joue plus. Rencontre plus de monde. Reste en forme sans y penser.",
       "body": "Dis-nous ton niveau et où tu joues. On t'organise des parties près de chez toi, chaque semaine.",
       "how3": "Présente-toi et rencontre quelqu'un de nouveau chaque semaine.",
@@ -13973,13 +13973,12 @@
         "format": "Format",
         "level": "Niveau",
         "where": "Où",
-        "account": "Compte",
+        "account": "Inscription",
         "features": "Fonctionnalités",
         "questions": "Questions"
       },
       "format": {
         "title": "Simple, double ou les deux?",
-        "lead": "Tu pourras changer ça en tout temps.",
         "singles": "Simple",
         "doubles": "Double",
         "both": "Les deux"
@@ -13998,13 +13997,13 @@
         "zipPlaceholder": "ex. {zip}"
       },
       "account": {
-        "title": "Crée ton compte",
+        "title": "Inscris-toi",
         "lead": "C'est gratuit. On a juste besoin de ton prénom et de ton courriel.",
         "nameLabel": "Prénom",
         "namePlaceholder": "Jordan",
         "emailLabel": "Courriel",
         "emailPlaceholder": "toi@exemple.com",
-        "submit": "Créer mon compte",
+        "submit": "M'inscrire",
         "consentPrefix": "En continuant, tu acceptes les ",
         "consentTerms": "conditions",
         "consentAnd": " et la ",
@@ -14016,9 +14015,9 @@
         "noticeLink": "Ce qu'on va t'envoyer par courriel"
       },
       "features": {
-        "created": "Compte créé",
+        "created": "Inscription reçue",
         "title": "Active ce que tu veux",
-        "lead": "Choisis ce que Rallia fait pour toi. Tu peux changer ça en tout temps.",
+        "lead": "Choisis ce que Rallia fait pour toi.",
         "items": {
           "matchmaking": {
             "label": "Trouver des joueurs de mon niveau",
@@ -14056,17 +14055,17 @@
       },
       "finding": {
         "title": "On enregistre tes choix",
-        "body": "Ton compte, ton niveau et ton coin."
+        "body": "Ton inscription, ton niveau et ton coin."
       },
       "reveal": {
         "title": "Tu es sur la liste, {name}.",
         "titleNoName": "Tu es sur la liste.",
         "notOpen": "Rallia n'est pas encore ouvert à {city}.",
-        "lead": "Ton compte et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
+        "lead": "Ton inscription et tes choix sont enregistrés. Tu seras parmi les premiers à jouer quand on ouvrira à {city}.",
         "position": "sur la liste de {city} au niveau {level}. Accès en priorité à l'ouverture.",
         "notifyTitle": "Préviens-moi quand Rallia ouvre à {city}",
         "notifyYes": "Oui, préviens-moi en premier",
-        "notifyYesDone": "T'es en tête de liste",
+        "notifyYesDone": "On t'écrit quand ça ouvre",
         "notifyNo": "Non merci",
         "notifyNoDone": "D'accord",
         "inviteTitle": "Tu connais quelqu'un que ça intéresserait?",
@@ -14109,7 +14108,7 @@
       "collectTitle": "Ce qu'on recueille",
       "collectBody": "Ton prénom, ton courriel, ton code ZIP, ton niveau, ton format préféré, les fonctionnalités que t'actives, combien de fois tu veux jouer, si tu organises des parties et ta réponse à notre dernière question. On garde aussi la pub ou le lien qui t'a amené ici, ton adresse IP et le type de navigateur.",
       "emailTitle": "Ce qu'on va t'envoyer par courriel",
-      "emailBody": "Quelques courriels sur ton compte Rallia à {city}, par exemple pour vérifier que ça t'intéresse encore et pour te dire quand les parties commencent près de chez toi. Si t'as dit non aux nouvelles, on t'écrira seulement pour vérifier que ça t'intéresse encore. Pas d'infolettre, pas d'offres d'autres entreprises. Tu peux te désabonner en tout temps, à partir de n'importe lequel de nos courriels ou en nous écrivant.",
+      "emailBody": "Quelques courriels sur ton inscription à Rallia pour {city}, par exemple pour vérifier que ça t'intéresse encore et pour te dire quand les parties commencent près de chez toi. Si t'as dit non aux nouvelles, on t'écrira seulement pour vérifier que ça t'intéresse encore. Pas d'infolettre, pas d'offres d'autres entreprises. Tu peux te désabonner en tout temps, à partir de n'importe lequel de nos courriels ou en nous écrivant.",
       "useTitle": "Ce qu'on en fait",
       "useBody": "Planifier Rallia à {city}, par exemple les quartiers et les fonctionnalités à prioriser, et te jumeler avec des joueurs de ton niveau. On ne vend jamais tes informations.",
       "adsTitle": "Mesure des pubs",
