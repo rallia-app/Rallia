@@ -14055,8 +14055,8 @@
         }
       },
       "finding": {
-        "title": "On cherche des joueurs de niveau {level} près de {zip}",
-        "body": "On vérifie les niveaux et les terrains dans {hood}."
+        "title": "On enregistre tes choix",
+        "body": "Ton compte, ton niveau et ton coin."
       },
       "reveal": {
         "title": "Tu es sur la liste, {name}.",

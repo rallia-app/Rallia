@@ -135,7 +135,6 @@ export function UsFunnelWizard({
   }, [step]);
 
   const stepIndex = FORM_STEPS.indexOf(step as UsTestStep);
-  const displayZip = zip || cityConfig.defaultZip;
   const inviteUrl =
     typeof window === 'undefined' || !signupId
       ? ''
@@ -648,12 +647,8 @@ export function UsFunnelWizard({
               aria-hidden
               className="size-14 animate-spin rounded-full border-4 border-primary/20 border-t-primary motion-reduce:animate-none"
             />
-            <h2 className="text-xl">
-              {t('finding.title', { level: level ?? '4.0', zip: displayZip })}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {t('finding.body', { hood: cityConfig.hood })}
-            </p>
+            <h2 className="text-xl">{t('finding.title')}</h2>
+            <p className="text-sm text-muted-foreground">{t('finding.body')}</p>
           </div>
         ) : null}
 

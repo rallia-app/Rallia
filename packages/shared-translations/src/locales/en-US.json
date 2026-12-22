@@ -14055,8 +14055,8 @@
         }
       },
       "finding": {
-        "title": "Looking for players at {level} near {zip}",
-        "body": "Checking levels and courts in {hood}."
+        "title": "Saving your choices",
+        "body": "Your account, level and area."
       },
       "reveal": {
         "title": "You're on the list, {name}.",
