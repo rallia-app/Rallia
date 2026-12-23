@@ -3939,7 +3939,7 @@
     "error": "Erreur",
     "info": "Info",
     "availabilitiesUpdated": "Vos disponibilités ont été mises à jour!",
-    "minAvailabilitiesRequired": "Veuillez sélectionner au moins 3 plages de disponibilité.",
+    "minAvailabilitiesRequired": "Choisis au moins 6 heures de disponibilité.",
     "peerRatingRequestsSent": "Demandes d'évaluation par les pairs envoyées à {count} joueur(s)",
     "referenceRequestsSent": "Demandes de référence envoyées à {count} joueur(s)",
     "failedToSendPeerRatingRequests": "Échec de l'envoi des demandes d'évaluation par les pairs",

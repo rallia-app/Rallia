@@ -3939,7 +3939,7 @@
     "error": "Error",
     "info": "Info",
     "availabilitiesUpdated": "Your availabilities have been updated!",
-    "minAvailabilitiesRequired": "Please select at least 3 availability slots.",
+    "minAvailabilitiesRequired": "Please select at least 6 hours of availability.",
     "peerRatingRequestsSent": "Peer rating requests sent to {count} player(s)",
     "referenceRequestsSent": "Reference requests sent to {count} player(s)",
     "failedToSendPeerRatingRequests": "Failed to send peer rating requests",
