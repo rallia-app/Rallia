@@ -2147,6 +2147,8 @@
     "kickConfirmMessage": "Ce joueur sera retiré de la partie et sera notifié.",
     "genderMismatch": "Cette partie est réservée aux joueurs d'un genre différent.",
     "matchFull": "Cette partie vient de se remplir.",
+    "matchUnavailable": "Cette partie n'est plus disponible.",
+    "requestUnavailable": "Cette demande n'est plus disponible.",
     "invitations": "Invitations",
     "pendingInvitations": "Invitations en attente",
     "declinedInvitations": "Refusées",

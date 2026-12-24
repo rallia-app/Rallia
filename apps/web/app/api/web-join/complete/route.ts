@@ -64,7 +64,7 @@ function toJoinErrorCode(message: string): string {
     case 'GENDER_MISMATCH':
       return 'GENDER_MISMATCH';
     case 'Match not found':
-    case 'Match is no longer available':
+    case 'MATCH_UNAVAILABLE':
       return 'MATCH_UNAVAILABLE';
     case 'You are the host of this match':
       return 'ALREADY_HOST';

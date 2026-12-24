@@ -123,6 +123,7 @@ export function useJoinOpportunity(
           const text = rpcErrorMessage(err, t, 'common.rpcErrors.generic', {
             GENDER_MISMATCH: 'matchActions.genderMismatch',
             MATCH_FULL: 'matchActions.matchFull',
+            MATCH_UNAVAILABLE: 'matchActions.matchUnavailable',
           });
           if (notifyError) notifyError(text);
           else toast.error(text);

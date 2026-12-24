@@ -22,6 +22,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SheetManager } from 'react-native-actions-sheet';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -43,7 +44,10 @@ import {
   MIN_EVENTS_FOR_PUBLIC,
 } from '@rallia/shared-services';
 import type { ReputationDisplay } from '@rallia/shared-services';
-import { useGetOrCreateDirectConversation } from '@rallia/shared-hooks';
+import {
+  useGetOrCreateDirectConversation,
+  refreshGamesAfterBlockChange,
+} from '@rallia/shared-hooks';
 import {
   formatRadiusKm,
   formatDistance,
@@ -359,6 +363,7 @@ const heroActionStyles = StyleSheet.create({
 const PlayerProfile = () => {
   const route = useRoute<PlayerProfileRouteProp>();
   const navigation = useNavigation<NavigationProp>();
+  const queryClient = useQueryClient();
   const { playerId, sportId } = route.params;
   const { colors, isDark } = useThemeStyles();
   const bottomInset = useScrollBottomInset();
@@ -1409,6 +1414,7 @@ const PlayerProfile = () => {
 
         if (error) throw error;
         setIsBlocked(false);
+        refreshGamesAfterBlockChange(queryClient);
         Logger.info('Player unblocked', { playerId });
       } else {
         // Block player - also remove from favorites if favorited
@@ -1428,6 +1434,7 @@ const PlayerProfile = () => {
 
         if (error) throw error;
         setIsBlocked(true);
+        refreshGamesAfterBlockChange(queryClient);
         Analytics.playerBlocked();
         Logger.info('Player blocked', { playerId });
       }
@@ -1440,7 +1447,7 @@ const PlayerProfile = () => {
     } finally {
       setBlockLoading(false);
     }
-  }, [currentUserId, blockLoading, isBlocked, isFavorite, playerId, t]);
+  }, [currentUserId, blockLoading, isBlocked, isFavorite, playerId, queryClient, t]);
 
   // Block + favorite icons in the screen header right; never on your own
   // profile (both tables have no_self constraints)
