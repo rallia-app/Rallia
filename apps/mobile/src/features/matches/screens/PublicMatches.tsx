@@ -34,7 +34,11 @@ import {
   type PublicMatch,
 } from '@rallia/shared-hooks';
 import type { DistanceFilter } from '@rallia/shared-types';
-import { getUpcomingDateSection, type UpcomingDateSection } from '@rallia/shared-utils';
+import {
+  getUpcomingDateSection,
+  type UpcomingDateSection,
+  toCalendarDateString,
+} from '@rallia/shared-utils';
 import { Logger } from '@rallia/shared-services';
 import { COLORS, neutral, spacingPixels, radiusPixels } from '@rallia/design-system';
 
@@ -514,7 +518,7 @@ export default function PublicMatches() {
     setCancelledContext(ctx);
     // Prefilter to the freed-up date only for cancellations; an unfilled game's
     // slot has already passed, so leave the feed open to the coming days.
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = toCalendarDateString(new Date());
     if (ctx.reason !== 'unfilled' && ctx.matchDate && ctx.matchDate >= todayIso) {
       setSpecificDate(ctx.matchDate);
     }

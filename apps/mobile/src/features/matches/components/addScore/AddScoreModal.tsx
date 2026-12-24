@@ -21,6 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@rallia/shared-components';
 import { useCreatePlayedMatch, type CreatePlayedMatchInput } from '@rallia/shared-hooks';
 import { getSportIdByName } from '@rallia/shared-services';
+import { toCalendarDateString } from '@rallia/shared-utils';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
 import { useAuth } from '#/context/AuthContext';
@@ -144,9 +145,7 @@ function AddScoreContent({
         const matchInput: CreatePlayedMatchInput = {
           sportId,
           createdBy: user.id,
-          matchDate:
-            formData.matchDate?.toISOString().split('T')[0] ||
-            new Date().toISOString().split('T')[0],
+          matchDate: toCalendarDateString(formData.matchDate ?? new Date()),
           format: formData.matchType === 'double' ? 'doubles' : 'singles',
           expectation: formData.expectation || 'competitive',
           team1PlayerIds,

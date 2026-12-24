@@ -3,6 +3,8 @@
  * Operations for matches/games posted to groups, leaderboards
  */
 
+import { toCalendarDateString } from '@rallia/shared-utils';
+
 import { supabase } from '../supabase';
 import type { GroupMatch, LeaderboardEntry } from './groupTypes';
 import { logGroupActivity } from './groupActivityService';
@@ -614,7 +616,7 @@ export async function getNetworkMemberUpcomingMatches(
   const memberPlayerIds = members.map(m => m.player_id);
 
   // Step 2: Get today's date for upcoming filter
-  const today = new Date().toISOString().split('T')[0];
+  const today = toCalendarDateString(new Date());
 
   // Step 3: Get match IDs created by network members
   let creatorQuery = supabase
@@ -699,14 +701,14 @@ export async function getNetworkMemberUpcomingMatches(
       case 'tomorrow': {
         const tomorrow = new Date(now);
         tomorrow.setDate(tomorrow.getDate() + 1);
-        dateStart = tomorrow.toISOString().split('T')[0];
+        dateStart = toCalendarDateString(tomorrow);
         dateEnd = dateStart;
         break;
       }
       case 'week': {
         const weekEnd = new Date(now);
         weekEnd.setDate(weekEnd.getDate() + 7);
-        dateEnd = weekEnd.toISOString().split('T')[0];
+        dateEnd = toCalendarDateString(weekEnd);
         break;
       }
       case 'weekend': {
@@ -714,8 +716,8 @@ export async function getNetworkMemberUpcomingMatches(
         saturday.setDate(saturday.getDate() + (6 - saturday.getDay()));
         const sunday = new Date(saturday);
         sunday.setDate(sunday.getDate() + 1);
-        dateStart = saturday.toISOString().split('T')[0];
-        dateEnd = sunday.toISOString().split('T')[0];
+        dateStart = toCalendarDateString(saturday);
+        dateEnd = toCalendarDateString(sunday);
         break;
       }
     }

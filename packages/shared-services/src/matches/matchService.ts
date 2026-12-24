@@ -72,7 +72,7 @@ import type {
   SpecificTimeFilter,
   ReputationFilter,
 } from '@rallia/shared-types';
-import { calculateDistanceMeters } from '@rallia/shared-utils';
+import { calculateDistanceMeters, toCalendarDateString } from '@rallia/shared-utils';
 
 /**
  * Input data for creating a match
@@ -4608,7 +4608,7 @@ export async function getCustomLocationMatches(
     .lte('custom_latitude', latitude + latDelta)
     .gte('custom_longitude', longitude - lngDelta)
     .lte('custom_longitude', longitude + lngDelta)
-    .gte('match_date', new Date().toISOString().split('T')[0])
+    .gte('match_date', toCalendarDateString(new Date()))
     .limit(100);
 
   if (error) {
