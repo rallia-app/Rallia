@@ -15,7 +15,11 @@ import DatabaseService, {
   type PendingPolicyConsent,
 } from '@rallia/shared-services';
 import type { FacilitySearchResult } from '@rallia/shared-types';
-import { MIN_FAVORITE_FACILITIES, type OnboardingGaps } from '@rallia/shared-utils';
+import {
+  MIN_FAVORITE_FACILITIES,
+  parseCalendarDate,
+  type OnboardingGaps,
+} from '@rallia/shared-utils';
 
 import {
   cellKey,
@@ -564,7 +568,7 @@ export function useOnboardingWizard(): UseOnboardingWizardReturn {
           updates.firstName = profileRes.data.first_name || '';
           updates.lastName = profileRes.data.last_name || '';
           updates.dateOfBirth = profileRes.data.birth_date
-            ? new Date(profileRes.data.birth_date)
+            ? parseCalendarDate(profileRes.data.birth_date)
             : null;
           updates.phoneNumber = profileRes.data.phone || '';
           updates.phoneVerified = !!profileRes.data.phone_verified;
