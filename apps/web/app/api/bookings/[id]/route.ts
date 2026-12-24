@@ -3,7 +3,7 @@
  * PATCH /api/bookings/[id] - Update booking status
  */
 
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { updateBookingStatus, type BookingStatus } from '@rallia/shared-services';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -75,23 +75,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
     }
 
-    // Fetch player/profile info separately if player_id exists
-    let player = null;
-    if (booking.player_id) {
-      const { data: profile } = await supabase
-        .from('profile')
-        .select('id, first_name, last_name, display_name, email')
-        .eq('id', booking.player_id)
-        .single();
-
-      if (profile) {
-        player = {
-          id: booking.player_id,
-          profile,
-        };
-      }
-    }
-
     // Check if user has access to this booking
     const isBookingOwner = booking.player_id === user.id;
 
@@ -112,6 +95,23 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         { error: 'You do not have permission to view this booking' },
         { status: 403 }
       );
+    }
+
+    // Fetch player/profile info separately if player_id exists
+    let player = null;
+    if (booking.player_id) {
+      const { data: profile } = await createServiceRoleClient()
+        .from('profile')
+        .select('id, first_name, last_name, display_name, email')
+        .eq('id', booking.player_id)
+        .single();
+
+      if (profile) {
+        player = {
+          id: booking.player_id,
+          profile,
+        };
+      }
     }
 
     // Return booking with player data attached

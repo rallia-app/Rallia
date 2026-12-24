@@ -63,7 +63,7 @@ export async function unregisterPushToken(userId: string): Promise<void> {
  */
 export async function getPushToken(userId: string): Promise<string | null> {
   const { data, error } = await supabase
-    .from('player')
+    .rpc('get_my_player')
     .select('expo_push_token, push_notifications_enabled')
     .eq('id', userId)
     .single();
@@ -99,7 +99,7 @@ export async function setPushNotificationsEnabled(userId: string, enabled: boole
  */
 export async function isPushNotificationsEnabled(userId: string): Promise<boolean> {
   const { data, error } = await supabase
-    .from('player')
+    .rpc('get_my_player')
     .select('push_notifications_enabled')
     .eq('id', userId)
     .single();

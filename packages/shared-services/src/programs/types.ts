@@ -225,14 +225,11 @@ export interface CreateRegistrationParams {
 export interface RegistrationWithDetails extends ProgramRegistration {
   player?: {
     id: string;
-    username: string;
     profile?: {
       first_name: string | null;
       last_name: string | null;
       display_name: string | null;
       profile_picture_url: string | null;
-      email: string;
-      phone: string | null;
     } | null;
   } | null;
   program?: Program;
@@ -261,14 +258,11 @@ export interface AddToWaitlistParams {
 export interface WaitlistEntryWithDetails extends ProgramWaitlist {
   player?: {
     id: string;
-    username: string;
     profile?: {
       first_name: string | null;
       last_name: string | null;
       display_name: string | null;
       profile_picture_url: string | null;
-      email: string;
-      phone: string | null;
     } | null;
   } | null;
 }

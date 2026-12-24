@@ -105,10 +105,10 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({ children, user
         // Fetch profile from database using provided userId
         // Use maybeSingle() to gracefully handle case where profile doesn't exist yet
         const { data, error: profileError } = await supabase
-          .from('profile')
+          .rpc('get_my_profile')
           .select('*')
           .eq('id', finalUserId)
-          .maybeSingle();
+          .maybeSingle<Profile>();
 
         if (profileError) {
           throw new Error(profileError.message);

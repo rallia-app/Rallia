@@ -552,7 +552,7 @@ export default function AvailabilityCalendarPage() {
   }, [selectedOrganization]);
 
   const fetchCourtsAndSlots = useCallback(async () => {
-    if (!selectedFacility) return;
+    if (!selectedFacility || !selectedOrganization) return;
 
     setSlotsLoading(true);
     const supabase = createClient();
@@ -710,17 +710,21 @@ export default function AvailabilityCalendarPage() {
         new Map();
 
       if (uniquePlayerIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from('profile')
-          .select('id, first_name, last_name, email')
-          .in('id', uniquePlayerIds);
+        const [{ data: profiles }, { data: contacts }] = await Promise.all([
+          supabase.from('profile').select('id, first_name, last_name').in('id', uniquePlayerIds),
+          supabase.rpc('get_org_contacts', {
+            p_organization_id: selectedOrganization.id,
+            p_player_ids: uniquePlayerIds,
+          }),
+        ]);
+        const emails = new Map(contacts?.map(c => [c.id, c.email]) || []);
 
         if (profiles) {
           profiles.forEach(profile => {
             profilesMap.set(profile.id, {
               first_name: profile.first_name || '',
               last_name: profile.last_name || '',
-              email: profile.email || '',
+              email: emails.get(profile.id) || '',
             });
           });
         }
@@ -788,7 +792,7 @@ export default function AvailabilityCalendarPage() {
 
     setSlots(allSlots);
     setSlotsLoading(false);
-  }, [selectedFacility, getDatesToFetch]);
+  }, [selectedFacility, selectedOrganization, getDatesToFetch]);
 
   useEffect(() => {
     if (!orgLoading) {

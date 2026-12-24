@@ -186,7 +186,7 @@ export const PlayerProvider: React.FC<PlayerProviderProps> = ({ children, userId
       // cold-start burst, result-identical.
       const [playerResult, ratingsResult, preferencesResult, reputationResult] = await Promise.all([
         // Player data
-        supabase.from('player').select('*').eq('id', userId).single(),
+        supabase.rpc('get_my_player').select('*').eq('id', userId).single<Player>(),
 
         // All player ratings (expanded for SportProfile cache)
         supabase

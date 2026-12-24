@@ -11442,6 +11442,7 @@
       "table": {
         "position": "Position",
         "player": "Player",
+        "status": "Status",
         "joinedAt": "Joined At",
         "promotedAt": "Promoted At",
         "expiresAt": "Expires At",

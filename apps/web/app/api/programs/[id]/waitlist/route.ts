@@ -54,7 +54,25 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
     const result = await listWaitlist(supabase, id, { limit, offset });
 
-    return NextResponse.json(result);
+    const { data: contacts } = await supabase.rpc('get_org_contacts', {
+      p_organization_id: organization.id,
+      p_player_ids: result.data.map(entry => entry.player_id),
+    });
+    const emails = new Map((contacts ?? []).map(c => [c.id, c.email]));
+
+    return NextResponse.json({
+      ...result,
+      data: result.data.map(entry => ({
+        ...entry,
+        player: entry.player && {
+          ...entry.player,
+          profile: entry.player.profile && {
+            ...entry.player.profile,
+            email: emails.get(entry.player_id) ?? '',
+          },
+        },
+      })),
+    });
   } catch (error) {
     console.error('Error listing waitlist:', error);
     return NextResponse.json({ error: 'Failed to list waitlist' }, { status: 500 });

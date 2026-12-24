@@ -241,9 +241,7 @@ export async function createInstructorFromMember(
         first_name,
         last_name,
         display_name,
-        profile_picture_url,
-        email,
-        phone
+        profile_picture_url
       )
     `
     )
@@ -277,9 +275,16 @@ export async function createInstructorFromMember(
     last_name: string | null;
     display_name: string | null;
     profile_picture_url: string | null;
-    email: string;
-    phone: string | null;
   };
+
+  const { data: contacts, error: contactsError } = await supabase.rpc('get_org_contacts', {
+    p_organization_id: organizationId,
+    p_player_ids: [member.user_id],
+  });
+  if (contactsError) {
+    return { success: false, error: contactsError.message };
+  }
+  const contact = (contacts as { email: string; phone: string | null }[] | null)?.[0];
 
   const displayName =
     profile?.display_name ||
@@ -293,8 +298,8 @@ export async function createInstructorFromMember(
     organizationMemberId,
     displayName,
     avatarUrl: profile?.profile_picture_url || undefined,
-    email: profile?.email,
-    phone: profile?.phone || undefined,
+    email: contact?.email,
+    phone: contact?.phone || undefined,
     isExternal: false,
   });
 }

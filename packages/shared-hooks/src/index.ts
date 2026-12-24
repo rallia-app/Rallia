@@ -55,6 +55,7 @@ export * from './useCourtAvailability';
 export * from './usePlacesAutocomplete';
 export * from './usePostalCodeGeocode';
 export * from './usePlayerSearch';
+export * from './usePlayerDistance';
 export * from './useInviteToMatch';
 export * from './usePlayerReputation';
 export * from './useGroups';
