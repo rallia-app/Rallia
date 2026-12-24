@@ -17,8 +17,10 @@ import * as WebBrowser from 'expo-web-browser';
 import { Logger } from '@rallia/shared-services';
 import { lightHaptic, successHaptic, warningHaptic } from '@rallia/shared-utils';
 
+import { useTranslation } from '#/hooks';
 import { supabase } from '#/lib/supabase';
-import { checkOnboardingStatus, getFriendlyErrorMessage } from '#/features/auth/utils';
+import { useSignInErrorMessage } from '#/features/auth/hooks/useSignInErrorMessage';
+import { checkOnboardingStatus } from '#/features/auth/utils';
 import * as Analytics from '#/services/analytics';
 
 // =============================================================================
@@ -156,6 +158,8 @@ export function useSocialAuth(): UseSocialAuthReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingProvider, setLoadingProvider] = useState<SocialProvider | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const { t } = useTranslation();
+  const signInErrorMessage = useSignInErrorMessage();
   const initAttempted = useRef(false);
 
   // Check if we're in a native build (not Expo Go)
@@ -255,7 +259,7 @@ export function useSocialAuth(): UseSocialAuthReturn {
         await supabase.auth.signOut().catch(() => {});
         setIsLoading(false);
         setLoadingProvider(null);
-        setErrorMessage(getFriendlyErrorMessage('ACCOUNT_SUSPENDED'));
+        setErrorMessage(t('accountSuspended.signIn'));
         warningHaptic();
         return { success: false, needsOnboarding: false };
       }
@@ -285,7 +289,7 @@ export function useSocialAuth(): UseSocialAuthReturn {
             break;
           }
           default: {
-            setErrorMessage(getFriendlyErrorMessage(error));
+            setErrorMessage(signInErrorMessage(error));
           }
         }
       } else {
@@ -296,14 +300,14 @@ export function useSocialAuth(): UseSocialAuthReturn {
           Logger.debug('Google sign-in cancelled by user');
           return { success: false, needsOnboarding: false };
         }
-        setErrorMessage(getFriendlyErrorMessage(error));
+        setErrorMessage(signInErrorMessage(error));
       }
 
       Logger.error('Google sign-in error', error as Error);
       warningHaptic();
       return { success: false, needsOnboarding: false, error: error as Error };
     }
-  }, [isNativeBuild, showExpoGoWarning]);
+  }, [isNativeBuild, showExpoGoWarning, signInErrorMessage, t]);
 
   /**
    * Sign in with Apple using native SDK (iOS only)
@@ -380,7 +384,7 @@ export function useSocialAuth(): UseSocialAuthReturn {
         await supabase.auth.signOut().catch(() => {});
         setIsLoading(false);
         setLoadingProvider(null);
-        setErrorMessage(getFriendlyErrorMessage('ACCOUNT_SUSPENDED'));
+        setErrorMessage(t('accountSuspended.signIn'));
         warningHaptic();
         return { success: false, needsOnboarding: false };
       }
@@ -404,12 +408,12 @@ export function useSocialAuth(): UseSocialAuthReturn {
         return { success: false, needsOnboarding: false };
       }
 
-      setErrorMessage(getFriendlyErrorMessage(error));
+      setErrorMessage(signInErrorMessage(error));
       Logger.error('Apple sign-in error', error as Error);
       warningHaptic();
       return { success: false, needsOnboarding: false, error: error as Error };
     }
-  }, []);
+  }, [signInErrorMessage, t]);
 
   /**
    * Sign in with Facebook using OAuth redirect (browser).
@@ -493,7 +497,7 @@ export function useSocialAuth(): UseSocialAuthReturn {
         await supabase.auth.signOut().catch(() => {});
         setIsLoading(false);
         setLoadingProvider(null);
-        setErrorMessage(getFriendlyErrorMessage('ACCOUNT_SUSPENDED'));
+        setErrorMessage(t('accountSuspended.signIn'));
         warningHaptic();
         return { success: false, needsOnboarding: false };
       }
@@ -508,12 +512,12 @@ export function useSocialAuth(): UseSocialAuthReturn {
     } catch (error) {
       setIsLoading(false);
       setLoadingProvider(null);
-      setErrorMessage(getFriendlyErrorMessage(error));
+      setErrorMessage(signInErrorMessage(error));
       Logger.error('Facebook sign-in error', error as Error);
       warningHaptic();
       return { success: false, needsOnboarding: false, error: error as Error };
     }
-  }, [isNativeBuild, showExpoGoWarning]);
+  }, [isNativeBuild, showExpoGoWarning, signInErrorMessage, t]);
 
   return {
     isLoading,

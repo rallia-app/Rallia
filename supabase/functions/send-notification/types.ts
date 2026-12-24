@@ -94,7 +94,9 @@ export type NotificationType =
   | 'season_closed'
   | 'league_invitation'
   | 'league_member_request'
-  | 'league_member_approved';
+  | 'league_member_approved'
+  // Moderation
+  | 'account_suspended';
 
 // Organization notification types (subset for org-specific handling)
 export type OrgNotificationType =
@@ -176,6 +178,7 @@ export interface UserContactInfo {
   expo_push_token: string | null;
   push_notifications_enabled: boolean;
   preferred_locale: string;
+  account_status: string | null;
   /** 'ok', 'bouncing' or 'complained' (set by resend-webhook). */
   email_status: string;
   /** App heartbeat, written every ~2 min while foregrounded. */
@@ -307,6 +310,7 @@ export const DEFAULT_PREFERENCES: Record<NotificationType, Record<DeliveryChanne
   league_invitation: { email: true, push: true, sms: false },
   league_member_request: { email: false, push: true, sms: false },
   league_member_approved: { email: true, push: true, sms: false },
+  account_suspended: { email: true, push: false, sms: false },
 };
 
 /**

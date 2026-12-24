@@ -9,29 +9,35 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { CreateBanDialog } from '@/components/create-ban-dialog';
+import { SuspendPlayersDialog } from '@/components/suspend-players-dialog';
 import { useRouter } from '@/i18n/navigation';
-import { useBans } from '@rallia/shared-hooks';
-import { Ban, Loader2, ShieldBan, Trash2, UserCheck } from 'lucide-react';
+import { moderationService } from '@rallia/shared-services';
+import { Ban, Loader2, Trash2, UserCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 interface AdminUserActionsProps {
   userId: string;
   userName: string;
-  currentStatus: string;
+  /** Access is really cut. */
+  isSuspended: boolean;
+  /** Suspended, or marked so before suspensions cut access. */
+  canLift: boolean;
 }
 
-export function AdminUserActions({ userId, userName, currentStatus }: AdminUserActionsProps) {
+export function AdminUserActions({
+  userId,
+  userName,
+  isSuspended,
+  canLift,
+}: AdminUserActionsProps) {
   const t = useTranslations('admin.users.detail.actions');
+  const tSuspension = useTranslations('admin.suspension');
   const router = useRouter();
-  const { createBan } = useBans({ autoFetch: false });
 
-  const [confirmAction, setConfirmAction] = useState<'suspend' | 'reactivate' | 'delete' | null>(
-    null
-  );
+  const [confirmAction, setConfirmAction] = useState<'lift' | 'delete' | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
-  const [showBanDialog, setShowBanDialog] = useState(false);
+  const [showSuspend, setShowSuspend] = useState(false);
 
   const handleExecute = async () => {
     if (!confirmAction) return;
@@ -53,20 +59,12 @@ export function AdminUserActions({ userId, userName, currentStatus }: AdminUserA
         return;
       }
 
-      const response = await fetch('/api/admin/players', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ playerIds: [userId], action: confirmAction }),
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || `Failed to ${confirmAction} player`);
-      }
+      await moderationService.liftSuspensions([userId]);
       setConfirmAction(null);
       router.refresh();
     } catch (error) {
       console.error('Action error:', error);
-      alert(error instanceof Error ? error.message : t('error'));
+      alert(confirmAction === 'lift' ? tSuspension('liftError') : t('error'));
     } finally {
       setIsExecuting(false);
     }
@@ -75,45 +73,35 @@ export function AdminUserActions({ userId, userName, currentStatus }: AdminUserA
   return (
     <>
       <div className="flex items-center gap-2">
-        {currentStatus === 'active' && (
-          <Button variant="destructive" size="sm" onClick={() => setConfirmAction('suspend')}>
+        {!isSuspended && (
+          <Button variant="destructive" size="sm" onClick={() => setShowSuspend(true)}>
             <Ban className="h-4 w-4 mr-2" />
-            {t('suspend')}
+            {tSuspension('suspend')}
           </Button>
         )}
-        {currentStatus === 'suspended' && (
-          <Button variant="default" size="sm" onClick={() => setConfirmAction('reactivate')}>
+        {canLift && (
+          <Button variant="default" size="sm" onClick={() => setConfirmAction('lift')}>
             <UserCheck className="h-4 w-4 mr-2" />
-            {t('reactivate')}
+            {tSuspension('lift')}
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={() => setShowBanDialog(true)}>
-          <ShieldBan className="h-4 w-4 mr-2" />
-          {t('ban')}
-        </Button>
         <Button variant="destructive" size="sm" onClick={() => setConfirmAction('delete')}>
           <Trash2 className="h-4 w-4 mr-2" />
           {t('delete')}
         </Button>
       </div>
 
-      {/* Suspend / Reactivate confirmation */}
+      {/* Lift / delete confirmation */}
       <Dialog open={!!confirmAction} onOpenChange={open => !open && setConfirmAction(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {confirmAction === 'delete'
-                ? t('deleteConfirmTitle')
-                : confirmAction === 'suspend'
-                  ? t('suspendConfirmTitle')
-                  : t('reactivateConfirmTitle')}
+              {confirmAction === 'delete' ? t('deleteConfirmTitle') : tSuspension('liftTitle')}
             </DialogTitle>
             <DialogDescription>
               {confirmAction === 'delete'
                 ? t('deleteConfirmDescription', { name: userName })
-                : confirmAction === 'suspend'
-                  ? t('suspendConfirmDescription', { name: userName })
-                  : t('reactivateConfirmDescription', { name: userName })}
+                : tSuspension('liftConfirm', { name: userName })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -121,18 +109,14 @@ export function AdminUserActions({ userId, userName, currentStatus }: AdminUserA
               {t('cancel')}
             </Button>
             <Button
-              variant={confirmAction === 'reactivate' ? 'default' : 'destructive'}
+              variant={confirmAction === 'lift' ? 'default' : 'destructive'}
               onClick={handleExecute}
               disabled={isExecuting}
             >
               {isExecuting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {confirmAction === 'delete'
-                    ? t('deleting')
-                    : confirmAction === 'suspend'
-                      ? t('suspending')
-                      : t('reactivating')}
+                  {confirmAction === 'delete' ? t('deleting') : tSuspension('lifting')}
                 </>
               ) : (
                 t('confirm')
@@ -142,16 +126,11 @@ export function AdminUserActions({ userId, userName, currentStatus }: AdminUserA
         </DialogContent>
       </Dialog>
 
-      {/* Ban dialog */}
-      <CreateBanDialog
-        open={showBanDialog}
-        onClose={() => setShowBanDialog(false)}
-        onCreateBan={async params => {
-          const result = await createBan(params);
-          if (result) router.refresh();
-          return result;
-        }}
-        initialPlayerId={userId}
+      <SuspendPlayersDialog
+        open={showSuspend}
+        onClose={() => setShowSuspend(false)}
+        onSuspended={() => router.refresh()}
+        players={[{ id: userId, name: userName }]}
       />
     </>
   );

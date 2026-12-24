@@ -8,6 +8,7 @@
 import type { Player, Profile } from '@rallia/shared-types';
 
 import { supabase } from '../supabase';
+import type { SuspensionReason } from '../suspension';
 
 // =============================================================================
 // TYPES
@@ -54,12 +55,15 @@ export interface AdminUserInfo {
 export interface AdminBanInfo {
   id: string;
   reason: string;
+  reason_code: SuspensionReason | null;
   ban_type: 'temporary' | 'permanent';
   banned_by_admin_id: string;
   banned_at: string;
   expires_at: string | null;
   notes: string | null;
   is_active: boolean;
+  /** False for bans recorded before suspensions blocked access. */
+  enforced: boolean;
 }
 
 /** Paginated admin users response */
@@ -77,16 +81,6 @@ export interface FetchAdminUsersParams {
   filters?: AdminUserFilters;
   sortBy?: 'created_at' | 'last_sign_in_at' | 'display_name';
   sortOrder?: 'asc' | 'desc';
-}
-
-/** Ban action parameters */
-export interface BanUserParams {
-  playerId: string;
-  adminId: string;
-  reason: string;
-  banType: 'temporary' | 'permanent';
-  expiresAt?: string;
-  notes?: string;
 }
 
 /** User detail for admin view */
@@ -528,118 +522,6 @@ export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDet
 }
 
 /**
- * Ban a user
- * Requires player_ban table (migration: 20260222000000_add_admin_management_tables.sql)
- */
-export async function banUser(params: BanUserParams): Promise<AdminBanInfo> {
-  try {
-    const { playerId, adminId, reason, banType, expiresAt, notes } = params;
-
-    // Insert ban record
-    const { data: ban, error } = await supabase
-      .from('player_ban')
-      .insert({
-        player_id: playerId,
-        banned_by_admin_id: adminId,
-        reason,
-        ban_type: banType,
-        expires_at: expiresAt || null,
-        notes: notes || null,
-        is_active: true,
-      })
-      .select()
-      .single();
-
-    if (error) {
-      console.error('Error banning user:', error);
-      throw new Error(`Failed to ban user: ${error.message}`);
-    }
-
-    // Log the admin action
-    await logAdminAction(adminId, 'ban', 'player', playerId, null, {
-      ban_id: ban.id,
-      reason,
-      ban_type: banType,
-    });
-
-    return {
-      id: ban.id,
-      reason: ban.reason,
-      ban_type: ban.ban_type,
-      banned_by_admin_id: ban.banned_by_admin_id,
-      banned_at: ban.banned_at,
-      expires_at: ban.expires_at,
-      notes: ban.notes,
-      is_active: ban.is_active,
-    };
-  } catch (error) {
-    console.error('Error in banUser:', error);
-    throw error;
-  }
-}
-
-/**
- * Unban a user (lift an active ban)
- */
-export async function unbanUser(
-  banId: string,
-  adminId: string,
-  liftReason?: string
-): Promise<void> {
-  try {
-    // Get the current ban to log old data
-    const { data: currentBan, error: fetchError } = await supabase
-      .from('player_ban')
-      .select('*')
-      .eq('id', banId)
-      .single();
-
-    if (fetchError || !currentBan) {
-      throw new Error('Ban record not found');
-    }
-
-    if (!currentBan.is_active) {
-      throw new Error('This ban is already inactive');
-    }
-
-    // Update ban to inactive
-    const { error: updateError } = await supabase
-      .from('player_ban')
-      .update({
-        is_active: false,
-        lifted_at: new Date().toISOString(),
-        lifted_by_admin_id: adminId,
-        lift_reason: liftReason || null,
-      })
-      .eq('id', banId);
-
-    if (updateError) {
-      console.error('Error unbanning user:', updateError);
-      throw new Error(`Failed to unban user: ${updateError.message}`);
-    }
-
-    // Log the admin action
-    await logAdminAction(
-      adminId,
-      'unban',
-      'player',
-      currentBan.player_id,
-      {
-        ban_id: banId,
-        was_active: true,
-      },
-      {
-        ban_id: banId,
-        lifted_reason: liftReason,
-      }
-    );
-  } catch (error) {
-    console.error('Error in unbanUser:', error);
-    throw error;
-  }
-}
-
-/**
  * Get active ban for a player
  */
 export async function getActivePlayerBan(playerId: string): Promise<AdminBanInfo | null> {
@@ -649,6 +531,7 @@ export async function getActivePlayerBan(playerId: string): Promise<AdminBanInfo
       .select('*')
       .eq('player_id', playerId)
       .eq('is_active', true)
+      .order('enforced', { ascending: false })
       .order('banned_at', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -663,12 +546,14 @@ export async function getActivePlayerBan(playerId: string): Promise<AdminBanInfo
     return {
       id: data.id,
       reason: data.reason,
+      reason_code: data.reason_code,
       ban_type: data.ban_type,
       banned_by_admin_id: data.banned_by_admin_id,
       banned_at: data.banned_at,
       expires_at: data.expires_at,
       notes: data.notes,
       is_active: data.is_active,
+      enforced: data.enforced,
     };
   } catch (error) {
     console.error('Error in getActivePlayerBan:', error);
@@ -695,12 +580,14 @@ export async function getPlayerBanHistory(playerId: string): Promise<AdminBanInf
     return (data || []).map(ban => ({
       id: ban.id,
       reason: ban.reason,
+      reason_code: ban.reason_code,
       ban_type: ban.ban_type,
       banned_by_admin_id: ban.banned_by_admin_id,
       banned_at: ban.banned_at,
       expires_at: ban.expires_at,
       notes: ban.notes,
       is_active: ban.is_active,
+      enforced: ban.enforced,
     }));
   } catch (error) {
     console.error('Error in getPlayerBanHistory:', error);
@@ -1051,8 +938,6 @@ export async function adminCertifyRating(
 export default {
   fetchAdminUsers,
   fetchAdminUserDetail,
-  banUser,
-  unbanUser,
   getActivePlayerBan,
   getPlayerBanHistory,
   logAdminAction,

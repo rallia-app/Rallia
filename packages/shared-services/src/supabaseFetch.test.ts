@@ -152,3 +152,30 @@ describe('withSupabaseRetries: expired JWT', () => {
     expect(base).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('withSupabaseRetries: suspended account', () => {
+  const refused = (code: string) => new Response(JSON.stringify({ code }), { status: 403 });
+
+  it('reports the refusal once per request and leaves the body readable', async () => {
+    const onAccountSuspended = jest.fn();
+    const base = jest.fn().mockResolvedValue(refused('ACCOUNT_SUSPENDED'));
+    const fetch = withSupabaseRetries(base, { onAccountSuspended });
+
+    const res = await fetch('https://x/rest/v1/match');
+
+    expect(onAccountSuspended).toHaveBeenCalledTimes(1);
+    expect(base).toHaveBeenCalledTimes(1);
+    await expect(res.json()).resolves.toEqual({ code: 'ACCOUNT_SUSPENDED' });
+  });
+
+  it('ignores an ordinary permission error', async () => {
+    const onAccountSuspended = jest.fn();
+    const fetch = withSupabaseRetries(jest.fn().mockResolvedValue(refused('42501')), {
+      onAccountSuspended,
+    });
+
+    await fetch('https://x/rest/v1/match');
+
+    expect(onAccountSuspended).not.toHaveBeenCalled();
+  });
+});

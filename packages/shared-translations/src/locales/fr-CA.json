@@ -332,7 +332,8 @@
       "payouts_released": "Versement effectué",
       "payouts_expired_refunded": "Versement remboursé",
       "reimbursement_received": "Remboursement reçu",
-      "reimbursement_all_received": "Remboursements complétés"
+      "reimbursement_all_received": "Remboursements complétés",
+      "account_suspended": "Compte suspendu"
     },
     "categories": {
       "match": "Notifications de parties",
@@ -8090,18 +8091,18 @@
       "empty": "Aucun rapport à examiner",
       "pending": "En attente",
       "underReview": "En cours d'examen",
-      "activeBans": "Bannissements actifs",
+      "activeBans": "Suspensions actives",
       "reports": "Signalements",
-      "bans": "Bannissements",
+      "bans": "Suspensions",
       "noReports": "Aucun signalement trouvé",
-      "noBans": "Aucun bannissement actif",
+      "noBans": "Aucune suspension active",
       "noDescription": "Aucune description fournie",
       "reportedPlayer": "Joueur signalé",
       "reporter": "Signalé par",
       "evidence": "Preuves",
       "evidenceImage": "Image de preuve",
       "review": "Examiner",
-      "ban": "Bannir",
+      "ban": "Suspendre",
       "dismiss": "Rejeter",
       "filters": "Filtres",
       "clearFilters": "Effacer",
@@ -8134,32 +8135,20 @@
       },
       "banType": {
         "temporary": "Temporaire",
-        "permanent": "Permanent"
+        "permanent": "Sans date de fin"
       },
-      "active": "Actif",
-      "revoked": "Révoqué",
+      "active": "Active",
+      "revoked": "Levée",
       "noReason": "Aucune raison fournie",
-      "bannedOn": "Banni le",
-      "expiresOn": "Expire le",
-      "revokeBan": "Révoquer le bannissement",
-      "revokeTitle": "Révoquer le bannissement",
-      "revokeConfirm": "Êtes-vous sûr de vouloir révoquer ce bannissement ?",
-      "revokeSuccess": "Bannissement révoqué avec succès",
-      "revokeError": "Échec de la révocation du bannissement",
+      "bannedOn": "Suspendu le",
+      "expiresOn": "Se termine le",
       "dismissTitle": "Rejeter le signalement",
       "dismissConfirm": "Êtes-vous sûr de vouloir rejeter ce signalement ?",
       "dismissSuccess": "Signalement rejeté avec succès",
       "dismissError": "Échec du rejet du signalement",
       "reviewStarted": "Examen commencé",
-      "banSuccess": "Utilisateur banni avec succès",
-      "banError": "Échec du bannissement de l'utilisateur",
-      "createBan": "Créer un bannissement",
-      "banningPlayer": "Bannir le joueur",
-      "banTypeLabel": "Type de bannissement",
-      "durationDays": "Durée (jours)",
+      "banTypeLabel": "Type",
       "reasonLabel": "Raison",
-      "reasonPlaceholder": "Entrez la raison du bannissement...",
-      "confirmBan": "Confirmer le bannissement",
       "escalate": "Escalader",
       "updateStatus": "Mettre à jour le statut",
       "adminNotes": "Notes admin",
@@ -9140,7 +9129,7 @@
       "all": "Tous les utilisateurs",
       "verified": "Vérifiés seulement",
       "unverified": "Non vérifiés seulement",
-      "banned": "Utilisateurs bannis",
+      "banned": "Utilisateurs suspendus",
       "anonymous": "Utilisateur anonyme",
       "noEmail": "Pas d'email",
       "sports": "sports",
@@ -9161,7 +9150,7 @@
         "all": "Tous",
         "active": "Actif",
         "inactive": "Inactif",
-        "banned": "Banni"
+        "banned": "Suspendu"
       },
       "tabs": {
         "admins": "Administrateurs",
@@ -9182,7 +9171,7 @@
       "status": {
         "active": "Actif",
         "inactive": "Inactif",
-        "banned": "Banni"
+        "banned": "Suspendu"
       },
       "banType": {
         "permanent": "Permanent",
@@ -9191,14 +9180,14 @@
       "banStatus": {
         "lifted": "Levé"
       },
-      "bannedAt": "Banni le",
+      "bannedAt": "Suspendu le",
       "expiresAt": "Expire le",
       "sections": {
         "userInfo": "Informations utilisateur",
         "accountInfo": "Informations du compte",
         "sportProfiles": "Profils sportifs",
         "recentMatches": "Parties récentes",
-        "banHistory": "Historique des bannissements"
+        "banHistory": "Historique des suspensions"
       },
       "info": {
         "email": "Courriel",
@@ -9497,17 +9486,8 @@
           }
         },
         "actions": {
-          "suspend": "Suspendre",
-          "reactivate": "Réactiver",
-          "ban": "Bannir le joueur",
-          "suspendConfirmTitle": "Suspendre le joueur",
-          "suspendConfirmDescription": "Êtes-vous sûr de vouloir suspendre {name} ? L'accès à la plateforme sera révoqué.",
-          "reactivateConfirmTitle": "Réactiver le joueur",
-          "reactivateConfirmDescription": "Êtes-vous sûr de vouloir réactiver {name} ? L'accès à la plateforme sera rétabli.",
           "confirm": "Confirmer",
           "cancel": "Annuler",
-          "suspending": "Suspension en cours...",
-          "reactivating": "Réactivation en cours...",
           "delete": "Supprimer",
           "deleteConfirmTitle": "Supprimer le joueur",
           "deleteConfirmDescription": "Êtes-vous sûr de vouloir supprimer définitivement {name} ? Cette action est irréversible. Toutes ses données seront supprimées de façon permanente.",
@@ -9543,17 +9523,7 @@
       },
       "actions": {
         "viewProfile": "Voir le profil",
-        "edit": "Modifier",
-        "banUser": "Bannir l'utilisateur",
-        "banConfirm": "Êtes-vous sûr de vouloir bannir {name} ?",
-        "ban": "Bannir",
-        "banSuccess": "L'utilisateur a été banni",
-        "banFailed": "Échec du bannissement de l'utilisateur",
-        "unbanUser": "Débannir l'utilisateur",
-        "unbanConfirm": "Êtes-vous sûr de vouloir débannir {name} ?",
-        "unban": "Débannir",
-        "unbanSuccess": "L'utilisateur a été débanni",
-        "unbanFailed": "Échec du débannissement de l'utilisateur"
+        "edit": "Modifier"
       },
       "roles": {
         "super_admin": "Super Admin",
@@ -9636,12 +9606,7 @@
         },
         "bulkActions": {
           "selected": "{count, plural, =0 {Aucun joueur sélectionné} one {# joueur sélectionné} other {# joueurs sélectionnés}}",
-          "suspend": "Suspendre la sélection",
-          "confirmTitle": "Suspendre les joueurs",
-          "confirmDescription": "Êtes-vous sûr de vouloir suspendre {count, plural, one {ce joueur} other {ces # joueurs}} ?",
           "cancel": "Annuler",
-          "confirmSuspend": "Suspendre",
-          "suspending": "Suspension en cours...",
           "reactivate": "Réactiver la sélection",
           "reactivateConfirmTitle": "Réactiver les joueurs",
           "reactivateConfirmDescription": "Êtes-vous sûr de vouloir réactiver {count, plural, one {ce joueur} other {ces # joueurs}} ?",
@@ -10721,6 +10686,51 @@
         "showing": "Affichage de {start} à {end} sur {total} signalements",
         "page": "Page {current} sur {total}"
       }
+    },
+    "suspension": {
+      "suspend": "Suspendre",
+      "title": "Suspendre {name}",
+      "titleMany": "Suspendre des joueurs ({count})",
+      "intro": "Déconnecte la personne partout et bloque l'app et le site. Elle reçoit un courriel avec la raison.",
+      "reasonLabel": "Raison",
+      "reasonPlaceholder": "Choisis une raison",
+      "durationLabel": "Durée",
+      "durations": {
+        "day1": "1 jour",
+        "day7": "7 jours",
+        "day30": "30 jours",
+        "permanent": "Sans date de fin"
+      },
+      "messageLabel": "Message au joueur (facultatif)",
+      "messageHelp": "Envoyé tel quel. Ne nomme jamais la personne qui a fait le signalement.",
+      "noteLabel": "Note interne (facultatif)",
+      "noteHelp": "Visible seulement par les admins.",
+      "gamesToCancel": "Parties organisées qui seront annulées : {count}",
+      "gamesToLeave": "Parties dont la personne sera retirée : {count}",
+      "noGames": "Aucune partie à venir n'est touchée.",
+      "competitions": "Les tournois et les ligues ne changent pas. Avertis les organisateurs : {names}",
+      "adminsSkipped": "Les admins ne peuvent pas être suspendus et seront ignorés.",
+      "previewFailed": "Impossible de vérifier ses parties à venir.",
+      "confirm": "Suspendre",
+      "submitting": "Suspension en cours...",
+      "success": "C'est fait. La personne a été avertie par courriel.",
+      "someSkipped": "Non suspendus : {names}",
+      "errors": {
+        "ALREADY_SUSPENDED": "Ce joueur est déjà suspendu.",
+        "ADMIN_CANNOT_BE_SUSPENDED": "Un admin ne peut pas être suspendu. Retire d'abord son rôle d'admin.",
+        "NOT_A_PLAYER": "Ce compte n'a pas de profil de joueur.",
+        "generic": "La suspension a échoué. Rien n'a été changé."
+      },
+      "lift": "Lever la suspension",
+      "liftTitle": "Lever la suspension?",
+      "liftConfirm": "{name} pourra se reconnecter tout de suite. Les parties annulées ne reviennent pas.",
+      "liftConfirmGeneric": "La personne pourra se reconnecter tout de suite. Les parties annulées ne reviennent pas.",
+      "lifting": "Levée en cours...",
+      "liftSuccess": "Suspension levée.",
+      "liftError": "La suspension n'a pas pu être levée.",
+      "notBlocking": "Ne bloque pas",
+      "notBlockingHelp": "Enregistrée avant que les suspensions bloquent l'accès. Suspends de nouveau pour bloquer l'accès.",
+      "cancel": "Annuler"
     }
   },
   "sportSelectionOverlay": {
@@ -14119,6 +14129,25 @@
       "choicesTitle": "Tes choix",
       "choicesBody": "Pour te désabonner, quitter la liste ou faire effacer tes informations, écris à {email}.",
       "fullPolicy": "Lire la politique de confidentialité complète"
+    }
+  },
+  "accountSuspended": {
+    "title": "Ton compte est suspendu",
+    "reason": "Raison : {reason}.",
+    "until": "Ton accès revient le {date}.",
+    "contact": "Si tu penses que c'est une erreur, écris-nous à contact@rallia.ca.",
+    "emailed": "On t'a envoyé la raison par courriel.",
+    "signIn": "Ton compte est suspendu. On t'a envoyé la raison par courriel. Des questions? Écris à contact@rallia.ca.",
+    "contactButton": "Nous écrire",
+    "reasons": {
+      "harassment": "harcèlement ou propos blessants",
+      "cheating": "tricherie",
+      "inappropriate_content": "contenu inapproprié",
+      "spam": "messages indésirables",
+      "impersonation": "usurpation d'identité",
+      "no_show": "absences répétées à des parties",
+      "unsportsmanlike": "comportement antisportif",
+      "other": "non-respect des règles de Rallia"
     }
   }
 }

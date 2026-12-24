@@ -68,6 +68,7 @@ function getPreheaderKey(type: string): string {
     match_check_in_available: 'preheader.matchCheckInAvailable',
     player_kicked: 'preheader.playerKicked',
     player_left: 'preheader.playerLeft',
+    account_suspended: 'preheader.accountSuspended',
     reminder: 'preheader.reminder',
     feedback_request: 'preheader.feedbackRequest',
     feedback_reminder: 'preheader.feedbackReminder',
@@ -438,6 +439,8 @@ export function generateEmailHtml(
   const { title, body, type, payload } = notification;
   const T = EMAIL_TOKENS;
 
+  // They can no longer open the app: no buttons, no preferences link, no unsubscribe.
+  const isAccountNotice = type === 'account_suspended';
   const isMatchRelated =
     type.startsWith('match_') || type === 'feedback_request' || type === 'reminder';
   const matchDetailsCard = isMatchRelated ? generateMatchDetailsCard(payload, locale, siteUrl) : '';
@@ -473,11 +476,11 @@ export function generateEmailHtml(
 
                 ${matchDetailsCard}
 
-                ${generateActionButton(type, payload, locale, siteUrl)}
+                ${isAccountNotice ? '' : generateActionButton(type, payload, locale, siteUrl)}
 
                 ${calendarHtml}
 
-                ${renderDividerAndDisclaimer(t(locale, 'match.disclaimer'))}`;
+                ${isAccountNotice ? '' : renderDividerAndDisclaimer(t(locale, 'match.disclaimer'))}`;
 
   const manageHref = toGoLink(
     'notificationPreferences',
@@ -487,7 +490,9 @@ export function generateEmailHtml(
     'manage_prefs'
   );
   const manageLink = `<a href="${manageHref}" style="color: ${T.primary600}; text-decoration: none;">${t(locale, 'match.managePreferences')}</a>`;
-  const footerNote = `${t(locale, 'match.footerNote')}<br>${manageLink}`;
+  const footerNote = isAccountNotice
+    ? t(locale, 'account.footerNote')
+    : `${t(locale, 'match.footerNote')}<br>${manageLink}`;
 
   // Build preheader text
   const preheaderKey = getPreheaderKey(type);
@@ -501,7 +506,7 @@ export function generateEmailHtml(
     footerNote,
     locale,
     preheader,
-    showUnsubscribe: true,
+    showUnsubscribe: !isAccountNotice,
     ...(siteUrl && { siteUrl }),
     ...(unsubscribeUrl && {
       unsubscribeUrl,

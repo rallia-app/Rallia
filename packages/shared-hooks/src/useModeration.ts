@@ -4,6 +4,7 @@
  * Custom hooks for admin moderation functionality.
  */
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   moderationService,
@@ -13,7 +14,7 @@ import {
   type ReportFilters,
   type BanFilters,
   type ReportStatus,
-  type CreateBanParams,
+  type SuspendPlayersParams,
 } from '@rallia/shared-services';
 
 // =============================================================================
@@ -62,8 +63,7 @@ export interface UseBansResult {
   refetch: () => Promise<void>;
   loadMore: () => Promise<void>;
   setFilters: (filters: BanFilters) => void;
-  createBan: (params: CreateBanParams) => Promise<PlayerBan | null>;
-  revokeBan: (banId: string, reason?: string) => Promise<boolean>;
+  liftSuspension: (playerId: string, reason?: string) => Promise<boolean>;
 }
 
 // =============================================================================
@@ -245,16 +245,6 @@ export function useBans(options: UseBansOptions = {}): UseBansResult {
   const [error, setError] = useState<Error | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const offsetRef = useRef(0);
-  const adminIdRef = useRef<string | null>(null);
-
-  // Get admin ID on mount
-  useEffect(() => {
-    import('@rallia/shared-services').then(({ supabase }) => {
-      supabase.auth.getUser().then(({ data }) => {
-        adminIdRef.current = data.user?.id || null;
-      });
-    });
-  }, []);
 
   // Fetch bans
   const fetchBans = useCallback(
@@ -311,27 +301,18 @@ export function useBans(options: UseBansOptions = {}): UseBansResult {
     }
   }, [fetchBans, isLoading, isLoadingMore, hasMore]);
 
-  // Create ban
-  const createBan = useCallback(async (params: CreateBanParams): Promise<PlayerBan | null> => {
-    if (!adminIdRef.current) return null;
-    const ban = await moderationService.createBan(adminIdRef.current, params);
-    if (ban) {
-      setBans(prev => [ban, ...prev]);
-      setActiveBansCount(prev => prev + 1);
-    }
-    return ban;
-  }, []);
-
-  // Revoke ban
-  const revokeBan = useCallback(async (banId: string, reason?: string): Promise<boolean> => {
-    if (!adminIdRef.current) return false;
-    const success = await moderationService.revokeBan(banId, adminIdRef.current, reason);
-    if (success) {
-      setBans(prev => prev.map(b => (b.id === banId ? { ...b, is_active: false } : b)));
-      setActiveBansCount(prev => Math.max(0, prev - 1));
-    }
-    return success;
-  }, []);
+  const liftSuspension = useCallback(
+    async (playerId: string, reason?: string): Promise<boolean> => {
+      try {
+        await moderationService.liftSuspensions([playerId], reason);
+      } catch {
+        return false;
+      }
+      await fetchBans(true);
+      return true;
+    },
+    [fetchBans]
+  );
 
   return {
     bans,
@@ -343,9 +324,25 @@ export function useBans(options: UseBansOptions = {}): UseBansResult {
     refetch,
     loadMore,
     setFilters,
-    createBan,
-    revokeBan,
+    liftSuspension,
   };
+}
+
+/** What suspending these players would change. Fetches while `enabled`. */
+export function useSuspensionPreview(playerIds: string[], enabled: boolean) {
+  return useQuery({
+    queryKey: ['admin', 'suspension-preview', ...playerIds],
+    queryFn: () => moderationService.previewSuspension(playerIds),
+    enabled: enabled && playerIds.length > 0,
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
+export function useSuspendPlayers() {
+  return useMutation({
+    mutationFn: (params: SuspendPlayersParams) => moderationService.suspendPlayers(params),
+  });
 }
 
 /**
@@ -392,5 +389,8 @@ export type {
   ReportType,
   ReportPriority,
   BanType,
-  CreateBanParams,
+  SuspendPlayersParams,
+  SuspendPlayerResult,
+  SuspensionPreview,
+  SuspensionReason,
 } from '@rallia/shared-services';

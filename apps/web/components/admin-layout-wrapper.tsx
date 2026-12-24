@@ -3,6 +3,7 @@
 import type { AdminRole } from '@rallia/shared-hooks';
 import { AdminRoleProvider } from '@/components/admin-role-context';
 import { AdminSidebar } from '@/components/admin-sidebar';
+import { QueryProvider } from '@/components/query-provider';
 import { SharedSupabaseSync } from '@/components/shared-supabase-sync';
 import { SidebarProvider, useSidebar } from '@/components/sidebar-context';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -33,7 +34,9 @@ export function AdminLayoutWrapper({
       <TooltipProvider delayDuration={100}>
         <AdminRoleProvider role={role}>
           <SharedSupabaseSync />
-          <AdminLayoutContent>{children}</AdminLayoutContent>
+          <QueryProvider>
+            <AdminLayoutContent>{children}</AdminLayoutContent>
+          </QueryProvider>
         </AdminRoleProvider>
       </TooltipProvider>
     </SidebarProvider>

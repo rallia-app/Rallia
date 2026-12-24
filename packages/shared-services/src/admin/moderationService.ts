@@ -9,6 +9,7 @@ import { status as dsStatus } from '@rallia/design-system';
 
 import { supabase } from '../supabase';
 import { Logger } from '../logger';
+import type { SuspensionReason } from '../suspension';
 
 // =============================================================================
 // TYPES
@@ -63,6 +64,10 @@ export interface PlayerBan {
   banned_by_name?: string;
   ban_type: BanType;
   reason: string;
+  reason_code: SuspensionReason | null;
+  player_message: string | null;
+  /** False for bans recorded before suspensions blocked access. */
+  enforced: boolean;
   start_date: string;
   end_date: string | null;
   is_active: boolean;
@@ -92,11 +97,31 @@ export interface BanFilters {
   banType?: BanType;
 }
 
-export interface CreateBanParams {
-  playerId: string;
-  banType: BanType;
-  reason: string;
-  endDate?: string; // Required for temporary bans
+export interface SuspendPlayersParams {
+  playerIds: string[];
+  reasonCode: SuspensionReason;
+  /** Shown to the player as typed. */
+  playerMessage?: string;
+  /** Admins only. */
+  internalNote?: string;
+  /** Omit for no end date. */
+  endsAt?: string;
+}
+
+export interface SuspendPlayerResult {
+  player_id: string;
+  ok: boolean;
+  error?: 'ALREADY_SUSPENDED' | 'NOT_A_PLAYER' | 'ADMIN_CANNOT_BE_SUSPENDED';
+  games_cancelled?: number;
+  games_left?: number;
+}
+
+export interface SuspensionPreview {
+  games_to_cancel: number;
+  games_to_leave: number;
+  tournaments: string[];
+  leagues: string[];
+  admins: number;
 }
 
 export interface ReviewReportParams {
@@ -276,6 +301,9 @@ export async function getPlayerBans(
         banned_by_admin_id,
         ban_type,
         reason,
+        reason_code,
+        player_message,
+        enforced,
         banned_at,
         expires_at,
         is_active,
@@ -325,6 +353,9 @@ export async function getPlayerBans(
         banned_by_name: 'Admin', // Admin names require additional lookup
         ban_type: ban.ban_type as BanType,
         reason: ban.reason,
+        reason_code: ban.reason_code as SuspensionReason | null,
+        player_message: ban.player_message,
+        enforced: ban.enforced,
         start_date: ban.banned_at, // Use banned_at from migration schema
         end_date: ban.expires_at || null, // Use expires_at from migration schema
         is_active: ban.is_active,
@@ -361,94 +392,39 @@ export async function getActiveBansCount(): Promise<number> {
   }
 }
 
-/**
- * Create a new ban
- * Uses column names from migration: 20260222000000_add_admin_management_tables.sql
- */
-export async function createBan(
-  adminId: string,
-  params: CreateBanParams
-): Promise<PlayerBan | null> {
-  try {
-    const { data, error } = await supabase
-      .from('player_ban')
-      .insert({
-        player_id: params.playerId,
-        banned_by_admin_id: adminId,
-        ban_type: params.banType,
-        reason: params.reason,
-        banned_at: new Date().toISOString(),
-        expires_at: params.banType === 'temporary' ? params.endDate : null,
-        is_active: true,
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    // Map response to PlayerBan interface
-    return {
-      id: data.id,
-      player_id: data.player_id,
-      banned_by: data.banned_by_admin_id,
-      ban_type: data.ban_type,
-      reason: data.reason,
-      start_date: data.banned_at,
-      end_date: data.expires_at,
-      is_active: data.is_active,
-      revoked_at: data.lifted_at,
-      revoked_by: data.lifted_by_admin_id,
-      revoke_reason: data.lift_reason,
-      created_at: data.created_at,
-    };
-  } catch (error) {
-    Logger.error('Failed to create ban', error as Error);
-    return null;
-  }
+/** What suspending these players would change, to show before confirming. */
+export async function previewSuspension(playerIds: string[]): Promise<SuspensionPreview> {
+  const { data, error } = await supabase.rpc('admin_preview_suspension', {
+    p_player_ids: playerIds,
+  });
+  if (error) throw error;
+  return data as SuspensionPreview;
 }
 
-/**
- * Revoke a ban
- * Uses column names from migration: 20260222000000_add_admin_management_tables.sql
- */
-export async function revokeBan(banId: string, adminId: string, reason?: string): Promise<boolean> {
-  try {
-    const { error } = await supabase
-      .from('player_ban')
-      .update({
-        is_active: false,
-        lifted_at: new Date().toISOString(),
-        lifted_by_admin_id: adminId,
-        lift_reason: reason,
-      })
-      .eq('id', banId);
-
-    if (error) throw error;
-
-    return true;
-  } catch (error) {
-    Logger.error('Failed to revoke ban', error as Error);
-    return false;
+/** Cuts access and cancels or leaves upcoming quick games. One result per player. */
+export async function suspendPlayers(params: SuspendPlayersParams): Promise<SuspendPlayerResult[]> {
+  const { data, error } = await supabase.rpc('admin_suspend_players', {
+    p_player_ids: params.playerIds,
+    p_reason_code: params.reasonCode,
+    p_player_message: params.playerMessage?.trim() || undefined,
+    p_internal_note: params.internalNote?.trim() || undefined,
+    p_ends_at: params.endsAt,
+  });
+  if (error) {
+    Logger.error('Failed to suspend players', error);
+    throw error;
   }
+  return data as SuspendPlayerResult[];
 }
 
-/**
- * Check if a player is currently banned
- */
-export async function isPlayerBanned(playerId: string): Promise<boolean> {
-  try {
-    const { count, error } = await supabase
-      .from('player_ban')
-      .select('*', { count: 'exact', head: true })
-      .eq('player_id', playerId)
-      .eq('is_active', true);
-
-    if (error) throw error;
-
-    return (count || 0) > 0;
-  } catch (error) {
-    Logger.error('Failed to check player ban status', error as Error);
-    return false;
+export async function liftSuspensions(playerIds: string[], reason?: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_lift_suspensions', {
+    p_player_ids: playerIds,
+    p_reason: reason?.trim() || undefined,
+  });
+  if (error) {
+    Logger.error('Failed to lift suspensions', error);
+    throw error;
   }
 }
 
@@ -533,9 +509,9 @@ export const moderationService = {
   // Bans
   getPlayerBans,
   getActiveBansCount,
-  createBan,
-  revokeBan,
-  isPlayerBanned,
+  previewSuspension,
+  suspendPlayers,
+  liftSuspensions,
 
   // Utilities
   getReportTypeLabel,

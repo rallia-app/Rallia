@@ -53,6 +53,8 @@ export default async function UserDetailPage({
 }) {
   const { id, locale } = await params;
   const t = await getTranslations('admin.users.detail');
+  const tSuspension = await getTranslations('admin.suspension');
+  const tReason = await getTranslations('admin.moderation.reportType');
   const supabase = await createClient();
   const adminDb = createServiceRoleClient();
 
@@ -214,6 +216,9 @@ export default async function UserDetailPage({
     banned_at: string;
     expires_at: string | null;
     is_active: boolean;
+    enforced: boolean;
+    reason_code: string | null;
+    player_message: string | null;
     notes: string | null;
     lift_reason: string | null;
     lifted_at: string | null;
@@ -264,7 +269,7 @@ export default async function UserDetailPage({
       adminDb
         .from('player_ban')
         .select(
-          'id, reason, ban_type, banned_at, expires_at, is_active, notes, lift_reason, lifted_at'
+          'id, reason, reason_code, player_message, enforced, ban_type, banned_at, expires_at, is_active, notes, lift_reason, lifted_at'
         )
         .eq('player_id', id)
         .order('banned_at', { ascending: false }),
@@ -450,7 +455,8 @@ export default async function UserDetailPage({
             <AdminUserActions
               userId={profile.id}
               userName={displayName}
-              currentStatus={profile.account_status ?? 'active'}
+              isSuspended={bans.some(ban => ban.is_active && ban.enforced)}
+              canLift={profile.account_status === 'suspended' || bans.some(ban => ban.is_active)}
             />
           ) : undefined
         }
@@ -1271,8 +1277,25 @@ export default async function UserDetailPage({
                         <Badge variant="outline" className="text-xs">
                           {ban.ban_type === 'permanent' ? t('ban.permanent') : t('ban.temporary')}
                         </Badge>
+                        {ban.is_active && !ban.enforced && (
+                          <Badge
+                            variant="outline"
+                            className="text-xs"
+                            title={tSuspension('notBlockingHelp')}
+                          >
+                            {tSuspension('notBlocking')}
+                          </Badge>
+                        )}
                       </div>
-                      <p className="font-medium text-sm m-0 mt-1">{ban.reason}</p>
+                      <p className="font-medium text-sm m-0 mt-1">
+                        {ban.reason_code ? tReason(ban.reason_code) : ban.reason}
+                      </p>
+                      {ban.reason_code && ban.reason !== ban.reason_code && (
+                        <p className="text-sm text-muted-foreground m-0 mt-1">{ban.reason}</p>
+                      )}
+                      {ban.player_message && (
+                        <p className="text-sm m-0 mt-1">“{ban.player_message}”</p>
+                      )}
                       {ban.notes && (
                         <p className="text-sm text-muted-foreground m-0 mt-1">{ban.notes}</p>
                       )}

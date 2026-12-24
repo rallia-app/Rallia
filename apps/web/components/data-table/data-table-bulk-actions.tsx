@@ -24,10 +24,18 @@ export interface BulkActionDef {
   onExecute: (ids: string[]) => Promise<void>;
 }
 
+/** Opens its own dialog instead of the built-in confirmation. */
+export interface BulkDialogActionDef {
+  label: string;
+  variant: 'destructive' | 'default';
+  icon: React.ReactNode;
+  onSelect: (ids: string[]) => void;
+}
+
 interface DataTableBulkActionsProps {
   selectedIds: string[];
   selectedMessage: string;
-  actions: BulkActionDef[];
+  actions: (BulkActionDef | BulkDialogActionDef)[];
   onActionComplete: () => void;
 }
 
@@ -68,7 +76,9 @@ export function DataTableBulkActions({
             key={i}
             variant={action.variant}
             size="sm"
-            onClick={() => setActiveAction(action)}
+            onClick={() =>
+              'onSelect' in action ? action.onSelect(selectedIds) : setActiveAction(action)
+            }
             disabled={isExecuting}
           >
             {action.icon}

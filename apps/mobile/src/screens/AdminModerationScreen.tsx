@@ -17,14 +17,12 @@ import {
   RefreshControl,
   ActivityIndicator,
   Alert,
-  Modal,
-  Pressable,
-  TextInput,
   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { SheetManager } from 'react-native-actions-sheet';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Text, useToast } from '@rallia/shared-components';
 import {
@@ -35,9 +33,8 @@ import {
   hasMinimumRole,
   type PlayerReport,
   type PlayerBan,
-  type BanType,
 } from '@rallia/shared-hooks';
-import { moderationService, type CreateBanParams } from '@rallia/shared-services';
+import { moderationService } from '@rallia/shared-services';
 import {
   lightTheme,
   darkTheme,
@@ -325,8 +322,13 @@ const BanCard: React.FC<BanCardProps> = ({ ban, colors, onRevoke, t }) => {
       {/* Content */}
       <View style={styles.cardContent}>
         <Text style={[styles.cardDescription, { color: colors.textSecondary }]} numberOfLines={2}>
-          {ban.reason || t('admin.moderation.noReason')}
+          {ban.reason_code ? t(`admin.moderation.reportType.${ban.reason_code}`) : ban.reason}
         </Text>
+        {!ban.enforced && (
+          <Text size="xs" color={colors.textMuted}>
+            {t('admin.suspension.notBlockingHelp')}
+          </Text>
+        )}
 
         <View style={styles.cardMeta}>
           <View style={styles.metaRow}>
@@ -360,7 +362,7 @@ const BanCard: React.FC<BanCardProps> = ({ ban, colors, onRevoke, t }) => {
           >
             <Ionicons name="checkmark-circle-outline" size={16} color={colors.successText} />
             <Text style={[styles.actionText, { color: colors.successText }]}>
-              {t('admin.moderation.revokeBan')}
+              {t('admin.suspension.lift')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -419,11 +421,6 @@ const AdminModerationScreen: React.FC = () => {
 
   // State
   const [activeTab, setActiveTab] = useState<TabType>('reports');
-  const [showBanModal, setShowBanModal] = useState(false);
-  const [selectedReport, setSelectedReport] = useState<PlayerReport | null>(null);
-  const [banReason, setBanReason] = useState('');
-  const [banType, setBanType] = useState<BanType>('temporary');
-  const [banDuration, setBanDuration] = useState('7'); // days
 
   // Filter state
   const [filters, setFilters] = useState<ModerationFilters>(DEFAULT_MODERATION_FILTERS);
@@ -449,8 +446,7 @@ const AdminModerationScreen: React.FC = () => {
     isLoadingMore: bansLoadingMore,
     refetch: refetchBans,
     loadMore: loadMoreBans,
-    createBan,
-    revokeBan,
+    liftSuspension,
   } = useBans({ pageSize: 20, filters: { isActive: true } });
 
   // Access check
@@ -527,59 +523,46 @@ const AdminModerationScreen: React.FC = () => {
     [reviewReport, t, toast]
   );
 
-  // Open ban modal for report
-  const handleOpenBanModal = useCallback((report: PlayerReport) => {
-    setSelectedReport(report);
-    setBanReason(report.description || '');
-    setShowBanModal(true);
-  }, []);
-
-  // Create ban from report
-  const handleCreateBan = useCallback(async () => {
-    if (!selectedReport) return;
-
-    const params: CreateBanParams = {
-      playerId: selectedReport.reported_player_id,
-      reason: banReason,
-      banType,
-      endDate:
-        banType === 'temporary'
-          ? new Date(Date.now() + parseInt(banDuration) * 24 * 60 * 60 * 1000).toISOString()
-          : undefined,
-    };
-
-    const ban = await createBan(params);
-    if (ban) {
-      // Also mark report as action taken
-      await reviewReport(selectedReport.id, 'action_taken', 'Player banned');
-      toast.success(t('admin.moderation.banSuccess'));
-      setShowBanModal(false);
-      setSelectedReport(null);
-      setBanReason('');
-    } else {
-      toast.error(t('admin.moderation.banError'));
-    }
-  }, [selectedReport, banReason, banType, banDuration, createBan, reviewReport, t, toast]);
-
-  // Handle revoke ban
-  const handleRevokeBan = useCallback(
-    async (ban: PlayerBan) => {
-      Alert.alert(t('admin.moderation.revokeTitle'), t('admin.moderation.revokeConfirm'), [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('admin.moderation.revokeBan'),
-          onPress: async () => {
-            const success = await revokeBan(ban.id, 'Admin revoked');
-            if (success) {
-              toast.success(t('admin.moderation.revokeSuccess'));
-            } else {
-              toast.error(t('admin.moderation.revokeError'));
-            }
+  // The report text stays an internal note: it may identify the reporter.
+  const handleSuspend = useCallback(
+    (report: PlayerReport) => {
+      void SheetManager.show('suspend-player', {
+        payload: {
+          playerId: report.reported_player_id,
+          playerName: report.reported_player_name,
+          reasonCode: report.report_type,
+          internalNote: report.description ?? undefined,
+          onSuspended: () => {
+            void reviewReport(report.id, 'action_taken', 'Player suspended');
+            void refetchBans();
           },
         },
-      ]);
+      });
     },
-    [revokeBan, t, toast]
+    [reviewReport, refetchBans]
+  );
+
+  const handleLift = useCallback(
+    (ban: PlayerBan) => {
+      Alert.alert(
+        t('admin.suspension.liftTitle'),
+        t('admin.suspension.liftConfirm', { name: ban.player_name ?? '' }),
+        [
+          { text: t('common.cancel'), style: 'cancel' },
+          {
+            text: t('admin.suspension.lift'),
+            onPress: async () => {
+              if (await liftSuspension(ban.player_id)) {
+                toast.success(t('admin.suspension.liftSuccess'));
+              } else {
+                toast.error(t('admin.suspension.liftError'));
+              }
+            },
+          },
+        ]
+      );
+    },
+    [liftSuspension, t, toast]
   );
 
   // Render report item
@@ -590,19 +573,19 @@ const AdminModerationScreen: React.FC = () => {
         colors={colors}
         onReview={handleReviewReport}
         onDismiss={handleDismissReport}
-        onBan={handleOpenBanModal}
+        onBan={handleSuspend}
         t={t}
       />
     ),
-    [colors, handleReviewReport, handleDismissReport, handleOpenBanModal, t]
+    [colors, handleReviewReport, handleDismissReport, handleSuspend, t]
   );
 
   // Render ban item
   const renderBanItem = useCallback(
     ({ item }: { item: PlayerBan }) => (
-      <BanCard ban={item} colors={colors} onRevoke={handleRevokeBan} t={t} />
+      <BanCard ban={item} colors={colors} onRevoke={handleLift} t={t} />
     ),
-    [colors, handleRevokeBan, t]
+    [colors, handleLift, t]
   );
 
   // Render empty state
@@ -784,143 +767,6 @@ const AdminModerationScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
         />
       )}
-
-      {/* Ban Modal */}
-      <Modal visible={showBanModal} transparent animationType="fade">
-        <Pressable style={styles.modalOverlay} onPress={() => setShowBanModal(false)}>
-          <Pressable
-            style={[styles.modalContent, { backgroundColor: colors.cardBackground }]}
-            onPress={e => e.stopPropagation()}
-          >
-            <Text style={[styles.modalTitle, { color: colors.text }]}>
-              {t('admin.moderation.createBan')}
-            </Text>
-
-            {selectedReport && (
-              <Text style={[styles.modalSubtitle, { color: colors.textSecondary }]}>
-                {t('admin.moderation.banningPlayer')}: {selectedReport.reported_player_name}
-              </Text>
-            )}
-
-            {/* Ban Type */}
-            <View style={styles.formGroup}>
-              <Text style={[styles.formLabel, { color: colors.text }]}>
-                {t('admin.moderation.banTypeLabel')}
-              </Text>
-              <View style={styles.banTypeRow}>
-                <TouchableOpacity
-                  style={[
-                    styles.banTypeButton,
-                    {
-                      backgroundColor:
-                        banType === 'temporary' ? colors.accentLight : colors.inputBackground,
-                      borderColor: banType === 'temporary' ? colors.accent : colors.border,
-                    },
-                  ]}
-                  onPress={() => setBanType('temporary')}
-                >
-                  <Text
-                    style={[
-                      styles.banTypeText,
-                      { color: banType === 'temporary' ? colors.accent : colors.textSecondary },
-                    ]}
-                  >
-                    {t('admin.moderation.banType.temporary')}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.banTypeButton,
-                    {
-                      backgroundColor:
-                        banType === 'permanent' ? colors.errorBg : colors.inputBackground,
-                      borderColor: banType === 'permanent' ? colors.errorText : colors.border,
-                    },
-                  ]}
-                  onPress={() => setBanType('permanent')}
-                >
-                  <Text
-                    style={[
-                      styles.banTypeText,
-                      { color: banType === 'permanent' ? colors.errorText : colors.textSecondary },
-                    ]}
-                  >
-                    {t('admin.moderation.banType.permanent')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Duration (for temporary) */}
-            {banType === 'temporary' && (
-              <View style={styles.formGroup}>
-                <Text style={[styles.formLabel, { color: colors.text }]}>
-                  {t('admin.moderation.durationDays')}
-                </Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: colors.inputBackground,
-                      color: colors.text,
-                      borderColor: colors.border,
-                    },
-                  ]}
-                  value={banDuration}
-                  onChangeText={setBanDuration}
-                  keyboardType="number-pad"
-                  placeholder="7"
-                  placeholderTextColor={colors.textMuted}
-                />
-              </View>
-            )}
-
-            {/* Reason */}
-            <View style={styles.formGroup}>
-              <Text style={[styles.formLabel, { color: colors.text }]}>
-                {t('admin.moderation.reasonLabel')}
-              </Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  styles.textArea,
-                  {
-                    backgroundColor: colors.inputBackground,
-                    color: colors.text,
-                    borderColor: colors.border,
-                  },
-                ]}
-                value={banReason}
-                onChangeText={setBanReason}
-                multiline
-                numberOfLines={3}
-                placeholder={t('admin.moderation.reasonPlaceholder')}
-                placeholderTextColor={colors.textMuted}
-              />
-            </View>
-
-            {/* Actions */}
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={[styles.modalButton, { backgroundColor: colors.inputBackground }]}
-                onPress={() => setShowBanModal(false)}
-              >
-                <Text style={[styles.modalButtonText, { color: colors.textSecondary }]}>
-                  {t('common.cancel')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalButton, { backgroundColor: colors.errorBg }]}
-                onPress={handleCreateBan}
-              >
-                <Text style={[styles.modalButtonText, { color: colors.errorText }]}>
-                  {t('admin.moderation.confirmBan')}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
     </SafeAreaView>
   );
 };
@@ -1172,76 +1018,6 @@ const styles = StyleSheet.create({
   accessDeniedText: {
     fontSize: fontSize.md,
     marginTop: spacing.md,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.lg,
-  },
-  modalContent: {
-    width: '100%',
-    maxWidth: 400,
-    borderRadius: radiusPixels.xl,
-    padding: spacing.lg,
-  },
-  modalTitle: {
-    fontSize: fontSizePixels.xl,
-    fontWeight: fontWeightNumeric.bold,
-    marginBottom: spacing.xs,
-  },
-  modalSubtitle: {
-    fontSize: fontSizePixels.sm,
-    marginBottom: spacing.lg,
-  },
-  formGroup: {
-    marginBottom: spacing.md,
-  },
-  formLabel: {
-    fontSize: fontSizePixels.sm,
-    fontWeight: fontWeightNumeric.medium,
-    marginBottom: spacing.xs,
-  },
-  banTypeRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  banTypeButton: {
-    flex: 1,
-    padding: spacing.sm,
-    borderRadius: radiusPixels.md,
-    borderWidth: 1,
-    alignItems: 'center',
-  },
-  banTypeText: {
-    fontSize: fontSizePixels.sm,
-    fontWeight: fontWeightNumeric.medium,
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: radiusPixels.md,
-    padding: spacing.sm,
-    fontSize: fontSize.md,
-  },
-  textArea: {
-    minHeight: 80,
-    textAlignVertical: 'top',
-  },
-  modalActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  modalButton: {
-    flex: 1,
-    padding: spacing.md,
-    borderRadius: radiusPixels.md,
-    alignItems: 'center',
-  },
-  modalButtonText: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeightNumeric.semibold,
   },
 });
 

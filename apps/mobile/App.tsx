@@ -92,7 +92,7 @@ ErrorUtils.setGlobalHandler((error, isFatal) => {
 });
 
 import { useEffect, useMemo, useState, useCallback, useRef, type PropsWithChildren } from 'react';
-import { AppState, Linking, Platform, View } from 'react-native';
+import { Alert, AppState, Linking, Platform, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Updates from 'expo-updates';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
@@ -208,6 +208,7 @@ import {
 } from './src/context';
 import { appOpened, deepLinkOpened } from './src/services/analytics';
 import { runWhenIdle } from './src/utils/runWhenIdle';
+import { suspensionMessage } from './src/utils/suspensionMessage';
 import { fetchDeferredAppLink, setMetaUserId, setMetaUserData } from './src/lib/meta';
 import { Logger } from './src/services/logger';
 import { JustForYouPrefetch } from './src/components/JustForYouPrefetch';
@@ -738,36 +739,24 @@ function SessionExpiryHandler() {
   return null;
 }
 
-/**
- * AccountSuspendedHandler - Shows toast when account is suspended by an admin.
- * Monitors the accountSuspended flag from AuthContext and notifies the user.
- * Must be rendered inside both AuthProvider and ToastProvider.
- */
+/** Tells a player why their session just ended when an admin suspended them. */
 function AccountSuspendedHandler() {
-  const { accountSuspended, clearAccountSuspended } = useAuth();
+  const { suspension, clearSuspension } = useAuth();
   const { isSplashComplete } = useOverlay();
-  const toast = useToast();
-  const hasShownToastRef = useRef(false);
+  const { t, locale } = useTranslation();
 
   useEffect(() => {
-    if (accountSuspended && isSplashComplete && !hasShownToastRef.current) {
-      hasShownToastRef.current = true;
+    if (!suspension || !isSplashComplete) return;
 
-      const timer = setTimeout(() => {
-        Logger.info('Account suspended - showing notification to user');
-        toast.error(
-          'Your account has been suspended. Please contact support for more information.'
-        );
-        clearAccountSuspended();
-      }, 500);
-
-      return () => clearTimeout(timer);
-    }
-
-    if (!accountSuspended) {
-      hasShownToastRef.current = false;
-    }
-  }, [accountSuspended, isSplashComplete, clearAccountSuspended, toast]);
+    Alert.alert(t('accountSuspended.title'), suspensionMessage(suspension, t, locale), [
+      {
+        text: t('accountSuspended.contactButton'),
+        onPress: () => void Linking.openURL('mailto:contact@rallia.ca').catch(() => {}),
+      },
+      { text: t('common.ok'), style: 'cancel' },
+    ]);
+    clearSuspension();
+  }, [suspension, isSplashComplete, clearSuspension, t, locale]);
 
   return null;
 }
