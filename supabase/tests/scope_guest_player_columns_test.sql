@@ -1,5 +1,6 @@
--- Covers *_scope_guest_player_columns: what a guest reads about a player, and
--- what the game and player search functions put in their results.
+-- Covers *_scope_guest_player_columns and *_scope_signed_in_player_columns: what a
+-- guest or a player reads about another player, and what the game and player
+-- search functions put in their results.
 --
 -- Run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
 --        -v ON_ERROR_STOP=1 -f supabase/tests/scope_guest_player_columns_test.sql
@@ -8,9 +9,9 @@
 
 BEGIN;
 
--- ── 1. Guest column lists ───────────────────────────────────────────────────
+-- ── 1. Public column lists ───────────────────────────────────────────────────
 -- Exact match both ways: a new column fails here until someone decides whether
--- guests may read it, and a dropped grant fails before it breaks a public page.
+-- others may read it, and a dropped grant fails before it breaks a page.
 DO $$
 DECLARE
   v_want jsonb := jsonb_build_object(
@@ -23,20 +24,20 @@ DECLARE
       'notification_match_requests','notification_messages','notification_reminders',
       'created_at','updated_at','last_seen_at'],
     'waitlist_signup', ARRAY[]::text[]);
-  t text; v_extra text; v_missing text;
+  t text; v_role text; v_extra text; v_missing text;
 BEGIN
-  FOR t IN SELECT jsonb_object_keys(v_want) LOOP
+  FOR v_role, t IN SELECT r, k FROM unnest(ARRAY['anon', 'authenticated']) r, jsonb_object_keys(v_want) k LOOP
     SELECT string_agg(a.attname, ', ') FILTER (WHERE readable AND NOT listed),
            string_agg(a.attname, ', ') FILTER (WHERE listed AND NOT readable)
       INTO v_extra, v_missing
     FROM (
-      SELECT attname, has_column_privilege('anon', attrelid, attnum, 'SELECT') AS readable,
+      SELECT attname, has_column_privilege(v_role, attrelid, attnum, 'SELECT') AS readable,
              (v_want -> t) ? attname::text AS listed
       FROM pg_attribute
       WHERE attrelid = ('public.' || t)::regclass AND attnum > 0 AND NOT attisdropped
     ) a;
-    ASSERT v_extra IS NULL, format('guests can read %s columns outside the list: %s', t, v_extra);
-    ASSERT v_missing IS NULL, format('guests lost %s columns they need: %s', t, v_missing);
+    ASSERT v_extra IS NULL, format('%s can read %s columns outside the list: %s', v_role, t, v_extra);
+    ASSERT v_missing IS NULL, format('%s lost %s columns it needs: %s', v_role, t, v_missing);
   END LOOP;
 END $$;
 
@@ -161,11 +162,13 @@ BEGIN
   PERFORM set_config('request.jwt.claims',
     json_build_object('sub', v_me, 'role', 'authenticated')::text, true);
   SET LOCAL ROLE authenticated;
-  SELECT * INTO v_profile FROM profile WHERE id = v_me;
-  SELECT * INTO v_player FROM player WHERE id = v_me;
+  SELECT * INTO v_profile FROM get_my_profile();
+  SELECT * INTO v_player FROM get_my_player();
   ASSERT v_profile.email IS NOT NULL AND v_profile.phone = '+15145550100', 'own profile incomplete';
   ASSERT v_player.postal_code = 'H2X 1Y4' AND v_player.latitude IS NOT NULL, 'own player row incomplete';
-  UPDATE player SET postal_code = 'H2X 1Y5' WHERE id = v_me RETURNING * INTO v_player;
+  UPDATE player SET postal_code = 'H2X 1Y5' WHERE id = v_me;
+  SELECT * INTO v_player FROM get_my_player();
+  PERFORM 1 FROM referral_link_click;
   ASSERT v_player.postal_code = 'H2X 1Y5', 'own player row not editable';
   RESET ROLE;
 END $$;
