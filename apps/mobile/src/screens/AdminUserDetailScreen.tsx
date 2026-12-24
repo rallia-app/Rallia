@@ -61,7 +61,7 @@ import { lightHaptic, mediumHaptic, getHumanName } from '@rallia/shared-utils';
 import type { RootStackParamList } from '#/navigation/types';
 import { useTranslation, useAuth } from '#/hooks';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
-import { formatDateTimeShort } from '#/utils/dateFormatting';
+import { formatDateShort, formatDateTimeShort } from '#/utils/dateFormatting';
 import { ConfirmationModal } from '#/components/ConfirmationModal';
 
 type RouteParams = RouteProp<RootStackParamList, 'AdminUserDetail'>;
@@ -1054,7 +1054,7 @@ const AdminUserDetailScreen: React.FC = () => {
             {renderInfoRow(
               'calendar-outline',
               t('admin.users.info.birthDate'),
-              user.date_of_birth ? formatDate(user.date_of_birth) : null
+              user.date_of_birth ? formatDateShort(user.date_of_birth, locale) : null
             )}
             {renderInfoRow(
               'hand-left-outline',

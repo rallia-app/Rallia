@@ -1,4 +1,5 @@
 import type { Locale } from '@rallia/shared-translations';
+import { parseCalendarDate } from '@rallia/shared-utils';
 
 /**
  * Format a date string to a locale-aware date string
@@ -8,7 +9,7 @@ import type { Locale } from '@rallia/shared-translations';
  */
 export function formatDate(dateString: string | null, locale: Locale): string {
   if (!dateString) return '';
-  const date = new Date(dateString);
+  const date = parseCalendarDate(dateString);
   return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'long',
@@ -24,7 +25,7 @@ export function formatDate(dateString: string | null, locale: Locale): string {
  */
 export function formatDateShort(dateString: string | null, locale: Locale): string {
   if (!dateString) return '';
-  const date = new Date(dateString);
+  const date = parseCalendarDate(dateString);
   return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'short',
@@ -40,7 +41,7 @@ export function formatDateShort(dateString: string | null, locale: Locale): stri
  */
 export function formatDateMonthYear(dateString: string | null, locale: Locale): string {
   if (!dateString) return '';
-  const date = new Date(dateString);
+  const date = parseCalendarDate(dateString);
   return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'long',

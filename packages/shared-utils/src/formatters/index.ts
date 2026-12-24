@@ -2,6 +2,7 @@
  * Formatters - Barrel Export
  */
 
+export * from './calendarDate';
 export * from './dateFormatter';
 export * from './nameFormatter';
 export * from './numberFormatter';
