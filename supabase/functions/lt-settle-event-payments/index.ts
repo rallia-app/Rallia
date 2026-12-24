@@ -1,13 +1,14 @@
 /**
- * lt-settle-event-payments  (cron)
+ * lt-settle-event-payments  (cron, hourly)
  *
  * v0 model: the entry always settles into the organizer's connected Stripe
  * balance at charge time (destination charge). This cron drives the two
  * terminal transitions:
  *
- *   COMPLETED (end_date + 24h)  → PAYOUT the organizer's share
- *     (organizer_amount_cents) from their connected balance to their bank.
- *     Rallia only decides the timing — it never held the money.
+ *   COMPLETED (end_date + 24h)  → PAYOUT the organizer's share from their
+ *     connected balance to their bank: the whole share, or what is left of it
+ *     after a partial refund. Rallia only decides the timing — it never held
+ *     the money.
  *
  *   CANCELLED (or a player removed by the organizer) → full ENTRY refund to
  *     every affected paid player (service fee retained). An explicit transfer
@@ -15,30 +16,54 @@
  *     player is refunded with reverse_transfer:false — two calls, not one
  *     reverse_transfer:true refund; see _shared/lt-refund-logic.ts for why.
  *
- * Idempotent: candidate RPCs only return un-paid-out / un-refunded rows, every
- * Stripe call is keyed by payment id, and refund/reversal amounts are derived
- * from live Stripe state so a partially-executed row converges on the next run.
+ * It then looks for what needs a person (payouts the bank returned or that stay
+ * blocked, events never closed, refunds that bounced, card disputes) and e-mails
+ * the team once per problem; see _shared/lt-payment-alerts.ts.
+ *
+ * Nothing is paid or refunded twice: the candidate RPCs only return un-paid-out /
+ * un-refunded rows, each row is claimed before Stripe is called, a payout already
+ * at Stripe is recorded instead of repeated, and refund amounts are derived from
+ * live Stripe state so a partially-executed row converges on the next run.
  *
  * Invoked by pg_cron (see the companion migration). Env: STRIPE_SECRET_KEY,
- * SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+ * SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, FROM_EMAIL.
  */
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
 import { requireSecretApikey } from '../_shared/auth.ts';
-import { executeEntryRefund } from '../_shared/lt-entry-refund.ts';
+import { executeEntryRefund, hourKey, retrieveCharge } from '../_shared/lt-entry-refund.ts';
+import {
+  errorText,
+  formatCents,
+  raisePaymentAlert,
+  sendPaymentAlerts,
+} from '../_shared/lt-payment-alerts.ts';
+
+import {
+  disputeNeedsAnswer,
+  groupPayouts,
+  isDisputeToReport,
+  isReturned,
+  payoutKey,
+  type PaymentPayouts,
+} from './settle-logic.ts';
 
 // deno-lint-ignore no-explicit-any
 type Admin = SupabaseClient<any, any, any>;
 
 interface ReleaseRow {
   payment_id: string;
-  organizer_id: string;
+  stripe_payment_intent_id: string | null;
+  stripe_charge_id: string | null;
   organizer_amount_cents: number;
+  refund_amount_cents: number;
   currency: string;
   organizer_stripe_account_id: string | null;
   organizer_onboarded: boolean;
+  event_id: string;
+  event_name: string;
 }
 
 interface CancelRow {
@@ -46,22 +71,136 @@ interface CancelRow {
   stripe_payment_intent_id: string | null;
   stripe_charge_id: string | null;
   entry_cents: number;
+  currency: string;
+}
+
+const DAY = 86_400;
+const daysAgo = (days: number) => Math.floor(Date.now() / 1000) - days * DAY;
+
+async function claim(admin: Admin, paymentId: string, action: string): Promise<boolean> {
+  const { data, error } = await admin.rpc('lt_claim_payment', {
+    p_payment_id: paymentId,
+    p_action: action,
+  });
+  if (error) throw error;
+  return data === true;
+}
+
+async function rpcRows<T>(admin: Admin, fn: string): Promise<T[]> {
+  const { data, error } = await admin.rpc(fn);
+  if (error) throw error;
+  return (data ?? []) as T[];
+}
+
+/**
+ * Read each organizer account's recent payouts once: what was already sent for an
+ * entry, and what the bank sent back (reopened here so it is paid again).
+ */
+async function readPayouts(
+  admin: Admin,
+  stripe: Stripe
+): Promise<Map<string, Map<string, PaymentPayouts>>> {
+  const byAccount = new Map<string, Map<string, PaymentPayouts>>();
+  const accounts = await rpcRows<{ stripe_account_id: string }>(admin, 'lt_payout_accounts');
+
+  for (const { stripe_account_id: account } of accounts) {
+    try {
+      const payouts = await stripe.payouts
+        .list({ limit: 100, created: { gte: daysAgo(30) } }, { stripeAccount: account })
+        .autoPagingToArray({ limit: 5000 });
+      byAccount.set(account, groupPayouts(payouts));
+
+      for (const p of payouts) {
+        const paymentId = p.metadata?.paymentId;
+        if (!isReturned(p.status) || p.metadata?.rallia_flow !== 'lt_release' || !paymentId) {
+          continue;
+        }
+        await raisePaymentAlert(admin, {
+          key: `payout_returned:${p.id}`,
+          kind: 'payout_returned',
+          title: "The bank sent back an organizer's payout",
+          detail:
+            `${formatCents(p.amount, p.currency)}. ${p.failure_message ?? p.status}. The organizer ` +
+            `must check their bank details; we try again automatically. ` +
+            `Payment ${paymentId}, payout ${p.id}, account ${account}.`,
+          remind: false,
+        });
+        const { error } = await admin
+          .from('lt_registration_payment')
+          .update({ stripe_payout_id: null, released_at: null, settling_until: null })
+          .eq('id', paymentId)
+          .eq('stripe_payout_id', p.id);
+        if (error) throw error;
+      }
+    } catch (e) {
+      // Unknown history: this account is skipped below rather than risk paying twice.
+      byAccount.delete(account);
+      await raisePaymentAlert(admin, {
+        key: `payout_account:${account}`,
+        kind: 'payout_account',
+        title: "Cannot read an organizer's Stripe account",
+        detail: `Their payouts are on hold until it works. ${errorText(e)}. Account ${account}.`,
+      });
+    }
+  }
+  return byAccount;
+}
+
+async function recordPayout(admin: Admin, paymentId: string, payoutId: string): Promise<boolean> {
+  const now = new Date().toISOString();
+  const { error } = await admin
+    .from('lt_registration_payment')
+    .update({ stripe_payout_id: payoutId, released_at: now, updated_at: now })
+    .eq('id', paymentId)
+    .is('stripe_payout_id', null);
+  // Not lost: the next run finds this payout at Stripe and records it.
+  if (error) console.error('[lt-settle] payout sent but not recorded', paymentId, payoutId, error);
+  return !error;
 }
 
 async function releaseCompleted(admin: Admin, stripe: Stripe): Promise<number> {
-  const { data: rows } = await admin.rpc('lt_release_candidates');
-  const candidates = (rows ?? []) as ReleaseRow[];
+  const payouts = await readPayouts(admin, stripe);
+  const candidates = await rpcRows<ReleaseRow>(admin, 'lt_release_candidates');
   let released = 0;
 
   for (const row of candidates) {
-    // Organizer not (yet) ready — leave it; a later run retries.
-    if (!row.organizer_onboarded || !row.organizer_stripe_account_id) continue;
+    const account = row.organizer_stripe_account_id;
+    // Organizer not (yet) ready: a later run retries, the watchlist reports it.
+    if (!row.organizer_onboarded || !account) continue;
+    const history = payouts.get(account);
+    if (!history) continue;
+
     try {
+      if (!(await claim(admin, row.payment_id, 'payout'))) continue;
+
+      const past = history.get(row.payment_id);
+      if (past?.live) {
+        if (await recordPayout(admin, row.payment_id, past.live)) released += 1;
+        continue;
+      }
+
+      const charge = await retrieveCharge(
+        stripe,
+        row.stripe_charge_id,
+        row.stripe_payment_intent_id
+      );
+      if (!charge) throw new Error('no charge found at Stripe');
+      if (charge.amount_refunded !== row.refund_amount_cents) {
+        await raisePaymentAlert(admin, {
+          key: `ledger_mismatch:${row.payment_id}`,
+          kind: 'ledger_mismatch',
+          title: `Payout on hold, refund amounts differ: ${row.event_name}`,
+          detail:
+            `Stripe shows ${formatCents(charge.amount_refunded, row.currency)} refunded, the app ` +
+            `shows ${formatCents(row.refund_amount_cents, row.currency)}. Correct the app's record ` +
+            `to release the payout. Payment ${row.payment_id}, Stripe ${charge.id}.`,
+        });
+        continue;
+      }
+
       // The entry already sits in the organizer's connected balance (it settled
       // there at charge time). "Release" = a payout of their share from that
       // balance to their bank; Rallia only decides the timing, never holds it.
-      // If the charge funds haven't cleared to available yet the payout throws
-      // insufficient_funds — harmless, a later run retries once cleared.
       const payout = await stripe.payouts.create(
         {
           amount: row.organizer_amount_cents,
@@ -69,63 +208,182 @@ async function releaseCompleted(admin: Admin, stripe: Stripe): Promise<number> {
           metadata: { rallia_flow: 'lt_release', paymentId: row.payment_id },
         },
         {
-          idempotencyKey: `lt-release-${row.payment_id}`,
-          stripeAccount: row.organizer_stripe_account_id,
+          idempotencyKey: payoutKey(row.payment_id, past?.returned.length ?? 0, hourKey()),
+          stripeAccount: account,
         }
       );
-      await admin
-        .from('lt_registration_payment')
-        .update({
-          stripe_payout_id: payout.id,
-          released_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', row.payment_id)
-        .is('stripe_payout_id', null);
-      released += 1;
+      if (await recordPayout(admin, row.payment_id, payout.id)) released += 1;
     } catch (e) {
       console.error('[lt-settle] release failed', row.payment_id, e);
+      const code = (e as { code?: string })?.code ?? 'error';
+      // Card funds take days to clear: only the 3-day watchlist reports this one.
+      if (code === 'balance_insufficient') continue;
+      await raisePaymentAlert(admin, {
+        key: `payout_failed:${row.event_id}:${code}`,
+        kind: 'payout_failed',
+        title: `Organizer payout failed: ${row.event_name}`,
+        detail:
+          `${errorText(e)}. It is retried every hour. Example: payment ${row.payment_id}, ` +
+          `${formatCents(row.organizer_amount_cents, row.currency)}, account ${account}.`,
+      });
     }
   }
   return released;
 }
 
 async function refundCancelled(admin: Admin, stripe: Stripe): Promise<number> {
-  const { data: rows } = await admin.rpc('lt_cancel_refund_candidates');
-  const candidates = (rows ?? []) as CancelRow[];
+  const candidates = await rpcRows<CancelRow>(admin, 'lt_cancel_refund_candidates');
   let refunded = 0;
 
   for (const row of candidates) {
-    if (!row.stripe_payment_intent_id || row.entry_cents <= 0) continue;
     try {
-      // The entry sits in the organizer's connected balance; the executor claws
-      // it back with an explicit transfer reversal, then refunds the player.
-      // Rallia's service fee is kept either way.
-      await executeEntryRefund(stripe, {
-        paymentId: row.payment_id,
-        paymentIntentId: row.stripe_payment_intent_id,
-        chargeId: row.stripe_charge_id,
-        refundableEntryCents: row.entry_cents,
-        reason: 'event_cancelled',
-        idempotencyPrefix: 'lt-cancel-refund',
-      });
+      if (!(await claim(admin, row.payment_id, 'cancel_refund'))) continue;
 
-      await admin
+      // Nothing was paid by card for the entry (credit covered it): closing the
+      // row is what gives the credit back.
+      if (row.entry_cents > 0) {
+        if (!row.stripe_payment_intent_id) throw new Error('no Stripe payment on this entry');
+        // The entry sits in the organizer's connected balance; the executor claws
+        // it back with an explicit transfer reversal, then refunds the player.
+        // Rallia's service fee is kept either way.
+        await executeEntryRefund(stripe, {
+          paymentId: row.payment_id,
+          paymentIntentId: row.stripe_payment_intent_id,
+          chargeId: row.stripe_charge_id,
+          refundableEntryCents: row.entry_cents,
+          reason: 'event_cancelled',
+          idempotencyPrefix: `lt-cancel-refund-${hourKey()}`,
+        });
+      }
+
+      const now = new Date().toISOString();
+      const { error } = await admin
         .from('lt_registration_payment')
         .update({
           status: 'refunded',
           refund_amount_cents: row.entry_cents,
-          refunded_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
+          refunded_at: now,
+          updated_at: now,
         })
         .eq('id', row.payment_id)
         .eq('status', 'succeeded');
+      if (error) throw error;
       refunded += 1;
     } catch (e) {
-      console.error('[lt-settle] cancel refund failed', row.payment_id, e);
+      await raisePaymentAlert(admin, {
+        key: `cancel_refund:${row.payment_id}`,
+        kind: 'cancel_refund',
+        title: 'Refund failed after a cancellation or removal',
+        detail:
+          `${formatCents(row.entry_cents, row.currency)} owed to the player. ${errorText(e)}. ` +
+          `It is retried every hour. Payment ${row.payment_id}, Stripe ${row.stripe_payment_intent_id}.`,
+      });
     }
   }
   return refunded;
+}
+
+/** Ledger rows for these PaymentIntents: only our own money is reported. */
+async function ledgerByIntent(admin: Admin, intents: string[]): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  for (let i = 0; i < intents.length; i += 100) {
+    const { data, error } = await admin
+      .from('lt_registration_payment')
+      .select('id, stripe_payment_intent_id')
+      .in('stripe_payment_intent_id', intents.slice(i, i + 100));
+    if (error) throw error;
+    for (const r of data ?? []) map.set(r.stripe_payment_intent_id, r.id);
+  }
+  return map;
+}
+
+const idOf = (v: string | { id: string } | null | undefined): string | null =>
+  typeof v === 'string' ? v : (v?.id ?? null);
+
+async function reportDisputes(admin: Admin, stripe: Stripe): Promise<void> {
+  const now = Math.floor(Date.now() / 1000);
+  const disputes = (
+    await stripe.disputes
+      .list({ limit: 100, created: { gte: daysAgo(180) } })
+      .autoPagingToArray({ limit: 1000 })
+  ).filter(d => idOf(d.payment_intent) && isDisputeToReport(d.status, d.created, now));
+  const ledger = await ledgerByIntent(
+    admin,
+    disputes.map(d => idOf(d.payment_intent)!)
+  );
+
+  for (const d of disputes) {
+    const paymentId = ledger.get(idOf(d.payment_intent)!);
+    if (!paymentId) continue;
+    const open = disputeNeedsAnswer(d.status);
+    const due = d.evidence_details?.due_by;
+    await raisePaymentAlert(admin, {
+      key: `dispute:${d.id}`,
+      kind: 'dispute',
+      title: `Card dispute of ${formatCents(d.amount, d.currency)}`,
+      detail:
+        `Reason: ${d.reason}. Status: ${d.status}. ` +
+        (open && due
+          ? `Answer in Stripe before ${new Date(due * 1000).toISOString().slice(0, 10)}. `
+          : '') +
+        `The organizer's payout is not held back. Payment ${paymentId}, dispute ${d.id}.`,
+      remind: open,
+    });
+  }
+}
+
+/** A refund can be accepted, then refused by the player's bank days later. */
+async function reportBouncedRefunds(admin: Admin, stripe: Stripe): Promise<void> {
+  const bounced = (
+    await stripe.refunds
+      .list({ limit: 100, created: { gte: daysAgo(35) } })
+      .autoPagingToArray({ limit: 2000 })
+  ).filter(r => (r.status === 'failed' || r.status === 'canceled') && idOf(r.payment_intent));
+  const ledger = await ledgerByIntent(
+    admin,
+    bounced.map(r => idOf(r.payment_intent)!)
+  );
+
+  for (const r of bounced) {
+    const paymentId = ledger.get(idOf(r.payment_intent)!);
+    if (!paymentId) continue;
+    await raisePaymentAlert(admin, {
+      key: `refund_bounced:${r.id}`,
+      kind: 'refund_bounced',
+      title: "A player's bank refused a refund",
+      detail:
+        `${formatCents(r.amount, r.currency)} came back to Rallia's Stripe balance ` +
+        `(${r.failure_reason ?? r.status}). The player has to be paid another way. ` +
+        `Payment ${paymentId}, refund ${r.id}.`,
+      remind: false,
+    });
+  }
+}
+
+async function reportWatchlist(admin: Admin): Promise<void> {
+  const rows = await rpcRows<{
+    key: string;
+    kind: string;
+    title: string;
+    detail: string;
+    remind: boolean;
+  }>(admin, 'lt_money_watchlist');
+  for (const row of rows) await raisePaymentAlert(admin, row);
+}
+
+/** One failing step must not stop the others, and must not stay silent. */
+async function step<T>(admin: Admin, name: string, run: () => Promise<T>): Promise<T | null> {
+  try {
+    return await run();
+  } catch (e) {
+    await raisePaymentAlert(admin, {
+      key: `job_failed:${name}`,
+      kind: 'job_failed',
+      title: `Hourly payment job: "${name}" failed`,
+      detail: `${errorText(e)}. It is retried every hour.`,
+    });
+    return null;
+  }
 }
 
 Deno.serve(async req => {
@@ -142,10 +400,16 @@ Deno.serve(async req => {
     const stripe = new Stripe(stripeSecretKey, { apiVersion: '2023-10-16' });
     const admin = createClient(supabaseUrl, serviceRoleKey);
 
-    const released = await releaseCompleted(admin, stripe);
-    const refunded = await refundCancelled(admin, stripe);
+    const released = await step(admin, 'payouts', () => releaseCompleted(admin, stripe));
+    const refunded = await step(admin, 'cancellation refunds', () =>
+      refundCancelled(admin, stripe)
+    );
+    await step(admin, 'disputes', () => reportDisputes(admin, stripe));
+    await step(admin, 'bounced refunds', () => reportBouncedRefunds(admin, stripe));
+    await step(admin, 'watchlist', () => reportWatchlist(admin));
+    const alerted = await sendPaymentAlerts(admin, stripeSecretKey.includes('_test_'));
 
-    return new Response(JSON.stringify({ released, refunded }), {
+    return new Response(JSON.stringify({ released, refunded, alerted }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });

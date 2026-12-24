@@ -13,8 +13,9 @@
  * Idempotency: both calls carry keys derived from the ledger payment id. The
  * refund key is suffixed `-v2` because the pre-fix code used `${prefix}-${id}`
  * with different params (reverse_transfer:true), and reusing a live key (<24h)
- * with new params is an idempotency_error. Keys expire after 24h; beyond that
- * the live-state guards above are what actually prevent double refunds.
+ * with new params is an idempotency_error. Callers put the hour in the prefix,
+ * because Stripe also repeats a refusal for 24h; what prevents a double refund
+ * across hours is the live-state read above, on a row only one caller holds.
  */
 
 import type Stripe from 'stripe';
@@ -46,9 +47,7 @@ export async function executeEntryRefund(
   stripe: Stripe,
   params: EntryRefundParams
 ): Promise<EntryRefundResult> {
-  const charge = params.chargeId
-    ? await stripe.charges.retrieve(params.chargeId)
-    : await resolveChargeFromIntent(stripe, params.paymentIntentId);
+  const charge = await retrieveCharge(stripe, params.chargeId, params.paymentIntentId);
   if (!charge) {
     throw new Error(`[lt-entry-refund] no charge found for PI ${params.paymentIntentId}`);
   }
@@ -111,10 +110,19 @@ export async function executeEntryRefund(
   return { refundedCents: plan.refundCents, reversedCents: plan.reversalCents };
 }
 
-async function resolveChargeFromIntent(
+/** The charge behind a ledger row, found through the intent when not stored yet. */
+export async function retrieveCharge(
   stripe: Stripe,
-  paymentIntentId: string
+  chargeId: string | null,
+  paymentIntentId: string | null
 ): Promise<Stripe.Charge | null> {
+  if (chargeId) return await stripe.charges.retrieve(chargeId);
+  if (!paymentIntentId) return null;
   const pi = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge'] });
   return typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
+}
+
+/** Idempotency key part that changes every UTC hour. Only safe on a claimed row. */
+export function hourKey(now = new Date()): string {
+  return now.toISOString().slice(0, 13);
 }

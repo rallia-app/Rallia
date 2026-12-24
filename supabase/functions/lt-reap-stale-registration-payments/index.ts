@@ -32,8 +32,11 @@
  *
  * A row that never reached a PaymentIntent is released with no Stripe call.
  *
+ * Then refunds players who were charged with no place left (refund_due_at); see
+ * _shared/lt-late-refund.ts.
+ *
  * POST /lt-reap-stale-registration-payments   (cron only — apikey guarded)
- * Success: { scanned, released, waiting, healed, failed }
+ * Success: { scanned, released, waiting, healed, failed, lateRefunded, lateRefundFailed }
  *
  * Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY
  */
@@ -42,6 +45,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
 import { requireSecretApikey } from '../_shared/auth.ts';
+import { processLateRefunds } from '../_shared/lt-late-refund.ts';
 
 import {
   classifyIntent,
@@ -119,7 +123,22 @@ Deno.serve(async req => {
     }
   }
 
-  const summary = { scanned: rows?.length ?? 0, released, waiting, healed, failed };
+  let late = { refunded: 0, failed: 0 };
+  try {
+    late = await processLateRefunds(admin, stripe);
+  } catch (e) {
+    console.error('[lt-reap] late refunds failed', e);
+  }
+
+  const summary = {
+    scanned: rows?.length ?? 0,
+    released,
+    waiting,
+    healed,
+    failed,
+    lateRefunded: late.refunded,
+    lateRefundFailed: late.failed,
+  };
   if (healed > 0) {
     // A non-zero heal count means the webhook missed a delivery. Worth alerting
     // on: the reaper covered for it, but the webhook is the primary path.
@@ -213,12 +232,11 @@ async function extendReservation(admin: Admin, row: LedgerRow): Promise<void> {
 }
 
 /**
- * The webhook's promote+finalize, repeated here for the case where the webhook
- * never arrived. Order matters: the ledger is marked succeeded first so the
- * paid-gate trigger on tournament_registrations sees a succeeded payment.
+ * The webhook never arrived: same finalize RPC as the webhook, so a payment with
+ * no place left is marked for refund here too.
  */
 async function finalizeSlot(admin: Admin, stripe: Stripe, row: LedgerRow): Promise<void> {
-  const pi = await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id, {
+  const pi = await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id!, {
     expand: ['latest_charge'],
   });
   const charge = typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
@@ -227,7 +245,6 @@ async function finalizeSlot(admin: Admin, stripe: Stripe, row: LedgerRow): Promi
   const { error } = await admin
     .from('lt_registration_payment')
     .update({
-      status: 'succeeded',
       stripe_charge_id: chargeId,
       stripe_receipt_url: charge?.receipt_url ?? null,
       updated_at: new Date().toISOString(),
@@ -236,19 +253,8 @@ async function finalizeSlot(admin: Admin, stripe: Stripe, row: LedgerRow): Promi
     .eq('status', 'pending');
   if (error) throw error;
 
-  if (row.tournament_registration_id) {
-    const { error: e2 } = await admin
-      .from('tournament_registrations')
-      .update({ status: 'registered', approved_at: new Date().toISOString() })
-      .eq('id', row.tournament_registration_id)
-      .eq('status', 'payment_pending');
-    if (e2) throw e2;
-  } else if (row.season_user_id) {
-    const { error: e2 } = await admin
-      .from('season_members')
-      .update({ status: 'enrolled', enrolled_at: new Date().toISOString() })
-      .eq('id', row.season_user_id)
-      .eq('status', 'payment_pending');
-    if (e2) throw e2;
-  }
+  const { error: finError } = await admin.rpc('lt_finalize_paid_registration', {
+    p_payment_id: row.id,
+  });
+  if (finError) throw finError;
 }

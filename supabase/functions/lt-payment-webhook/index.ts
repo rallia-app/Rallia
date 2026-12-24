@@ -17,10 +17,18 @@
  *       (For hold_until_event_end the funds stay in Rallia's balance until the
  *       event ends; the payout is released by Phase 3's event-end job.)
  *
- *   payment_intent.payment_failed | payment_intent.canceled
- *     - Mark the ledger 'failed' / 'cancelled' and release the reserved slot
- *       (→ 'withdrawn'). The reaper would catch it eventually, but freeing it
- *       immediately is friendlier.
+ *     - No place left for this payment: record refund_due_at. The reaper job
+ *       (every 5 minutes) then gives the whole charge back.
+ *
+ *   payment_intent.payment_failed
+ *     - Nothing. One declined card does not end the checkout: the intent stays
+ *       payable, and the player usually tries another card in the same sheet.
+ *       Releasing the slot here is how players paid for a place already gone.
+ *       The reaper cancels the intent at Stripe, then frees the slot.
+ *
+ *   payment_intent.canceled
+ *     - Mark the ledger 'cancelled' and release the reserved slot (→ 'withdrawn').
+ *       The intent can no longer be paid, so this is safe.
  *
  * Idempotent by status filter rather than by early return: a re-delivery still
  * re-attempts the registration flip, because an earlier delivery can die
@@ -40,8 +48,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
 import {
+  classifyCanceled,
   classifySucceeded,
-  classifyTerminal,
   shouldFinalize,
   type LedgerStatus,
 } from './webhook-logic.ts';
@@ -77,10 +85,10 @@ Deno.serve(async req => {
         await handleSucceeded(admin, stripe, event.data.object);
         break;
       case 'payment_intent.payment_failed':
-        await handleTerminal(admin, event.data.object, 'failed');
+        console.log('[lt-payment-webhook] card declined, slot kept', event.data.object.id);
         break;
       case 'payment_intent.canceled':
-        await handleTerminal(admin, event.data.object, 'cancelled');
+        await handleCanceled(admin, event.data.object);
         break;
       default:
         console.log('[lt-payment-webhook] unhandled event type:', event.type);
@@ -138,27 +146,24 @@ async function handleSucceeded(
 
   // orphan: the row is terminal (failed/cancelled) — the reaper released the
   // slot or a newer attempt superseded this one, so the player paid for a slot
-  // that's gone. Record the charge for traceability, never promote it (that
-  // would make it a payout candidate against a withdrawn registration), and
-  // shout: this needs a refund decision.
+  // that's gone. Never promote it (that would make it a payout candidate against
+  // a withdrawn registration): record that the whole charge is owed back.
+  // Rows that already carry a charge are skipped: a re-delivery, or an orphan
+  // from before automatic refunds that someone may have settled by hand.
   if (decision === 'orphan') {
+    const now = new Date().toISOString();
     const { error } = await admin
       .from('lt_registration_payment')
       .update({
         stripe_charge_id: chargeId,
         stripe_receipt_url: receiptUrl,
-        updated_at: new Date().toISOString(),
+        refund_due_at: now,
+        updated_at: now,
       })
-      .eq('id', row.id);
+      .eq('id', row.id)
+      .is('stripe_charge_id', null);
     if (error) throw error;
-    console.error(
-      '[lt-payment-webhook] ORPHANED PAYMENT: succeeded on a %s ledger row. ' +
-        'Player charged, slot already released. Needs a refund. payment_id=%s pi=%s charge=%s',
-      row.status,
-      row.id,
-      pi.id,
-      chargeId
-    );
+    console.warn('[lt-payment-webhook] late payment on a %s row %s', row.status, row.id);
     return;
   }
 
@@ -206,18 +211,10 @@ async function handleSucceeded(
     | { seated: boolean; already_seated: boolean }
     | undefined;
 
-  // seated=false with already_seated=false means the slot was no longer
-  // payment_pending: the player paid and was NOT seated. This was silent,
-  // which is why four Serie 2 payers went unnoticed until they complained.
-  // Never let it be quiet again — the money is real whether or not the flip
-  // landed. (already_seated distinguishes a harmless webhook re-delivery.)
+  // Not seated: the RPC recorded refund_due_at (unless this is a re-delivery for
+  // a player who has withdrawn since), and the reaper job refunds it.
   if (f && !f.seated && !f.already_seated) {
-    console.error(
-      '[lt-payment-webhook] PAID BUT NOT SEATED: slot was not payment_pending at finalize. ' +
-        'Player charged, not registered. payment_id=%s pi=%s',
-      row.id,
-      pi.id
-    );
+    console.warn('[lt-payment-webhook] paid but not seated, payment_id=%s pi=%s', row.id, pi.id);
   }
 }
 
@@ -251,11 +248,7 @@ async function hasLivePaymentForSlot(
   return (data?.length ?? 0) > 0;
 }
 
-async function handleTerminal(
-  admin: Admin,
-  pi: Stripe.PaymentIntent,
-  status: 'failed' | 'cancelled'
-): Promise<void> {
+async function handleCanceled(admin: Admin, pi: Stripe.PaymentIntent): Promise<void> {
   if (!isOurFlow(pi)) return;
 
   const { data: row } = await admin
@@ -275,14 +268,14 @@ async function handleTerminal(
   // has to run. Skipping it is the same bug the succeeded path had — a delivery
   // that died between the ledger write and the release left the slot reserved
   // forever, and the reaper can't recover a terminal row (it only scans pending).
-  const decision = classifyTerminal(row.status as LedgerStatus, status, hasLiveSibling);
+  const decision = classifyCanceled(row.status as LedgerStatus, hasLiveSibling);
   if (!decision.writeLedger && !decision.releaseSlot) return;
 
   if (decision.writeLedger) {
     // The status filter is a compare-and-set against what we just read.
     const { error } = await admin
       .from('lt_registration_payment')
-      .update({ status, updated_at: new Date().toISOString() })
+      .update({ status: 'cancelled', updated_at: new Date().toISOString() })
       .eq('id', row.id)
       .eq('status', row.status);
     if (error) throw error;
