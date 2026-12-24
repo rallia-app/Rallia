@@ -326,65 +326,15 @@ export const SportService = {
 
 export const ProfileService = {
   /**
-   * Get profile by user ID
+   * Get the signed-in player's own profile
    */
   async getProfile(userId: string): Promise<DatabaseResponse<Profile>> {
     try {
-      const { data, error } = await supabase.from('profile').select('*').eq('id', userId).single();
-
-      if (error) throw error;
-
-      return { data, error: null };
-    } catch (error) {
-      return { data: null, error: handleError(error) };
-    }
-  },
-
-  /**
-   * Get profile by email address
-   */
-  async getProfileByEmail(email: string): Promise<DatabaseResponse<Profile>> {
-    try {
       const { data, error } = await supabase
-        .from('profile')
+        .rpc('get_my_profile')
         .select('*')
-        .eq('email', email)
-        .single();
-
-      if (error) throw error;
-
-      return { data, error: null };
-    } catch (error) {
-      return { data: null, error: handleError(error) };
-    }
-  },
-
-  /**
-   * Create a new profile
-   */
-  async createProfile(profile: ProfileInsert): Promise<DatabaseResponse<Profile>> {
-    try {
-      const { data, error } = await supabase.from('profile').insert(profile).select().single();
-
-      if (error) throw error;
-
-      return { data, error: null };
-    } catch (error) {
-      return { data: null, error: handleError(error) };
-    }
-  },
-
-  /**
-   * Update an existing profile
-   */
-  async updateProfile(userId: string, updates: ProfileUpdate): Promise<DatabaseResponse<Profile>> {
-    try {
-      const { data, error } = await supabase
-        .from('profile')
-        .update(updates)
         .eq('id', userId)
-        .select()
-        .single();
+        .single<Profile>();
 
       if (error) throw error;
 
@@ -418,46 +368,15 @@ export const ProfileService = {
 
 export const PlayerService = {
   /**
-   * Get player by user ID
+   * Get the signed-in player's own player row
    */
   async getPlayer(userId: string): Promise<DatabaseResponse<Player>> {
     try {
-      const { data, error } = await supabase.from('player').select('*').eq('id', userId).single();
-
-      if (error) throw error;
-
-      return { data, error: null };
-    } catch (error) {
-      return { data: null, error: handleError(error) };
-    }
-  },
-
-  /**
-   * Create a new player
-   */
-  async createPlayer(player: PlayerInsert): Promise<DatabaseResponse<Player>> {
-    try {
-      const { data, error } = await supabase.from('player').insert(player).select().single();
-
-      if (error) throw error;
-
-      return { data, error: null };
-    } catch (error) {
-      return { data: null, error: handleError(error) };
-    }
-  },
-
-  /**
-   * Update an existing player
-   */
-  async updatePlayer(userId: string, updates: PlayerUpdate): Promise<DatabaseResponse<Player>> {
-    try {
       const { data, error } = await supabase
-        .from('player')
-        .update(updates)
+        .rpc('get_my_player')
+        .select('*')
         .eq('id', userId)
-        .select()
-        .single();
+        .single<Player>();
 
       if (error) throw error;
 
@@ -951,9 +870,7 @@ export const OnboardingService = {
   /**
    * Save personal information from PersonalInformationOverlay
    */
-  async savePersonalInfo(
-    info: OnboardingPersonalInfo
-  ): Promise<DatabaseResponse<{ profile: Profile; player: Player }>> {
+  async savePersonalInfo(info: OnboardingPersonalInfo): Promise<DatabaseResponse<{ id: string }>> {
     try {
       const userId = await getCurrentUserId();
       if (!userId) {
@@ -968,92 +885,45 @@ export const OnboardingService = {
         throw new Error('User not found');
       }
 
-      // Upsert profile (create if doesn't exist, update if exists)
-      const { data: profile, error: profileError } = await supabase
+      const profileFields = {
+        email: user.email,
+        first_name: info.first_name,
+        last_name: info.last_name,
+        display_name: info.display_name || `${info.first_name} ${info.last_name}`.trim(),
+        birth_date: info.birth_date,
+        phone: info.phone,
+        profile_picture_url: info.profile_picture_url,
+      };
+
+      // Update first, insert when there is no row yet.
+      const { data: updatedProfile, error: profileUpdateError } = await supabase
         .from('profile')
-        .upsert(
-          {
-            id: userId,
-            email: user.email,
-            first_name: info.first_name,
-            last_name: info.last_name,
-            display_name: info.display_name || `${info.first_name} ${info.last_name}`.trim(),
-            birth_date: info.birth_date,
-            phone: info.phone,
-            profile_picture_url: info.profile_picture_url,
-          },
-          { onConflict: 'id' }
-        )
-        .select()
-        .single();
-
-      if (profileError) throw profileError;
-
-      // Create or update player record with gender
-      const { data: existingPlayer } = await supabase
-        .from('player')
-        .select('id')
+        .update(profileFields)
         .eq('id', userId)
-        .single();
+        .select('id');
+      if (profileUpdateError) throw profileUpdateError;
 
-      let player: Player;
-      if (existingPlayer) {
-        // Update existing player
-        const { data, error } = await supabase
-          .from('player')
-          .update({ gender: info.gender })
-          .eq('id', userId)
-          .select()
-          .single();
-
+      if (updatedProfile.length === 0) {
+        if (!user.email) throw new Error('User has no email');
+        const { error } = await supabase
+          .from('profile')
+          .insert({ ...profileFields, id: userId, email: user.email });
         if (error) throw error;
-        player = data;
-      } else {
-        // Create new player
-        const { data, error } = await supabase
-          .from('player')
-          .insert({ id: userId, gender: info.gender })
-          .select()
-          .single();
-
-        if (error) throw error;
-        player = data;
       }
 
-      return { data: { profile, player }, error: null };
-    } catch (error) {
-      return { data: null, error: handleError(error) };
-    }
-  },
+      const { data: updatedPlayer, error: playerUpdateError } = await supabase
+        .from('player')
+        .update({ gender: info.gender })
+        .eq('id', userId)
+        .select('id');
+      if (playerUpdateError) throw playerUpdateError;
 
-  /**
-   * Save location information from LocationStep
-   */
-  async saveLocationInfo(info: OnboardingLocationInfo): Promise<DatabaseResponse<Player>> {
-    try {
-      const userId = await getCurrentUserId();
-      if (!userId) {
-        throw new Error('User not authenticated');
+      if (updatedPlayer.length === 0) {
+        const { error } = await supabase.from('player').insert({ id: userId, gender: info.gender });
+        if (error) throw error;
       }
 
-      // Update player with all location data
-      const { data: player, error: playerError } = await supabase
-        .from('player')
-        .update({
-          address: info.address,
-          city: info.city,
-          province: info.province,
-          postal_code: info.postal_code,
-          latitude: info.latitude,
-          longitude: info.longitude,
-        })
-        .eq('id', userId)
-        .select()
-        .single();
-
-      if (playerError) throw playerError;
-
-      return { data: player, error: null };
+      return { data: { id: userId }, error: null };
     } catch (error) {
       return { data: null, error: handleError(error) };
     }
@@ -1064,7 +934,7 @@ export const OnboardingService = {
    */
   async savePreferences(
     preferences: OnboardingPlayerPreferences
-  ): Promise<DatabaseResponse<{ player: Player; playerSports: PlayerSport[] }>> {
+  ): Promise<DatabaseResponse<{ playerSports: PlayerSport[] }>> {
     try {
       const userId = await getCurrentUserId();
       if (!userId) {
@@ -1072,15 +942,13 @@ export const OnboardingService = {
       }
 
       // Update player with preferences
-      const { data: player, error: playerError } = await supabase
+      const { error: playerError } = await supabase
         .from('player')
         .update({
           playing_hand: preferences.playing_hand,
           max_travel_distance: preferences.max_travel_distance,
         })
-        .eq('id', userId)
-        .select()
-        .single();
+        .eq('id', userId);
 
       if (playerError) throw playerError;
 
@@ -1103,7 +971,7 @@ export const OnboardingService = {
 
       if (sportsError) throw sportsError;
 
-      return { data: { player, playerSports: playerSports || [] }, error: null };
+      return { data: { playerSports: playerSports || [] }, error: null };
     } catch (error) {
       return { data: null, error: handleError(error) };
     }

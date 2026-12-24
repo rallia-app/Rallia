@@ -64,10 +64,6 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect('/sign-in');
 
-  // Fetch user profile (currently unused but may be needed for future features)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { data: profile } = await supabase.from('profile').select('*').eq('id', user.id).single();
-
   // Get the selected organization (respects user's selection from org switcher)
   const organization = await getSelectedOrganization(user.id);
 

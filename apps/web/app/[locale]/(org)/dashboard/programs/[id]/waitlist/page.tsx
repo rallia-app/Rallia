@@ -36,7 +36,6 @@ interface WaitlistEntry {
   created_at: string;
   player?: {
     id: string;
-    username: string;
     profile?: {
       first_name: string | null;
       last_name: string | null;
@@ -247,7 +246,6 @@ export default function WaitlistPage() {
                               (entry.player?.profile?.first_name && entry.player?.profile?.last_name
                                 ? `${entry.player.profile.first_name} ${entry.player.profile.last_name}`
                                 : entry.player?.profile?.first_name) ||
-                              entry.player?.username ||
                               tCommon('user')}
                           </p>
                           {entry.player?.profile?.email && (
@@ -313,10 +311,7 @@ export default function WaitlistPage() {
             <AlertDialogTitle>{t('actions.confirmPromoteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
               {t('actions.confirmPromoteDescription', {
-                name:
-                  entryToPromote?.player?.profile?.display_name ||
-                  entryToPromote?.player?.username ||
-                  tCommon('user'),
+                name: entryToPromote?.player?.profile?.display_name || tCommon('user'),
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>

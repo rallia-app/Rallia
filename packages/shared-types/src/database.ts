@@ -206,6 +206,31 @@ export type PublicProfile = Pick<
   | 'last_active_at'
 >;
 export type Player = TableRow<'player'>;
+/** The player fields shown to other people. */
+export type PublicPlayer = Pick<
+  Player,
+  | 'id'
+  | 'gender'
+  | 'playing_hand'
+  | 'max_travel_distance'
+  | 'city'
+  | 'province'
+  | 'country'
+  | 'timezone'
+  | 'market_id'
+  | 'reputation_score'
+  | 'is_certified_organizer'
+  | 'privacy_show_age'
+  | 'privacy_show_location'
+  | 'privacy_show_stats'
+  | 'privacy_show_availability'
+  | 'notification_match_requests'
+  | 'notification_messages'
+  | 'notification_reminders'
+  | 'created_at'
+  | 'updated_at'
+  | 'last_seen_at'
+>;
 export type Admin = TableRow<'admin'>;
 
 // Sport
@@ -451,7 +476,7 @@ export type SessionAttendanceUpdate = TableUpdate<'session_attendance'>;
 // ============================================
 
 /** Player with their profile information */
-export interface PlayerWithProfile extends Player {
+export interface PlayerWithProfile extends PublicPlayer {
   profile: PublicProfile;
   /** Rating label for the match's sport (populated at runtime for match queries) */
   sportRatingLabel?: string;

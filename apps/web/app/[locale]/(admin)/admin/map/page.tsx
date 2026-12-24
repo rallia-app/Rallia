@@ -3,9 +3,11 @@ import {
   type FacilityMapPoint,
   type PlayerMapPoint,
 } from '@/components/admin-player-map';
-import { createClient } from '@/lib/supabase/server';
+import { getAdminRole } from '@/lib/supabase/check-admin';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { redirect } from 'next/navigation';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.map');
@@ -17,7 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AdminMapPage() {
   const t = await getTranslations('admin.map');
-  const supabase = await createClient();
+  const locale = await getLocale();
+  const {
+    data: { user },
+  } = await (await createClient()).auth.getUser();
+  if (!user || !(await getAdminRole(user.id))) redirect(`/${locale}/admin/sign-in`);
+  const supabase = createServiceRoleClient();
 
   let points: PlayerMapPoint[] = [];
   let facilities: FacilityMapPoint[] = [];

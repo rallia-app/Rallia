@@ -11,6 +11,7 @@ jest.mock('@rallia/shared-services', () => ({
     auth: {
       getUser: jest.fn(),
     },
+    rpc: jest.fn(),
     from: jest.fn(() => ({
       select: jest.fn(() => ({
         eq: jest.fn(() => ({

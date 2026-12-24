@@ -114,14 +114,11 @@ export async function getRegistration(
       *,
       player:player_id (
         id,
-        username,
         profile!player_id_fkey (
           first_name,
           last_name,
           display_name,
-          profile_picture_url,
-          email,
-          phone
+          profile_picture_url
         )
       ),
       program:program_id (*),
@@ -152,14 +149,11 @@ export async function listRegistrations(
       *,
       player:player_id (
         id,
-        username,
         profile!player_id_fkey (
           first_name,
           last_name,
           display_name,
-          profile_picture_url,
-          email,
-          phone
+          profile_picture_url
         )
       )
     `,

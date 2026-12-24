@@ -310,7 +310,7 @@ export async function getUnreadConversationsCount(playerId: string): Promise<num
  */
 export async function hasAgreedToChatRules(playerId: string): Promise<boolean> {
   const { data, error } = await supabase
-    .from('player')
+    .rpc('get_my_player')
     .select('chat_rules_agreed_at')
     .eq('id', playerId)
     .single();
