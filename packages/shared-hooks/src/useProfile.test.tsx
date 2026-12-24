@@ -50,7 +50,7 @@ describe('useProfile', () => {
   });
 
   const mockProfileQuery = (result: { data: unknown; error: unknown }) => {
-    (supabase.from as jest.Mock).mockReturnValue({
+    (supabase.rpc as jest.Mock).mockReturnValue({
       select: jest.fn().mockReturnValue({
         eq: jest.fn().mockReturnValue({
           maybeSingle: jest.fn().mockResolvedValue(result),
@@ -61,7 +61,7 @@ describe('useProfile', () => {
 
   describe('Initial State', () => {
     it('should start with loading true and null profile', () => {
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest
@@ -87,7 +87,7 @@ describe('useProfile', () => {
 
   describe('Successful Profile Fetch', () => {
     it('should fetch profile for authenticated user', async () => {
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -115,7 +115,7 @@ describe('useProfile', () => {
     it('should fetch profile for specific user ID using refetchForUser', async () => {
       const targetUserId = 'user-456';
 
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -137,7 +137,7 @@ describe('useProfile', () => {
       });
 
       // Use refetchForUser to fetch a different user's profile
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -178,7 +178,7 @@ describe('useProfile', () => {
         code: '404',
       };
 
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -205,7 +205,7 @@ describe('useProfile', () => {
     });
 
     it('should handle unexpected errors during fetch', async () => {
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockRejectedValue(new Error('Network error')),
@@ -231,7 +231,7 @@ describe('useProfile', () => {
 
   describe('Refetch Functionality', () => {
     it('should allow manual refetch', async () => {
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -257,7 +257,7 @@ describe('useProfile', () => {
       // Update mock to return updated profile
       const updatedProfile = { ...mockProfile, display_name: 'Updated Name' };
 
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -277,7 +277,7 @@ describe('useProfile', () => {
     });
 
     it('should handle refetch errors', async () => {
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -299,7 +299,7 @@ describe('useProfile', () => {
       });
 
       // Mock error on refetch
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -329,7 +329,7 @@ describe('useProfile', () => {
         );
       };
 
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -351,7 +351,7 @@ describe('useProfile', () => {
       });
 
       // Update mock for new userId
-      (supabase.from as jest.Mock).mockReturnValue({
+      (supabase.rpc as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             maybeSingle: jest.fn().mockResolvedValue({
@@ -374,7 +374,7 @@ describe('useProfile', () => {
       });
 
       // Should have fetched new profile
-      expect(supabase.from).toHaveBeenCalledTimes(2);
+      expect(supabase.rpc).toHaveBeenCalledTimes(2);
     });
   });
   describe('status', () => {
@@ -424,7 +424,7 @@ describe('useProfile', () => {
       await waitFor(() => expect(result.current.loading).toBe(false));
 
       expect(result.current.status).toBe('unavailable');
-      expect(supabase.from).not.toHaveBeenCalled();
+      expect(supabase.rpc).not.toHaveBeenCalled();
     });
 
     it('is missing only on a clean empty answer', async () => {

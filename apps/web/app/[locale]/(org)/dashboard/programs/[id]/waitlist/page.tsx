@@ -36,7 +36,6 @@ interface WaitlistEntry {
   created_at: string;
   player?: {
     id: string;
-    username: string;
     profile?: {
       first_name: string | null;
       last_name: string | null;
@@ -44,15 +43,6 @@ interface WaitlistEntry {
       email: string;
     };
   };
-}
-
-function formatDate(dateString: string): string {
-  // Append T00:00:00 to parse as local date, not UTC
-  return new Date(dateString + 'T00:00:00').toLocaleDateString('en-CA', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
 }
 
 function formatDateTime(dateString: string): string {
@@ -247,7 +237,6 @@ export default function WaitlistPage() {
                               (entry.player?.profile?.first_name && entry.player?.profile?.last_name
                                 ? `${entry.player.profile.first_name} ${entry.player.profile.last_name}`
                                 : entry.player?.profile?.first_name) ||
-                              entry.player?.username ||
                               tCommon('user')}
                           </p>
                           {entry.player?.profile?.email && (
@@ -272,7 +261,7 @@ export default function WaitlistPage() {
                         )}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {formatDate(entry.created_at)}
+                        {formatDateTime(entry.created_at)}
                       </TableCell>
                       <TableCell className="text-right">
                         {!entry.promoted_at && entry.position === 1 && (
@@ -313,10 +302,7 @@ export default function WaitlistPage() {
             <AlertDialogTitle>{t('actions.confirmPromoteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
               {t('actions.confirmPromoteDescription', {
-                name:
-                  entryToPromote?.player?.profile?.display_name ||
-                  entryToPromote?.player?.username ||
-                  tCommon('user'),
+                name: entryToPromote?.player?.profile?.display_name || tCommon('user'),
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>

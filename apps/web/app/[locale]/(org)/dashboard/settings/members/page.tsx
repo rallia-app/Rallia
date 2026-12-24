@@ -183,12 +183,21 @@ export default function MembersPage() {
 
         // Fetch profile data for each member
         const memberIds = membersData?.map(m => m.user_id) || [];
-        const { data: profilesData } = await supabase
-          .from('profile')
-          .select('id, display_name, first_name, last_name, email, profile_picture_url')
-          .in('id', memberIds);
+        const [{ data: profilesData }, { data: contacts }] = await Promise.all([
+          supabase
+            .from('profile')
+            .select('id, display_name, first_name, last_name, profile_picture_url')
+            .in('id', memberIds),
+          supabase.rpc('get_org_contacts', {
+            p_organization_id: selectedOrganization.id,
+            p_player_ids: memberIds,
+          }),
+        ]);
 
-        const profilesMap = new Map(profilesData?.map(p => [p.id, p]) || []);
+        const emails = new Map(contacts?.map(c => [c.id, c.email]) || []);
+        const profilesMap = new Map(
+          profilesData?.map(p => [p.id, { ...p, email: emails.get(p.id) ?? '' }]) || []
+        );
 
         const membersWithProfiles: Member[] = (membersData || []).map(m => ({
           ...m,

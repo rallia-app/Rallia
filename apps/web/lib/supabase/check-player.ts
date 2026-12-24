@@ -50,7 +50,7 @@ export async function getPlayerShellData(userId: string): Promise<PlayerShellDat
       .eq('id', userId)
       .maybeSingle(),
     supabase
-      .from('player')
+      .rpc('get_my_player')
       .select('latitude, longitude, postal_code')
       .eq('id', userId)
       .maybeSingle(),

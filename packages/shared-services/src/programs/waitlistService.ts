@@ -113,14 +113,11 @@ export async function getWaitlistEntry(
       *,
       player:player_id (
         id,
-        username,
         profile!player_id_fkey (
           first_name,
           last_name,
           display_name,
-          profile_picture_url,
-          email,
-          phone
+          profile_picture_url
         )
       )
     `
@@ -156,14 +153,11 @@ export async function listWaitlist(
       *,
       player:player_id (
         id,
-        username,
         profile!player_id_fkey (
           first_name,
           last_name,
           display_name,
-          profile_picture_url,
-          email,
-          phone
+          profile_picture_url
         )
       )
     `,
@@ -256,14 +250,11 @@ export async function getNextInWaitlist(
       *,
       player:player_id (
         id,
-        username,
         profile!player_id_fkey (
           first_name,
           last_name,
           display_name,
-          profile_picture_url,
-          email,
-          phone
+          profile_picture_url
         )
       )
     `
@@ -343,14 +334,11 @@ export async function getExpiredPromotions(
       *,
       player:player_id (
         id,
-        username,
         profile!player_id_fkey (
           first_name,
           last_name,
           display_name,
-          profile_picture_url,
-          email,
-          phone
+          profile_picture_url
         )
       )
     `

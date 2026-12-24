@@ -42,11 +42,14 @@ import {
   getTierForScore,
   getTierConfig,
   MIN_EVENTS_FOR_PUBLIC,
+  PUBLIC_PROFILE_COLUMNS,
+  PUBLIC_PLAYER_COLUMNS,
 } from '@rallia/shared-services';
 import type { ReputationDisplay } from '@rallia/shared-services';
 import {
   useGetOrCreateDirectConversation,
   refreshGamesAfterBlockChange,
+  usePlayerDistance,
 } from '@rallia/shared-hooks';
 import {
   formatRadiusKm,
@@ -55,7 +58,7 @@ import {
   lightHaptic,
   mediumHaptic,
 } from '@rallia/shared-utils';
-import type { Profile, Player } from '@rallia/shared-types';
+import type { PublicProfile, PublicPlayer } from '@rallia/shared-types';
 import { MATCH_DURATION_ENUM_LABELS } from '@rallia/shared-types';
 import {
   spacingPixels,
@@ -402,8 +405,8 @@ const PlayerProfile = () => {
   }, [playerId]);
 
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [player, setPlayer] = useState<Player | null>(null);
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [player, setPlayer] = useState<PublicPlayer | null>(null);
   const [sports, setSports] = useState<SportWithRating[]>([]);
   const [sportPreferences, setSportPreferences] = useState<PlayerSportPreferences | null>(null);
   const [availabilities, setAvailabilities] = useState<HourGrid>(emptyGrid());
@@ -452,21 +455,11 @@ const PlayerProfile = () => {
   const [proofCarouselWidth, setProofCarouselWidth] = useState(0);
   const [proofSignedUrls, setProofSignedUrls] = useState<Record<string, string>>({});
 
-  // Calculate distance from current user to this player
+  const { data: distanceMeters } = usePlayerDistance(playerId, homeLocation);
   const distanceText = ((): string => {
-    if (!homeLocation || !player?.latitude || !player?.longitude) return '';
-    const R = 6371000; // Earth's radius in meters
-    const lat1Rad = (homeLocation.latitude * Math.PI) / 180;
-    const lat2Rad = (player.latitude * Math.PI) / 180;
-    const deltaLat = ((player.latitude - homeLocation.latitude) * Math.PI) / 180;
-    const deltaLon = ((player.longitude - homeLocation.longitude) * Math.PI) / 180;
-    const a =
-      Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) +
-      Math.cos(lat1Rad) * Math.cos(lat2Rad) * Math.sin(deltaLon / 2) * Math.sin(deltaLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    const meters = R * c;
-    if (meters < 500) return t('playerDirectory.nearby');
-    return formatDistance(meters, distanceUnit);
+    if (distanceMeters == null) return '';
+    if (distanceMeters < 500) return t('playerDirectory.nearby');
+    return formatDistance(distanceMeters, distanceUnit);
   })();
 
   // Calendar-day "last active" label — matches PlayerCard semantics exactly.
@@ -637,14 +630,16 @@ const PlayerProfile = () => {
       ] = await Promise.all([
         // Fetch profile data
         withTimeout(
-          (async () => supabase.from('profile').select('*').eq('id', playerId).single())(),
+          (async () =>
+            supabase.from('profile').select(PUBLIC_PROFILE_COLUMNS).eq('id', playerId).single())(),
           15000,
           'Failed to load profile'
         ),
 
         // Fetch player data
         withTimeout(
-          (async () => supabase.from('player').select('*').eq('id', playerId).single())(),
+          (async () =>
+            supabase.from('player').select(PUBLIC_PLAYER_COLUMNS).eq('id', playerId).single())(),
           15000,
           'Failed to load player data'
         ),

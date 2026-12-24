@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { generateUrlSafeToken } from '@/utils/invitation';
 import { NextRequest, NextResponse } from 'next/server';
 import * as z from 'zod';
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if email is already a member of this organization
-    const { data: existingProfile } = await supabase
+    const { data: existingProfile } = await createServiceRoleClient()
       .from('profile')
       .select('id')
       .eq('email', data.email)

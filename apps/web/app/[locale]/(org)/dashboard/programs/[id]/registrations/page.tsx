@@ -44,7 +44,6 @@ interface Registration {
   registered_at: string;
   player?: {
     id: string;
-    username: string;
     profile?: {
       first_name: string | null;
       last_name: string | null;
@@ -290,7 +289,6 @@ export default function RegistrationsPage() {
                             (reg.player?.profile?.first_name && reg.player?.profile?.last_name
                               ? `${reg.player.profile.first_name} ${reg.player.profile.last_name}`
                               : reg.player?.profile?.first_name) ||
-                            reg.player?.username ||
                             t('unknownPlayer')}
                         </p>
                         {reg.player?.profile?.email && (
@@ -375,10 +373,7 @@ export default function RegistrationsPage() {
             <AlertDialogTitle>{t('actions.confirmApproveTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
               {t('actions.confirmApproveDescription', {
-                name:
-                  registrationToActOn?.player?.profile?.display_name ||
-                  registrationToActOn?.player?.username ||
-                  tCommon('user'),
+                name: registrationToActOn?.player?.profile?.display_name || tCommon('user'),
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -402,10 +397,7 @@ export default function RegistrationsPage() {
             <AlertDialogTitle>{t('actions.confirmCancelTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
               {t('actions.confirmCancelDescription', {
-                name:
-                  registrationToActOn?.player?.profile?.display_name ||
-                  registrationToActOn?.player?.username ||
-                  tCommon('user'),
+                name: registrationToActOn?.player?.profile?.display_name || tCommon('user'),
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>

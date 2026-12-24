@@ -239,7 +239,7 @@ export function PlayerOnboardingWizard({
       if (!user) return;
 
       const [{ data: profile }, { data: player }] = await Promise.all([
-        controller.supabase.from('profile').select('birth_date').eq('id', user.id).maybeSingle(),
+        controller.supabase.rpc('get_my_profile').select('birth_date').maybeSingle(),
         controller.supabase.from('player').select('gender').eq('id', user.id).maybeSingle(),
       ]);
 

@@ -404,7 +404,7 @@ export async function syncHomeLocation(
 }
 
 /**
- * Get player's home location from the database.
+ * Get the signed-in player's home location from the database.
  *
  * @param playerId - The player's user ID
  * @returns The home location or null if not set
@@ -412,7 +412,7 @@ export async function syncHomeLocation(
 export async function getHomeLocation(playerId: string): Promise<HomeLocation | null> {
   try {
     const { data, error } = await supabase
-      .from('player')
+      .rpc('get_my_player')
       .select('postal_code, country, latitude, longitude')
       .eq('id', playerId)
       .single();
@@ -639,4 +639,18 @@ export async function getMatchInviteCandidates(params: {
     nextOffset: hasMore ? offset + rows.length : null,
     totalCount,
   };
+}
+
+/** Approximate distance in meters between a point and another player, or null when unknown. */
+export async function getPlayerDistance(
+  playerId: string,
+  from: { latitude: number; longitude: number }
+): Promise<number | null> {
+  const { data, error } = await supabase.rpc('get_player_distance', {
+    p_player_id: playerId,
+    p_latitude: from.latitude,
+    p_longitude: from.longitude,
+  });
+  if (error) throw new Error(`Failed to get player distance: ${error.message}`);
+  return data ?? null;
 }

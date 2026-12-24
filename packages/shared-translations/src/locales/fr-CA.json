@@ -11442,6 +11442,7 @@
       "table": {
         "position": "Position",
         "player": "Joueur",
+        "status": "Statut",
         "joinedAt": "Rejoint le",
         "promotedAt": "Promu le",
         "expiresAt": "Expire le",

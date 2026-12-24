@@ -5,6 +5,8 @@
  * and moderation capabilities.
  */
 
+import type { Player, Profile } from '@rallia/shared-types';
+
 import { supabase } from '../supabase';
 
 // =============================================================================
@@ -155,6 +157,23 @@ export interface AdminAuditLogEntry {
   created_at: string;
 }
 
+type AdminProfilePlayer = Pick<Player, 'id' | 'gender' | 'city' | 'country'>;
+
+type AdminProfileRow = Pick<
+  Profile,
+  | 'id'
+  | 'email'
+  | 'first_name'
+  | 'last_name'
+  | 'display_name'
+  | 'profile_picture_url'
+  | 'phone'
+  | 'birth_date'
+  | 'updated_at'
+  | 'last_active_at'
+  | 'onboarding_completed'
+> & { created_at: string; player: AdminProfilePlayer | AdminProfilePlayer[] | null };
+
 // =============================================================================
 // SERVICE FUNCTIONS
 // =============================================================================
@@ -174,7 +193,7 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
   try {
     // Build the query for profiles with player data
     // Note: gender, city, country are in player table, not profile
-    let query = supabase.from('profile').select(
+    let query = supabase.rpc('admin_profiles', undefined, { count: 'exact' }).select(
       `
         id,
         email,
@@ -188,9 +207,8 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
         updated_at,
         last_active_at,
         onboarding_completed,
-        player:player(id, gender, city, country)
-      `,
-      { count: 'exact' }
+        player:player!player_id_fkey(id, gender, city, country)
+      `
     );
     query = query.eq('is_demo', false);
 
@@ -216,7 +234,8 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
     // Apply pagination
     query = query.range(offset, offset + limit - 1);
 
-    const { data: profiles, error, count } = await query;
+    const { data, error, count } = await query;
+    const profiles = (data ?? []) as unknown as AdminProfileRow[];
 
     if (error) {
       throw new Error(`Failed to fetch users: ${error.message}`);
@@ -224,7 +243,7 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
 
     // Get additional data for each user (sport count, match count, active ban)
     const users: AdminUserInfo[] = await Promise.all(
-      (profiles || []).map(async profile => {
+      profiles.map(async profile => {
         // Get sports count
         const { count: sportsCount } = await supabase
           .from('player_sport')
@@ -306,7 +325,7 @@ export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDet
     // Get profile
     // Note: gender, city, country are in player table, not profile
     const { data: profile, error: profileError } = await supabase
-      .from('profile')
+      .rpc('admin_profiles')
       .select(
         `
         id,
@@ -321,7 +340,7 @@ export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDet
         updated_at,
         last_active_at,
         onboarding_completed,
-        player:player(id, playing_hand, gender, city, country)
+        player:player!player_id_fkey(id, playing_hand, gender, city, country)
       `
       )
       .eq('id', userId)
@@ -816,10 +835,10 @@ export async function updatePlayerProfile(
 
     // Get old profile data for audit
     const { data: oldProfile, error: fetchError } = await supabase
-      .from('profile')
+      .rpc('admin_profiles')
       .select('*')
       .eq('id', playerId)
-      .single();
+      .single<Profile>();
 
     if (fetchError) {
       return { success: false, error: `Failed to fetch profile: ${fetchError.message}` };
@@ -836,15 +855,23 @@ export async function updatePlayerProfile(
 
     // Update profile table if there are profile updates
     if (Object.keys(profileUpdates).length > 0) {
-      const { data, error: updateError } = await supabase
+      const { error: updateError } = await supabase
         .from('profile')
         .update(profileUpdates)
         .eq('id', playerId)
-        .select()
+        .select('id')
         .single();
 
       if (updateError) {
         return { success: false, error: `Failed to update profile: ${updateError.message}` };
+      }
+      const { data, error: refetchError } = await supabase
+        .rpc('admin_profiles')
+        .select('*')
+        .eq('id', playerId)
+        .single<Profile>();
+      if (refetchError) {
+        return { success: false, error: `Failed to reload profile: ${refetchError.message}` };
       }
       updatedProfile = data;
     }
@@ -895,10 +922,10 @@ export async function updatePlayerProfile(
         phone_number: updatedProfile.phone,
         gender: updatedPlayer?.gender || null,
         date_of_birth: updatedProfile.birth_date,
-        created_at: updatedProfile.created_at,
+        created_at: updatedProfile.created_at ?? '',
         updated_at: updatedProfile.updated_at,
         last_sign_in_at: updatedProfile.last_active_at,
-        onboarding_completed: updatedProfile.onboarding_completed,
+        onboarding_completed: updatedProfile.onboarding_completed ?? false,
         is_active: true,
         sports_count: 0,
         matches_count: 0,
