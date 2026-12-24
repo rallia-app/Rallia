@@ -524,23 +524,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
         return { success: true };
       }
 
-      // Check if account is suspended before sending OTP
-      try {
-        const { data: profile } = await supabase
-          .from('profile')
-          .select('account_status')
-          .eq('email', email.trim().toLowerCase())
-          .maybeSingle();
-
-        if (profile?.account_status === 'suspended') {
-          Logger.warn('Suspended account attempted sign-in', { email });
-          return { success: false, error: new Error('ACCOUNT_SUSPENDED') };
-        }
-      } catch (error) {
-        // Don't block sign-in if the check fails (e.g. new user with no profile yet)
-        Logger.debug('Could not check account status before OTP', { error });
-      }
-
       try {
         const { error } = await withRetry(
           () =>

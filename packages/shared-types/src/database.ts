@@ -186,6 +186,25 @@ export type CourtType = DbEnum<'court_type'>;
 
 // User & Profile
 export type Profile = TableRow<'profile'>;
+/** The profile fields shown to other people. */
+export type PublicProfile = Pick<
+  Profile,
+  | 'id'
+  | 'display_name'
+  | 'first_name'
+  | 'last_name'
+  | 'profile_picture_url'
+  | 'bio'
+  | 'account_status'
+  | 'is_active'
+  | 'onboarding_completed'
+  | 'preferred_locale'
+  | 'is_house_organizer'
+  | 'is_demo'
+  | 'created_at'
+  | 'updated_at'
+  | 'last_active_at'
+>;
 export type Player = TableRow<'player'>;
 export type Admin = TableRow<'admin'>;
 
@@ -433,7 +452,7 @@ export type SessionAttendanceUpdate = TableUpdate<'session_attendance'>;
 
 /** Player with their profile information */
 export interface PlayerWithProfile extends Player {
-  profile: Profile;
+  profile: PublicProfile;
   /** Rating label for the match's sport (populated at runtime for match queries) */
   sportRatingLabel?: string;
   /** Rating numeric value for the match's sport (populated at runtime for match queries) */
