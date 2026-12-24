@@ -27,6 +27,8 @@ const translations: Translations = {
     'preheader.matchJoinRejected': 'Your join request was not accepted',
     'preheader.matchPlayerJoined': '{playerName} joined your game',
     'preheader.matchCancelled': 'A game you were part of has been cancelled',
+    'preheader.accountSuspended': 'Here is why, and how to reach us',
+    'account.footerNote': 'You received this email because it is about your Rallia account.',
     'preheader.matchUpdated': 'Your game details have been updated',
     'preheader.matchStartingSoon': 'Your game starts soon. Time to warm up!',
     'preheader.matchCheckInAvailable':
@@ -289,6 +291,8 @@ const translations: Translations = {
     'preheader.matchJoinRejected': "Ta demande n'a pas été retenue",
     'preheader.matchPlayerJoined': '{playerName} a rejoint ta partie',
     'preheader.matchCancelled': 'Une partie à laquelle tu participais a été annulée',
+    'preheader.accountSuspended': 'Voici pourquoi, et comment nous joindre',
+    'account.footerNote': 'Tu reçois ce courriel parce qu’il concerne ton compte Rallia.',
     'preheader.matchUpdated': 'Les détails de ta partie ont changé',
     'preheader.matchStartingSoon': "Ta partie commence bientôt, c'est l'heure de t'échauffer",
     'preheader.matchCheckInAvailable':

@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient, User as SupabaseUser } from '@supabase/supabase-js';
 
+import { useAuthErrorMessage } from '@/hooks/use-auth-error-message';
 import { createClient } from '@/lib/supabase/client';
 
 /** Steps this hook owns. Callers add their own terminal steps (success, review, …). */
@@ -175,6 +176,7 @@ export function useWebOnboarding({
 }: UseWebOnboardingOptions) {
   const supabase = useMemo(() => createClient(), []);
   const { signInWithProvider, signInWithEmail, verifyOtp } = useAuth({ client: supabase });
+  const authErrorMessage = useAuthErrorMessage();
   const { geocode, isLoading: isGeocoding, validateFormat } = usePostalCodeGeocode();
 
   const [step, setStep] = useState<OnboardingStep | string>('auth');
@@ -358,10 +360,10 @@ export function useWebOnboarding({
     setErrorMessage(null);
     const result = await signInWithProvider('google', { redirectTo: buildCallbackUrl() });
     if (!result.success) {
-      setErrorMessage(result.error?.message ?? t('errors.authFailed'));
+      setErrorMessage(authErrorMessage(result.error, t('errors.authFailed')));
       setIsGoogleLoading(false);
     }
-  }, [signInWithProvider, buildCallbackUrl, t]);
+  }, [signInWithProvider, buildCallbackUrl, authErrorMessage, t]);
 
   const sendCode = useCallback(
     () =>
@@ -381,14 +383,14 @@ export function useWebOnboarding({
       if (authPhase === 'email') {
         const result = await sendCode();
         if (!result.success) {
-          setErrorMessage(result.error?.message ?? t('errors.authFailed'));
+          setErrorMessage(authErrorMessage(result.error, t('errors.authFailed')));
         } else {
           setAuthPhase('otp');
         }
       } else {
         const result = await verifyOtp(email, otp);
         if (!result.success) {
-          setErrorMessage(result.error?.message ?? t('errors.authFailed'));
+          setErrorMessage(authErrorMessage(result.error, t('errors.authFailed')));
         } else {
           const {
             data: { user },
@@ -411,6 +413,7 @@ export function useWebOnboarding({
       supabase,
       resolveAuthenticatedStep,
       applyResolvedStep,
+      authErrorMessage,
       t,
     ]
   );
@@ -420,10 +423,10 @@ export function useWebOnboarding({
     setIsAuthLoading(true);
     const result = await sendCode();
     if (!result.success) {
-      setErrorMessage(result.error?.message ?? t('errors.authFailed'));
+      setErrorMessage(authErrorMessage(result.error, t('errors.authFailed')));
     }
     setIsAuthLoading(false);
-  }, [sendCode, t]);
+  }, [sendCode, authErrorMessage, t]);
 
   const handleChangeEmail = useCallback(() => {
     setErrorMessage(null);

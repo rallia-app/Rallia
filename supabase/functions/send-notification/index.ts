@@ -15,6 +15,7 @@ import { createClient } from '@supabase/supabase-js';
 import { requireSecretApikey } from '../_shared/auth.ts';
 import { captureEvent } from '../_shared/posthog.ts';
 
+import { channelsForAccount } from './delivery-rules.ts';
 import { sendEmail, sendOrgEmail } from './handlers/email.ts';
 import { sendPush } from './handlers/push.ts';
 import { sendSms, isValidPhoneNumber } from './handlers/sms.ts';
@@ -143,7 +144,7 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
   // Get profile for email and phone
   const { data: profile, error: profileError } = await supabase
     .from('profile')
-    .select('email, phone, phone_verified, preferred_locale, email_status')
+    .select('email, phone, phone_verified, preferred_locale, email_status, account_status')
     .eq('id', userId)
     .single();
 
@@ -171,6 +172,7 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
     push_notifications_enabled: player?.push_notifications_enabled ?? false,
     preferred_locale: profile?.preferred_locale ?? 'en-US',
     email_status: profile?.email_status ?? 'ok',
+    account_status: profile?.account_status ?? null,
     last_seen_at: player?.last_seen_at ?? null,
   };
 }
@@ -423,10 +425,13 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
     return;
   }
 
+  const suspended = contact.account_status === 'suspended';
+  enabledChannels = channelsForAccount(notificationType, contact.account_status, enabledChannels);
+
   // 2b. Email a push-only type when push cannot reach this player.
   let emailFallback = false;
   let emailFallbackNote: string | undefined;
-  if (userPrefs && !enabledChannels.has('email')) {
+  if (userPrefs && !suspended && !enabledChannels.has('email')) {
     const fallback = await resolveEmailFallback(notification, userPrefs, contact);
     emailFallback = fallback.use;
     emailFallbackNote = fallback.reason;
@@ -448,7 +453,8 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
     // Check if channel is enabled by preference
     if (!enabledChannels.has(channel)) {
       status = 'skipped_preference';
-      if (channel === 'email') errorMessage = emailFallbackNote ?? null;
+      if (channel === 'email')
+        errorMessage = suspended ? 'Account suspended' : (emailFallbackNote ?? null);
       console.log(`Channel ${channel} skipped (disabled by preference)`);
     } else {
       // Check if we have valid contact info for this channel

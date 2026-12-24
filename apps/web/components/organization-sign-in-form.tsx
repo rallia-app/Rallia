@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { createClient } from '@/lib/supabase/client';
+import { useAuthErrorMessage } from '@/hooks/use-auth-error-message';
 
 type AuthState = 'initial' | 'email-sent' | 'loading' | 'error';
 
@@ -59,11 +60,14 @@ export function OrganizationSignInForm({
 
   const token = searchParams.get('token');
 
+  const authErrorMessage = useAuthErrorMessage();
   const [email, setEmail] = useState(initialEmail ?? '');
   const [otp, setOtp] = useState('');
   const [authState, setAuthState] = useState<AuthState>('initial');
   const [errorMessage, setErrorMessage] = useState<string | null>(
-    initialError ? decodeURIComponent(initialError) : null
+    initialError
+      ? authErrorMessage({ message: decodeURIComponent(initialError) }, t('unexpectedError'))
+      : null
   );
   const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | null>(null);
 
@@ -85,7 +89,7 @@ export function OrganizationSignInForm({
     });
 
     if (!result.success) {
-      setErrorMessage(result.error?.message ?? t('unexpectedError'));
+      setErrorMessage(authErrorMessage(result.error, t('unexpectedError')));
       setLoadingProvider(null);
     }
     // OAuth redirect will happen automatically on success
@@ -116,7 +120,7 @@ export function OrganizationSignInForm({
       });
 
       if (!result.success) {
-        setErrorMessage(result.error?.message ?? t('failedToSendOtp'));
+        setErrorMessage(authErrorMessage(result.error, t('failedToSendOtp')));
         setAuthState('initial');
       } else {
         setAuthState('email-sent');
@@ -133,7 +137,7 @@ export function OrganizationSignInForm({
       const result = await verifyOtp(email, otp);
 
       if (!result.success) {
-        setErrorMessage(result.error?.message ?? t('failedToVerifyOtp'));
+        setErrorMessage(authErrorMessage(result.error, t('failedToVerifyOtp')));
         setAuthState('email-sent');
       } else {
         // Full document load rather than router.push + refresh.

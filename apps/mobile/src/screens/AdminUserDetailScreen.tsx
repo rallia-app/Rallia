@@ -6,7 +6,7 @@
  * - Sport profiles and ratings
  * - Match history summary
  * - Ban history
- * - Admin actions (ban/unban, etc.)
+ * - Admin actions (suspend, lift a suspension, etc.)
  *
  * Access Requirements:
  * - User must have admin role with 'support' or higher level
@@ -28,11 +28,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Avatar, Text } from '@rallia/shared-components';
+import { SheetManager } from 'react-native-actions-sheet';
+import { Avatar, Button, Text } from '@rallia/shared-components';
 import {
   Logger,
-  banUser,
-  unbanUser,
+  moderationService,
   updatePlayerProfile,
   adminCertifyRating,
 } from '@rallia/shared-services';
@@ -221,77 +221,49 @@ const AdminUserDetailScreen: React.FC = () => {
     [t, locale]
   );
 
-  // Handle ban user
-  const handleBanUser = useCallback(async () => {
-    if (!user || !session?.user?.id || !canBan || !user.player_id) return;
+  const handleSuspend = useCallback(() => {
+    if (!user?.player_id || !canBan) return;
+    mediumHaptic();
+    void SheetManager.show('suspend-player', {
+      payload: {
+        playerId: user.player_id,
+        playerName: getHumanName(user, t('admin.users.anonymous')),
+        onSuspended: () => {
+          Logger.logUserAction('admin_user_suspended', { userId: user.id });
+          void refetch();
+        },
+      },
+    });
+  }, [user, canBan, t, refetch]);
+
+  const handleLiftSuspension = useCallback(() => {
+    const playerId = user?.player_id;
+    if (!user || !playerId || !canBan) return;
 
     Alert.alert(
-      t('admin.users.actions.banUser'),
-      t('admin.users.actions.banConfirm', {
-        name: getHumanName(user, t('admin.users.anonymous')),
-      }),
+      t('admin.suspension.liftTitle'),
+      t('admin.suspension.liftConfirm', { name: getHumanName(user, t('admin.users.anonymous')) }),
       [
         { text: t('common.cancel'), style: 'cancel' },
         {
-          text: t('admin.users.actions.ban'),
-          style: 'destructive',
+          text: t('admin.suspension.lift'),
           onPress: async () => {
+            mediumHaptic();
+            setActionLoading(true);
             try {
-              mediumHaptic();
-              setActionLoading(true);
-              await banUser({
-                playerId: user.player_id!,
-                adminId: session.user.id,
-                reason: 'Banned by admin', // TODO: Add reason input modal
-                banType: 'permanent',
-              });
-              Logger.logUserAction('admin_user_banned', { userId: user.id });
+              await moderationService.liftSuspensions([playerId]);
+              Logger.logUserAction('admin_user_suspension_lifted', { userId: user.id });
               await refetch();
-              Alert.alert(t('common.done'), t('admin.users.actions.banSuccess'));
-            } catch (err) {
-              console.error('Failed to ban user:', err);
-              Alert.alert(t('common.error'), t('admin.users.actions.banFailed'));
-            } finally {
-              setActionLoading(false);
+              Alert.alert(t('common.done'), t('admin.suspension.liftSuccess'));
+            } catch {
+              Alert.alert(t('common.error'), t('admin.suspension.liftError'));
             }
+            setActionLoading(false);
           },
         },
       ]
     );
-  }, [user, session, canBan, t, refetch]);
-
-  // Handle unban user
-  const handleUnbanUser = useCallback(async () => {
-    if (!user || !session?.user?.id || !canBan || !user.active_ban) return;
-
-    Alert.alert(
-      t('admin.users.actions.unbanUser'),
-      t('admin.users.actions.unbanConfirm', {
-        name: getHumanName(user, t('admin.users.anonymous')),
-      }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('admin.users.actions.unban'),
-          onPress: async () => {
-            try {
-              mediumHaptic();
-              setActionLoading(true);
-              await unbanUser(user.active_ban!.id, session.user.id);
-              Logger.logUserAction('admin_user_unbanned', { userId: user.id });
-              await refetch();
-              Alert.alert(t('common.done'), t('admin.users.actions.unbanSuccess'));
-            } catch (err) {
-              console.error('Failed to unban user:', err);
-              Alert.alert(t('common.error'), t('admin.users.actions.unbanFailed'));
-            } finally {
-              setActionLoading(false);
-            }
-          },
-        },
-      ]
-    );
-  }, [user, session, canBan, t, refetch]);
+  }, [user, canBan, t, refetch]);
 
   // Handle view profile
   const handleViewProfile = useCallback(() => {
@@ -720,8 +692,18 @@ const AdminUserDetailScreen: React.FC = () => {
         </View>
       </View>
       <Text size="sm" color={colors.text} style={styles.banReason}>
-        {ban.reason}
+        {ban.reason_code ? t(`admin.moderation.reportType.${ban.reason_code}`) : ban.reason}
       </Text>
+      {ban.reason_code && ban.reason !== ban.reason_code && (
+        <Text size="xs" color={colors.textMuted} style={styles.banNotes}>
+          {ban.reason}
+        </Text>
+      )}
+      {ban.is_active && !ban.enforced && (
+        <Text size="xs" color={colors.textMuted} style={styles.banNotes}>
+          {t('admin.suspension.notBlockingHelp')}
+        </Text>
+      )}
       {ban.notes && (
         <Text size="xs" color={colors.textMuted} style={styles.banNotes}>
           {ban.notes}
@@ -871,53 +853,39 @@ const AdminUserDetailScreen: React.FC = () => {
               </Text>
             </TouchableOpacity>
           )}
-
-          {canBan && !isEditing && (
-            <>
-              {user.active_ban ? (
-                <TouchableOpacity
-                  style={[styles.actionButton, { backgroundColor: colors.successBg }]}
-                  onPress={handleUnbanUser}
-                  disabled={actionLoading}
-                  activeOpacity={0.7}
-                >
-                  {actionLoading ? (
-                    <ActivityIndicator size="small" color={colors.successText} />
-                  ) : (
-                    <>
-                      <Ionicons
-                        name="checkmark-circle-outline"
-                        size={20}
-                        color={colors.successText}
-                      />
-                      <Text size="sm" weight="medium" color={colors.successText}>
-                        {t('admin.users.actions.unban')}
-                      </Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  style={[styles.actionButton, { backgroundColor: colors.errorBg }]}
-                  onPress={handleBanUser}
-                  disabled={actionLoading}
-                  activeOpacity={0.7}
-                >
-                  {actionLoading ? (
-                    <ActivityIndicator size="small" color={colors.errorText} />
-                  ) : (
-                    <>
-                      <Ionicons name="ban-outline" size={20} color={colors.errorText} />
-                      <Text size="sm" weight="medium" color={colors.errorText}>
-                        {t('admin.users.actions.ban')}
-                      </Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              )}
-            </>
-          )}
         </View>
+
+        {canBan && !isEditing && (
+          <View style={styles.suspensionActions}>
+            {user.active_ban && (
+              <Button
+                variant="secondary"
+                size="sm"
+                fullWidth
+                onPress={handleLiftSuspension}
+                loading={actionLoading}
+                leftIcon={
+                  <Ionicons name="checkmark-circle-outline" size={20} color={colors.accent} />
+                }
+              >
+                {t('admin.suspension.lift')}
+              </Button>
+            )}
+            {!user.active_ban?.enforced && user.player_id && (
+              <Button
+                variant="outline"
+                size="sm"
+                fullWidth
+                destructive
+                onPress={handleSuspend}
+                disabled={actionLoading}
+                leftIcon={<Ionicons name="ban-outline" size={20} color={colors.errorText} />}
+              >
+                {t('admin.suspension.suspend')}
+              </Button>
+            )}
+          </View>
+        )}
 
         {/* Edit Mode */}
         {isEditing ? (
@@ -1229,6 +1197,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacingPixels[3],
     marginTop: spacingPixels[4],
+  },
+  suspensionActions: {
+    gap: spacingPixels[2],
+    marginTop: spacingPixels[3],
   },
   actionButton: {
     flex: 1,

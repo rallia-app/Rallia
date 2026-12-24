@@ -2,6 +2,8 @@
 export const SCHEMA_CACHE_ERROR_CODE = 'PGRST002';
 // PGRST303 = PostgREST rejected the bearer as expired; a refreshed token can replay it.
 export const JWT_EXPIRED_ERROR_CODE = 'PGRST303';
+// Raised by refuse_suspended_accounts() before any request of a suspended player.
+export const ACCOUNT_SUSPENDED_ERROR_CODE = 'ACCOUNT_SUSPENDED';
 
 const RETRY_DELAYS_MS = [750, 1500];
 
@@ -11,6 +13,7 @@ export interface SupabaseRetryOptions {
   sleep?: (ms: number) => Promise<void>;
   // Returns a fresh access token, or null when the session cannot be refreshed.
   refreshAccessToken?: () => Promise<string | null>;
+  onAccountSuspended?: () => void;
 }
 
 async function hasErrorCode(response: Response, status: number, code: string): Promise<boolean> {
@@ -61,9 +64,19 @@ export function withSupabaseRetries(
     return refreshInFlight;
   };
 
+  const reportSuspension = async (response: Response): Promise<Response> => {
+    if (
+      options.onAccountSuspended &&
+      (await hasErrorCode(response, 403, ACCOUNT_SUSPENDED_ERROR_CODE))
+    ) {
+      options.onAccountSuspended();
+    }
+    return response;
+  };
+
   return async (input, init) => {
     let response = await baseFetch(input, init);
-    if (!canReplay(init)) return response;
+    if (!canReplay(init)) return reportSuspension(response);
 
     for (const delay of RETRY_DELAYS_MS) {
       if (!(await hasErrorCode(response, 503, SCHEMA_CACHE_ERROR_CODE))) break;
@@ -79,6 +92,6 @@ export function withSupabaseRetries(
       }
     }
 
-    return response;
+    return reportSuspension(response);
   };
 }

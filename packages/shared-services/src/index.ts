@@ -3,6 +3,7 @@
  */
 
 export * from './supabase';
+export * from './suspension';
 export * from './auth';
 export * from './database';
 export * from './sports';

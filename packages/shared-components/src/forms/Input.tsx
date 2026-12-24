@@ -26,8 +26,10 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
+import { useThemeStyles } from '@rallia/shared-hooks';
+
 import { Text } from '../foundation/Text';
-import { colors, spacing, typography } from '../theme';
+import { spacing, typography } from '../theme';
 
 export interface InputProps extends Omit<TextInputProps, 'style'> {
   /**
@@ -173,6 +175,7 @@ export const Input: React.FC<InputProps> = ({
   placeholder,
   ...props
 }) => {
+  const { colors } = useThemeStyles();
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -184,9 +187,7 @@ export const Input: React.FC<InputProps> = ({
   // Determine border color based on state
   const getBorderColor = () => {
     if (hasError) return colors.error;
-    if (isFocused) return colors.primary;
-    if (disabled) return colors.lightGray;
-    return colors.lightGray;
+    return isFocused ? colors.inputBorderFocused : colors.inputBorder;
   };
 
   return (
@@ -194,7 +195,7 @@ export const Input: React.FC<InputProps> = ({
       {/* Label */}
       {label && (
         <View style={styles.labelContainer}>
-          <Text variant="label" style={styles.label}>
+          <Text variant="label" color={colors.text} style={styles.label}>
             {label}
             {required && <Text color={colors.error}> *</Text>}
           </Text>
@@ -207,7 +208,7 @@ export const Input: React.FC<InputProps> = ({
           styles.inputContainer,
           {
             borderColor: getBorderColor(),
-            backgroundColor: disabled ? colors.veryLightGray : colors.white,
+            backgroundColor: colors.inputBackground,
           },
           isFocused && styles.inputContainerFocused,
         ]}
@@ -219,15 +220,16 @@ export const Input: React.FC<InputProps> = ({
         <TextInput
           style={[
             styles.input,
+            { color: disabled ? colors.textMuted : colors.text },
+            props.multiline ? styles.inputMultiline : undefined,
             leftIcon ? styles.inputWithLeftIcon : undefined,
             rightIcon || isPassword ? styles.inputWithRightIcon : undefined,
-            disabled ? styles.inputDisabled : undefined,
             inputStyle,
           ]}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={colors.gray}
+          placeholderTextColor={colors.textMuted}
           editable={!disabled}
           keyboardType={getKeyboardType(type)}
           textContentType={getTextContentType(type)}
@@ -247,7 +249,7 @@ export const Input: React.FC<InputProps> = ({
             accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
             accessibilityRole="button"
           >
-            <Text size="sm" color={colors.gray}>
+            <Text size="sm" color={colors.textMuted}>
               {showPassword ? '👁️' : '👁️‍🗨️'}
             </Text>
           </TouchableOpacity>
@@ -264,14 +266,18 @@ export const Input: React.FC<InputProps> = ({
               {error}
             </Text>
           ) : helperText ? (
-            <Text size="sm" color={colors.gray} style={styles.helperText}>
+            <Text size="sm" color={colors.textMuted} style={styles.helperText}>
               {helperText}
             </Text>
           ) : null}
         </View>
 
         {showCharCount && maxLength && (
-          <Text size="sm" color={isMaxLength ? colors.error : colors.gray} style={styles.charCount}>
+          <Text
+            size="sm"
+            color={isMaxLength ? colors.error : colors.textMuted}
+            style={styles.charCount}
+          >
             {charCount}/{maxLength}
           </Text>
         )}
@@ -290,7 +296,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.medium,
-    color: colors.dark,
   },
   inputContainer: {
     flexDirection: 'row',
@@ -306,17 +311,17 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: typography.fontSize.base,
-    color: colors.dark,
     paddingVertical: spacing[3],
+  },
+  inputMultiline: {
+    minHeight: spacing[16],
+    textAlignVertical: 'top',
   },
   inputWithLeftIcon: {
     marginLeft: spacing[2],
   },
   inputWithRightIcon: {
     marginRight: spacing[2],
-  },
-  inputDisabled: {
-    color: colors.gray,
   },
   leftIconContainer: {
     marginRight: spacing[2],

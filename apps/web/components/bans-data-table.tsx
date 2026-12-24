@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -28,20 +29,20 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import { useBans, type BanFilters } from '@rallia/shared-hooks';
+import { useBans, type BanFilters, type PlayerBan } from '@rallia/shared-hooks';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
-import { CreateBanDialog } from './create-ban-dialog';
 
 export function BansDataTable() {
   const t = useTranslations('admin.moderation');
   const [filters, setFiltersState] = useState<BanFilters>({});
-  const [revokeId, setRevokeId] = useState<string | null>(null);
-  const [revokeReason, setRevokeReason] = useState('');
-  const [revoking, setRevoking] = useState(false);
-  const [showCreateBan, setShowCreateBan] = useState(false);
+  const tSuspension = useTranslations('admin.suspension');
+  const [lifting, setLifting] = useState<PlayerBan | null>(null);
+  const [liftReason, setLiftReason] = useState('');
+  const [isLifting, setIsLifting] = useState(false);
+  const [liftFailed, setLiftFailed] = useState(false);
 
-  const { bans, activeBansCount, isLoading, hasMore, setFilters, loadMore, revokeBan, createBan } =
+  const { bans, activeBansCount, isLoading, hasMore, setFilters, loadMore, liftSuspension } =
     useBans({ filters });
 
   const handleFilterChange = useCallback(
@@ -58,25 +59,27 @@ export function BansDataTable() {
     [filters, setFilters]
   );
 
-  const handleRevoke = useCallback(async () => {
-    if (!revokeId) return;
-    setRevoking(true);
-    await revokeBan(revokeId, revokeReason || undefined);
-    setRevoking(false);
-    setRevokeId(null);
-    setRevokeReason('');
-  }, [revokeId, revokeReason, revokeBan]);
+  const closeLift = () => {
+    setLifting(null);
+    setLiftReason('');
+    setLiftFailed(false);
+  };
+
+  const handleLift = async () => {
+    if (!lifting) return;
+    setIsLifting(true);
+    const lifted = await liftSuspension(lifting.player_id, liftReason || undefined);
+    setIsLifting(false);
+    if (lifted) closeLift();
+    else setLiftFailed(true);
+  };
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Summary + Create */}
-      <div className="flex items-center justify-between">
+      <div>
         <Badge variant="outline" className="text-xs">
           {t('activeBans')}: {activeBansCount}
         </Badge>
-        <Button size="sm" onClick={() => setShowCreateBan(true)}>
-          {t('createBan')}
-        </Button>
       </div>
 
       {/* Filters */}
@@ -154,7 +157,12 @@ export function BansDataTable() {
                       </Badge>
                     </TableCell>
                     <TableCell className="max-w-[200px] truncate text-sm">
-                      {ban.reason || t('noReason')}
+                      {ban.reason_code && t(`reportType.${ban.reason_code}`)}
+                      {ban.reason !== ban.reason_code && (
+                        <span className="text-muted-foreground block truncate">
+                          {ban.reason || t('noReason')}
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">
                       {new Date(ban.start_date).toLocaleDateString()}
@@ -172,6 +180,15 @@ export function BansDataTable() {
                       >
                         {ban.is_active ? t('active') : t('revoked')}
                       </Badge>
+                      {ban.is_active && !ban.enforced && (
+                        <Badge
+                          variant="outline"
+                          className="ml-1 text-xs"
+                          title={tSuspension('notBlockingHelp')}
+                        >
+                          {tSuspension('notBlocking')}
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       {ban.is_active && (
@@ -179,9 +196,9 @@ export function BansDataTable() {
                           variant="ghost"
                           size="sm"
                           className="text-destructive hover:text-destructive"
-                          onClick={() => setRevokeId(ban.id)}
+                          onClick={() => setLifting(ban)}
                         >
-                          {t('revokeBan')}
+                          {tSuspension('lift')}
                         </Button>
                       )}
                     </TableCell>
@@ -201,38 +218,34 @@ export function BansDataTable() {
         </>
       )}
 
-      {/* Revoke Confirmation Dialog */}
-      <Dialog open={!!revokeId} onOpenChange={v => !v && setRevokeId(null)}>
+      <Dialog open={!!lifting} onOpenChange={open => !open && closeLift()}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{t('revokeTitle')}</DialogTitle>
-            <DialogDescription>{t('revokeConfirm')}</DialogDescription>
+            <DialogTitle>{tSuspension('liftTitle')}</DialogTitle>
+            <DialogDescription>{tSuspension('liftConfirmGeneric')}</DialogDescription>
           </DialogHeader>
-          <div className="py-2">
+          <div className="space-y-1.5 py-2">
+            <Label htmlFor="lift-note">{tSuspension('noteLabel')}</Label>
             <Textarea
-              value={revokeReason}
-              onChange={e => setRevokeReason(e.target.value)}
-              placeholder={t('reasonPlaceholder')}
+              id="lift-note"
+              value={liftReason}
+              onChange={e => setLiftReason(e.target.value)}
               rows={2}
             />
+            {liftFailed && (
+              <p className="text-destructive m-0 text-sm">{tSuspension('liftError')}</p>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRevokeId(null)} disabled={revoking}>
+            <Button variant="outline" onClick={closeLift} disabled={isLifting}>
               {t('cancel')}
             </Button>
-            <Button variant="destructive" onClick={handleRevoke} disabled={revoking}>
-              {revoking ? t('submitting') : t('revokeBan')}
+            <Button onClick={handleLift} disabled={isLifting}>
+              {isLifting ? tSuspension('lifting') : tSuspension('lift')}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* Create Ban Dialog */}
-      <CreateBanDialog
-        open={showCreateBan}
-        onClose={() => setShowCreateBan(false)}
-        onCreateBan={createBan}
-      />
     </div>
   );
 }

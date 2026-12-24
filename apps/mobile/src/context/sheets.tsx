@@ -4,9 +4,11 @@ import type {
   SharedContact,
   MessageWithSender,
   ConversationPreview,
+  SuspensionReason,
 } from '@rallia/shared-services';
 
 import { FeedbackReportActionSheet } from '#/components/BugReportSheet';
+import { SuspendPlayerActionSheet } from '#/components/SuspendPlayerSheet';
 import { MatchSuggestionsActionSheet } from '#/components/MatchSuggestionsSheet';
 import { MatchInviteConfirmActionSheet } from '#/components/MatchInviteConfirmSheet';
 import { SuggestMatchTimeActionSheet } from '#/components/SuggestMatchTimeSheet';
@@ -200,6 +202,16 @@ declare module 'react-native-actions-sheet' {
       payload: {
         onAgree?: () => void;
         onDecline?: () => void;
+      };
+    }>;
+    'suspend-player': SheetDefinition<{
+      payload: {
+        playerId: string;
+        playerName: string;
+        reasonCode?: SuspensionReason;
+        /** Admins only, e.g. the report it comes from. */
+        internalNote?: string;
+        onSuspended?: () => void;
       };
     }>;
     'paid-entry-confirm': SheetDefinition<{
@@ -1060,6 +1072,7 @@ export const Sheets = () => {
         'edit-message': EditMessageActionSheet,
         'report-user': ReportUserActionSheet,
         'chat-agreement': ChatAgreementActionSheet,
+        'suspend-player': SuspendPlayerActionSheet,
         'paid-entry-confirm': PaidEntryConfirmSheet,
         'add-members-to-chat': AddMembersToChatActionSheet,
         'create-group-chat': CreateGroupChatActionSheet,

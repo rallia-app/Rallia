@@ -10,7 +10,10 @@ import {
 import { useRouter } from '@/i18n/navigation';
 import { Users, Ban, UserCheck, Trash2 } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
-import type { BulkActionDef } from '@/components/data-table';
+import type { BulkActionDef, BulkDialogActionDef } from '@/components/data-table';
+import { SuspendPlayersDialog } from '@/components/suspend-players-dialog';
+import { moderationService } from '@rallia/shared-services';
+import { useState } from 'react';
 
 export interface TransformedPlayer {
   id: string;
@@ -45,6 +48,8 @@ interface PlayersDataTableProps {
 
 export function PlayersDataTable(props: PlayersDataTableProps) {
   const t = useTranslations('admin.users.players');
+  const tSuspension = useTranslations('admin.suspension');
+  const [suspending, setSuspending] = useState<{ id: string; name: string }[] | null>(null);
   const locale = useLocale();
   const router = useRouter();
 
@@ -131,26 +136,17 @@ export function PlayersDataTable(props: PlayersDataTableProps) {
     },
   ];
 
-  const bulkActions: BulkActionDef[] = [
+  const bulkActions: (BulkActionDef | BulkDialogActionDef)[] = [
     {
-      label: t('bulkActions.suspend'),
+      label: tSuspension('suspend'),
       variant: 'destructive',
       icon: <Ban className="h-4 w-4 mr-2" />,
-      confirmTitle: t('bulkActions.confirmTitle'),
-      confirmDescription: (count: number) => t('bulkActions.confirmDescription', { count }),
-      confirmLabel: t('bulkActions.confirmSuspend'),
-      loadingLabel: t('bulkActions.suspending'),
-      onExecute: async (ids: string[]) => {
-        const response = await fetch('/api/admin/players', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ playerIds: ids, action: 'suspend' }),
-        });
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Failed to suspend players');
-        }
-      },
+      onSelect: ids =>
+        setSuspending(
+          props.players
+            .filter(p => ids.includes(p.id))
+            .map(p => ({ id: p.id, name: getDisplayName(p) }))
+        ),
     },
     {
       label: t('bulkActions.reactivate'),
@@ -162,15 +158,7 @@ export function PlayersDataTable(props: PlayersDataTableProps) {
       confirmLabel: t('bulkActions.confirmReactivate'),
       loadingLabel: t('bulkActions.reactivating'),
       onExecute: async (ids: string[]) => {
-        const response = await fetch('/api/admin/players', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ playerIds: ids, action: 'reactivate' }),
-        });
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Failed to reactivate players');
-        }
+        await moderationService.liftSuspensions(ids);
       },
     },
     {
@@ -196,25 +184,33 @@ export function PlayersDataTable(props: PlayersDataTableProps) {
   ];
 
   return (
-    <DataTable<TransformedPlayer>
-      items={props.players}
-      columns={columns}
-      idField="id"
-      currentPage={props.currentPage}
-      totalPages={props.totalPages}
-      totalItems={props.totalItems}
-      pageSize={props.pageSize}
-      sortBy={props.sortBy}
-      sortOrder={props.sortOrder}
-      emptyIcon={<Users className="h-12 w-12 text-muted-foreground/50" />}
-      emptyMessage={t('table.noPlayers')}
-      onRowClick={item => router.push(`/admin/users/${item.id}`)}
-      bulkActions={props.readOnly ? [] : bulkActions}
-      bulkSelectedMessage={
-        props.readOnly ? undefined : count => t('bulkActions.selected', { count })
-      }
-      paginationNamespace="admin.users.players.pagination"
-    />
+    <>
+      <DataTable<TransformedPlayer>
+        items={props.players}
+        columns={columns}
+        idField="id"
+        currentPage={props.currentPage}
+        totalPages={props.totalPages}
+        totalItems={props.totalItems}
+        pageSize={props.pageSize}
+        sortBy={props.sortBy}
+        sortOrder={props.sortOrder}
+        emptyIcon={<Users className="h-12 w-12 text-muted-foreground/50" />}
+        emptyMessage={t('table.noPlayers')}
+        onRowClick={item => router.push(`/admin/users/${item.id}`)}
+        bulkActions={props.readOnly ? [] : bulkActions}
+        bulkSelectedMessage={
+          props.readOnly ? undefined : count => t('bulkActions.selected', { count })
+        }
+        paginationNamespace="admin.users.players.pagination"
+      />
+      <SuspendPlayersDialog
+        open={suspending !== null}
+        onClose={() => setSuspending(null)}
+        onSuspended={() => router.refresh()}
+        players={suspending ?? []}
+      />
+    </>
   );
 }
 

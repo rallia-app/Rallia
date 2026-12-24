@@ -332,7 +332,8 @@
       "payouts_released": "Payout released",
       "payouts_expired_refunded": "Payout refunded",
       "reimbursement_received": "Reimbursement received",
-      "reimbursement_all_received": "Reimbursements complete"
+      "reimbursement_all_received": "Reimbursements complete",
+      "account_suspended": "Account suspended"
     },
     "categories": {
       "match": "Game Notifications",
@@ -8090,18 +8091,18 @@
       "empty": "No reports to review",
       "pending": "Pending",
       "underReview": "Under Review",
-      "activeBans": "Active Bans",
+      "activeBans": "Active suspensions",
       "reports": "Reports",
-      "bans": "Bans",
+      "bans": "Suspensions",
       "noReports": "No reports found",
-      "noBans": "No active bans",
+      "noBans": "No active suspensions",
       "noDescription": "No description provided",
       "reportedPlayer": "Reported Player",
       "reporter": "Reporter",
       "evidence": "Evidence",
       "evidenceImage": "Evidence Image",
       "review": "Review",
-      "ban": "Ban",
+      "ban": "Suspend",
       "dismiss": "Dismiss",
       "filters": "Filters",
       "clearFilters": "Clear",
@@ -8134,32 +8135,20 @@
       },
       "banType": {
         "temporary": "Temporary",
-        "permanent": "Permanent"
+        "permanent": "No end date"
       },
       "active": "Active",
-      "revoked": "Revoked",
+      "revoked": "Lifted",
       "noReason": "No reason provided",
-      "bannedOn": "Banned on",
-      "expiresOn": "Expires on",
-      "revokeBan": "Revoke Ban",
-      "revokeTitle": "Revoke Ban",
-      "revokeConfirm": "Are you sure you want to revoke this ban?",
-      "revokeSuccess": "Ban revoked successfully",
-      "revokeError": "Failed to revoke ban",
+      "bannedOn": "Suspended on",
+      "expiresOn": "Ends on",
       "dismissTitle": "Dismiss Report",
       "dismissConfirm": "Are you sure you want to dismiss this report?",
       "dismissSuccess": "Report dismissed successfully",
       "dismissError": "Failed to dismiss report",
       "reviewStarted": "Review started",
-      "banSuccess": "User banned successfully",
-      "banError": "Failed to ban user",
-      "createBan": "Create Ban",
-      "banningPlayer": "Banning Player",
-      "banTypeLabel": "Ban Type",
-      "durationDays": "Duration (Days)",
+      "banTypeLabel": "Type",
       "reasonLabel": "Reason",
-      "reasonPlaceholder": "Enter reason for ban...",
-      "confirmBan": "Confirm Ban",
       "escalate": "Escalate",
       "updateStatus": "Update Status",
       "adminNotes": "Admin Notes",
@@ -9140,7 +9129,7 @@
       "all": "All Users",
       "verified": "Verified Only",
       "unverified": "Unverified Only",
-      "banned": "Banned Users",
+      "banned": "Suspended users",
       "anonymous": "Anonymous User",
       "noEmail": "No email",
       "sports": "sports",
@@ -9161,7 +9150,7 @@
         "all": "All",
         "active": "Active",
         "inactive": "Inactive",
-        "banned": "Banned"
+        "banned": "Suspended"
       },
       "tabs": {
         "admins": "Admins",
@@ -9182,7 +9171,7 @@
       "status": {
         "active": "Active",
         "inactive": "Inactive",
-        "banned": "Banned"
+        "banned": "Suspended"
       },
       "banType": {
         "permanent": "Permanent",
@@ -9191,14 +9180,14 @@
       "banStatus": {
         "lifted": "Lifted"
       },
-      "bannedAt": "Banned At",
+      "bannedAt": "Suspended",
       "expiresAt": "Expires At",
       "sections": {
         "userInfo": "User Information",
         "accountInfo": "Account Information",
         "sportProfiles": "Sport Profiles",
         "recentMatches": "Recent Matches",
-        "banHistory": "Ban History"
+        "banHistory": "Suspension history"
       },
       "info": {
         "email": "Email",
@@ -9253,7 +9242,7 @@
           "matchFeedback": "Match Feedback Received",
           "reports": "Reports About Player",
           "feedback": "Feedback",
-          "banHistory": "Ban History",
+          "banHistory": "Suspension history",
           "organizations": "Organization Memberships",
           "settings": "Settings & Preferences"
         },
@@ -9372,13 +9361,13 @@
         "ban": {
           "reason": "Reason",
           "type": "Type",
-          "bannedAt": "Banned",
+          "bannedAt": "Suspended",
           "expiresAt": "Expires",
           "liftedAt": "Lifted",
           "liftReason": "Lift Reason",
           "active": "Active",
           "lifted": "Lifted",
-          "empty": "No ban history",
+          "empty": "No suspension history",
           "permanent": "Permanent",
           "temporary": "Temporary"
         },
@@ -9497,17 +9486,8 @@
           }
         },
         "actions": {
-          "suspend": "Suspend",
-          "reactivate": "Reactivate",
-          "ban": "Ban Player",
-          "suspendConfirmTitle": "Suspend Player",
-          "suspendConfirmDescription": "Are you sure you want to suspend {name}? They will lose access to the platform.",
-          "reactivateConfirmTitle": "Reactivate Player",
-          "reactivateConfirmDescription": "Are you sure you want to reactivate {name}? They will regain access to the platform.",
           "confirm": "Confirm",
           "cancel": "Cancel",
-          "suspending": "Suspending...",
-          "reactivating": "Reactivating...",
           "delete": "Delete",
           "deleteConfirmTitle": "Delete Player",
           "deleteConfirmDescription": "Are you sure you want to permanently delete {name}? This action cannot be undone. All their data will be permanently removed.",
@@ -9543,17 +9523,7 @@
       },
       "actions": {
         "viewProfile": "View Profile",
-        "edit": "Edit",
-        "banUser": "Ban User",
-        "banConfirm": "Are you sure you want to ban {name}?",
-        "ban": "Ban",
-        "banSuccess": "User has been banned",
-        "banFailed": "Failed to ban user",
-        "unbanUser": "Unban User",
-        "unbanConfirm": "Are you sure you want to unban {name}?",
-        "unban": "Unban",
-        "unbanSuccess": "User has been unbanned",
-        "unbanFailed": "Failed to unban user"
+        "edit": "Edit"
       },
       "roles": {
         "super_admin": "Super Admin",
@@ -9636,12 +9606,7 @@
         },
         "bulkActions": {
           "selected": "{count, plural, =0 {No players selected} one {# player selected} other {# players selected}}",
-          "suspend": "Suspend Selected",
-          "confirmTitle": "Suspend Players",
-          "confirmDescription": "Are you sure you want to suspend {count, plural, one {this player} other {these # players}}?",
           "cancel": "Cancel",
-          "confirmSuspend": "Suspend",
-          "suspending": "Suspending...",
           "reactivate": "Reactivate Selected",
           "reactivateConfirmTitle": "Reactivate Players",
           "reactivateConfirmDescription": "Are you sure you want to reactivate {count, plural, one {this player} other {these # players}}?",
@@ -10721,6 +10686,51 @@
         "showing": "Showing {start} to {end} of {total} reports",
         "page": "Page {current} of {total}"
       }
+    },
+    "suspension": {
+      "suspend": "Suspend",
+      "title": "Suspend {name}",
+      "titleMany": "Suspend players ({count})",
+      "intro": "Signs them out everywhere and blocks the app and the website. They get an e-mail with the reason.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Choose a reason",
+      "durationLabel": "Duration",
+      "durations": {
+        "day1": "1 day",
+        "day7": "7 days",
+        "day30": "30 days",
+        "permanent": "No end date"
+      },
+      "messageLabel": "Message to the player (optional)",
+      "messageHelp": "Sent exactly as typed. Never name the person who reported them.",
+      "noteLabel": "Internal note (optional)",
+      "noteHelp": "Only admins can see it.",
+      "gamesToCancel": "Hosted games that will be cancelled: {count}",
+      "gamesToLeave": "Games they will be removed from: {count}",
+      "noGames": "No upcoming games are affected.",
+      "competitions": "Tournaments and leagues are not changed. Let the organizers know: {names}",
+      "adminsSkipped": "Admins can't be suspended and will be skipped.",
+      "previewFailed": "Could not check their upcoming games.",
+      "confirm": "Suspend",
+      "submitting": "Suspending...",
+      "success": "Suspended. The player has been told by e-mail.",
+      "someSkipped": "Not suspended: {names}",
+      "errors": {
+        "ALREADY_SUSPENDED": "This player is already suspended.",
+        "ADMIN_CANNOT_BE_SUSPENDED": "Admins can't be suspended. Remove their admin role first.",
+        "NOT_A_PLAYER": "This account has no player profile.",
+        "generic": "The suspension failed. Nothing was changed."
+      },
+      "lift": "Lift suspension",
+      "liftTitle": "Lift the suspension?",
+      "liftConfirm": "{name} can sign in again right away. Cancelled games do not come back.",
+      "liftConfirmGeneric": "They can sign in again right away. Cancelled games do not come back.",
+      "lifting": "Lifting...",
+      "liftSuccess": "Suspension lifted.",
+      "liftError": "The suspension could not be lifted.",
+      "notBlocking": "Not blocking",
+      "notBlockingHelp": "Recorded before suspensions blocked access. Suspend again to block access.",
+      "cancel": "Cancel"
     }
   },
   "sportSelectionOverlay": {
@@ -14119,6 +14129,25 @@
       "choicesTitle": "Your choices",
       "choicesBody": "To unsubscribe, leave the list or have your information deleted, email {email}.",
       "fullPolicy": "Read the full privacy policy"
+    }
+  },
+  "accountSuspended": {
+    "title": "Your account is suspended",
+    "reason": "Reason: {reason}.",
+    "until": "Your access comes back on {date}.",
+    "contact": "If you think this is a mistake, write to us at contact@rallia.ca.",
+    "emailed": "We sent you the reason by e-mail.",
+    "signIn": "Your account is suspended. We sent you the reason by e-mail. Questions? Write to contact@rallia.ca.",
+    "contactButton": "Write to us",
+    "reasons": {
+      "harassment": "harassment or abusive language",
+      "cheating": "cheating",
+      "inappropriate_content": "inappropriate content",
+      "spam": "spam",
+      "impersonation": "impersonation",
+      "no_show": "repeated no-shows",
+      "unsportsmanlike": "unsportsmanlike conduct",
+      "other": "not following Rallia's rules"
     }
   }
 }
