@@ -24,6 +24,7 @@ import {
   formatPrice,
   quoteRegistration,
   type FeePayer,
+  toCalendarDateString,
 } from '@rallia/shared-utils';
 import { useCreateSeason, useMyServiceFeeParams } from '@rallia/shared-hooks';
 import type { Enums } from '@rallia/shared-types';
@@ -202,8 +203,8 @@ export function CreateSeasonActionSheet({ payload }: SheetProps<'create-season'>
     // partial/bps CHECK can't be tripped by leftover UI state.
     createSeason({
       name: trimmed,
-      startDate: startDate.toISOString().slice(0, 10),
-      endDate: endDate.toISOString().slice(0, 10),
+      startDate: toCalendarDateString(startDate),
+      endDate: toCalendarDateString(endDate),
       // Only non-default choices need an override; the league's default rules
       // already say singles, and one game per player is the server default.
       rulesOverride:

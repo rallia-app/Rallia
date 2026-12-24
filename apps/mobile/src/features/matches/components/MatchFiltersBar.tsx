@@ -56,7 +56,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useDistanceUnit, useThemeStyles, useTranslation } from '#/hooks';
 import { selectionHaptic, lightHaptic } from '#/utils/haptics';
 import { formatTimeOfDay } from '#/utils/dateFormatting';
-import { formatRadiusKm } from '@rallia/shared-utils';
+import { formatRadiusKm, toCalendarDateString } from '@rallia/shared-utils';
 
 // =============================================================================
 // TYPES & OPTIONS
@@ -816,7 +816,7 @@ export default function MatchFiltersBar({
       if (Platform.OS === 'android') {
         setShowDatePicker(false);
         if (selectedDate) {
-          const isoDate = selectedDate.toISOString().split('T')[0];
+          const isoDate = toCalendarDateString(selectedDate);
           onSpecificDateChange(isoDate);
           selectionHaptic();
         }
@@ -833,7 +833,7 @@ export default function MatchFiltersBar({
 
   const handleDateDone = useCallback(() => {
     setShowDatePicker(false);
-    const isoDate = tempDate.toISOString().split('T')[0];
+    const isoDate = toCalendarDateString(tempDate);
     onSpecificDateChange(isoDate);
     selectionHaptic();
   }, [tempDate, onSpecificDateChange]);
