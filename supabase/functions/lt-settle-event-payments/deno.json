@@ -2,6 +2,7 @@
   "lock": false,
   "imports": {
     "@supabase/supabase-js": "jsr:@supabase/supabase-js@2",
+    "resend": "npm:resend@^6.9.3",
     "stripe": "npm:stripe@^14"
   }
 }

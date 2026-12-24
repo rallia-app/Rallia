@@ -483,6 +483,10 @@ verify_jwt = false
 [functions.lt-settle-event-payments]
 verify_jwt = false
 
+# Cron-invoked via pg_net with the apikey header; validated by requireSecretApikey().
+[functions.lt-reap-stale-registration-payments]
+verify_jwt = false
+
 # Rating-proof LLM triage — pg_net (dispatch trigger) invokes with apikey header;
 # auth validated internally via requireSecretApikey().
 [functions.flag-rating-proof]

@@ -1,0 +1,65 @@
+import { assertEquals, assertNotEquals } from 'jsr:@std/assert';
+
+import {
+  disputeNeedsAnswer,
+  groupPayouts,
+  isDisputeToReport,
+  payoutKey,
+} from '../lt-settle-event-payments/settle-logic.ts';
+
+const ours = (id: string, status: string, paymentId = 'pay1') => ({
+  id,
+  status,
+  metadata: { rallia_flow: 'lt_release', paymentId },
+});
+
+Deno.test('a payout already at Stripe is found, whatever its progress', () => {
+  for (const status of ['pending', 'in_transit', 'paid']) {
+    assertEquals(groupPayouts([ours('po1', status)]).get('pay1'), { live: 'po1', returned: [] });
+  }
+});
+
+Deno.test('a returned payout does not count as paid', () => {
+  for (const status of ['failed', 'canceled']) {
+    assertEquals(groupPayouts([ours('po1', status)]).get('pay1'), {
+      live: null,
+      returned: ['po1'],
+    });
+  }
+});
+
+Deno.test('returned then sent again: the live one wins in either order', () => {
+  const a = ours('po1', 'failed');
+  const b = ours('po2', 'paid');
+  const expected = { live: 'po2', returned: ['po1'] };
+  assertEquals(groupPayouts([a, b]).get('pay1'), expected);
+  assertEquals(groupPayouts([b, a]).get('pay1'), expected);
+});
+
+Deno.test("payouts that aren't ours are ignored", () => {
+  assertEquals(
+    groupPayouts([
+      { id: 'po1', status: 'paid', metadata: null },
+      { id: 'po2', status: 'paid', metadata: { paymentId: 'pay1' } },
+      { id: 'po3', status: 'paid', metadata: { rallia_flow: 'lt_release' } },
+    ]).size,
+    0
+  );
+});
+
+Deno.test('payout key: same within a run hour, new after a return or an hour', () => {
+  assertEquals(payoutKey('p', 0, '2026-12-24T10'), payoutKey('p', 0, '2026-12-24T10'));
+  assertNotEquals(payoutKey('p', 0, '2026-12-24T10'), payoutKey('p', 1, '2026-12-24T10'));
+  assertNotEquals(payoutKey('p', 0, '2026-12-24T10'), payoutKey('p', 0, '2026-12-24T11'));
+});
+
+Deno.test('disputes: open ones always, closed ones only when recent', () => {
+  const now = 2_000_000_000;
+  const old = now - 30 * 86_400;
+  assertEquals(isDisputeToReport('needs_response', old, now), true);
+  assertEquals(isDisputeToReport('under_review', old, now), true);
+  assertEquals(isDisputeToReport('lost', old, now), false);
+  assertEquals(isDisputeToReport('lost', now - 86_400, now), true);
+  assertEquals(disputeNeedsAnswer('needs_response'), true);
+  assertEquals(disputeNeedsAnswer('under_review'), false);
+});
