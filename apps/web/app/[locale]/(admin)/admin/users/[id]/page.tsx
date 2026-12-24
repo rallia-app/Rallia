@@ -307,7 +307,9 @@ export default async function UserDetailPage({
       // Match participation stats
       adminDb
         .from('match_participant')
-        .select('id, status, match_outcome, showed_up, was_late, star_rating, feedback_completed')
+        .select(
+          'id, status, match_outcome, showed_up, was_late, star_rating, feedback_completed, answer:match_outcome_answer(outcome)'
+        )
         .eq('player_id', id),
       // Prize-draw ceiling inputs. Unfiltered by date on purpose: the window is
       // owned by lt_prize_rating_ceiling_days() and applied below, so the number
@@ -399,7 +401,10 @@ export default async function UserDetailPage({
     }
 
     // Compute match stats
-    const participants = matchStatsRes.data ?? [];
+    const participants = (matchStatsRes.data ?? []).map(p => ({
+      ...p,
+      match_outcome: p.match_outcome ?? p.answer?.outcome ?? null,
+    }));
     matchStats = {
       total: participants.length,
       played: participants.filter(p => p.match_outcome === 'played').length,
