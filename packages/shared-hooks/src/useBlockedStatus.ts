@@ -6,8 +6,18 @@
  */
 
 import { useCallback } from 'react';
-import { useQueryClient, useQuery, useMutation } from '@tanstack/react-query';
+import { useQueryClient, useQuery, useMutation, type QueryClient } from '@tanstack/react-query';
 import { supabase } from '@rallia/shared-services';
+import { matchKeys } from './useCreateMatch';
+import { mapKeys } from './useMapData';
+import { groupKeys } from './useGroups';
+
+/** Blocking or unblocking changes which games every list shows. */
+export function refreshGamesAfterBlockChange(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: matchKeys.all });
+  void queryClient.invalidateQueries({ queryKey: mapKeys.all });
+  void queryClient.invalidateQueries({ queryKey: groupKeys.all });
+}
 
 interface UseBlockedStatusResult {
   /** Whether the current user has blocked the other user */
@@ -96,6 +106,7 @@ export const useBlockedStatus = (
       // Also invalidate any related queries
       queryClient.invalidateQueries({ queryKey: ['conversation'] });
       queryClient.invalidateQueries({ queryKey: ['messages'] });
+      refreshGamesAfterBlockChange(queryClient);
     },
   });
 
@@ -119,6 +130,7 @@ export const useBlockedStatus = (
       // Also invalidate any related queries
       queryClient.invalidateQueries({ queryKey: ['conversation'] });
       queryClient.invalidateQueries({ queryKey: ['messages'] });
+      refreshGamesAfterBlockChange(queryClient);
     },
   });
 

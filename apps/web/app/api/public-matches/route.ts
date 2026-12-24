@@ -28,10 +28,15 @@ export async function GET(request: NextRequest) {
     }
 
     const supabase = createServiceRoleClient();
+    const authed = await createClient();
+    const {
+      data: { user },
+    } = await authed.auth.getUser();
 
-    // Step 1: Call the RPC to get match IDs + distances (timezone-aware, filters out past/full matches)
+    // Step 1: Call the RPC to get match IDs + distances (timezone-aware, filters out past/full matches).
+    // Signed in, it runs as the viewer so games from blocked players are left out.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: rpcData, error: rpcError } = await (supabase as any).rpc(
+    const { data: rpcData, error: rpcError } = await ((user ? authed : supabase) as any).rpc(
       'search_public_matches',
       {
         p_latitude: latitude ?? 0,

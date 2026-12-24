@@ -7,6 +7,7 @@ import { supabase } from '../supabase';
 import type { GroupMatch, LeaderboardEntry } from './groupTypes';
 import { logGroupActivity } from './groupActivityService';
 import { attachAvailableCourtSlots } from '../matches/availableCourts';
+import { filterGamesByBlock } from '../matches/filterGamesByBlock';
 import type {
   MatchWithDetails,
   MatchParticipantWithPlayer,
@@ -668,12 +669,12 @@ export async function getNetworkMemberUpcomingMatches(
   }
 
   // Combine and deduplicate match IDs
-  const allMatchIds = [
+  const allMatchIds = await filterGamesByBlock([
     ...new Set([
       ...(creatorMatches || []).map(m => m.id),
       ...(participantMatches || []).map(p => p.match_id),
     ]),
-  ];
+  ]);
 
   if (allMatchIds.length === 0) {
     return [];

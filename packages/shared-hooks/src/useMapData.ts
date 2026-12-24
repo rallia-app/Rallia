@@ -36,7 +36,7 @@ interface UseMapDataReturn {
   refetch: () => void;
 }
 
-const mapKeys = {
+export const mapKeys = {
   all: ['map'] as const,
   facilities: (
     sportIds: string[] | undefined,

@@ -11131,6 +11131,10 @@ export type Database = {
       }
       expire_old_reference_requests: { Args: never; Returns: number }
       expire_stale_match_invites: { Args: never; Returns: number }
+      filter_games_by_block: {
+        Args: { p_match_ids: string[] }
+        Returns: string[]
+      }
       find_direct_conversation: {
         Args: { p_player1: string; p_player2: string }
         Returns: string

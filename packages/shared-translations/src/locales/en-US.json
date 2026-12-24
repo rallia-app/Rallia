@@ -2147,6 +2147,8 @@
     "kickConfirmMessage": "This player will be removed from the game and notified.",
     "genderMismatch": "This game is only open to players of a different gender.",
     "matchFull": "This game just filled up.",
+    "matchUnavailable": "This game is no longer available.",
+    "requestUnavailable": "This request is no longer available.",
     "invitations": "Invitations",
     "pendingInvitations": "Pending Invitations",
     "declinedInvitations": "Declined",
