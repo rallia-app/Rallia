@@ -44,6 +44,7 @@ import {
   warningHaptic,
   MIN_FAVORITE_FACILITIES,
   parseOnboardingGaps,
+  toCalendarDateString,
 } from '@rallia/shared-utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -687,7 +688,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
         setIsSaving(true);
         try {
-          const formattedDate = formData.dateOfBirth.toISOString().split('T')[0];
+          const formattedDate = toCalendarDateString(formData.dateOfBirth);
 
           // Upload profile picture if present and different from saved URL
           // This avoids re-uploading an already-saved picture and cleans up old uploads

@@ -15,7 +15,14 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import ActionSheet, { SheetManager, SheetProps, ScrollView } from 'react-native-actions-sheet';
 import { Text, useToast } from '@rallia/shared-components';
 import { useTheme } from '@rallia/shared-hooks';
-import { validateFullName, lightHaptic, mediumHaptic, selectionHaptic } from '@rallia/shared-utils';
+import {
+  validateFullName,
+  lightHaptic,
+  mediumHaptic,
+  selectionHaptic,
+  parseCalendarDate,
+  toCalendarDateString,
+} from '@rallia/shared-utils';
 import { OnboardingService, supabase, Logger } from '@rallia/shared-services';
 import { GENDER_VALUES } from '@rallia/shared-types';
 import type { GenderEnum } from '@rallia/shared-types';
@@ -53,7 +60,7 @@ export function PersonalInformationActionSheet({ payload }: SheetProps<'personal
   const [lastName, setLastName] = useState(initialData?.lastName || '');
   const [email] = useState(initialData?.email || ''); // Email is read-only in edit mode
   const [dateOfBirth, setDateOfBirth] = useState<Date | null>(
-    initialData?.dateOfBirth ? new Date(initialData.dateOfBirth) : null
+    initialData?.dateOfBirth ? parseCalendarDate(initialData.dateOfBirth) : null
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [gender, setGender] = useState(initialData?.gender || '');
@@ -134,7 +141,7 @@ export function PersonalInformationActionSheet({ payload }: SheetProps<'personal
       setIsSaving(true);
 
       // Format date to YYYY-MM-DD for database
-      const formattedDate = dateOfBirth.toISOString().split('T')[0];
+      const formattedDate = toCalendarDateString(dateOfBirth);
 
       // Upload profile picture if a new one was selected
       let uploadedImageUrl: string | null = null;
@@ -448,14 +455,14 @@ export function PersonalInformationActionSheet({ payload }: SheetProps<'personal
                     color: colors.text,
                     fontFamily: 'inherit',
                   }}
-                  value={dateOfBirth ? dateOfBirth.toISOString().split('T')[0] : ''}
+                  value={dateOfBirth ? toCalendarDateString(dateOfBirth) : ''}
                   onChange={e => {
-                    const selectedDate = e.target.value ? new Date(e.target.value) : null;
+                    const selectedDate = e.target.value ? parseCalendarDate(e.target.value) : null;
                     if (selectedDate) {
                       setDateOfBirth(selectedDate);
                     }
                   }}
-                  max={minimumDateOfBirth.toISOString().split('T')[0]}
+                  max={toCalendarDateString(minimumDateOfBirth)}
                   min="1900-01-01"
                   placeholder={t('profile.fields.dateOfBirth')}
                 />
