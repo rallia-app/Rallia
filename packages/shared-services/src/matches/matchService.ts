@@ -13,6 +13,8 @@ import {
   applyCourtSlots,
 } from './availableCourts';
 import { Logger } from '../logger';
+import { filterGamesByBlock } from './filterGamesByBlock';
+import { PUBLIC_PROFILE_COLUMNS } from '../players/publicProfile';
 import {
   notifyMatchJoinRequest,
   notifyJoinRequestAccepted,
@@ -38,7 +40,7 @@ import type {
   MatchParticipantWithPlayer,
   MatchParticipant,
   PlayerMatchHistoryItem,
-  Profile,
+  PublicProfile,
   PlayerWithProfile,
   MatchFormatEnum,
   MatchTypeEnum,
@@ -351,12 +353,12 @@ export async function getMatchWithDetails(matchId: string) {
 
   // Fetch all profiles at once
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -606,12 +608,12 @@ export async function getMatchesWithDetails(
 
   // Fetch all profiles at once
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -1290,7 +1292,7 @@ export async function joinMatch(matchId: string, playerId: string): Promise<Join
   // Check match is still open using derived status logic
   // Match is not available if cancelled or if end_time has passed
   if (match.cancelled_at) {
-    throw new Error('Match is no longer available');
+    throw new Error('MATCH_UNAVAILABLE');
   }
 
   // Check if match has already ended
@@ -1302,7 +1304,7 @@ export async function joinMatch(matchId: string, playerId: string): Promise<Join
     match.timezone || 'UTC'
   );
   if (endTimeDiff < 0) {
-    throw new Error('Match is no longer available');
+    throw new Error('MATCH_UNAVAILABLE');
   }
 
   // Check if player is already a host participant (creators can't join their own match)
@@ -1404,6 +1406,7 @@ export async function joinMatch(matchId: string, playerId: string): Promise<Join
       // The capacity guard is the authority: our own count above can be short
       // when RLS hides a participant row from this reader.
       if (updateError.message.includes('MATCH_FULL')) throw new Error('MATCH_FULL');
+      if (updateError.message.includes('MATCH_UNAVAILABLE')) throw new Error('MATCH_UNAVAILABLE');
       throw new Error(`Failed to rejoin match: ${updateError.message}`);
     }
     participant = updatedParticipant as MatchParticipant;
@@ -1427,6 +1430,7 @@ export async function joinMatch(matchId: string, playerId: string): Promise<Join
         throw new Error('You are already in this match');
       }
       if (insertError.message.includes('MATCH_FULL')) throw new Error('MATCH_FULL');
+      if (insertError.message.includes('MATCH_UNAVAILABLE')) throw new Error('MATCH_UNAVAILABLE');
       throw new Error(`Failed to join match: ${insertError.message}`);
     }
     participant = newParticipant as MatchParticipant;
@@ -1900,6 +1904,7 @@ export async function acceptJoinRequest(
 
   if (updateError) {
     if (updateError.message.includes('MATCH_FULL')) throw new Error('MATCH_FULL');
+    if (updateError.message.includes('MATCH_UNAVAILABLE')) throw new Error('REQUEST_UNAVAILABLE');
     throw new Error(`Failed to accept join request: ${updateError.message}`);
   }
 
@@ -2806,12 +2811,12 @@ export async function getNearbyMatches(params: SearchNearbyMatchesParams) {
   });
 
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -3161,12 +3166,12 @@ export async function getPlayerMatchesWithDetails(params: GetPlayerMatchesParams
 
   // Fetch all profiles at once
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -3657,12 +3662,12 @@ async function hydrateMatchDetailsByIds(
   });
 
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -4483,12 +4488,12 @@ export async function getMatchNeedingFeedback(
   }
 
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -4610,7 +4615,9 @@ export async function getCustomLocationMatches(
     throw new Error(`Failed to get custom location matches: ${error.message}`);
   }
 
-  return (data ?? []) as unknown as MatchWithDetails[];
+  const matches = (data ?? []) as unknown as MatchWithDetails[];
+  const visibleIds = new Set(await filterGamesByBlock(matches.map(m => m.id)));
+  return matches.filter(m => visibleIds.has(m.id));
 }
 
 /**

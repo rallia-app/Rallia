@@ -7,10 +7,12 @@ import { supabase } from '../supabase';
 import type { GroupMatch, LeaderboardEntry } from './groupTypes';
 import { logGroupActivity } from './groupActivityService';
 import { attachAvailableCourtSlots } from '../matches/availableCourts';
+import { filterGamesByBlock } from '../matches/filterGamesByBlock';
+import { PUBLIC_PROFILE_COLUMNS } from '../players/publicProfile';
 import type {
   MatchWithDetails,
   MatchParticipantWithPlayer,
-  Profile,
+  PublicProfile,
   PlayerWithProfile,
   BadgeStatusEnum,
   FormatFilter,
@@ -668,12 +670,12 @@ export async function getNetworkMemberUpcomingMatches(
   }
 
   // Combine and deduplicate match IDs
-  const allMatchIds = [
+  const allMatchIds = await filterGamesByBlock([
     ...new Set([
       ...(creatorMatches || []).map(m => m.id),
       ...(participantMatches || []).map(p => p.match_id),
     ]),
-  ];
+  ]);
 
   if (allMatchIds.length === 0) {
     return [];
@@ -918,12 +920,12 @@ export async function getNetworkMemberUpcomingMatches(
   });
 
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {

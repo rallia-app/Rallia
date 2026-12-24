@@ -104,6 +104,7 @@ export function MatchShareCard({ message }: MatchShareCardProps) {
       toast.error(
         rpcErrorMessage(error, t, 'quickGame.card.joinFailed', {
           MATCH_FULL: 'matchActions.matchFull',
+          MATCH_UNAVAILABLE: 'matchActions.matchUnavailable',
           GENDER_MISMATCH: 'matchActions.genderMismatch',
         })
       );

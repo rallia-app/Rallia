@@ -992,6 +992,7 @@ export const MatchDetailSheet: React.FC = () => {
         rpcErrorMessage(error, t, 'common.rpcErrors.generic', {
           GENDER_MISMATCH: 'matchActions.genderMismatch',
           MATCH_FULL: 'matchActions.matchFull',
+          MATCH_UNAVAILABLE: 'matchActions.matchUnavailable',
         })
       );
     },
@@ -1043,6 +1044,7 @@ export const MatchDetailSheet: React.FC = () => {
       toast.error(
         rpcErrorMessage(error, t, 'common.rpcErrors.generic', {
           MATCH_FULL: 'matchActions.matchFull',
+          REQUEST_UNAVAILABLE: 'matchActions.requestUnavailable',
         })
       );
     },
