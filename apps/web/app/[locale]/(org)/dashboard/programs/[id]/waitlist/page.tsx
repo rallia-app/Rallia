@@ -45,15 +45,6 @@ interface WaitlistEntry {
   };
 }
 
-function formatDate(dateString: string): string {
-  // Append T00:00:00 to parse as local date, not UTC
-  return new Date(dateString + 'T00:00:00').toLocaleDateString('en-CA', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
 function formatDateTime(dateString: string): string {
   return new Date(dateString).toLocaleString('en-CA', {
     month: 'short',
@@ -270,7 +261,7 @@ export default function WaitlistPage() {
                         )}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {formatDate(entry.created_at)}
+                        {formatDateTime(entry.created_at)}
                       </TableCell>
                       <TableCell className="text-right">
                         {!entry.promoted_at && entry.position === 1 && (
