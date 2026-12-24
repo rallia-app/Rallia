@@ -10927,6 +10927,50 @@ export type Database = {
         Args: { p_latitude?: number; p_longitude?: number; p_match_id: string }
         Returns: Json
       }
+      admin_profiles: {
+        Args: never
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"] | null
+          acquisition_channel: string | null
+          bio: string | null
+          birth_date: string | null
+          created_at: string | null
+          display_name: string | null
+          email: string
+          email_status: string
+          email_verified: boolean | null
+          first_name: string | null
+          id: string
+          is_active: boolean | null
+          is_demo: boolean
+          is_house_organizer: boolean
+          last_active_at: string | null
+          last_availability_refresh_sent_at: string | null
+          last_morning_digest_sent_at: string | null
+          last_name: string | null
+          onboarding_completed: boolean | null
+          phone: string | null
+          phone_verified: boolean | null
+          preferred_locale: Database["public"]["Enums"]["locale_enum"] | null
+          profile_picture_url: string | null
+          referral_code: string | null
+          referral_invitation_type: string | null
+          referral_target_id: string | null
+          referred_by: string | null
+          updated_at: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profile"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       check_peer_verification_threshold: {
         Args: { p_player_id: string; p_sport_id: string; p_threshold?: number }
         Returns: {
@@ -11858,6 +11902,50 @@ export type Database = {
         Args: { p_contest_id: string; p_player_id: string }
         Returns: Json
       }
+      get_my_player: {
+        Args: never
+        Returns: {
+          address: string | null
+          certified_organizer_at: string | null
+          certified_organizer_by: string | null
+          certified_organizer_notes: string | null
+          chat_rules_agreed_at: string | null
+          city: string | null
+          country: string | null
+          created_at: string | null
+          expo_push_token: string | null
+          gender: Database["public"]["Enums"]["gender_enum"] | null
+          id: string
+          is_certified_organizer: boolean
+          last_seen_at: string | null
+          latitude: number | null
+          location: unknown
+          longitude: number | null
+          market_id: string | null
+          max_travel_distance: number | null
+          notification_match_requests: boolean | null
+          notification_messages: boolean | null
+          notification_reminders: boolean | null
+          notifications_seen_at: string
+          playing_hand: Database["public"]["Enums"]["playing_hand"] | null
+          postal_code: string | null
+          privacy_show_age: boolean | null
+          privacy_show_availability: boolean | null
+          privacy_show_location: boolean | null
+          privacy_show_stats: boolean | null
+          province: string | null
+          push_notifications_enabled: boolean | null
+          reputation_score: number
+          timezone: string | null
+          updated_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "player"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_my_points_to_defend: {
         Args: { p_within_days?: number }
         Returns: {
@@ -11873,6 +11961,50 @@ export type Database = {
           tournament_id: string
           tournament_name: string
         }[]
+      }
+      get_my_profile: {
+        Args: never
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"] | null
+          acquisition_channel: string | null
+          bio: string | null
+          birth_date: string | null
+          created_at: string | null
+          display_name: string | null
+          email: string
+          email_status: string
+          email_verified: boolean | null
+          first_name: string | null
+          id: string
+          is_active: boolean | null
+          is_demo: boolean
+          is_house_organizer: boolean
+          last_active_at: string | null
+          last_availability_refresh_sent_at: string | null
+          last_morning_digest_sent_at: string | null
+          last_name: string | null
+          onboarding_completed: boolean | null
+          phone: string | null
+          phone_verified: boolean | null
+          preferred_locale: Database["public"]["Enums"]["locale_enum"] | null
+          profile_picture_url: string | null
+          referral_code: string | null
+          referral_invitation_type: string | null
+          referral_target_id: string | null
+          referred_by: string | null
+          updated_at: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profile"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_my_sport_rank: {
         Args: { p_month?: string; p_sport_id: string }
@@ -11979,6 +12111,14 @@ export type Database = {
       get_or_create_tournament_round_chat: {
         Args: { p_tournament_match_id: string }
         Returns: string
+      }
+      get_org_contacts: {
+        Args: { p_organization_id: string; p_player_ids: string[] }
+        Returns: {
+          email: string
+          id: string
+          phone: string
+        }[]
       }
       get_participants_for_check_in_reminder: {
         Args: { p_window_end: string; p_window_start: string }
@@ -12225,6 +12365,10 @@ export type Database = {
           unread_count: number
           updated_at: string
         }[]
+      }
+      get_player_distance: {
+        Args: { p_latitude: number; p_longitude: number; p_player_id: string }
+        Returns: number
       }
       get_player_groups: {
         Args: { p_player_id: string; p_sport_id?: string }
