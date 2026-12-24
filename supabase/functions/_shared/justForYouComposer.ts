@@ -12,7 +12,7 @@
  * uses the SupabaseClient passed in by the edge function.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 
 import {
   scoreNearbyMatch,
@@ -132,15 +132,23 @@ export async function composeJustForYou(
   } = input;
 
   // ── 1. Match pool (IDs + distances) ──────────────────────────────────
-  const { data: nearby, error: nearbyErr } = await supabase.rpc('search_matches_nearby', {
-    p_latitude: latitude,
-    p_longitude: longitude,
-    p_max_distance_km: maxDistanceKm,
-    p_sport_id: sportId,
-    p_limit: MATCH_POOL_SIZE,
-    p_offset: 0,
-    p_user_gender: input.userGender ?? null,
-  });
+  const [{ data: nearby, error: nearbyErr }, blockedIds] = await Promise.all([
+    supabase.rpc('search_matches_nearby', {
+      p_latitude: latitude,
+      p_longitude: longitude,
+      p_max_distance_km: maxDistanceKm,
+      p_sport_id: sportId,
+      p_limit: MATCH_POOL_SIZE,
+      p_offset: 0,
+      p_user_gender: input.userGender ?? null,
+    }),
+    fetchBlockedPlayerIds(supabase, playerId),
+  ]);
+
+  // Without the block list no game is safe to show.
+  if (!blockedIds) {
+    return composeSuggestionsOnly(supabase, playerId, sportId, matchLimit);
+  }
 
   if (nearbyErr || !nearby || nearby.length === 0) {
     if (nearbyErr) {
@@ -177,7 +185,7 @@ export async function composeJustForYou(
   // ── 3. Filter exclusions + shape into Scorable ───────────────────────
   const candidates: Scorable[] = [];
   for (const m of detailRows) {
-    if (exclusionSet.has(m.created_by)) continue;
+    if (exclusionSet.has(m.created_by) || blockedIds.has(m.created_by)) continue;
     if (
       exclusionSet.size > 0 &&
       m.participants?.some(
@@ -237,6 +245,29 @@ export async function composeJustForYou(
 
   const suggestions = await fetchTopSuggestions(supabase, playerId, sportId, padCount);
   return { matches: topMatches, suggestions };
+}
+
+/**
+ * Players blocked by, or blocking, this one; null when the lookup fails. In the
+ * app the RPC filters these itself, but the service role has no auth.uid().
+ */
+async function fetchBlockedPlayerIds(
+  supabase: SupabaseClient,
+  playerId: string
+): Promise<Set<string> | null> {
+  const { data, error } = await supabase
+    .from('player_block')
+    .select('player_id, blocked_player_id')
+    .or(`player_id.eq.${playerId},blocked_player_id.eq.${playerId}`);
+  if (error) {
+    console.warn(`[composeJustForYou] player_block lookup error: ${error.message}`);
+    return null;
+  }
+  return new Set(
+    ((data ?? []) as Array<{ player_id: string; blocked_player_id: string }>).map(b =>
+      b.player_id === playerId ? b.blocked_player_id : b.player_id
+    )
+  );
 }
 
 async function fetchTopSuggestions(
