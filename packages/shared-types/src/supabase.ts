@@ -3428,6 +3428,47 @@ export type Database = {
           },
         ]
       }
+      match_outcome_answer: {
+        Row: {
+          cancellation_notes: string | null
+          cancellation_reason:
+            | Database["public"]["Enums"]["cancellation_reason_enum"]
+            | null
+          outcome: Database["public"]["Enums"]["match_outcome_enum"] | null
+          participant_id: string
+          player_id: string
+          updated_at: string
+        }
+        Insert: {
+          cancellation_notes?: string | null
+          cancellation_reason?:
+            | Database["public"]["Enums"]["cancellation_reason_enum"]
+            | null
+          outcome?: Database["public"]["Enums"]["match_outcome_enum"] | null
+          participant_id: string
+          player_id: string
+          updated_at?: string
+        }
+        Update: {
+          cancellation_notes?: string | null
+          cancellation_reason?:
+            | Database["public"]["Enums"]["cancellation_reason_enum"]
+            | null
+          outcome?: Database["public"]["Enums"]["match_outcome_enum"] | null
+          participant_id?: string
+          player_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_outcome_answer_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "match_participant"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_participant: {
         Row: {
           aggregated_at: string | null

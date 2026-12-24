@@ -1,6 +1,7 @@
 import { assertEquals } from 'jsr:@std/assert';
 import {
   isMutualCancellation,
+  withPrivateOutcomes,
   getNoShowPlayerIds,
   aggregateFeedback,
   getStarRatingEventType,
@@ -37,6 +38,29 @@ function makeFeedback(
     star_rating: overrides.star_rating ?? null,
   };
 }
+
+// =============================================================================
+// withPrivateOutcomes
+// =============================================================================
+
+Deno.test('withPrivateOutcomes - a hidden mutual_cancel still closes the game as cancelled', () => {
+  const rows = withPrivateOutcomes([
+    { ...makeParticipant({ player_id: 'a' }), answer: { outcome: 'mutual_cancel' } },
+    { ...makeParticipant({ player_id: 'b' }), answer: [{ outcome: 'mutual_cancel' }] },
+  ]);
+  assertEquals(isMutualCancellation(rows), true);
+});
+
+Deno.test('withPrivateOutcomes - keeps an unfinished answer and tolerates no answer', () => {
+  const rows = withPrivateOutcomes([
+    { ...makeParticipant({ player_id: 'a', match_outcome: 'played' }), answer: null },
+    { ...makeParticipant({ player_id: 'b' }), answer: null },
+  ]);
+  assertEquals(
+    rows.map(r => r.match_outcome),
+    ['played', null]
+  );
+});
 
 // =============================================================================
 // isMutualCancellation

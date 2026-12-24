@@ -19,9 +19,11 @@ import { captureEvent } from '../_shared/posthog.ts';
 
 import {
   type MatchParticipant,
+  type ParticipantWithAnswer,
   type MatchFeedback,
   type AggregatedFeedback,
   type ReputationEventType,
+  withPrivateOutcomes,
   isMutualCancellation,
   getNoShowPlayerIds,
   aggregateFeedback,
@@ -180,7 +182,9 @@ async function getMatchMetas(matchIds: string[]): Promise<Map<string, MatchMeta>
 async function getMatchParticipants(matchId: string): Promise<MatchParticipant[]> {
   const { data, error } = await supabase
     .from('match_participant')
-    .select('id, player_id, match_outcome, feedback_completed')
+    .select(
+      'id, player_id, match_outcome, feedback_completed, answer:match_outcome_answer(outcome)'
+    )
     .eq('match_id', matchId)
     .eq('status', 'joined');
 
@@ -188,7 +192,7 @@ async function getMatchParticipants(matchId: string): Promise<MatchParticipant[]
     throw new Error(`Failed to get participants: ${error.message}`);
   }
 
-  return (data || []) as MatchParticipant[];
+  return withPrivateOutcomes((data || []) as ParticipantWithAnswer[]);
 }
 
 /**
