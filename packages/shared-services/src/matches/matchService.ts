@@ -14,6 +14,7 @@ import {
 } from './availableCourts';
 import { Logger } from '../logger';
 import { filterGamesByBlock } from './filterGamesByBlock';
+import { PUBLIC_PROFILE_COLUMNS } from '../players/publicProfile';
 import {
   notifyMatchJoinRequest,
   notifyJoinRequestAccepted,
@@ -39,7 +40,7 @@ import type {
   MatchParticipantWithPlayer,
   MatchParticipant,
   PlayerMatchHistoryItem,
-  Profile,
+  PublicProfile,
   PlayerWithProfile,
   MatchFormatEnum,
   MatchTypeEnum,
@@ -352,12 +353,12 @@ export async function getMatchWithDetails(matchId: string) {
 
   // Fetch all profiles at once
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -607,12 +608,12 @@ export async function getMatchesWithDetails(
 
   // Fetch all profiles at once
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -2810,12 +2811,12 @@ export async function getNearbyMatches(params: SearchNearbyMatchesParams) {
   });
 
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -3165,12 +3166,12 @@ export async function getPlayerMatchesWithDetails(params: GetPlayerMatchesParams
 
   // Fetch all profiles at once
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -3661,12 +3662,12 @@ async function hydrateMatchDetailsByIds(
   });
 
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
@@ -4487,12 +4488,12 @@ export async function getMatchNeedingFeedback(
   }
 
   const profileIds = Array.from(playerIds);
-  const profilesMap: Record<string, Profile> = {};
+  const profilesMap: Record<string, PublicProfile> = {};
 
   if (profileIds.length > 0) {
     const { data: profiles, error: profilesError } = await supabase
       .from('profile')
-      .select('*')
+      .select(PUBLIC_PROFILE_COLUMNS)
       .in('id', profileIds);
 
     if (!profilesError && profiles) {
