@@ -133,3 +133,10 @@ export {
   addConversationParticipant,
   removeConversationParticipant,
 } from './chatService';
+
+export {
+  RALLIA_PLAYER_ID,
+  isHiddenSender,
+  hideBlockedMessages,
+  hideBlockedReactions,
+} from './hiddenMessages';

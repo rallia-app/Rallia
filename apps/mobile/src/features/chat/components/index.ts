@@ -22,7 +22,7 @@ export { ReplyBanner } from './ReplyBanner';
 export { ConversationActionsSheet } from './ConversationActionsSheet';
 export { ChatSearchBar } from './ChatSearchBar';
 export { EditMessageModal } from './EditMessageModal';
-export { BlockedUserModal } from './BlockedUserModal';
+export { BlockedNotice } from './BlockedNotice';
 export { CreateGroupChatModal } from './CreateGroupChatModal';
 export { AddMembersToChatModal } from './AddMembersToChatModal';
 export { ReportUserModal } from './ReportUserModal';

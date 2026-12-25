@@ -262,6 +262,16 @@ function MessageListComponent(
       }
 
       if (item.message) {
+        if (item.message.is_hidden) {
+          return (
+            <View style={styles.systemNote}>
+              <Text size="xs" color={colors.textMuted} style={styles.systemNoteText}>
+                {t('chat.message.hidden')}
+              </Text>
+            </View>
+          );
+        }
+
         // System cards (court booking prompt / booked) render full-width,
         // not as a sender bubble.
         if (

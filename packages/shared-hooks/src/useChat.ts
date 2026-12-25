@@ -351,6 +351,7 @@ export function useSendMessage() {
         if (repliedMessage) {
           replyTo = {
             id: repliedMessage.id,
+            sender_id: repliedMessage.sender_id,
             content: repliedMessage.content,
             sender_name: repliedMessage.sender?.profile?.first_name ?? 'Unknown',
           };
