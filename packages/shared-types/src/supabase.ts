@@ -11424,6 +11424,7 @@ export type Database = {
           p_locales?: string[]
           p_max_age?: number
           p_min_age?: number
+          p_onboarding?: string
           p_province?: string
           p_sport_ids?: string[]
           p_subscription?: string

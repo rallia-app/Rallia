@@ -61,6 +61,7 @@ interface DraftAudience {
     activity?: string;
     joined?: string;
     subscription?: string;
+    onboarding?: string;
     genders?: string[];
     minAge?: number | null;
     maxAge?: number | null;
@@ -92,6 +93,7 @@ type ActivityFilter =
   | 'inactive_90';
 type JoinedFilter = 'any' | 'last_7' | 'last_30' | 'last_90' | 'over_90';
 type SubscriptionFilter = 'all' | 'subscribers' | 'non_subscribers';
+type OnboardingFilter = 'completed' | 'incomplete' | 'any';
 
 const LOCALE_OPTIONS = ['en-US', 'fr-CA'] as const;
 const LOCALE_CHOICES = [
@@ -151,6 +153,7 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
   const [segActivity, setSegActivity] = useState<ActivityFilter>('any');
   const [segJoined, setSegJoined] = useState<JoinedFilter>('any');
   const [segSubscription, setSegSubscription] = useState<SubscriptionFilter>('all');
+  const [segOnboarding, setSegOnboarding] = useState<OnboardingFilter>('completed');
   const [segGenders, setSegGenders] = useState<string[]>([]);
   const [segMinAge, setSegMinAge] = useState('');
   const [segMaxAge, setSegMaxAge] = useState('');
@@ -203,6 +206,7 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
       activity: segActivity,
       joined: segJoined,
       subscription: segSubscription,
+      onboarding: segOnboarding,
       genders: segGenders,
       minAge: segMinAge.trim() ? Number(segMinAge) : null,
       maxAge: segMaxAge.trim() ? Number(segMaxAge) : null,
@@ -216,6 +220,7 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
       segActivity,
       segJoined,
       segSubscription,
+      segOnboarding,
       segGenders,
       segMinAge,
       segMaxAge,
@@ -242,6 +247,7 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
     if (segActivity !== 'any') params.set('activity', segActivity);
     if (segJoined !== 'any') params.set('joined', segJoined);
     if (segSubscription !== 'all') params.set('subscription', segSubscription);
+    if (segOnboarding !== 'completed') params.set('onboarding', segOnboarding);
     if (segGenders.length) params.set('genders', segGenders.join(','));
     if (segMinAge.trim()) params.set('minAge', segMinAge.trim());
     if (segMaxAge.trim()) params.set('maxAge', segMaxAge.trim());
@@ -255,6 +261,7 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
     segActivity,
     segJoined,
     segSubscription,
+    segOnboarding,
     segGenders,
     segMinAge,
     segMaxAge,
@@ -362,6 +369,7 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
     setSegActivity('any');
     setSegJoined('any');
     setSegSubscription('all');
+    setSegOnboarding('completed');
     setSegGenders([]);
     setSegMinAge('');
     setSegMaxAge('');
@@ -499,6 +507,7 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
       setSegActivity((f.activity as ActivityFilter) ?? 'any');
       setSegJoined((f.joined as JoinedFilter) ?? 'any');
       setSegSubscription((f.subscription as SubscriptionFilter) ?? 'all');
+      setSegOnboarding((f.onboarding as OnboardingFilter) ?? 'completed');
       setSegGenders(Array.isArray(f.genders) ? f.genders : []);
       setSegMinAge(f.minAge != null ? String(f.minAge) : '');
       setSegMaxAge(f.maxAge != null ? String(f.maxAge) : '');
@@ -725,8 +734,8 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
                     </div>
                   </div>
 
-                  {/* Activity / Joined / Subscription */}
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  {/* Activity / Joined / Subscription / Onboarding */}
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="space-y-2">
                       <Label>{t('recipients.segment.activityLabel')}</Label>
                       <Select
@@ -796,6 +805,28 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
                           </SelectItem>
                           <SelectItem value="non_subscribers">
                             {t('recipients.segment.nonSubscribers')}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>{t('recipients.segment.onboardingLabel')}</Label>
+                      <Select
+                        value={segOnboarding}
+                        onValueChange={v => setSegOnboarding(v as OnboardingFilter)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="completed">
+                            {t('recipients.segment.onboardingCompleted')}
+                          </SelectItem>
+                          <SelectItem value="incomplete">
+                            {t('recipients.segment.onboardingIncomplete')}
+                          </SelectItem>
+                          <SelectItem value="any">
+                            {t('recipients.segment.onboardingAny')}
                           </SelectItem>
                         </SelectContent>
                       </Select>

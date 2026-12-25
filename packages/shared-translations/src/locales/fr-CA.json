@@ -8389,6 +8389,10 @@
           "subscribers": "Abonnés",
           "nonSubscribers": "Non-abonnés",
           "onlySubscribers": "Abonnés seulement",
+          "onboardingLabel": "Inscription",
+          "onboardingCompleted": "Inscription terminée",
+          "onboardingIncomplete": "Inscription pas terminée",
+          "onboardingAny": "Tous les inscrits",
           "genderLabel": "Genre",
           "gender": {
             "male": "Homme",
@@ -9624,10 +9628,14 @@
           "deleted": "Supprimé",
           "pending_verification": "En attente"
         },
+        "onboardingIncomplete": "Inscription pas terminée",
         "filters": {
-          "searchPlaceholder": "Rechercher des joueurs...",
+          "searchPlaceholder": "Rechercher par nom ou courriel...",
           "allGenders": "Tous les genres",
           "allStatuses": "Tous les statuts",
+          "allOnboarding": "Tous les inscrits",
+          "onboardingCompleted": "Inscription terminée",
+          "onboardingIncomplete": "Inscription pas terminée",
           "clearFilters": "Effacer les filtres"
         },
         "pagination": {
