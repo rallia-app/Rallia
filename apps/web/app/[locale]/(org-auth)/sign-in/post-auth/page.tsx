@@ -1,5 +1,6 @@
 import { hasOrganizationMembership } from '@/lib/supabase/check-organization';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { isInvitationSenderAllowed } from '@/lib/invitations/sender';
 import { getLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 
@@ -28,7 +29,9 @@ export default async function PostAuthPage({
 
   // Only process invitation if token is provided and non-empty
   if (token && token.length > 0) {
-    const { data: invitation, error: invitationError } = await supabase
+    // The invited person cannot read the invitation themselves.
+    const adminClient = createServiceRoleClient();
+    const { data: invitation, error: invitationError } = await adminClient
       .from('invitation')
       .select('*')
       .eq('token', token)
@@ -74,7 +77,7 @@ export default async function PostAuthPage({
 
     // Process organization member invitation
     if (invitation.role === 'organization_member' && invitation.organization_id) {
-      // Get the org_role from metadata (uses member_role enum: owner, admin, manager, staff, member)
+      // Get the org_role from metadata (uses member_role enum: admin, manager, staff, member)
       const orgRole =
         invitation.metadata &&
         typeof invitation.metadata === 'object' &&
@@ -92,8 +95,7 @@ export default async function PostAuthPage({
         .single();
 
       if (existingMember) {
-        // Already a member, just update the invitation using service role client
-        const adminClient = createServiceRoleClient();
+        // Already a member, just update the invitation
         const { error: updateError } = await adminClient
           .from('invitation')
           .update({
@@ -111,13 +113,14 @@ export default async function PostAuthPage({
         redirect(`/${locale}/dashboard`);
       }
 
-      // Use service role client for trusted server-side invitation processing
-      // This bypasses RLS since we've already validated the invitation
-      const adminClient = createServiceRoleClient();
+      // Being removed from the team, or losing the right to invite, cancels what they sent.
+      if (!(await isInvitationSenderAllowed(adminClient, invitation))) {
+        console.error('Invitation sender may not invite to this organization');
+        redirect(`/${locale}/sign-in?error=invalid_invitation`);
+      }
 
       // Create new organization member record
-      // Uses member_role enum: owner, admin, manager, staff, member
-      const validRoles = ['owner', 'admin', 'manager', 'staff', 'member'] as const;
+      const validRoles = ['admin', 'manager', 'staff', 'member'] as const;
       type MemberRole = (typeof validRoles)[number];
       const dbRole: MemberRole = validRoles.includes(orgRole as MemberRole)
         ? (orgRole as MemberRole)

@@ -13060,6 +13060,15 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      invitation_sender_allowed: {
+        Args: {
+          p_inviter_id: string
+          p_org_role: string
+          p_organization_id: string
+          p_role: Database["public"]["Enums"]["app_role_enum"]
+        }
+        Returns: boolean
+      }
       is_active_league_member: {
         Args: { p_league_id: string }
         Returns: boolean

@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getSiteOrigin } from '@/lib/site-origin';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { createAccountLink, getAccountStatus } from '@/lib/stripe';
 
 export async function GET(request: NextRequest) {
@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
       .select('role')
       .eq('organization_id', organizationId)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (!membership || membership.role !== 'owner') {
@@ -66,7 +67,7 @@ export async function GET(request: NextRequest) {
       const status = await getAccountStatus(stripeAccount.stripe_account_id);
 
       // Update the database with latest status
-      await supabase
+      await createServiceRoleClient()
         .from('organization_stripe_account')
         .update({
           onboarding_complete: status.onboardingComplete,
