@@ -54,6 +54,8 @@ export interface ComposedSuggestion {
 
 export interface ComposeJustForYouResult {
   matches: Scorable[];
+  /** Relevance score of each entry in `matches`, same order. */
+  matchScores: number[];
   suggestions: ComposedSuggestion[];
 }
 
@@ -231,20 +233,21 @@ export async function composeJustForYou(
 
   // ── 4. Score and take top-N ──────────────────────────────────────────
   const maxCost = maxCostInBatch(candidates);
-  const topMatches = candidates
+  const scored = candidates
     .map(match => ({ match, score: scoreNearbyMatch(match, scoringPreferences, maxCost) }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, matchLimit)
-    .map(s => s.match);
+    .slice(0, matchLimit);
+  const topMatches = scored.map(s => s.match);
+  const matchScores = scored.map(s => s.score);
 
   // ── 5. Pad with suggestions if under cap ─────────────────────────────
   const padCount = Math.max(0, matchLimit - topMatches.length);
   if (padCount === 0) {
-    return { matches: topMatches, suggestions: [] };
+    return { matches: topMatches, matchScores, suggestions: [] };
   }
 
   const suggestions = await fetchTopSuggestions(supabase, playerId, sportId, padCount);
-  return { matches: topMatches, suggestions };
+  return { matches: topMatches, matchScores, suggestions };
 }
 
 /**
@@ -309,5 +312,5 @@ async function composeSuggestionsOnly(
   matchLimit: number
 ): Promise<ComposeJustForYouResult> {
   const suggestions = await fetchTopSuggestions(supabase, playerId, sportId, matchLimit);
-  return { matches: [], suggestions };
+  return { matches: [], matchScores: [], suggestions };
 }
