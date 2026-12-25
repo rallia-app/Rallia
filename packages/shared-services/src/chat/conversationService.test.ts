@@ -10,7 +10,13 @@ jest.mock('../supabase', () => ({
   supabase: { from: jest.fn(), rpc: jest.fn() },
 }));
 
-import { getTournamentChat, getOrCreateSessionPairingChat } from './conversationService';
+import {
+  getConversationUnreadCount,
+  getConversationUnreadCountLast7Days,
+  getOrCreateSessionPairingChat,
+  getTournamentChat,
+} from './conversationService';
+import { RALLIA_PLAYER_ID } from './hiddenMessages';
 import { supabase } from '../supabase';
 
 const mockFrom = supabase.from as jest.Mock;
@@ -88,5 +94,28 @@ describe('getOrCreateSessionPairingChat', () => {
     await expect(getOrCreateSessionPairingChat('sm-1')).rejects.toEqual({
       message: 'NOT_A_PARTICIPANT',
     });
+  });
+});
+
+describe('unread counts', () => {
+  it.each([
+    ['all time', getConversationUnreadCount],
+    ['last 7 days', getConversationUnreadCountLast7Days],
+  ])('leave out people the player blocked (%s)', async (_label, count) => {
+    const messages = chain({ data: null, error: null });
+    const tables: Record<string, unknown> = {
+      player_block: chain({
+        data: [{ blocked_player_id: 'blocked' }, { blocked_player_id: RALLIA_PLAYER_ID }],
+        error: null,
+      }).chainProxy,
+      conversation_participant: chain({ data: { last_read_at: '2026-12-01' }, error: null })
+        .chainProxy,
+      message: messages.chainProxy,
+    };
+    mockFrom.mockImplementation((table: string) => tables[table]);
+
+    await count('conv-1', 'me');
+
+    expect(messages.proxy.not).toHaveBeenCalledWith('sender_id', 'in', '(me,blocked)');
   });
 });

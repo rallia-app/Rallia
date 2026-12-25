@@ -2281,14 +2281,22 @@
       "clear": "Clear",
       "messagesDeleted": "{count} message(s) deleted",
       "failedToClear": "Failed to clear messages. Please try again.",
-      "failedToSend": "Failed to send message. Please try again."
+      "failedToSend": "Your message wasn't sent. Please try again later."
     },
     "blocked": {
-      "title": "You blocked {name}",
-      "description": "You need to unblock this user to continue the conversation. If you experienced serious issues, you can report them.",
-      "unblocking": "Unblocking...",
+      "notice": "You blocked {name}. You can no longer write to each other.",
       "unblock": "Unblock",
       "report": "Report"
+    },
+    "blockConfirm": {
+      "title": "Block {name}?",
+      "notTold": "They won't be told.",
+      "messages": "You can no longer write to each other in a direct chat.",
+      "sharedChats": "In chats you share, their messages are hidden from you.",
+      "games": "You no longer see each other's open games.",
+      "favorite": "They are removed from your favorites.",
+      "planned": "Games you already planned, tournaments and leagues stay as they are.",
+      "confirm": "Block"
     },
     "report": {
       "title": "Report User",
@@ -2394,7 +2402,7 @@
     },
     "conversation": {
       "groupChat": "Group Chat",
-      "blockedUser": "You blocked this user",
+      "blockedUser": "You blocked this person",
       "online": "Online",
       "lastSeenJustNow": "Last seen just now",
       "lastSeenMinutesAgo": "Last seen {count}m ago",
@@ -2406,6 +2414,7 @@
     },
     "message": {
       "deleted": "This message was deleted",
+      "hidden": "Message hidden",
       "edited": "edited",
       "matchUnavailable": "This game is no longer available"
     },

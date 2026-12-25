@@ -103,7 +103,7 @@ export async function getMessages(
     .filter(m => m.reply_to_message_id)
     .map(m => m.reply_to_message_id as string);
 
-  const replyToMap = new Map<string, { id: string; content: string; sender_name: string }>();
+  const replyToMap = new Map<string, NonNullable<MessageWithSender['reply_to']>>();
 
   if (replyToIds.length > 0) {
     const { data: replyMessages } = await supabase
@@ -111,6 +111,7 @@ export async function getMessages(
       .select(
         `
         id,
+        sender_id,
         content,
         sender:player!message_sender_id_fkey (
           profile!player_id_fkey (
@@ -126,6 +127,7 @@ export async function getMessages(
         const sender = rm.sender as unknown as { profile: { first_name: string } | null };
         replyToMap.set(rm.id, {
           id: rm.id,
+          sender_id: rm.sender_id,
           content: rm.content,
           sender_name: sender?.profile?.first_name || 'Unknown',
         });
@@ -208,7 +210,7 @@ export async function sendMessage(input: SendMessageInput): Promise<MessageWithS
     .eq('id', input.conversation_id);
 
   // Build reply_to data if this is a reply
-  let replyTo: { id: string; content: string; sender_name: string } | null = null;
+  let replyTo: MessageWithSender['reply_to'] = null;
 
   if (input.reply_to_message_id) {
     const { data: replyMessage } = await supabase
@@ -216,6 +218,7 @@ export async function sendMessage(input: SendMessageInput): Promise<MessageWithS
       .select(
         `
         id,
+        sender_id,
         content,
         sender:player!message_sender_id_fkey (
           profile!player_id_fkey (
@@ -231,6 +234,7 @@ export async function sendMessage(input: SendMessageInput): Promise<MessageWithS
       const sender = replyMessage.sender as unknown as { profile: { first_name: string } | null };
       replyTo = {
         id: replyMessage.id,
+        sender_id: replyMessage.sender_id,
         content: replyMessage.content,
         sender_name: sender?.profile?.first_name || 'Unknown',
       };

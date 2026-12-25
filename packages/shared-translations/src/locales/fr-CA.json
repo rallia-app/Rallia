@@ -2281,7 +2281,7 @@
       "clear": "Effacer",
       "messagesDeleted": "{count} message(s) supprimé(s)",
       "failedToClear": "Échec de la suppression des messages. Veuillez réessayer.",
-      "failedToSend": "Échec de l'envoi du message. Veuillez réessayer."
+      "failedToSend": "Ton message n'a pas été envoyé. Réessaie plus tard."
     },
     "actions": {
       "conversation": "Conversation",
@@ -2305,11 +2305,19 @@
     },
     "createGroup": "Créer la discussion de groupe",
     "blocked": {
-      "title": "Vous avez bloqué {name}",
-      "description": "Vous devez débloquer cet utilisateur pour continuer la conversation. Si vous avez rencontré des problèmes graves, vous pouvez le signaler.",
-      "unblocking": "Déblocage en cours...",
+      "notice": "Tu as bloqué {name}. Vous ne pouvez plus vous écrire.",
       "unblock": "Débloquer",
       "report": "Signaler"
+    },
+    "blockConfirm": {
+      "title": "Bloquer {name}?",
+      "notTold": "Cette personne ne le saura pas.",
+      "messages": "Vous ne pouvez plus vous écrire en privé.",
+      "sharedChats": "Dans vos conversations communes, ses messages sont masqués pour toi.",
+      "games": "Vous ne voyez plus les parties ouvertes de l'autre.",
+      "favorite": "Cette personne sort de tes favoris.",
+      "planned": "Vos parties déjà prévues, les tournois et les ligues ne changent pas.",
+      "confirm": "Bloquer"
     },
     "report": {
       "title": "Signaler l'utilisateur",
@@ -2394,7 +2402,7 @@
     },
     "conversation": {
       "groupChat": "Discussion de groupe",
-      "blockedUser": "Vous avez bloqué cet utilisateur",
+      "blockedUser": "Tu as bloqué cette personne",
       "online": "En ligne",
       "lastSeenJustNow": "Vu à l'instant",
       "lastSeenMinutesAgo": "Vu il y a {count} min",
@@ -2406,6 +2414,7 @@
     },
     "message": {
       "deleted": "Ce message a été supprimé",
+      "hidden": "Message masqué",
       "edited": "modifié",
       "matchUnavailable": "Cette partie n'est plus disponible"
     },
