@@ -16,12 +16,12 @@ const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 const FATAL_TOKEN_ERRORS = new Set(['DeviceNotRegistered', 'InvalidCredentials']);
 
 /**
- * Clear a stale Expo push token from the player record so we stop retrying.
+ * Clear a stale Expo push token so we stop retrying.
  */
 async function clearStalePushToken(supabase: SupabaseClient, expoPushToken: string): Promise<void> {
   const { error } = await supabase
-    .from('player')
-    .update({ expo_push_token: null })
+    .from('player_private')
+    .update({ expo_push_token: null, updated_at: new Date().toISOString() })
     .eq('expo_push_token', expoPushToken);
   if (error) {
     console.error('Failed to clear stale push token:', error);

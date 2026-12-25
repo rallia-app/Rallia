@@ -152,10 +152,10 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
     return null;
   }
 
-  // Get player for push token
+  // Get player for push settings
   const { data: player, error: playerError } = await supabase
     .from('player')
-    .select('expo_push_token, push_notifications_enabled, last_seen_at')
+    .select('push_notifications_enabled, last_seen_at')
     .eq('id', userId)
     .single();
 
@@ -163,11 +163,21 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
     console.warn('Failed to fetch player (may not exist):', playerError);
   }
 
+  const { data: playerPrivate, error: tokenError } = await supabase
+    .from('player_private')
+    .select('expo_push_token')
+    .eq('player_id', userId)
+    .maybeSingle();
+
+  if (tokenError) {
+    console.error('Failed to fetch push token:', tokenError);
+  }
+
   return {
     email: profile?.email ?? null,
     phone: profile?.phone ?? null,
     phone_verified: profile?.phone_verified ?? false,
-    expo_push_token: player?.expo_push_token ?? null,
+    expo_push_token: playerPrivate?.expo_push_token ?? null,
     push_notifications_enabled: player?.push_notifications_enabled ?? false,
     preferred_locale: profile?.preferred_locale ?? 'en-US',
     email_status: profile?.email_status ?? 'ok',
