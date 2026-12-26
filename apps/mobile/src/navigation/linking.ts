@@ -5,8 +5,7 @@
  * Supports both rallia:// URL scheme and https://rallia.app universal links.
  *
  * Security Note:
- * Admin routes are protected by the useAdminDeepLinkGuard hook which verifies
- * admin status before allowing navigation to admin screens.
+ * Admin screens check the person's admin role themselves (see adminScreens.tsx).
  */
 
 import { type LinkingOptions, getStateFromPath } from '@react-navigation/native';
@@ -211,7 +210,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       // Weekly check-in wizard — deep link from the Monday push reminder.
       WeeklyCheckIn: 'weekly-checkin',
 
-      // Admin screens - protected by useAdminDeepLinkGuard
+      // Admin screens - each checks the role, see adminScreens.tsx
       AdminPanel: 'admin',
       AdminDashboard: 'admin/dashboard',
       AdminUsers: 'admin/users',
