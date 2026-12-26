@@ -34,7 +34,7 @@ From player profile or conversation:
 ### In Groups/Communities
 
 - If both are in same group/community:
-  - They don't see each other's messages
+  - The blocker sees the blocked person's messages as hidden; the blocked person sees no change
   - Match invitations sent by one don't reach the other
   - Consider: Should they see each other in member list?
 

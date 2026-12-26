@@ -11,6 +11,7 @@ import { supabase } from '@rallia/shared-services';
 import { matchKeys } from './useCreateMatch';
 import { mapKeys } from './useMapData';
 import { groupKeys } from './useGroups';
+import { chatKeys } from './useChat';
 
 /** Blocking or unblocking changes which games every list shows. */
 export function refreshGamesAfterBlockChange(queryClient: QueryClient): void {
@@ -87,6 +88,23 @@ export const useBlockedStatus = (
     staleTime: 30000, // 30 seconds
   });
 
+  const afterBlockChange = (blocked: boolean) => {
+    queryClient.setQueryData(queryKey, blocked);
+    queryClient.setQueryData<Set<string>>(['blockedUserIds', currentUserId], old => {
+      if (!old || !otherUserId) return old;
+      const next = new Set(old);
+      if (blocked) next.add(otherUserId);
+      else next.delete(otherUserId);
+      return next;
+    });
+    void queryClient.invalidateQueries({ queryKey: ['blockedUserIds', currentUserId] });
+    // The database removes the favourite along with the block.
+    if (blocked) queryClient.setQueryData(['favoriteStatus', currentUserId, otherUserId], false);
+    void queryClient.invalidateQueries({ queryKey: ['favoriteUserIds', currentUserId] });
+    void queryClient.invalidateQueries({ queryKey: chatKeys.all });
+    refreshGamesAfterBlockChange(queryClient);
+  };
+
   // Mutation to block a user
   const blockMutation = useMutation({
     mutationFn: async () => {
@@ -102,11 +120,7 @@ export const useBlockedStatus = (
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.setQueryData(queryKey, true);
-      // Also invalidate any related queries
-      queryClient.invalidateQueries({ queryKey: ['conversation'] });
-      queryClient.invalidateQueries({ queryKey: ['messages'] });
-      refreshGamesAfterBlockChange(queryClient);
+      afterBlockChange(true);
     },
   });
 
@@ -126,11 +140,7 @@ export const useBlockedStatus = (
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.setQueryData(queryKey, false);
-      // Also invalidate any related queries
-      queryClient.invalidateQueries({ queryKey: ['conversation'] });
-      queryClient.invalidateQueries({ queryKey: ['messages'] });
-      refreshGamesAfterBlockChange(queryClient);
+      afterBlockChange(false);
     },
   });
 
@@ -205,8 +215,9 @@ export const useBlockedUserIds = (currentUserId: string | undefined) => {
         .eq('player_id', currentUserId);
 
       if (error) {
+        // Chats hide messages from this list: retry rather than report nobody.
         console.error('Error fetching blocked user IDs:', error);
-        return new Set<string>();
+        throw error;
       }
 
       return new Set(data?.map(row => row.blocked_player_id) || []);

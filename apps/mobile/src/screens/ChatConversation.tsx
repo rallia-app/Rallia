@@ -26,6 +26,7 @@ import {
   useEditMessage,
   useToggleMuteConversation,
   useBlockedStatus,
+  useBlockedUserIds,
   useFavoriteStatus,
   usePairingScoreContext,
   chatKeys,
@@ -42,10 +43,15 @@ import {
   getMatchWithDetails,
   deleteMessage,
   isGroupConversationType,
+  hideBlockedMessages,
+  hideBlockedReactions,
+  isHiddenSender,
+  Logger,
   type ReactionSummary,
   type MessageWithSender,
 } from '@rallia/shared-services';
 import { SheetManager } from 'react-native-actions-sheet';
+import { BlockPlayerConfirmation } from '#/components/BlockPlayerConfirmation';
 import { PoolRoomBoard } from '#/features/tournaments/components/PoolRoomBoard';
 
 import {
@@ -58,7 +64,7 @@ import {
   AnnouncementNotice,
   PoolRoomLockedNotice,
   ChatSearchBar,
-  BlockedUserModal,
+  BlockedNotice,
 } from '#/features/chat';
 import {
   useThemeStyles,
@@ -88,6 +94,8 @@ interface NetworkInfo {
   sport_id: string | null;
 }
 
+const NOBODY: ReadonlySet<string> = new Set<string>();
+
 export default function ChatConversationScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<ChatRouteProp>();
@@ -111,6 +119,7 @@ export default function ChatConversationScreen() {
 
   // Search bar state
   const [showSearchBar, setShowSearchBar] = useState(false);
+  const [showBlockConfirm, setShowBlockConfirm] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [highlightedMessageIds, setHighlightedMessageIds] = useState<string[]>([]);
   const [currentHighlightedId, setCurrentHighlightedId] = useState<string | undefined>();
@@ -178,7 +187,22 @@ export default function ChatConversationScreen() {
   } = useMessages(conversationId);
 
   // Flatten pages into a single array
-  const messages = useMemo(() => messagesData?.pages.flat() || [], [messagesData]);
+  const allMessages = useMemo(() => messagesData?.pages.flat() || [], [messagesData]);
+
+  // In a direct chat the history stays readable; everywhere else, what blocked
+  // people write is hidden.
+  const { data: blockedUserIds, isLoading: isLoadingBlocks } = useBlockedUserIds(playerId);
+  const hiddenSenderIds =
+    conversation?.conversation_type === 'direct' ? NOBODY : (blockedUserIds ?? NOBODY);
+  const isPairingChat = !!conversation?.tournament_match_id || !!conversation?.session_match_id;
+  const messages = useMemo(
+    () => hideBlockedMessages(allMessages, hiddenSenderIds, isPairingChat),
+    [allMessages, hiddenSenderIds, isPairingChat]
+  );
+  const visibleReactions = useMemo(
+    () => hideBlockedReactions(reactions, hiddenSenderIds),
+    [reactions, hiddenSenderIds]
+  );
 
   // Mutations
   const sendMessageMutation = useSendMessage();
@@ -191,7 +215,11 @@ export default function ChatConversationScreen() {
   useChatRealtime(conversationId, playerId, {
     onNewMessage: message => {
       // Only trigger haptic for messages from other users, and only if not muted
-      if (message.sender_id !== playerId && !isMuted) {
+      if (
+        message.sender_id !== playerId &&
+        !isMuted &&
+        !isHiddenSender(message.sender_id, hiddenSenderIds)
+      ) {
         lightHaptic();
       }
       // Mark messages as read since user is viewing the conversation
@@ -292,12 +320,12 @@ export default function ChatConversationScreen() {
 
   // Fetch reactions for visible messages
   const fetchReactions = useCallback(async () => {
-    if (messages.length === 0 || !playerId) return;
+    if (allMessages.length === 0 || !playerId) return;
 
     try {
       // Exclude optimistic placeholders — their temp ids aren't real UUIDs and
       // can't have reactions yet (they're replaced by the server row on success).
-      const messageIds = messages.map(m => m.id).filter(id => !id.startsWith('optimistic-'));
+      const messageIds = allMessages.map(m => m.id).filter(id => !id.startsWith('optimistic-'));
 
       if (messageIds.length === 0) return;
 
@@ -306,7 +334,7 @@ export default function ChatConversationScreen() {
     } catch (error) {
       console.error('Error fetching reactions:', error);
     }
-  }, [messages, playerId]);
+  }, [allMessages, playerId]);
 
   useEffect(() => {
     fetchReactions();
@@ -582,7 +610,7 @@ export default function ChatConversationScreen() {
     return otherParticipant?.player_id;
   }, [isDirectChat, conversation, playerId]);
 
-  // Get the other user's name for the blocked modal
+  // Get the other user's name for the blocked notice
   const otherUserName = useMemo(() => {
     if (!isDirectChat || !conversation?.participants || !playerId) return t('chat.thisUser');
     const otherParticipant = conversation.participants.find(p => p.player_id !== playerId);
@@ -593,13 +621,18 @@ export default function ChatConversationScreen() {
     return t('chat.thisUser');
   }, [isDirectChat, conversation, playerId, t]);
 
+  const otherFirstName =
+    conversation?.participants?.find(p => p.player_id === otherUserId)?.player?.profile
+      ?.first_name || otherUserName;
+
   // Block status for direct chats
   const {
     isBlocked,
     isToggling: isTogglingBlock,
-    toggleBlock,
+    blockUser,
     unblockUser,
   } = useBlockedStatus(playerId, otherUserId);
+  const closedByBlock = isDirectChat && isBlocked;
 
   // Favorite status for direct chats
   const { isFavorite, toggleFavorite } = useFavoriteStatus(playerId, otherUserId);
@@ -679,14 +712,36 @@ export default function ChatConversationScreen() {
     });
   }, [playerId, conversationId, isMuted, toggleMuteMutation]);
 
-  const handleToggleBlock = useCallback(async () => {
-    if (!isDirectChat || !otherUserId) return;
+  const handleUnblock = useCallback(async () => {
     try {
-      await toggleBlock();
+      await unblockUser();
     } catch (error) {
-      console.error('Failed to toggle block:', error);
+      Logger.error('Failed to unblock player', error as Error);
+      toast.error(t('alerts.failedToUnblockPlayer'));
     }
-  }, [isDirectChat, otherUserId, toggleBlock]);
+  }, [unblockUser, toast, t]);
+
+  const handleToggleBlock = useCallback(() => {
+    if (!isDirectChat || !otherUserId) return;
+    if (isBlocked) {
+      void handleUnblock();
+      return;
+    }
+    // iOS drops a modal opened while the header menu is still closing.
+    setTimeout(() => setShowBlockConfirm(true), 300);
+  }, [isDirectChat, otherUserId, isBlocked, handleUnblock]);
+
+  const handleConfirmBlock = useCallback(async () => {
+    try {
+      await blockUser();
+      Analytics.playerBlocked();
+      setReplyToMessage(null);
+    } catch (error) {
+      Logger.error('Failed to block player', error as Error);
+      toast.error(t('alerts.failedToBlockPlayer'));
+    }
+    setShowBlockConfirm(false);
+  }, [blockUser, toast, t]);
 
   // Handle toggle favorite
   const handleToggleFavorite = useCallback(async () => {
@@ -697,15 +752,6 @@ export default function ChatConversationScreen() {
       console.error('Failed to toggle favorite:', error);
     }
   }, [isDirectChat, otherUserId, toggleFavorite]);
-
-  // Handle unblock from the blocked modal
-  const handleUnblockFromModal = useCallback(async () => {
-    try {
-      await unblockUser();
-    } catch (error) {
-      console.error('Failed to unblock:', error);
-    }
-  }, [unblockUser]);
 
   const handleReport = useCallback(() => {
     if (!isDirectChat || !otherUserId || !playerId) {
@@ -787,7 +833,8 @@ export default function ChatConversationScreen() {
         },
         {
           onError: () => {
-            toast.error(t('chat.alerts.failedToSend'));
+            // At the bottom, the keyboard covers it.
+            toast.error(t('chat.alerts.failedToSend'), { position: 'top' });
           },
         }
       );
@@ -800,7 +847,7 @@ export default function ChatConversationScreen() {
 
   const handleReact = useCallback(
     (messageId: string, emoji: string) => {
-      if (!playerId) return;
+      if (!playerId || closedByBlock) return;
 
       toggleReactionMutation.mutate(
         {
@@ -817,7 +864,7 @@ export default function ChatConversationScreen() {
         }
       );
     },
-    [playerId, conversationId, toggleReactionMutation, fetchReactions]
+    [playerId, closedByBlock, conversationId, toggleReactionMutation, fetchReactions]
   );
 
   // Open a player's profile when tapping their avatar in a message
@@ -920,7 +967,8 @@ export default function ChatConversationScreen() {
 
   const isLoading = isLoadingConversation || isLoadingMessages;
 
-  if (isLoading && messages.length === 0) {
+  // Waiting for the block list avoids showing text that is about to be hidden.
+  if ((isLoading && messages.length === 0) || isLoadingBlocks) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <ChatHeader
@@ -999,11 +1047,12 @@ export default function ChatConversationScreen() {
           onClose={handleCloseSearch}
           onSearchChange={handleSearchChange}
           onNavigateToMatch={handleNavigateToMatch}
+          hiddenSenderIds={hiddenSenderIds}
         />
       )}
 
       {/* Prominent pinned entry point into the Match Organizer. */}
-      {canOrganizeMatch && <MatchOrganizerBanner onPress={handleOrganizeMatch} />}
+      {canOrganizeMatch && !closedByBlock && <MatchOrganizerBanner onPress={handleOrganizeMatch} />}
 
       {/* Community chats get the quick game instead: post an open game here. */}
       {canQuickCreateGame && <QuickGameBanner onPress={handleQuickCreateGame} />}
@@ -1033,23 +1082,20 @@ export default function ChatConversationScreen() {
         onLoadMore={handleLoadMore}
         isLoadingMore={isFetchingNextPage}
         hasMore={hasNextPage || false}
-        reactions={reactions}
-        onReplyToMessage={handleReplyToMessage}
-        onLongPressMessage={handleLongPressMessage}
+        reactions={visibleReactions}
+        onReplyToMessage={closedByBlock ? undefined : handleReplyToMessage}
+        onLongPressMessage={closedByBlock ? undefined : handleLongPressMessage}
         onAvatarPress={handleAvatarPress}
         searchQuery={searchQuery}
         highlightedMessageIds={highlightedMessageIds}
         currentHighlightedId={currentHighlightedId}
       />
 
-      {/* Show blocked modal if user has blocked the other user */}
-      {isDirectChat && isBlocked ? (
-        <BlockedUserModal
-          visible={true}
+      {closedByBlock ? (
+        <BlockedNotice
           userName={otherUserName}
-          onUnblock={handleUnblockFromModal}
+          onUnblock={handleUnblock}
           onReport={handleReport}
-          onBack={handleBack}
           isUnblocking={isTogglingBlock}
         />
       ) : isAnnouncement ? (
@@ -1070,6 +1116,14 @@ export default function ChatConversationScreen() {
         style={{
           height: isKeyboardVisible ? 0 : Platform.OS === 'ios' ? 0 : insets.bottom,
         }}
+      />
+
+      <BlockPlayerConfirmation
+        visible={showBlockConfirm}
+        playerName={otherFirstName}
+        onClose={() => setShowBlockConfirm(false)}
+        onConfirm={() => void handleConfirmBlock()}
+        isLoading={isTogglingBlock}
       />
     </KeyboardAvoidingView>
   );
