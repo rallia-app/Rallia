@@ -57,7 +57,7 @@ BEGIN
   END IF;
 
   EXECUTE 'RESET ROLE';
-  INSERT INTO public.admin (id, role) VALUES (v_player, 'support');
+  INSERT INTO public.admin (id, role) VALUES (v_player, 'super_admin');
   EXECUTE 'SET LOCAL ROLE authenticated';
 
   BEGIN

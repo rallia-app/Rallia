@@ -15,6 +15,7 @@ BEGIN;
 
 DO $$
 DECLARE
+    v_admin uuid;
     v_p uuid;
     v_b uuid;
     v_sport uuid;
@@ -35,10 +36,16 @@ BEGIN
     ASSERT NOT (SELECT is_demo FROM profile WHERE id = v_p), 'authenticated user flagged themselves';
 
     -- ── 2. Admin counts ────────────────────────────────────────────────────
+    SELECT id INTO v_admin FROM profile WHERE NOT is_demo AND id <> v_p ORDER BY id DESC LIMIT 1;
+    INSERT INTO admin (id, role) VALUES (v_admin, 'support') ON CONFLICT (id) DO NOTHING;
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
     SELECT total_users INTO v_before FROM public.get_realtime_user_count();
+    PERFORM set_config('request.jwt.claims', '', true);
     UPDATE profile SET is_demo = true WHERE id = v_p;
     ASSERT (SELECT is_demo FROM profile WHERE id = v_p), 'postgres could not flag a profile';
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
     SELECT total_users INTO v_after FROM public.get_realtime_user_count();
+    PERFORM set_config('request.jwt.claims', '', true);
     ASSERT v_after = v_before - 1, format('realtime total %s -> %s', v_before, v_after);
 
     -- ── 3. Milestone counts real profiles only ─────────────────────────────
