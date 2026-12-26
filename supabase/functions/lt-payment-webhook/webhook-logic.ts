@@ -19,7 +19,7 @@ export type LedgerStatus =
 // current status.
 //   orphan   — the row is terminal (failed/cancelled): the reaper released the
 //              slot or a newer attempt superseded this one, so the player paid
-//              for a slot that's gone. Record the charge for traceability, but
+//              for a slot that's gone. Record the refund that is owed, but
 //              never promote it (that would make it a payout candidate against a
 //              withdrawn registration).
 //   ignore   — already refunded: do nothing, and never re-seat the payer.
@@ -49,8 +49,9 @@ export function shouldFinalize(decision: SucceededDecision): boolean {
   return decision === 'promote' || decision === 'finalize';
 }
 
-// What to do with a terminal event (payment_failed / canceled).
-//   writeLedger — set the ledger to the terminal status. Skipped when it's
+// What to do with a canceled event. (payment_failed is not terminal: the player
+// can still pay the same intent with another card.)
+//   writeLedger — set the ledger to 'cancelled'. Skipped when it's
 //                 already there (a re-delivery) so it stays a compare-and-set.
 //   releaseSlot — free the reserved slot. Must run even on a re-delivery: a
 //                 delivery that died between the ledger write and the release
@@ -74,11 +75,7 @@ export interface TerminalDecision {
   releaseSlot: boolean;
 }
 
-export function classifyTerminal(
-  status: LedgerStatus,
-  target: 'failed' | 'cancelled',
-  hasLiveSibling: boolean
-): TerminalDecision {
+export function classifyCanceled(status: LedgerStatus, hasLiveSibling: boolean): TerminalDecision {
   // A payment that already succeeded (or was refunded) is never downgraded by a
   // late failure on a retried intent.
   if (status === 'succeeded' || status === 'refunded' || status === 'partially_refunded') {
@@ -86,5 +83,5 @@ export function classifyTerminal(
   }
   // Record the terminal status either way, but the slot belongs to the live
   // attempt, not to this dead one.
-  return { writeLedger: status !== target, releaseSlot: !hasLiveSibling };
+  return { writeLedger: status !== 'cancelled', releaseSlot: !hasLiveSibling };
 }
