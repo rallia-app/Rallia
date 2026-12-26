@@ -26,8 +26,19 @@ async function refreshAccessToken(): Promise<string | null> {
   return data.session?.access_token ?? null;
 }
 
+const suspensionListeners = new Set<() => void>();
+
+/** Called each time the API refuses a request because the player is suspended. */
+export function subscribeToAccountSuspended(listener: () => void): () => void {
+  suspensionListeners.add(listener);
+  return () => {
+    suspensionListeners.delete(listener);
+  };
+}
+
 const supabaseFetch = withSupabaseRetries((input, init) => globalThis.fetch(input, init), {
   refreshAccessToken,
+  onAccountSuspended: () => suspensionListeners.forEach(listener => listener()),
 });
 
 function getOrCreateClient(): SupabaseClient {

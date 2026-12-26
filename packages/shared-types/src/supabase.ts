@@ -2822,6 +2822,45 @@ export type Database = {
         }
         Relationships: []
       }
+      lt_payment_alert: {
+        Row: {
+          claimed_until: string | null
+          detail: string
+          first_seen_at: string
+          key: string
+          kind: string
+          last_seen_at: string
+          notified_at: string | null
+          remind: boolean
+          resolved_at: string | null
+          title: string
+        }
+        Insert: {
+          claimed_until?: string | null
+          detail: string
+          first_seen_at?: string
+          key: string
+          kind: string
+          last_seen_at?: string
+          notified_at?: string | null
+          remind: boolean
+          resolved_at?: string | null
+          title: string
+        }
+        Update: {
+          claimed_until?: string | null
+          detail?: string
+          first_seen_at?: string
+          key?: string
+          kind?: string
+          last_seen_at?: string
+          notified_at?: string | null
+          remind?: boolean
+          resolved_at?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       lt_registration_payment: {
         Row: {
           amount_charged_cents: number
@@ -2840,12 +2879,14 @@ export type Database = {
           payer_user_id: string
           payout_timing: Database["public"]["Enums"]["payout_timing_enum"]
           refund_amount_cents: number
+          refund_due_at: string | null
           refunded_at: string | null
           released_at: string | null
           released_transfer_id: string | null
           season_id: string | null
           season_user_id: string | null
           service_fee_cents: number
+          settling_until: string | null
           status: Database["public"]["Enums"]["lt_payment_status_enum"]
           stripe_charge_id: string | null
           stripe_customer_id: string | null
@@ -2873,12 +2914,14 @@ export type Database = {
           payer_user_id: string
           payout_timing: Database["public"]["Enums"]["payout_timing_enum"]
           refund_amount_cents?: number
+          refund_due_at?: string | null
           refunded_at?: string | null
           released_at?: string | null
           released_transfer_id?: string | null
           season_id?: string | null
           season_user_id?: string | null
           service_fee_cents: number
+          settling_until?: string | null
           status?: Database["public"]["Enums"]["lt_payment_status_enum"]
           stripe_charge_id?: string | null
           stripe_customer_id?: string | null
@@ -2906,12 +2949,14 @@ export type Database = {
           payer_user_id?: string
           payout_timing?: Database["public"]["Enums"]["payout_timing_enum"]
           refund_amount_cents?: number
+          refund_due_at?: string | null
           refunded_at?: string | null
           released_at?: string | null
           released_transfer_id?: string | null
           season_id?: string | null
           season_user_id?: string | null
           service_fee_cents?: number
+          settling_until?: string | null
           status?: Database["public"]["Enums"]["lt_payment_status_enum"]
           stripe_charge_id?: string | null
           stripe_customer_id?: string | null
@@ -3424,6 +3469,47 @@ export type Database = {
             columns: ["posted_by"]
             isOneToOne: false
             referencedRelation: "player"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_outcome_answer: {
+        Row: {
+          cancellation_notes: string | null
+          cancellation_reason:
+            | Database["public"]["Enums"]["cancellation_reason_enum"]
+            | null
+          outcome: Database["public"]["Enums"]["match_outcome_enum"] | null
+          participant_id: string
+          player_id: string
+          updated_at: string
+        }
+        Insert: {
+          cancellation_notes?: string | null
+          cancellation_reason?:
+            | Database["public"]["Enums"]["cancellation_reason_enum"]
+            | null
+          outcome?: Database["public"]["Enums"]["match_outcome_enum"] | null
+          participant_id: string
+          player_id: string
+          updated_at?: string
+        }
+        Update: {
+          cancellation_notes?: string | null
+          cancellation_reason?:
+            | Database["public"]["Enums"]["cancellation_reason_enum"]
+            | null
+          outcome?: Database["public"]["Enums"]["match_outcome_enum"] | null
+          participant_id?: string
+          player_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_outcome_answer_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "match_participant"
             referencedColumns: ["id"]
           },
         ]
@@ -5691,7 +5777,11 @@ export type Database = {
           banned_at: string
           banned_by_admin_id: string
           created_at: string
+          enforced: boolean
           expires_at: string | null
+          games_cancelled: number
+          games_left: number
+          hidden_sport_ids: string[]
           id: string
           is_active: boolean
           lift_reason: string | null
@@ -5699,7 +5789,9 @@ export type Database = {
           lifted_by_admin_id: string | null
           notes: string | null
           player_id: string
+          player_message: string | null
           reason: string
+          reason_code: string | null
           updated_at: string
         }
         Insert: {
@@ -5707,7 +5799,11 @@ export type Database = {
           banned_at?: string
           banned_by_admin_id: string
           created_at?: string
+          enforced?: boolean
           expires_at?: string | null
+          games_cancelled?: number
+          games_left?: number
+          hidden_sport_ids?: string[]
           id?: string
           is_active?: boolean
           lift_reason?: string | null
@@ -5715,7 +5811,9 @@ export type Database = {
           lifted_by_admin_id?: string | null
           notes?: string | null
           player_id: string
+          player_message?: string | null
           reason: string
+          reason_code?: string | null
           updated_at?: string
         }
         Update: {
@@ -5723,7 +5821,11 @@ export type Database = {
           banned_at?: string
           banned_by_admin_id?: string
           created_at?: string
+          enforced?: boolean
           expires_at?: string | null
+          games_cancelled?: number
+          games_left?: number
+          hidden_sport_ids?: string[]
           id?: string
           is_active?: boolean
           lift_reason?: string | null
@@ -5731,7 +5833,9 @@ export type Database = {
           lifted_by_admin_id?: string | null
           notes?: string | null
           player_id?: string
+          player_message?: string | null
           reason?: string
+          reason_code?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -10899,6 +11003,24 @@ export type Database = {
         Args: { p_network_id: string; p_reason?: string }
         Returns: Json
       }
+      admin_lift_suspensions: {
+        Args: { p_player_ids: string[]; p_reason?: string }
+        Returns: number
+      }
+      admin_preview_suspension: {
+        Args: { p_player_ids: string[] }
+        Returns: Json
+      }
+      admin_suspend_players: {
+        Args: {
+          p_ends_at?: string
+          p_internal_note?: string
+          p_player_ids: string[]
+          p_player_message?: string
+          p_reason_code: string
+        }
+        Returns: Json
+      }
       announcement_reaches: {
         Args: {
           p_conversation_id: string
@@ -12042,6 +12164,7 @@ export type Database = {
           rank: number
         }[]
       }
+      get_my_suspension: { Args: never; Returns: Json }
       get_my_tournament_ranking: {
         Args: { p_board?: string; p_season_code?: string }
         Returns: {
@@ -13098,6 +13221,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_account_suspended: { Args: never; Returns: boolean }
       is_active_league_member: {
         Args: { p_league_id: string }
         Returns: boolean
@@ -13676,6 +13800,7 @@ export type Database = {
           queue_size: number
         }[]
       }
+      lift_expired_suspensions: { Args: never; Returns: number }
       list_utm_campaigns: {
         Args: { p_include_archived?: boolean }
         Returns: {
@@ -13780,6 +13905,10 @@ export type Database = {
         }[]
       }
       lt_champion_base: { Args: never; Returns: number }
+      lt_claim_payment: {
+        Args: { p_action: string; p_payment_id: string }
+        Returns: boolean
+      }
       lt_close_due_session_confirmations: { Args: never; Returns: number }
       lt_close_due_tournament_registrations: { Args: never; Returns: number }
       lt_contest_window: { Args: { p_match_id: string }; Returns: string }
@@ -13801,6 +13930,12 @@ export type Database = {
           p_entry_cents: number
           p_entry_tax_cents: number
           p_mode: Database["public"]["Enums"]["entry_tax_mode_enum"]
+        }
+        Returns: number
+      }
+      lt_entry_paid_cents: {
+        Args: {
+          p: Database["public"]["Tables"]["lt_registration_payment"]["Row"]
         }
         Returns: number
       }
@@ -13949,6 +14084,16 @@ export type Database = {
         Args: { p_min_rating: number; p_sport_id: string }
         Returns: number
       }
+      lt_money_watchlist: {
+        Args: never
+        Returns: {
+          detail: string
+          key: string
+          kind: string
+          remind: boolean
+          title: string
+        }[]
+      }
       lt_notify_knockout_published: {
         Args: { p_tournament_id: string }
         Returns: undefined
@@ -14007,6 +14152,34 @@ export type Database = {
       lt_parse_score: {
         Args: { p_score: string }
         Returns: Record<string, unknown>
+      }
+      lt_payment_alert_raise: {
+        Args: {
+          p_detail: string
+          p_key: string
+          p_kind: string
+          p_remind?: boolean
+          p_title: string
+        }
+        Returns: undefined
+      }
+      lt_payment_alerts_claim: {
+        Args: never
+        Returns: {
+          detail: string
+          first_seen_at: string
+          is_reminder: boolean
+          key: string
+          kind: string
+          title: string
+        }[]
+      }
+      lt_payment_alerts_sent: { Args: { p_keys: string[] }; Returns: undefined }
+      lt_payout_accounts: {
+        Args: never
+        Returns: {
+          stripe_account_id: string
+        }[]
       }
       lt_phase_deadline: {
         Args: {
@@ -14079,12 +14252,17 @@ export type Database = {
         Args: never
         Returns: {
           currency: string
+          due_at: string
+          event_id: string
+          event_name: string
           organizer_amount_cents: number
           organizer_id: string
           organizer_onboarded: boolean
           organizer_stripe_account_id: string
           payment_id: string
+          refund_amount_cents: number
           stripe_charge_id: string
+          stripe_payment_intent_id: string
         }[]
       }
       lt_reputation_targets: {
@@ -14217,6 +14395,12 @@ export type Database = {
           seed_rank: number
           suggested_seed: number
         }[]
+      }
+      lt_unpaid_share_cents: {
+        Args: {
+          p: Database["public"]["Tables"]["lt_registration_payment"]["Row"]
+        }
+        Returns: number
       }
       lt_user_acted: {
         Args: { p_tournament_match_id: string; p_user: string }
@@ -14477,6 +14661,7 @@ export type Database = {
         }
         Returns: string
       }
+      refuse_suspended_accounts: { Args: never; Returns: undefined }
       register_admin_device: {
         Args: {
           p_admin_id: string
@@ -15747,6 +15932,10 @@ export type Database = {
           p_submitted_by: string
           p_winning_team: number
         }
+        Returns: string
+      }
+      suspension_reason_label: {
+        Args: { p_code: string; p_fr: boolean }
         Returns: string
       }
       tournament_accept_invite: {
@@ -17725,6 +17914,7 @@ export type Database = {
         | "recurring_court_opened"
         | "tournament_match_cancelled"
         | "reference_request_dismissed"
+        | "account_suspended"
       odd_cardinality_mode: "bye" | "three_player" | "drill"
       opponent_level_assessment_enum: "below" | "at" | "above"
       organization_nature_enum: "public" | "private"
@@ -18431,6 +18621,7 @@ export const Constants = {
         "recurring_court_opened",
         "tournament_match_cancelled",
         "reference_request_dismissed",
+        "account_suspended",
       ],
       odd_cardinality_mode: ["bye", "three_player", "drill"],
       opponent_level_assessment_enum: ["below", "at", "above"],

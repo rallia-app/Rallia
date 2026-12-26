@@ -70,9 +70,10 @@ Pre-written messages for common scenarios:
 
 When a player blocks another:
 
-- Existing conversation hidden
-- Cannot send new messages
-- Blocked user doesn't know they're blocked
+- Direct chat: neither can write to the other. The history stays readable, and unblocking restores the chat
+- Shared chats: both stay. The blocked person's messages, quotes and reactions are hidden from the blocker, with no notification or unread count
+- Tournament and league pairing chats are never locked: cards of times still show and notify, so the game can be planned
+- Blocked user doesn't know they're blocked: a refused message reads like any other failed send
 
 See [Blocking](../07-player-relations/blocking.md).
 
@@ -88,7 +89,7 @@ See [Blocking](../07-player-relations/blocking.md).
 
 | Action | Description                      |
 | ------ | -------------------------------- |
-| Block  | Block user and hide conversation |
+| Block  | Close the direct chat both ways  |
 | Report | Report conversation to admins    |
 | Mute   | Mute notifications for this chat |
 | Leave  | Leave group/community chat       |

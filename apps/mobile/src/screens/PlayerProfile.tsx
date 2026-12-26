@@ -22,7 +22,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SheetManager } from 'react-native-actions-sheet';
-import { useQueryClient } from '@tanstack/react-query';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -48,7 +47,8 @@ import {
 import type { ReputationDisplay } from '@rallia/shared-services';
 import {
   useGetOrCreateDirectConversation,
-  refreshGamesAfterBlockChange,
+  useBlockedStatus,
+  useFavoriteStatus,
   usePlayerDistance,
 } from '@rallia/shared-hooks';
 import {
@@ -79,6 +79,7 @@ import {
   type TranslationKey,
 } from '#/hooks';
 import { useSport, useUserHomeLocation } from '#/context';
+import { BlockPlayerConfirmation } from '#/components/BlockPlayerConfirmation';
 import { SportIcon } from '#/components/SportIcon';
 import {
   HourlyAvailabilityGrid,
@@ -366,7 +367,6 @@ const heroActionStyles = StyleSheet.create({
 const PlayerProfile = () => {
   const route = useRoute<PlayerProfileRouteProp>();
   const navigation = useNavigation<NavigationProp>();
-  const queryClient = useQueryClient();
   const { playerId, sportId } = route.params;
   const { colors, isDark } = useThemeStyles();
   const bottomInset = useScrollBottomInset();
@@ -416,10 +416,18 @@ const PlayerProfile = () => {
     weekStreak: 0,
   });
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [isFavorite, setIsFavorite] = useState(false);
-  const [favoriteLoading, setFavoriteLoading] = useState(false);
-  const [isBlocked, setIsBlocked] = useState(false);
-  const [blockLoading, setBlockLoading] = useState(false);
+  const {
+    isFavorite,
+    isToggling: favoriteLoading,
+    toggleFavorite,
+  } = useFavoriteStatus(currentUserId ?? undefined, playerId);
+  const {
+    isBlocked,
+    isToggling: blockLoading,
+    blockUser,
+    unblockUser,
+  } = useBlockedStatus(currentUserId ?? undefined, playerId);
+  const [showBlockConfirm, setShowBlockConfirm] = useState(false);
   const [chatLoading, setChatLoading] = useState(false);
   const [isOnline, setIsOnline] = useState(false);
   const onlineColor = isDark ? status.success.light : status.success.DEFAULT;
@@ -544,41 +552,19 @@ const PlayerProfile = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerId]);
 
-  // Fetch current user, favorite status, and block status
   useEffect(() => {
-    const fetchCurrentUserAndStatuses = async () => {
+    const fetchCurrentUser = async () => {
       try {
         const {
           data: { user },
         } = await supabase.auth.getUser();
-        if (user) {
-          setCurrentUserId(user.id);
-
-          // Check if this player is favorited and blocked in parallel
-          const [favoriteResult, blockResult] = await Promise.all([
-            supabase
-              .from('player_favorite')
-              .select('id')
-              .eq('player_id', user.id)
-              .eq('favorite_player_id', playerId)
-              .maybeSingle(),
-            supabase
-              .from('player_block')
-              .select('id')
-              .eq('player_id', user.id)
-              .eq('blocked_player_id', playerId)
-              .maybeSingle(),
-          ]);
-
-          setIsFavorite(!!favoriteResult.data);
-          setIsBlocked(!!blockResult.data);
-        }
+        if (user) setCurrentUserId(user.id);
       } catch (error) {
-        Logger.error('Failed to fetch favorite/block status', error as Error);
+        Logger.error('Failed to fetch the current user', error as Error);
       }
     };
 
-    fetchCurrentUserAndStatuses();
+    fetchCurrentUser();
   }, [playerId]);
 
   const handleStartChat = useCallback(async () => {
@@ -1353,96 +1339,49 @@ const PlayerProfile = () => {
   const handleToggleFavorite = useCallback(async () => {
     // player_favorite_no_self: favoriting yourself is rejected by the DB
     if (!currentUserId || favoriteLoading || currentUserId === playerId) return;
-
-    setFavoriteLoading(true);
     lightHaptic();
 
     try {
-      if (isFavorite) {
-        // Remove from favorites
-        const { error } = await supabase
-          .from('player_favorite')
-          .delete()
-          .eq('player_id', currentUserId)
-          .eq('favorite_player_id', playerId);
-
-        if (error) throw error;
-        setIsFavorite(false);
-        Logger.info('Player removed from favorites', { playerId });
-      } else {
-        // Add to favorites
-        const { error } = await supabase.from('player_favorite').insert({
-          player_id: currentUserId,
-          favorite_player_id: playerId,
-        });
-
-        if (error) throw error;
-        setIsFavorite(true);
-        Logger.info('Player added to favorites', { playerId });
-      }
+      await toggleFavorite();
+      Logger.info('Player favorite toggled', { playerId });
     } catch (error) {
       Logger.error('Failed to toggle favorite', error as Error);
       Alert.alert(
         t('alerts.error'),
         isFavorite ? t('alerts.failedToRemoveFavorite') : t('alerts.failedToAddFavorite')
       );
-    } finally {
-      setFavoriteLoading(false);
     }
-  }, [currentUserId, favoriteLoading, isFavorite, playerId, t]);
+  }, [currentUserId, favoriteLoading, isFavorite, playerId, t, toggleFavorite]);
 
   const handleToggleBlock = useCallback(async () => {
     // player_block_no_self: blocking yourself is rejected by the DB
     if (!currentUserId || blockLoading || currentUserId === playerId) return;
-
-    setBlockLoading(true);
     mediumHaptic();
 
-    try {
-      if (isBlocked) {
-        // Unblock player
-        const { error } = await supabase
-          .from('player_block')
-          .delete()
-          .eq('player_id', currentUserId)
-          .eq('blocked_player_id', playerId);
-
-        if (error) throw error;
-        setIsBlocked(false);
-        refreshGamesAfterBlockChange(queryClient);
-        Logger.info('Player unblocked', { playerId });
-      } else {
-        // Block player - also remove from favorites if favorited
-        if (isFavorite) {
-          await supabase
-            .from('player_favorite')
-            .delete()
-            .eq('player_id', currentUserId)
-            .eq('favorite_player_id', playerId);
-          setIsFavorite(false);
-        }
-
-        const { error } = await supabase.from('player_block').insert({
-          player_id: currentUserId,
-          blocked_player_id: playerId,
-        });
-
-        if (error) throw error;
-        setIsBlocked(true);
-        refreshGamesAfterBlockChange(queryClient);
-        Analytics.playerBlocked();
-        Logger.info('Player blocked', { playerId });
-      }
-    } catch (error) {
-      Logger.error('Failed to toggle block', error as Error);
-      Alert.alert(
-        t('alerts.error'),
-        isBlocked ? t('alerts.failedToUnblockPlayer') : t('alerts.failedToBlockPlayer')
-      );
-    } finally {
-      setBlockLoading(false);
+    if (!isBlocked) {
+      setShowBlockConfirm(true);
+      return;
     }
-  }, [currentUserId, blockLoading, isBlocked, isFavorite, playerId, queryClient, t]);
+    try {
+      await unblockUser();
+      Logger.info('Player unblocked', { playerId });
+    } catch (error) {
+      Logger.error('Failed to unblock player', error as Error);
+      Alert.alert(t('alerts.error'), t('alerts.failedToUnblockPlayer'));
+    }
+  }, [currentUserId, blockLoading, isBlocked, playerId, t, unblockUser]);
+
+  const handleConfirmBlock = useCallback(async () => {
+    try {
+      await blockUser();
+      Analytics.playerBlocked();
+      Logger.info('Player blocked', { playerId });
+    } catch (error) {
+      Logger.error('Failed to block player', error as Error);
+      Alert.alert(t('alerts.error'), t('alerts.failedToBlockPlayer'));
+    }
+    setShowBlockConfirm(false);
+  }, [blockUser, playerId, t]);
 
   // Block + favorite icons in the screen header right; never on your own
   // profile (both tables have no_self constraints)
@@ -2818,6 +2757,14 @@ const PlayerProfile = () => {
           </>
         )}
       </ScrollView>
+
+      <BlockPlayerConfirmation
+        visible={showBlockConfirm}
+        playerName={profile?.first_name || displayName}
+        onClose={() => setShowBlockConfirm(false)}
+        onConfirm={() => void handleConfirmBlock()}
+        isLoading={blockLoading}
+      />
     </SafeAreaView>
   );
 };

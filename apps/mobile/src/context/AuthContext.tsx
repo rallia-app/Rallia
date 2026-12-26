@@ -28,7 +28,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Session, AuthError, Provider, User } from '@supabase/supabase-js';
 import { isAuthApiError, isAuthSessionMissingError } from '@supabase/supabase-js';
-import { Logger, unregisterPushToken } from '@rallia/shared-services';
+import {
+  getMySuspension,
+  isAccountSuspendedError,
+  Logger,
+  subscribeToAccountSuspended,
+  unregisterPushToken,
+  type MySuspension,
+} from '@rallia/shared-services';
 
 import { supabase } from '#/lib/supabase';
 import { posthogClient } from '#/providers/PostHogProvider';
@@ -196,6 +203,9 @@ function recordSessionEnd(
   AsyncStorage.removeItem(LAST_KNOWN_USER_KEY).catch(() => {});
 }
 
+/** Without a live session the reason can't be read; the e-mail has it. */
+export type SuspensionNotice = MySuspension | 'details_by_email';
+
 /** Auth context value type */
 export type AuthContextType = {
   // State
@@ -207,10 +217,9 @@ export type AuthContextType = {
   sessionExpired: boolean;
   /** Clear the session expired flag */
   clearSessionExpired: () => void;
-  /** Whether the account was suspended by an admin */
-  accountSuspended: boolean;
-  /** Clear the account suspended flag */
-  clearAccountSuspended: () => void;
+  /** Set when a suspension just ended the session, until it has been shown */
+  suspension: SuspensionNotice | null;
+  clearSuspension: () => void;
 
   // Auth methods
   signInWithProvider: (
@@ -235,12 +244,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
-  const [accountSuspended, setAccountSuspended] = useState(false);
+  const [suspension, setSuspension] = useState<SuspensionNotice | null>(null);
 
   const queryClient = useQueryClient();
 
   // Track previous session to detect expiry
   const previousSessionRef = useRef<Session | null>(null);
+  const endingSuspendedRef = useRef(false);
 
   /**
    * Clear the session expired flag (after user acknowledges or re-authenticates)
@@ -249,45 +259,56 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setSessionExpired(false);
   }, []);
 
-  /**
-   * Clear the account suspended flag (after user acknowledges)
-   */
-  const clearAccountSuspended = useCallback(() => {
-    setAccountSuspended(false);
+  const clearSuspension = useCallback(() => {
+    setSuspension(null);
   }, []);
 
-  /**
-   * Check if the user's account is suspended and sign them out if so.
-   * Returns true if account is suspended (caller should abort further processing).
-   */
-  const checkAccountSuspended = useCallback(async (userId: string): Promise<boolean> => {
-    try {
-      const { data: profile } = await supabase
-        .from('profile')
-        .select('account_status')
-        .eq('id', userId)
-        .single();
-
-      if (profile?.account_status === 'suspended') {
-        recordSessionEnd('account_suspended', { trigger: 'suspend_check' });
-        previousSessionRef.current = null; // Prevent sessionExpired from triggering
-        setAccountSuspended(true);
-        await unregisterPushToken(userId).catch(error => {
-          Logger.error('Failed to clear push token on suspended sign-out', error as Error);
-        });
-        try {
-          await supabase.auth.signOut();
-        } catch {
-          // Ignore sign-out errors
-        }
-        setSession(null);
-        return true;
+  /** End a suspended player's session and keep the reason to show them. */
+  const endSuspendedSession = useCallback(
+    async (trigger: string): Promise<void> => {
+      if (endingSuspendedRef.current) return;
+      endingSuspendedRef.current = true;
+      recordSessionEnd('account_suspended', { trigger });
+      previousSessionRef.current = null; // Prevent sessionExpired from triggering
+      setSuspension((await getMySuspension()) ?? 'details_by_email');
+      await queryClient.cancelQueries();
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        // Ignore sign-out errors
       }
-    } catch (error) {
-      Logger.error('Error checking account status', error as Error);
-    }
-    return false;
-  }, []);
+      setSession(null);
+      queryClient.clear();
+      endingSuspendedRef.current = false;
+    },
+    [queryClient]
+  );
+
+  // Any refused API call ends the session, including a suspension mid-use.
+  useEffect(
+    () =>
+      subscribeToAccountSuspended(() => {
+        if (previousSessionRef.current) void endSuspendedSession('api_refused');
+      }),
+    [endSuspendedSession]
+  );
+
+  /** Catches a suspension before the first screen asks for anything. */
+  const checkAccountSuspended = useCallback(
+    async (userId: string): Promise<void> => {
+      try {
+        const { data: profile } = await supabase
+          .from('profile')
+          .select('account_status')
+          .eq('id', userId)
+          .single();
+        if (profile?.account_status === 'suspended') await endSuspendedSession('suspend_check');
+      } catch (error) {
+        Logger.error('Error checking account status', error as Error);
+      }
+    },
+    [endSuspendedSession]
+  );
 
   useEffect(() => {
     let isSubscribed = true;
@@ -304,6 +325,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
         if (error) {
           Logger.error('Error fetching session', error);
+          // The stored session was refused at refresh, so there is nothing to sign out of.
+          if (isAccountSuspendedError(error)) setSuspension('details_by_email');
         }
 
         if (initialSession && isSubscribed) {
@@ -338,7 +361,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
             });
           }
 
-          if (sessionIsDead) {
+          if (sessionIsDead && isAccountSuspendedError(deadError)) {
+            await endSuspendedSession('cold_start');
+          } else if (sessionIsDead) {
             recordSessionEnd('invalid_session', {
               trigger: 'cold_start',
               error_name: deadError?.name,
@@ -688,8 +713,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       user: session?.user ?? null,
       sessionExpired,
       clearSessionExpired,
-      accountSuspended,
-      clearAccountSuspended,
+      suspension,
+      clearSuspension,
 
       // Auth methods
       signInWithProvider,
@@ -702,8 +727,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       loading,
       sessionExpired,
       clearSessionExpired,
-      accountSuspended,
-      clearAccountSuspended,
+      suspension,
+      clearSuspension,
       signInWithProvider,
       signInWithEmail,
       verifyOtp,

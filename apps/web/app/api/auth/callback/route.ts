@@ -129,6 +129,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL(postAuthPath, request.url));
   }
 
+  // A suspended player who chose Google or Facebook comes back with an error and no code.
+  if (searchParams.get('error_code') === 'user_banned') {
+    const fromPlayerApp = /^\/([a-z]{2}(-[A-Z]{2})?\/)?app(\/|$)/.test(nextPath ?? '');
+    const page = fromPlayerApp ? '/app/sign-in' : signInPath;
+    return NextResponse.redirect(
+      new URL(`${page}?error=${encodeURIComponent('User is banned')}`, request.url)
+    );
+  }
+
   // If no valid callback parameters, redirect to sign-in with error
   return NextResponse.redirect(new URL(`${signInPath}?error=invalid_callback`, request.url));
 }
