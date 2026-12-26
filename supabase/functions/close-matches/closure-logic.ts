@@ -14,6 +14,14 @@ export interface MatchParticipant {
   feedback_completed: boolean;
 }
 
+/** Final answers live in match_outcome_answer, hidden from other players. */
+export interface ParticipantWithAnswer extends MatchParticipant {
+  answer:
+    | { outcome: MatchParticipant['match_outcome'] }
+    | { outcome: MatchParticipant['match_outcome'] }[]
+    | null;
+}
+
 export interface MatchFeedback {
   id: string;
   reviewer_id: string;
@@ -44,6 +52,14 @@ export type ReputationEventType =
 // =============================================================================
 // PURE FUNCTIONS
 // =============================================================================
+
+/** Restore each participant's outcome from its private answer. */
+export function withPrivateOutcomes(rows: ParticipantWithAnswer[]): MatchParticipant[] {
+  return rows.map(({ answer, ...participant }) => {
+    const row = Array.isArray(answer) ? answer[0] : answer;
+    return { ...participant, match_outcome: participant.match_outcome ?? row?.outcome ?? null };
+  });
+}
 
 /**
  * Check if match was mutually cancelled (majority of participants said mutual_cancel)
