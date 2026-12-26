@@ -287,6 +287,7 @@ export const NOTIFICATION_TYPE_ICONS: Record<ExtendedNotificationTypeEnum, strin
   new_message: 'chatbubble-ellipses-outline',
   friend_request: 'person-add-outline',
   rating_verified: 'ribbon-outline',
+  account_suspended: 'ban-outline',
   // Community types
   community_join_request: 'people-outline',
   community_join_accepted: 'checkmark-circle-outline',
@@ -411,6 +412,7 @@ export const NOTIFICATION_TYPE_COLORS: Record<ExtendedNotificationTypeEnum, stri
   new_message: '#9C27B0', // Purple
   friend_request: '#9C27B0', // Purple
   rating_verified: '#4CAF50', // Green
+  account_suspended: '#F44336', // Red
   // Community types
   community_join_request: '#4DB8A8', // Teal
   community_join_accepted: '#4CAF50', // Green
@@ -532,6 +534,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<ExtendedNotificationTypeEnum, stri
   new_message: 'New Message',
   friend_request: 'Friend Request',
   rating_verified: 'Rating Verified',
+  account_suspended: 'Account Suspended',
   // Community types
   community_join_request: 'Community Join Request',
   community_join_accepted: 'Community Join Accepted',
@@ -657,6 +660,7 @@ export const NOTIFICATION_TYPE_CATEGORIES: Record<
   new_message: 'social',
   friend_request: 'social',
   rating_verified: 'social',
+  account_suspended: 'system',
   // Community types (social)
   community_join_request: 'social',
   community_join_accepted: 'social',
@@ -826,6 +830,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: Record<
   new_message: { email: false, push: true, sms: false },
   friend_request: { email: true, push: true, sms: false },
   rating_verified: { email: true, push: true, sms: false },
+  account_suspended: { email: true, push: false, sms: false },
   // Community types
   community_join_request: { email: true, push: true, sms: false },
   community_join_accepted: { email: true, push: true, sms: false },

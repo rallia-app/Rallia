@@ -3,7 +3,11 @@
 import { SortableTableHeader } from '@/components/sortable-table-header';
 import { TablePagination } from '@/components/table-pagination';
 import { Card, CardContent } from '@/components/ui/card';
-import { DataTableBulkActions, type BulkActionDef } from './data-table-bulk-actions';
+import {
+  DataTableBulkActions,
+  type BulkActionDef,
+  type BulkDialogActionDef,
+} from './data-table-bulk-actions';
 import { useState } from 'react';
 
 export interface ColumnDef<T> {
@@ -25,7 +29,7 @@ interface DataTableProps<T> {
   sortOrder?: 'asc' | 'desc';
   emptyIcon?: React.ReactNode;
   emptyMessage: string;
-  bulkActions?: BulkActionDef[];
+  bulkActions?: (BulkActionDef | BulkDialogActionDef)[];
   bulkSelectedMessage?: (count: number) => string;
   onRowClick?: (item: T) => void;
   paginationNamespace?: string;

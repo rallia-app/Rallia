@@ -13,7 +13,6 @@ export type {
   AdminBanInfo,
   AdminUsersPage,
   FetchAdminUsersParams,
-  BanUserParams,
   AdminUserDetail,
   AdminSportProfile,
   AdminMatchSummary,
@@ -26,8 +25,6 @@ export type {
 export {
   fetchAdminUsers,
   fetchAdminUserDetail,
-  banUser,
-  unbanUser,
   getActivePlayerBan,
   getPlayerBanHistory,
   updatePlayerProfile,

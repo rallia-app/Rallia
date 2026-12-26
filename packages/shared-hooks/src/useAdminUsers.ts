@@ -263,15 +263,9 @@ export type {
   AdminSportProfile,
   AdminMatchSummary,
   AdminAuditLogEntry,
-  BanUserParams,
 } from '@rallia/shared-services';
 
 // Re-export functions for convenience
-export {
-  banUser,
-  unbanUser,
-  getActivePlayerBan,
-  getPlayerBanHistory,
-} from '@rallia/shared-services';
+export { getActivePlayerBan, getPlayerBanHistory } from '@rallia/shared-services';
 
 export default useAdminUsers;
