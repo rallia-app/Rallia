@@ -7,8 +7,24 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { getSelectedOrganization } from '@/lib/supabase/get-selected-organization';
-import { assignInstructors } from '@rallia/shared-services';
+import { assignInstructors, withInstructorPrivateDetails } from '@rallia/shared-services';
 import { NextRequest, NextResponse } from 'next/server';
+
+type AssignmentRow = { id: string; is_primary: boolean | null; instructor: { id: string } | null };
+
+async function withContacts(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  assignments: AssignmentRow[] | null
+) {
+  const instructors = (assignments ?? []).flatMap(a => (a.instructor ? [a.instructor] : []));
+  const detailed = new Map(
+    (await withInstructorPrivateDetails(supabase, instructors)).map(i => [i.id, i])
+  );
+  return (assignments ?? []).map(a => ({
+    ...a,
+    instructor: a.instructor && detailed.get(a.instructor.id),
+  }));
+}
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -50,7 +66,6 @@ export async function GET(request: NextRequest, context: RouteContext) {
         instructor:instructor_id (
           id,
           display_name,
-          email,
           avatar_url,
           is_active,
           specializations
@@ -63,7 +78,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json(assignments || []);
+    return NextResponse.json(await withContacts(supabase, assignments));
   } catch (error) {
     console.error('Error getting program instructors:', error);
     return NextResponse.json({ error: 'Failed to get program instructors' }, { status: 500 });
@@ -93,6 +108,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       .select('role')
       .eq('organization_id', organization.id)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (!member || !['admin', 'owner', 'staff'].includes(member.role)) {
@@ -158,7 +174,6 @@ export async function PUT(request: NextRequest, context: RouteContext) {
         instructor:instructor_id (
           id,
           display_name,
-          email,
           avatar_url,
           is_active,
           specializations
@@ -167,7 +182,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       )
       .eq('program_id', id);
 
-    return NextResponse.json(assignments || []);
+    return NextResponse.json(await withContacts(supabase, assignments));
   } catch (error) {
     console.error('Error assigning program instructors:', error);
     return NextResponse.json({ error: 'Failed to assign instructors' }, { status: 500 });

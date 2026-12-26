@@ -21,6 +21,7 @@ type Organization = Pick<
 
 interface OrganizationsDataTableProps {
   organizations: Organization[];
+  canEdit: boolean;
   currentPage: number;
   totalPages: number;
   totalItems: number;
@@ -146,7 +147,7 @@ export function OrganizationsDataTable(props: OrganizationsDataTableProps) {
       sortOrder={props.sortOrder}
       emptyIcon={<Building2 className="h-12 w-12 text-muted-foreground/50" />}
       emptyMessage={t('table.noOrganizations')}
-      bulkActions={bulkActions}
+      bulkActions={props.canEdit ? bulkActions : undefined}
       bulkSelectedMessage={count => t('bulkActions.selected', { count })}
       onRowClick={item => router.push(`/admin/organizations/${item.slug}`)}
     />

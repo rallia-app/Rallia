@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { AdminBroadcastsView } from '@/components/admin-broadcasts-view';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminBroadcastsPage() {
-  await requireAdminRole(['super_admin', 'moderator']);
+  await requireAdminPage('/admin/broadcasts');
   const t = await getTranslations('admin.broadcasts');
 
   // Active sports power the email segment builder's sport filter.

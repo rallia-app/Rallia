@@ -7,7 +7,8 @@
  * DELETE /api/programs/[id]/waitlist - Remove from waitlist
  */
 
-import { createClient } from '@/lib/supabase/server';
+import { maySignUpPlayer } from '@/lib/supabase/check-organization';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { getSelectedOrganization } from '@/lib/supabase/get-selected-organization';
 import {
   listWaitlist,
@@ -42,6 +43,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       .select('role')
       .eq('organization_id', organization.id)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (!member || !['admin', 'owner', 'staff'].includes(member.role)) {
@@ -94,7 +96,21 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const body = await request.json();
     const playerId = body.playerId || user.id;
 
-    const result = await addToWaitlist(supabase, {
+    const { data: program } = await supabase
+      .from('program')
+      .select('organization_id')
+      .eq('id', programId)
+      .single();
+
+    if (!program) {
+      return NextResponse.json({ error: 'Program not found' }, { status: 404 });
+    }
+
+    if (!(await maySignUpPlayer(supabase, program.organization_id, user.id, playerId))) {
+      return NextResponse.json({ error: 'You can only sign yourself up' }, { status: 403 });
+    }
+
+    const result = await addToWaitlist(createServiceRoleClient(), {
       programId,
       playerId,
       addedBy: user.id,
@@ -135,6 +151,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       .select('role')
       .eq('organization_id', organization.id)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (!member || !['admin', 'owner', 'staff'].includes(member.role)) {
@@ -159,8 +176,22 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: 'waitlistId is required' }, { status: 400 });
     }
 
+    const { data: entry } = await supabase
+      .from('program_waitlist')
+      .select('program_id')
+      .eq('id', waitlistId)
+      .single();
+
+    if (!entry || entry.program_id !== programId) {
+      return NextResponse.json({ error: 'Waitlist entry not found' }, { status: 404 });
+    }
+
     if (action === 'promote') {
-      const result = await promoteFromWaitlist(supabase, waitlistId, body.claimHours);
+      const result = await promoteFromWaitlist(
+        createServiceRoleClient(),
+        waitlistId,
+        body.claimHours
+      );
 
       if (!result.success) {
         return NextResponse.json({ error: result.error }, { status: 400 });
@@ -191,7 +222,19 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     const searchParams = request.nextUrl.searchParams;
     const playerId = searchParams.get('playerId') || user.id;
 
-    const result = await removePlayerFromWaitlist(supabase, programId, playerId);
+    // Row security shows an entry to the player, whoever added them, and the club's team.
+    const { data: entry } = await supabase
+      .from('program_waitlist')
+      .select('id')
+      .eq('program_id', programId)
+      .eq('player_id', playerId)
+      .maybeSingle();
+
+    if (!entry) {
+      return NextResponse.json({ error: 'Player is not on the waitlist' }, { status: 400 });
+    }
+
+    const result = await removePlayerFromWaitlist(createServiceRoleClient(), programId, playerId);
 
     if (!result.success) {
       return NextResponse.json({ error: result.error }, { status: 400 });

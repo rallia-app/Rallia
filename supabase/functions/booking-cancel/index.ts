@@ -152,6 +152,7 @@ Deno.serve(async req => {
         .select('role')
         .eq('organization_id', booking.organization_id)
         .eq('user_id', user.id)
+        .is('left_at', null)
         .single();
 
       isOrgAdmin = membership?.role === 'owner' || membership?.role === 'admin';

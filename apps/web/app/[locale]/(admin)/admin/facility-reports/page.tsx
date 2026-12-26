@@ -7,7 +7,7 @@ import {
 } from '@/components/admin-facility-reports-table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import {
   FACILITY_REPORT_STATUSES,
   OPEN_FACILITY_REPORT_STATUSES,
@@ -39,7 +39,7 @@ export default async function AdminFacilityReportsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireAdminRole(['super_admin', 'moderator']);
+  await requireAdminPage('/admin/facility-reports');
   const t = await getTranslations('admin.facilityReports');
   const params = await searchParams;
   const adminDb = createServiceRoleClient();

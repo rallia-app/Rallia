@@ -66,12 +66,14 @@ interface AdminOrgFacilitiesSectionProps {
   facilities: Facility[];
   organizationId: string;
   slug: string;
+  canEdit: boolean;
 }
 
 export function AdminOrgFacilitiesSection({
   facilities,
   organizationId,
   slug,
+  canEdit,
 }: AdminOrgFacilitiesSectionProps) {
   const t = useTranslations('admin.organizations.profile');
   const router = useRouter();
@@ -147,10 +149,12 @@ export function AdminOrgFacilitiesSection({
                   })
                 : `${facilities.length} ${facilities.length === 1 ? t('facility') : t('facilities')}`}
             </Badge>
-            <Button size="sm" onClick={() => setDialogOpen(true)}>
-              <Plus className="mr-1.5 size-4" />
-              {t('addFacility')}
-            </Button>
+            {canEdit && (
+              <Button size="sm" onClick={() => setDialogOpen(true)}>
+                <Plus className="mr-1.5 size-4" />
+                {t('addFacility')}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -197,10 +201,12 @@ export function AdminOrgFacilitiesSection({
               <div className="text-center py-12">
                 <Building2 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
                 <p className="text-muted-foreground mb-4">{t('noFacilities')}</p>
-                <Button variant="outline" onClick={() => setDialogOpen(true)}>
-                  <Plus className="mr-2 size-4" />
-                  {t('addFacility')}
-                </Button>
+                {canEdit && (
+                  <Button variant="outline" onClick={() => setDialogOpen(true)}>
+                    <Plus className="mr-2 size-4" />
+                    {t('addFacility')}
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -263,7 +269,7 @@ export function AdminOrgFacilitiesSection({
                   <CardContent className="pt-4">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       {facility.facility_file
-                        .filter(ff => ff.file)
+                        .filter(ff => ff.file && !ff.file.url.startsWith('facility-files/'))
                         .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
                         .slice(0, 4)
                         .map(facilityFile => (

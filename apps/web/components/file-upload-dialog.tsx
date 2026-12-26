@@ -139,9 +139,6 @@ export function FileUploadDialog({ open, onOpenChange, facilityId }: FileUploadD
           throw new Error(`Failed to upload ${file.name}: ${uploadError.message}`);
         }
 
-        // Get public URL
-        const { data: urlData } = supabase.storage.from('facility-files').getPublicUrl(storagePath);
-
         // Insert into file table
         const { data: fileRecord, error: fileError } = await supabase
           .from('file')
@@ -151,7 +148,8 @@ export function FileUploadDialog({ open, onOpenChange, facilityId }: FileUploadD
             file_size: file.size,
             original_name: file.name,
             storage_key: storageKey,
-            url: urlData.publicUrl,
+            // The bucket is private: links are signed when a document is opened
+            url: storageKey,
             uploaded_by: user.id,
           })
           .select()

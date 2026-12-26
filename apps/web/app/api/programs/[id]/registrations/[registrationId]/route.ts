@@ -4,7 +4,7 @@
  * PATCH /api/programs/[id]/registrations/[registrationId] - Update registration status
  */
 
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { getSelectedOrganization } from '@/lib/supabase/get-selected-organization';
 import { updateRegistrationStatus } from '@rallia/shared-services';
 import { NextRequest, NextResponse } from 'next/server';
@@ -35,6 +35,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       .select('role')
       .eq('organization_id', organization.id)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (!member || !['admin', 'owner', 'staff'].includes(member.role)) {
@@ -76,7 +77,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
     }
 
-    const result = await updateRegistrationStatus(supabase, registrationId, status, user.id);
+    const result = await updateRegistrationStatus(
+      createServiceRoleClient(),
+      registrationId,
+      status,
+      user.id
+    );
 
     if (!result.success) {
       return NextResponse.json({ error: result.error }, { status: 400 });

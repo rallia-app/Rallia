@@ -7375,7 +7375,8 @@
     },
     "status": {
       "active": "Active",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "pendingReview": "Waiting for Rallia"
     },
     "detail": {
       "title": "Facility Details",
@@ -7507,7 +7508,8 @@
       "emptyState": {
         "description": "No files added yet. Upload documents, policies, or other files related to your facility.",
         "uploadButton": "Upload Files"
-      }
+      },
+      "downloadError": "Could not open this document. Please try again."
     },
     "new": {
       "subtitle": "Create a new facility for your organization.",
@@ -7519,7 +7521,8 @@
       "creating": "Creating...",
       "createButton": "Create Facility",
       "error": "Failed to create facility. Please try again.",
-      "success": "Facility created successfully"
+      "success": "Facility created successfully",
+      "reviewNotice": "Rallia checks it before players see it."
     },
     "edit": {
       "title": "Edit Facility",
@@ -7588,6 +7591,11 @@
       "cancel": "Cancel",
       "confirm": "Delete Facility",
       "deleting": "Deleting..."
+    },
+    "review": {
+      "pendingDescription": "Rallia checks each new facility before players see it. You can keep filling it in.",
+      "activate": "Turn on for players",
+      "activateError": "Could not turn this facility on. Please try again."
     }
   },
   "courts": {

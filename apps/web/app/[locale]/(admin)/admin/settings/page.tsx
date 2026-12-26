@@ -1,6 +1,6 @@
 import { ServiceFeeSettings } from '@/components/admin/service-fee-settings';
 import { Card, CardContent } from '@/components/ui/card';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { Settings } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminSettingsPage() {
-  await requireAdminRole(['super_admin']);
+  await requireAdminPage('/admin/settings');
   const t = await getTranslations('admin.settings');
 
   return (

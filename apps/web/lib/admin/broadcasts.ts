@@ -1,9 +1,6 @@
-import { requireApiRole } from '@/lib/supabase/check-admin';
+import { requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import type { Database } from '@/types';
-
-// Email broadcasts are a high-impact action (can reach every user) — super_admin only.
-export const BROADCAST_ALLOWED_ROLES = ['super_admin'];
 
 export interface Recipient {
   userId: string | null;
@@ -98,7 +95,7 @@ export async function getAuthedAdminBroadcastDb(): Promise<{
     return { user: null, adminDb: null, accessToken: null, error: 'Unauthorized' };
   }
 
-  const { allowed } = await requireApiRole(user.id, BROADCAST_ALLOWED_ROLES);
+  const { allowed } = await requireApiRight(user.id, 'announcements.send');
   if (!allowed) {
     return { user: null, adminDb: null, accessToken: null, error: 'Forbidden' };
   }

@@ -461,6 +461,7 @@ Deno.serve(async req => {
         organization_id: organizationId,
         court_id: courtId,
         player_id: actualPlayerId,
+        created_by: user.id,
         booking_date: bookingDate,
         start_time: startTime,
         end_time: endTime,

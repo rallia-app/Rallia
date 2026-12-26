@@ -1,4 +1,4 @@
-import { AdminCheckError, requireApiRole } from '@/lib/supabase/check-admin';
+import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
 import { Enums, Tables } from '@/types';
 import { NextRequest, NextResponse } from 'next/server';
@@ -314,7 +314,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Check if user is a super_admin (only super admins can modify organizations)
-    const { allowed } = await requireApiRole(user.id, ['super_admin']);
+    const { allowed } = await requireApiRight(user.id, 'clubs.manage');
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
@@ -379,7 +379,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         updated_at: new Date().toISOString(),
       })
       .eq('id', existingOrg.id)
-      .select()
+      .select('id, name, slug')
       .single();
 
     if (orgError) {
@@ -814,7 +814,7 @@ export async function DELETE(
     }
 
     // Check if user is a super_admin (only super admins can modify organizations)
-    const { allowed } = await requireApiRole(user.id, ['super_admin']);
+    const { allowed } = await requireApiRight(user.id, 'clubs.manage');
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }

@@ -1,4 +1,4 @@
-import { AdminCheckError, requireApiRole } from '@/lib/supabase/check-admin';
+import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -17,7 +17,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Check if user is a super_admin (only super admins can delete organizations)
-    const { allowed } = await requireApiRole(user.id, ['super_admin']);
+    const { allowed } = await requireApiRight(user.id, 'clubs.manage');
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
