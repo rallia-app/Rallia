@@ -2,6 +2,7 @@
 -- by a direct request, and that the normal paths of the club screens still work.
 \set QUIET on
 BEGIN;
+UPDATE feature_switch SET enabled = true WHERE key = 'club_booking';
 \ir helpers/access_checks.sql
 
 SELECT pg_temp.add_person(n) FROM unnest(ARRAY[
@@ -201,6 +202,25 @@ SELECT pg_temp.works('someone creates a club', 'player',
   'EXISTS (SELECT 1 FROM organization WHERE slug = ''mine-test'')');
 SELECT pg_temp.refused('someone creates a club without an owner', 'player',
   'INSERT INTO organization (name, nature, slug) VALUES (''Mine'', ''private'', ''mine-test'')', 'EXISTS (SELECT 1 FROM organization WHERE slug = ''mine-test'')');
+
+-- Club booking closed: a club role does not get around the switch ----------------
+UPDATE feature_switch SET enabled = false WHERE key = 'club_booking';
+SELECT pg_temp.refused(r || ' books a court while club booking is closed', r,
+  format('INSERT INTO booking (organization_id, court_id, player_id, booking_date, start_time, end_time, status) VALUES (''c1000000-0000-4000-8000-000000000001'', ''c3000000-0000-4000-8000-000000000001'', %L, ''2030-03-01'', ''08:00'', ''09:00'', ''confirmed'')', pg_temp.person('player')),
+  'EXISTS (SELECT 1 FROM booking WHERE booking_date = ''2030-03-01'')')
+FROM unnest(ARRAY['owner','clubadmin','manager','staff','member','left_admin','left_owner','player','super','guest','server']) r;
+SELECT pg_temp.refused(r || ' opens club booking', r, 'UPDATE feature_switch SET enabled = true', '(SELECT bool_or(enabled) FROM feature_switch)')
+FROM unnest(ARRAY['owner','clubadmin','manager','staff','super','server']) r;
+SELECT pg_temp.works('staff still see the bookings while club booking is closed', 'staff', pg_temp.reads('SELECT id FROM booking'), :'saw');
+SELECT pg_temp.works('staff cancel an existing booking while club booking is closed', 'staff',
+  'UPDATE booking SET status = ''cancelled'' WHERE id = ''eb000000-0000-4000-8000-000000000001''',
+  '(SELECT status = ''cancelled'' FROM booking WHERE id = ''eb000000-0000-4000-8000-000000000001'')');
+SELECT pg_temp.refused('staff change who made a booking', 'staff',
+  'UPDATE booking SET created_by = player_id WHERE id = ''eb000000-0000-4000-8000-000000000001''',
+  '(SELECT created_by IS NOT NULL FROM booking WHERE id = ''eb000000-0000-4000-8000-000000000001'')');
+SELECT pg_temp.works('an account that made a booking can be deleted while club booking is closed', 'server',
+  'SELECT 1', '(SELECT created_by IS NULL FROM booking WHERE id = ''eb000000-0000-4000-8000-000000000001'')',
+  format('UPDATE booking SET created_by = %1$L WHERE id = ''eb000000-0000-4000-8000-000000000001''; DELETE FROM profile WHERE id = %1$L', pg_temp.person('stranger')));
 
 SELECT pg_temp.finish();
 ROLLBACK;
