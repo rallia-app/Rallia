@@ -580,10 +580,26 @@ export const TournamentDetail: React.FC = () => {
                   ),
                 ]
               : []),
+            ...(earnings.disputeLostCents > 0
+              ? [
+                  t('tournamentDetail.earnings.disputeLostLine').replace(
+                    '{amount}',
+                    money(earnings.disputeLostCents)
+                  ),
+                ]
+              : []),
             t('tournamentDetail.earnings.netLine').replace(
               '{amount}',
               money(earnings.netToOrganizerCents)
             ),
+            ...(earnings.heldCents > 0
+              ? [
+                  t('tournamentDetail.earnings.heldLine').replace(
+                    '{amount}',
+                    money(earnings.heldCents)
+                  ),
+                ]
+              : []),
             ...(earnings.releasedCount > 0
               ? [
                   t('tournamentDetail.earnings.releasedLine').replace(

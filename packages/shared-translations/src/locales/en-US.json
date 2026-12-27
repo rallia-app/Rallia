@@ -5003,7 +5003,9 @@
       "feesLine": "Service fees withheld by Rallia: {amount}",
       "refundedLine": "Refunded: {amount}",
       "pendingLine": "Payment in progress: {count}",
+      "disputeLostLine": "Lost to a bank dispute, not paid to you: {amount}",
       "netLine": "Your amount: {amount}",
+      "heldLine": "Of this, on hold until a bank dispute is settled: {amount}",
       "releasedLine": "Already paid out to your Stripe account: {count} payment(s)",
       "none": "No payments received yet.",
       "close": "Close"
@@ -6108,7 +6110,9 @@
       "feesLine": "Service fees withheld by Rallia: {amount}",
       "refundedLine": "Refunded: {amount}",
       "pendingLine": "Payment in progress: {count}",
+      "disputeLostLine": "Lost to a bank dispute, not paid to you: {amount}",
       "netLine": "Your amount: {amount}",
+      "heldLine": "Of this, on hold until a bank dispute is settled: {amount}",
       "releasedLine": "Already paid out to your Stripe account: {count} payment(s)",
       "none": "No payments received yet.",
       "close": "Close"

@@ -1,7 +1,10 @@
-import { assertEquals, assertNotEquals } from 'jsr:@std/assert';
+import { assertEquals, assertNotEquals, assertStringIncludes } from 'jsr:@std/assert';
 
 import {
+  combineDisputes,
+  disputeMoneyText,
   disputeNeedsAnswer,
+  disputeState,
   groupPayouts,
   isDisputeToReport,
   payoutKey,
@@ -53,13 +56,50 @@ Deno.test('payout key: same within a run hour, new after a return or an hour', (
   assertNotEquals(payoutKey('p', 0, '2026-12-24T10'), payoutKey('p', 0, '2026-12-24T11'));
 });
 
-Deno.test('disputes: open ones always, closed ones only when recent', () => {
+Deno.test('disputes: open ones always, closed ones only when recent or just lost', () => {
   const now = 2_000_000_000;
   const old = now - 30 * 86_400;
-  assertEquals(isDisputeToReport('needs_response', old, now), true);
-  assertEquals(isDisputeToReport('under_review', old, now), true);
-  assertEquals(isDisputeToReport('lost', old, now), false);
-  assertEquals(isDisputeToReport('lost', now - 86_400, now), true);
+  assertEquals(isDisputeToReport('needs_response', old, now, false), true);
+  assertEquals(isDisputeToReport('under_review', old, now, false), true);
+  assertEquals(isDisputeToReport('lost', old, now, false), false);
+  assertEquals(isDisputeToReport('lost', old, now, true), true);
+  assertEquals(isDisputeToReport('won', old, now, true), false);
+  assertEquals(isDisputeToReport('lost', now - 86_400, now, false), true);
   assertEquals(disputeNeedsAnswer('needs_response'), true);
   assertEquals(disputeNeedsAnswer('under_review'), false);
+});
+
+Deno.test('what each dispute status does to the money', () => {
+  for (const s of [
+    'needs_response',
+    'under_review',
+    'warning_needs_response',
+    'warning_under_review',
+  ])
+    assertEquals(disputeState(s), 'open');
+  for (const s of ['won', 'warning_closed', 'prevented']) assertEquals(disputeState(s), 'cleared');
+  assertEquals(disputeState('lost'), 'lost');
+  assertEquals(disputeState('a_status_added_later'), 'open');
+});
+
+Deno.test('several disputes on one entry: open first, then lost', () => {
+  assertEquals(combineDisputes([]), null);
+  assertEquals(combineDisputes(['won', 'warning_closed']), 'cleared');
+  assertEquals(combineDisputes(['won', 'lost']), 'lost');
+  assertEquals(combineDisputes(['lost', 'under_review']), 'open');
+});
+
+Deno.test('the e-mail says what really happens to the money', () => {
+  const entry = { share_cents: 1500, stripe_payout_id: null, owed_back: false };
+  const text = (state: 'open' | 'cleared' | 'lost', o = {}) =>
+    disputeMoneyText(state, { ...entry, ...o }, '15.00 CAD');
+  assertStringIncludes(text('open'), '15.00 CAD is held back');
+  assertStringIncludes(text('cleared'), 'no longer held back');
+  assertStringIncludes(text('lost'), 'not paid for this entry');
+  for (const s of ['open', 'cleared', 'lost'] as const) {
+    assertStringIncludes(text(s, { stripe_payout_id: 'po_1' }), 'already paid');
+    assertStringIncludes(text(s, { share_cents: 0 }), 'Nothing is left to pay');
+  }
+  assertStringIncludes(text('open', { owed_back: true }), 'owed a refund');
+  assertStringIncludes(text('lost', { owed_back: true }), 'do not refund it again');
 });

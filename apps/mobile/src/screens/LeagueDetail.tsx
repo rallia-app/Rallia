@@ -1207,7 +1207,18 @@ export const LeagueDetail: React.FC = () => {
             ...(e.pendingCount > 0
               ? [t('leagueDetail.earnings.pendingLine').replace('{count}', String(e.pendingCount))]
               : []),
+            ...(e.disputeLostCents > 0
+              ? [
+                  t('leagueDetail.earnings.disputeLostLine').replace(
+                    '{amount}',
+                    money(e.disputeLostCents)
+                  ),
+                ]
+              : []),
             t('leagueDetail.earnings.netLine').replace('{amount}', money(e.netToOrganizerCents)),
+            ...(e.heldCents > 0
+              ? [t('leagueDetail.earnings.heldLine').replace('{amount}', money(e.heldCents))]
+              : []),
             ...(e.releasedCount > 0
               ? [
                   t('leagueDetail.earnings.releasedLine').replace(
