@@ -317,6 +317,11 @@ const CTA_BY_TYPE: Record<string, CtaSpec> = {
     to: 'tournament',
     idFrom: 'tournamentId',
   },
+  payouts_setup_required: {
+    buttonKey: 'match.button.viewTournament',
+    to: 'tournament',
+    idFrom: 'tournamentId',
+  },
   tournament_partner_registered: {
     buttonKey: 'match.button.viewTournament',
     to: 'tournament',

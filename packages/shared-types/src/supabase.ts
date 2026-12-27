@@ -2900,7 +2900,9 @@ export type Database = {
           amount_charged_cents: number
           created_at: string
           credit_applied_cents: number
+          credit_refund_cents: number
           currency: string
+          dispute_status: string | null
           entry_cents: number
           entry_tax_cents: number
           entry_tax_mode: Database["public"]["Enums"]["entry_tax_mode_enum"]
@@ -2935,7 +2937,9 @@ export type Database = {
           amount_charged_cents: number
           created_at?: string
           credit_applied_cents?: number
+          credit_refund_cents?: number
           currency?: string
+          dispute_status?: string | null
           entry_cents: number
           entry_tax_cents?: number
           entry_tax_mode?: Database["public"]["Enums"]["entry_tax_mode_enum"]
@@ -2970,7 +2974,9 @@ export type Database = {
           amount_charged_cents?: number
           created_at?: string
           credit_applied_cents?: number
+          credit_refund_cents?: number
           currency?: string
+          dispute_status?: string | null
           entry_cents?: number
           entry_tax_cents?: number
           entry_tax_mode?: Database["public"]["Enums"]["entry_tax_mode_enum"]
@@ -13947,6 +13953,15 @@ export type Database = {
           stripe_payment_intent_id: string
         }[]
       }
+      lt_cancel_refund_preview: {
+        Args: { p_tournament_id: string }
+        Returns: {
+          card_cents: number
+          credit_cents: number
+          currency: string
+          paid_count: number
+        }[]
+      }
       lt_champion_base: { Args: never; Returns: number }
       lt_claim_payment: {
         Args: { p_action: string; p_payment_id: string }
@@ -13987,8 +14002,10 @@ export type Database = {
         Returns: {
           charged_cents: number
           currency: string
+          dispute_lost_cents: number
           entry_cents: number
           fee_tax_cents: number
+          held_cents: number
           net_to_organizer_cents: number
           paid_count: number
           pending_count: number
@@ -14218,6 +14235,17 @@ export type Database = {
         }[]
       }
       lt_payment_alerts_sent: { Args: { p_keys: string[] }; Returns: undefined }
+      lt_payments_by_intent: {
+        Args: { p_intents: string[] }
+        Returns: {
+          dispute_status: string
+          id: string
+          owed_back: boolean
+          share_cents: number
+          stripe_payment_intent_id: string
+          stripe_payout_id: string
+        }[]
+      }
       lt_payout_accounts: {
         Args: never
         Returns: {
@@ -14257,6 +14285,16 @@ export type Database = {
       lt_rating_skill_bucket: {
         Args: { p_skill_level: Database["public"]["Enums"]["skill_level"] }
         Returns: string
+      }
+      lt_record_outside_refund: {
+        Args: { p_payment_id: string; p_refunded_cents: number }
+        Returns: {
+          already_paid_out: boolean
+          event_name: string
+          organizer_amount_cents: number
+          status: string
+          still_in: boolean
+        }[]
       }
       lt_regenerate_system_organizer_card: {
         Args: { p_actor_id?: string; p_tournament_match_id: string }
@@ -14307,6 +14345,14 @@ export type Database = {
           stripe_charge_id: string
           stripe_payment_intent_id: string
         }[]
+      }
+      lt_release_unpaid_slot: {
+        Args: { p_payment_id: string }
+        Returns: boolean
+      }
+      lt_report_restricted_organizer: {
+        Args: { p_organizer_id: string }
+        Returns: boolean
       }
       lt_reputation_targets: {
         Args: { p_registration: string; p_tournament_match_id: string }

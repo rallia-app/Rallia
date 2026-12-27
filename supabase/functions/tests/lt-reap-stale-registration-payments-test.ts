@@ -5,7 +5,7 @@ import {
   classifyRow,
   isNotCancellableError,
   type PiStatus,
-} from '../lt-reap-stale-registration-payments/reap-logic.ts';
+} from '../_shared/lt-open-payment-logic.ts';
 
 const ALL_STATUSES: PiStatus[] = [
   'requires_payment_method',

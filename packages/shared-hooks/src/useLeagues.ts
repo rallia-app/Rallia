@@ -29,7 +29,7 @@ import {
   removeSeasonMember,
   listSeasonMembers,
   getMySeasonMembership,
-  getSeasonReceiptUrl,
+  listMySeasonReceipts,
   generateSessionSheet,
   getLeague,
   getLeagueSession,
@@ -80,6 +80,7 @@ import {
   type SeasonFeeQuote,
   type SeasonUpdatePatch,
   type RegistrationPaymentIntent,
+  type TournamentRefundResult,
   type PresenceStatus,
   type Season,
   type SeasonMember,
@@ -124,8 +125,8 @@ export const leagueKeys = {
   seasonMembers: (seasonId: string) => [...leagueKeys.all, 'seasonMembers', seasonId] as const,
   mySeasonMembership: (seasonId: string, userId: string) =>
     [...leagueKeys.all, 'mySeasonMembership', seasonId, userId] as const,
-  seasonReceipt: (seasonMemberId: string) =>
-    [...leagueKeys.all, 'seasonReceipt', seasonMemberId] as const,
+  mySeasonReceipts: (userId: string, seasonIds: string[]) =>
+    [...leagueKeys.all, 'mySeasonReceipts', userId, seasonIds] as const,
   inviteLink: (leagueId: string) => [...leagueKeys.all, 'inviteLink', leagueId] as const,
   invitePreview: (token: string) => [...leagueKeys.all, 'invitePreview', token] as const,
 };
@@ -268,13 +269,12 @@ export function useMySeasonMembership(seasonId: string | undefined, userId: stri
   });
 }
 
-/** Stripe receipt link for the caller's paid season enrollment (null until the
- *  webhook stores it). Pass enabled=false for free seasons. */
-export function useSeasonReceiptUrl(seasonMemberId: string | undefined, enabled = true) {
-  return useQuery<string | null>({
-    queryKey: leagueKeys.seasonReceipt(seasonMemberId ?? ''),
-    queryFn: () => getSeasonReceiptUrl(seasonMemberId!),
-    enabled: !!seasonMemberId && enabled,
+/** Receipts by season id for the caller, closed seasons included. */
+export function useMySeasonReceipts(seasonIds: string[], userId: string | undefined) {
+  return useQuery<Record<string, string>>({
+    queryKey: leagueKeys.mySeasonReceipts(userId ?? '', seasonIds),
+    queryFn: () => listMySeasonReceipts(seasonIds, userId!),
+    enabled: !!userId && seasonIds.length > 0,
   });
 }
 
@@ -1131,12 +1131,10 @@ export function useCreateSeasonEnrollmentPayment(
 }
 
 /** Withdraw from a paid season + refund the entry per policy. */
-export function useRefundSeasonEnrollment(
-  options: MutationOptions<{ withdrawn: boolean; refundedCents: number }> = {}
-) {
+export function useRefundSeasonEnrollment(options: MutationOptions<TournamentRefundResult> = {}) {
   const qc = useQueryClient();
   const mutation = useMutation<
-    { withdrawn: boolean; refundedCents: number },
+    TournamentRefundResult,
     Error,
     { seasonMemberId: string; versionWas: number; seasonId: string; leagueId: string }
   >({
@@ -1145,6 +1143,7 @@ export function useRefundSeasonEnrollment(
     onSuccess: (r, vars) => {
       qc.invalidateQueries({ queryKey: leagueKeys.seasons(vars.leagueId) });
       qc.invalidateQueries({ queryKey: leagueKeys.seasonMembers(vars.seasonId) });
+      qc.invalidateQueries({ queryKey: [...leagueKeys.all, 'mySeasonMembership', vars.seasonId] });
       options.onSuccess?.(r);
     },
     onError: e => options.onError?.(e),

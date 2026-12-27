@@ -17,7 +17,8 @@
  * Body:    { registrationId: string, versionWas: number }    -- tournament entry
  *      or  { seasonMemberId: string, versionWas: number }    -- league season entry
  *          (exactly one of registrationId / seasonMemberId)
- * Success: { withdrawn: true, refundedCents: number }
+ * Success: { withdrawn: true, refundedCents: number, creditReturnedCents: number }
+ *          (refundedCents goes to the card, creditReturnedCents to the account credit)
  * Errors:  { error: ErrorCode }
  *
  * Env: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY
@@ -144,13 +145,21 @@ Deno.serve(async req => {
     const plan = (Array.isArray(rows) ? rows[0] : rows) as RefundPlan | undefined;
     if (!plan) return err('refund_failed');
 
+    const admin = createClient(supabaseUrl, serviceRoleKey);
+    const { data: ledger, error: ledgerReadError } = await admin
+      .from('lt_registration_payment')
+      .select('credit_refund_cents')
+      .eq('id', plan.payment_id)
+      .maybeSingle();
+    if (ledgerReadError) console.error('[lt-refund-registration] credit read', ledgerReadError);
+    const creditReturnedCents: number = ledger?.credit_refund_cents ?? 0;
+
     const refundable = plan.refundable_entry_cents;
-    // Policy/cutoff yielded no refund — the player is withdrawn, nothing to charge back.
+    // Nothing goes back to the card. The RPC already returned any credit.
     if (!refundable || refundable <= 0) {
-      return json({ withdrawn: true, refundedCents: 0 });
+      return json({ withdrawn: true, refundedCents: 0, creditReturnedCents });
     }
 
-    const admin = createClient(supabaseUrl, serviceRoleKey);
     const stripe = new Stripe(stripeSecretKey, { apiVersion: '2023-10-16' });
     const pi = plan.stripe_payment_intent_id;
     if (!pi) return err('refund_failed');
@@ -260,7 +269,7 @@ Deno.serve(async req => {
       return err('refund_failed', 500);
     }
 
-    return json({ withdrawn: true, refundedCents: refundable });
+    return json({ withdrawn: true, refundedCents: refundable, creditReturnedCents });
   } catch (e) {
     console.error('[lt-refund-registration]', e);
     return err('internal_error', 500);
