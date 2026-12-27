@@ -21,10 +21,13 @@ export function MatchLandingClient({
   matchId,
   appStoreLabel,
   playStoreLabel,
+  redirectAndroid = true,
 }: {
   matchId: string;
   appStoreLabel: string;
   playStoreLabel: string;
+  /** Off when the page itself has something to do, such as signing in. */
+  redirectAndroid?: boolean;
 }) {
   const [platform, setPlatform] = useState<'ios' | 'android' | null>(null);
   const [attribution, setAttribution] = useState<{
@@ -70,10 +73,10 @@ export function MatchLandingClient({
       keepalive: true,
     }).catch(() => {});
 
-    if (detected === 'android') {
+    if (redirectAndroid && detected === 'android') {
       window.location.replace(buildPlayStoreUrl(undefined, 'match', matchId, extras));
     }
-  }, [matchId]);
+  }, [matchId, redirectAndroid]);
 
   const playStoreUrl = useMemo(
     () => buildPlayStoreUrl(undefined, 'match', matchId, attribution),

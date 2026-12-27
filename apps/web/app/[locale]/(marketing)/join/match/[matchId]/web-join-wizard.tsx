@@ -105,7 +105,7 @@ export function WebJoinWizard({ match, locale: pageLocale }: WebJoinWizardProps)
   const matchStarted =
     getTimeDifferenceFromNow(match.match_date, match.start_time, match.timezone || 'UTC') <= 0;
 
-  const isRequestMode = match.join_mode === 'request';
+  const isRequestMode = match.join_mode === 'request' && !match.viewer_invited;
   const matchCapacity = match.format === 'doubles' ? 4 : 2;
   const joinedCount = match.participants?.filter(p => p.status === 'joined').length ?? 0;
   const isFull = joinedCount >= matchCapacity;

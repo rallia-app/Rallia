@@ -12,7 +12,7 @@ import { getTranslations } from 'next-intl/server';
 import { getStorageImageUrl } from '@rallia/shared-utils';
 import { primary, neutral, accent, status } from '@rallia/design-system';
 
-import type { MatchWithRelations } from '@/lib/match/get-match';
+import type { SharedMatch } from '@/lib/match/get-match';
 import { loadOgFonts } from '@/lib/og-fonts';
 
 // Inline base64-encoded logo SVG to avoid filesystem/network issues on Vercel serverless
@@ -29,8 +29,11 @@ const CACHE_HEADERS = {
   'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
 };
 
+// Short, so a game made public gets its own card soon after.
+const PRIVATE_CACHE_HEADERS = { 'Cache-Control': 'public, max-age=300, s-maxage=300' };
+
 export async function renderMatchCard(
-  match: MatchWithRelations | null,
+  shared: SharedMatch | null,
   locale: string
 ): Promise<ImageResponse> {
   const t = await getTranslations({ locale, namespace: 'gamesPage' });
@@ -47,6 +50,33 @@ export async function renderMatchCard(
     { name: 'Inter', data: interMediumData, style: 'normal' as const, weight: 500 as const },
   ];
 
+  if (shared?.isPrivate) {
+    const tPrivate = await getTranslations({ locale, namespace: 'privateGame' });
+    return new ImageResponse(
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 40,
+          background: `linear-gradient(150deg, ${primary[900]} 0%, ${primary[700]} 50%, ${primary[500]} 100%)`,
+          fontFamily: 'Poppins',
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logoSrc} height={72} style={{ height: 72, objectFit: 'contain' }} />
+        <span style={{ fontSize: 64, fontWeight: 700, color: neutral[50], textAlign: 'center' }}>
+          {tPrivate('title')}
+        </span>
+      </div>,
+      { ...size, fonts, headers: PRIVATE_CACHE_HEADERS }
+    );
+  }
+
+  const match = shared?.match;
   if (!match) {
     return new ImageResponse(
       <div
