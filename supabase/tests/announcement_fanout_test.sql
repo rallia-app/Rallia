@@ -33,7 +33,7 @@ DECLARE
     v_conv uuid;
     v_sender uuid;
 BEGIN
-    SELECT id INTO v_admin FROM admin LIMIT 1;
+    SELECT id INTO v_admin FROM admin WHERE role = 'super_admin' LIMIT 1;
     ASSERT v_admin IS NOT NULL, 'need a seeded admin';
 
     -- >178 chars so the push preview truncation path is exercised too.

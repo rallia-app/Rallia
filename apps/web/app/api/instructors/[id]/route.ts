@@ -61,6 +61,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       .select('role')
       .eq('organization_id', organization.id)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (!member || !['admin', 'owner'].includes(member.role)) {
@@ -127,6 +128,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
       .select('role')
       .eq('organization_id', organization.id)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (!member || !['admin', 'owner'].includes(member.role)) {

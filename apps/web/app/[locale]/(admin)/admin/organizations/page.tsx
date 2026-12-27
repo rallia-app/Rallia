@@ -5,10 +5,9 @@ import {
 } from '@/components/organizations-data-table';
 import { canPerformAction } from '@/lib/admin-rbac';
 import { buildTableQuery } from '@/lib/supabase-table-query';
-import { getAdminRole } from '@/lib/supabase/check-admin';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { createClient } from '@/lib/supabase/server';
 import { parseTableParams } from '@/lib/table-params';
-import type { AdminRole } from '@rallia/shared-hooks';
 import { Tables } from '@/types';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -28,15 +27,11 @@ export default async function AdminOrganizationsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const adminRole = await requireAdminPage('/admin/organizations');
   const t = await getTranslations('admin.organizations');
   const supabase = await createClient();
   const params = await searchParams;
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminRole = user ? ((await getAdminRole(user.id)) as AdminRole) : null;
-  const canCreate = adminRole ? canPerformAction(adminRole, 'organizations:create') : false;
+  const canCreate = canPerformAction(adminRole, 'organizations:create');
 
   const tableParams = parseTableParams(params);
 
@@ -54,8 +49,7 @@ export default async function AdminOrganizationsPage({
       nature,
       slug,
       is_active,
-      created_at,
-      owner_id
+      created_at
     `,
       { count: 'exact' }
     );
@@ -88,6 +82,7 @@ export default async function AdminOrganizationsPage({
         ) : result ? (
           <OrganizationsDataTable
             organizations={result.data}
+            canEdit={canPerformAction(adminRole, 'organizations:edit')}
             currentPage={result.page}
             totalPages={result.totalPages}
             totalItems={result.total}

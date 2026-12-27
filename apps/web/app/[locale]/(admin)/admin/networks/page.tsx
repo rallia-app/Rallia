@@ -1,5 +1,5 @@
 import { NetworksDataTable } from '@/components/networks-data-table';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminNetworksPage() {
-  await requireAdminRole(['super_admin', 'moderator']);
+  await requireAdminPage('/admin/networks');
   const tSidebar = await getTranslations('admin.sidebar');
   const tMod = await getTranslations('admin.moderation');
 

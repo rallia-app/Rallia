@@ -221,6 +221,7 @@ export async function POST(request: NextRequest) {
       courtId,
       organizationId,
       playerId: isGuestBooking ? null : effectivePlayerId,
+      createdBy: user.id,
       bookingDate,
       startTime,
       endTime,

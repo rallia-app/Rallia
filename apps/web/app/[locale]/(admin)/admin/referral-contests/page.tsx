@@ -1,9 +1,8 @@
 import { AdminReferralContestsHeader } from '@/components/admin-referral-contests-header';
 import { ReferralContestsDataTable } from '@/components/referral-contests-data-table';
 import { canPerformAction } from '@/lib/admin-rbac';
-import { getAdminRole } from '@/lib/supabase/check-admin';
-import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
-import type { AdminRole } from '@rallia/shared-hooks';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
+import { createServiceRoleClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -16,15 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminReferralContestsPage() {
+  const adminRole = await requireAdminPage('/admin/referral-contests');
   const t = await getTranslations('admin.referralContests');
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const adminRole = user ? ((await getAdminRole(user.id)) as AdminRole) : null;
-  const canCreate = adminRole ? canPerformAction(adminRole, 'referral-contests:create') : false;
+  const canCreate = canPerformAction(adminRole, 'referral-contests:create');
 
   const adminDb = createServiceRoleClient();
   const { data: contests, error } = await adminDb

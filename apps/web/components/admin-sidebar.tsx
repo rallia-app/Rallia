@@ -41,7 +41,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import { canAccessRoute } from '@/lib/admin-rbac';
+import { canOpenPage } from '@/lib/admin-rbac';
 import { createClient } from '@/lib/supabase/client';
 import { syncLocaleToBackend } from '@/lib/sync-locale';
 import { cn } from '@/lib/utils';
@@ -176,9 +176,9 @@ export function AdminSidebar() {
       icon: Settings,
       exactMatch: false,
     },
-  ];
+  ] as const;
 
-  const navItems = allNavItems.filter(item => canAccessRoute(role, item.href));
+  const navItems = allNavItems.filter(item => canOpenPage(role, item.href));
 
   const currentLocale = locales.find(l => l.code === locale) || locales[0];
 

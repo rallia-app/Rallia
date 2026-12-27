@@ -75,6 +75,7 @@ export default async function FacilityDetailPage({ params }: PageProps) {
       longitude,
       timezone,
       is_active,
+      reviewed_at,
       membership_required,
       is_first_come_first_serve,
       facility_type,
@@ -168,7 +169,11 @@ export default async function FacilityDetailPage({ params }: PageProps) {
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-bold m-0">{facility.name}</h1>
               <Badge variant={facility.is_active ? 'default' : 'secondary'}>
-                {facility.is_active ? t('status.active') : t('status.inactive')}
+                {facility.is_active
+                  ? t('status.active')
+                  : facility.reviewed_at
+                    ? t('status.inactive')
+                    : t('status.pendingReview')}
               </Badge>
             </div>
             {(facility.address || facility.city) && (
@@ -202,6 +207,10 @@ export default async function FacilityDetailPage({ params }: PageProps) {
           />
         )}
       </div>
+
+      {!facility.is_active && !facility.reviewed_at && (
+        <p className="text-sm text-muted-foreground m-0">{t('review.pendingDescription')}</p>
+      )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

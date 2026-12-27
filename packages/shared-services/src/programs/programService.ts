@@ -9,12 +9,14 @@ import type { Program, ProgramStatusEnum } from '@rallia/shared-types';
 import type {
   CreateProgramParams,
   UpdateProgramParams,
+  InstructorWithDetails,
   ProgramWithDetails,
   ProgramListFilters,
   ServiceResult,
   PaginatedResult,
   CreateSessionParams,
 } from './types';
+import { INSTRUCTOR_COLUMNS, withInstructorPrivateDetails } from './instructorService';
 
 const DEFAULT_CANCELLATION_POLICY = {
   full_refund_days_before_start: 7,
@@ -168,7 +170,7 @@ export async function getProgram(
       ),
       program_instructors:program_instructor (
         instructor:instructor_id (
-          *,
+          ${INSTRUCTOR_COLUMNS},
           organization_member:organization_member_id (
             id,
             user_id,
@@ -205,18 +207,18 @@ export async function getProgram(
       .eq('program_id', programId),
   ]);
 
+  const assigned = (data.program_instructors ?? []) as unknown as {
+    instructor: InstructorWithDetails;
+    is_primary: boolean;
+  }[];
+
   // Transform the data
   const programWithDetails: ProgramWithDetails = {
     ...data,
-    instructors:
-      data.program_instructors?.map((pi: { instructor: unknown; is_primary: boolean }) => {
-        // Handle instructor relation (Supabase returns as array in types but object in runtime)
-        const instructorData = Array.isArray(pi.instructor) ? pi.instructor[0] : pi.instructor;
-        return {
-          ...(instructorData as Record<string, unknown>),
-          is_primary: pi.is_primary,
-        };
-      }) || [],
+    instructors: await withInstructorPrivateDetails(
+      supabase,
+      assigned.map(pi => ({ ...pi.instructor, is_primary: pi.is_primary }))
+    ),
     registrations_count: registrationsCount || 0,
     waitlist_count: waitlistCount || 0,
   };

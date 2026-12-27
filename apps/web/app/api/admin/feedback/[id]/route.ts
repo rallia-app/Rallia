@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { requireApiRole } from '@/lib/supabase/check-admin';
+import { requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 
 const FEEDBACK_STATUSES = ['new', 'reviewed', 'in_progress', 'resolved', 'closed'] as const;
@@ -29,7 +29,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { allowed } = await requireApiRole(user.id, ['super_admin', 'moderator']);
+    const { allowed } = await requireApiRight(user.id, 'feedback.manage');
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }

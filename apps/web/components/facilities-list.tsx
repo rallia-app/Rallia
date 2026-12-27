@@ -37,6 +37,7 @@ interface Facility {
   longitude: number | null;
   timezone: string | null;
   is_active: boolean;
+  reviewed_at: string | null;
   membership_required: boolean;
   is_first_come_first_serve: boolean;
   facility_type: string | null;
@@ -431,7 +432,11 @@ export function FacilitiesList({ facilities, organizationId }: FacilitiesListPro
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <Badge variant={facility.is_active ? 'default' : 'secondary'}>
-                            {facility.is_active ? t('status.active') : t('status.inactive')}
+                            {facility.is_active
+                              ? t('status.active')
+                              : facility.reviewed_at
+                                ? t('status.inactive')
+                                : t('status.pendingReview')}
                           </Badge>
                           <QuickActions facilityId={facility.id} onEditClick={handleEditClick} />
                           <ChevronRight className="size-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />

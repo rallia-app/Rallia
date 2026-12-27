@@ -436,6 +436,7 @@ export function FacilityDialog({
           <DialogTitle>{isEditMode ? t('edit.title') : t('addFacility')}</DialogTitle>
           <DialogDescription>
             {isEditMode ? t('edit.subtitle') : t('new.subtitle')}
+            {!isEditMode && !isAdminContext && ` ${t('new.reviewNotice')}`}
           </DialogDescription>
         </DialogHeader>
 

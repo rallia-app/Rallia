@@ -1,70 +1,45 @@
 import type { AdminRole } from '@rallia/shared-hooks';
+import { adminCan, type AdminRight } from '@rallia/shared-utils';
 
-// =============================================================================
-// ROUTE ACCESS CONFIG
-// =============================================================================
+/** The right each admin page asks for. The menu and the pages both read it. */
+const PAGE_RIGHTS = {
+  '/admin/dashboard': 'app_statistics.read',
+  '/admin/organizations': 'clubs.read',
+  '/admin/organizations/create': 'clubs.manage',
+  '/admin/users': 'people.read',
+  '/admin/networks': 'communities.manage',
+  '/admin/map': 'map.read',
+  '/admin/moderation': 'reports.manage',
+  '/admin/rating-proofs': 'levels.manage',
+  '/admin/bug-reports': 'feedback.manage',
+  '/admin/facility-reports': 'reports.manage',
+  '/admin/alerts': 'alerts.read',
+  '/admin/activity-log': 'activity_log.read',
+  '/admin/broadcasts': 'broadcasts.read',
+  '/admin/broadcasts/[id]': 'announcements.send',
+  '/admin/analytics': 'analytics.read',
+  '/admin/referral-contests': 'contests.manage',
+  '/admin/settings': 'settings.manage',
+} as const satisfies Record<string, AdminRight>;
 
-/** Which sidebar routes each role can see/access. '*' means all routes. */
-export const ROLE_ALLOWED_ROUTES: Record<AdminRole, string[]> = {
-  super_admin: ['*'],
-  moderator: [
-    '/admin/dashboard',
-    '/admin/organizations',
-    '/admin/users',
-    '/admin/networks',
-    '/admin/map',
-    '/admin/moderation',
-    '/admin/rating-proofs',
-    '/admin/bug-reports',
-    '/admin/facility-reports',
-    '/admin/alerts',
-    '/admin/activity-log',
-    '/admin/broadcasts',
-  ],
-  support: [
-    '/admin/dashboard',
-    '/admin/organizations',
-    '/admin/users',
-    '/admin/alerts',
-    '/admin/map',
-  ],
-  analyst: ['/admin/dashboard', '/admin/analytics'],
-};
+export type AdminPage = keyof typeof PAGE_RIGHTS;
 
-/** Check if a role can access a given pathname (exact or prefix match). */
-export function canAccessRoute(role: AdminRole, pathname: string): boolean {
-  const allowed = ROLE_ALLOWED_ROUTES[role];
-  if (allowed.includes('*')) return true;
-  return allowed.some(route => pathname === route || pathname.startsWith(route + '/'));
+export function canOpenPage(role: AdminRole | null, page: AdminPage): boolean {
+  return adminCan(role, PAGE_RIGHTS[page]);
 }
 
-// =============================================================================
-// WRITE ACTION PERMISSIONS
-// =============================================================================
+/** The right behind each button that changes something. */
+const ACTION_RIGHTS = {
+  'organizations:create': 'clubs.manage',
+  'organizations:edit': 'clubs.manage',
+  'players:suspend': 'people.manage',
+  'ratings:clear-ceiling': 'levels.manage',
+  'bug-reports:triage': 'feedback.manage',
+  'invitations:create': 'admins.manage',
+  'broadcasts:send': 'announcements.send',
+  'referral-contests:create': 'contests.manage',
+} as const satisfies Record<string, AdminRight>;
 
-/** Which roles can perform specific write/destructive actions. */
-const ROLE_WRITE_PERMISSIONS: Record<string, AdminRole[]> = {
-  'organizations:create': ['super_admin'],
-  'organizations:edit': ['super_admin'],
-  'organizations:delete': ['super_admin'],
-  'players:suspend': ['super_admin', 'moderator'],
-  // Mirrors the API route's role check on /api/admin/rating-ceiling.
-  'ratings:clear-ceiling': ['super_admin', 'moderator'],
-  'players:delete': ['super_admin', 'moderator'],
-  // Mirrors the API route's role check on /api/admin/feedback/[id].
-  'bug-reports:triage': ['super_admin', 'moderator'],
-  'players:ban': ['super_admin', 'moderator'],
-  'invitations:create': ['super_admin'],
-  'communications:send': ['super_admin', 'moderator'],
-  'broadcasts:send': ['super_admin'],
-  'announcements:send': ['super_admin'],
-  'referral-contests:create': ['super_admin'],
-  'referral-contests:edit': ['super_admin'],
-  'referral-contests:delete': ['super_admin'],
-};
-
-/** Check if a role can perform a specific write action. */
-export function canPerformAction(role: AdminRole, action: string): boolean {
-  if (role === 'super_admin') return true;
-  return ROLE_WRITE_PERMISSIONS[action]?.includes(role) ?? false;
+export function canPerformAction(role: AdminRole, action: keyof typeof ACTION_RIGHTS): boolean {
+  return adminCan(role, ACTION_RIGHTS[action]);
 }
