@@ -12650,6 +12650,17 @@
       "qrHint": "Open Rallia on your phone to join this game."
     }
   },
+  "privateGame": {
+    "title": "This game is private",
+    "description": "Only the host, the players and the people they invited can see it.",
+    "signIn": "Sign in to see the game",
+    "signInTitle": "Are you in this game?",
+    "signInDescription": "Sign in with your Rallia account to open it.",
+    "noAccessTitle": "You're not in this game",
+    "noAccessDescription": "Your account {email} has no invitation to this game. Ask the host to invite you, or sign in with the account that was invited.",
+    "switchAccount": "Use another account",
+    "appHint": "You can also see your games in the app."
+  },
   "matchPage": {
     "title": "Match Details",
     "subtitle": "Download Rallia to join this game and discover more matches near you.",

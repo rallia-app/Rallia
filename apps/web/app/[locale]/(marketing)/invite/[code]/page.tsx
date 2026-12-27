@@ -7,6 +7,9 @@ import { getTournamentLogoUrl } from '@rallia/shared-utils';
 
 import { IOSCodeHandoff } from '@/components/ios-code-handoff';
 
+import { Button } from '@/components/ui/button';
+import { Link } from '@/i18n/navigation';
+import { getSharedMatch, type MatchWithRelations } from '@/lib/match/get-match';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { logReferralClick, buildPlayStoreUrl, APP_STORE_URL } from '@/lib/referral-tracking';
 import { getLandingContext } from '@/lib/landing-attribution';
@@ -44,23 +47,6 @@ async function getInviter(code: string) {
     .from('profile')
     .select('first_name')
     .eq('referral_code', code.toUpperCase())
-    .single();
-  return data;
-}
-
-async function getMatchDetails(matchId: string) {
-  const supabase = createServiceRoleClient();
-  const { data } = await supabase
-    .from('match')
-    .select(
-      `
-      *,
-      sport:sport_id (name),
-      facility:facility_id (name, city),
-      participants:match_participant!match_id (status)
-    `
-    )
-    .eq('id', matchId)
     .single();
   return data;
 }
@@ -223,10 +209,7 @@ function buildOgImageUrl(
 
 /** Date, venue, format and remaining spots — the same summary the game's own
  *  page puts under its title. */
-async function matchDescription(
-  match: NonNullable<Awaited<ReturnType<typeof getMatchDetails>>>,
-  locale: string
-): Promise<string> {
+async function matchDescription(match: MatchWithRelations, locale: string): Promise<string> {
   const t = await getTranslations({ locale, namespace: 'matchPage' });
   const dateObj = new Date(`${match.match_date}T${match.start_time}`);
   const date = dateObj.toLocaleDateString(locale, {
@@ -289,12 +272,18 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   let description = t('description');
 
   if (invitationType === 'match' && query.id) {
-    const match = await getMatchDetails(query.id);
+    const shared = await getSharedMatch(query.id);
+    const match = shared && !shared.isPrivate ? shared.match : null;
     const rawSport = match?.sport?.name;
     const sportName = rawSport ? rawSport.charAt(0).toUpperCase() + rawSport.slice(1) : 'a game';
     title = inviter?.first_name
       ? t('matchInviteTitle', { name: inviter.first_name, sport: sportName })
       : t('matchInviteTitleGeneric', { sport: sportName });
+    if (shared?.isPrivate) {
+      const tPrivate = await getTranslations({ locale, namespace: 'privateGame' });
+      title = tPrivate('title');
+      description = tPrivate('description');
+    }
     // Same line /match/[id] shows, so a game reads the same wherever it is
     // shared. Without it the invite fell back to the generic "download Rallia".
     if (match) description = await matchDescription(match, locale);
@@ -397,10 +386,17 @@ export default async function InvitePage({ params, searchParams }: Props) {
   let bannerImageUrl: string | null = null;
   let bannerImageAlt: string | null = null;
   let contextRows: { icon: 'calendar' | 'location'; text: string }[] = [];
+  let privateSignInLabel: string | null = null;
 
   if (invitationType === 'match' && targetId) {
-    const match = await getMatchDetails(targetId);
-    if (match) {
+    const shared = await getSharedMatch(targetId);
+    if (shared?.isPrivate) {
+      const tPrivate = await getTranslations({ locale, namespace: 'privateGame' });
+      contextHeading = tPrivate('title');
+      contextDescription = tPrivate('description');
+      privateSignInLabel = tPrivate('signIn');
+    } else if (shared) {
+      const { match } = shared;
       const rawSport = match.sport?.name;
       const sportName = rawSport ? rawSport.charAt(0).toUpperCase() + rawSport.slice(1) : 'a game';
       const [year, month, day] = match.match_date.split('-').map(Number);
@@ -522,6 +518,12 @@ export default async function InvitePage({ params, searchParams }: Props) {
           <p className="text-muted-foreground">{fallbackDescription}</p>
         )}
       </div>
+
+      {privateSignInLabel && (
+        <Button asChild size="lg" className="font-semibold">
+          <Link href={`/join/match/${targetId}`}>{privateSignInLabel}</Link>
+        </Button>
+      )}
 
       {platform === 'ios' ? (
         <IOSCodeHandoff

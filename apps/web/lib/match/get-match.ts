@@ -34,8 +34,11 @@ export type MatchWithRelations = Match & {
   } | null;
 };
 
+/** A private game carries nothing but that fact: these pages and pictures are the same for everyone. */
+export type SharedMatch = { isPrivate: false; match: MatchWithRelations } | { isPrivate: true };
+
 // cache() dedupes the generateMetadata + page render pair into one query.
-export const getMatch = cache(async (id: string): Promise<MatchWithRelations | null> => {
+export const getSharedMatch = cache(async (id: string): Promise<SharedMatch | null> => {
   const supabase = createServiceRoleClient();
   const { data } = await supabase
     .from('match')
@@ -43,6 +46,10 @@ export const getMatch = cache(async (id: string): Promise<MatchWithRelations | n
       '*, sport:sport_id (name, slug), facility:facility_id (name, city), court:court_id (name), min_rating_score:min_rating_score_id (label), participants:match_participant (id, status, is_host, player_id, team_number, player:player_id (profile!player_id_fkey (display_name, profile_picture_url))), result:match_result (winning_team, team1_score, team2_score, disputed, sets:match_set (set_number, team1_score, team2_score))'
     )
     .eq('id', id)
-    .single();
-  return data as MatchWithRelations | null;
+    .eq('visibility', 'public')
+    .maybeSingle();
+  if (data) return { isPrivate: false, match: data as MatchWithRelations };
+
+  const { data: hidden } = await supabase.from('match').select('id').eq('id', id).maybeSingle();
+  return hidden ? { isPrivate: true } : null;
 });
