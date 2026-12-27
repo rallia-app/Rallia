@@ -9,6 +9,11 @@
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
+import {
+  CLUB_BOOKING_CLOSED,
+  courtBookingClosedMessage,
+  isClubBookingOpen,
+} from '../_shared/club-booking.ts';
 import { isPaymentWaived } from './payment-rule.ts';
 
 const corsHeaders = {
@@ -197,6 +202,22 @@ Deno.serve(async req => {
 
     // Service-role client for DB operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // ---- Switch: checked before anything is written or sent to Stripe ----
+    if (!(await isClubBookingOpen(supabase))) {
+      const { data: profile } = await supabase
+        .from('profile')
+        .select('preferred_locale')
+        .eq('id', user.id)
+        .maybeSingle();
+      return new Response(
+        JSON.stringify({
+          error: courtBookingClosedMessage(profile?.preferred_locale),
+          code: CLUB_BOOKING_CLOSED,
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 }
+      );
+    }
 
     // ---- Parse body ----
     const body = await req.json();

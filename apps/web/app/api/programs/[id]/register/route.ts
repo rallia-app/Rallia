@@ -13,6 +13,7 @@ import {
   addToWaitlist,
 } from '@rallia/shared-services';
 import { NextRequest, NextResponse } from 'next/server';
+import { clubBookingClosedResponse, isClubBookingOpen } from '@/lib/bookings/club-booking-switch';
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -26,6 +27,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    if (!(await isClubBookingOpen())) {
+      return await clubBookingClosedResponse(user.id, 'programClosed');
     }
 
     const body = await request.json();
