@@ -1,10 +1,8 @@
 name: CI - Lint, Type Check, Test, Build
 
-# PRs already run CI on the merged result, so pushes to dev would only repeat it.
+# Only what goes into main. PRs into dev are checked in Claude Code cloud sessions (`cloud-checks` status).
 on:
   pull_request:
-    branches: [dev, main]
-  push:
     branches: [main]
 
 permissions:
@@ -12,21 +10,22 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
+  cancel-in-progress: true
 
 jobs:
-  changes:
-    name: Detect Changes
+  # One job, because every job bills its own rounded-up minute and its own install.
+  # The ruleset on main requires the check named `CI`: keep the name, and never skip the job.
+  ci:
+    name: CI
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 45
     # pull-requests: read backs paths-filter's PR listFiles fallback.
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      src: ${{ steps.filter.outputs.src }}
-      deps: ${{ steps.filter.outputs.deps }}
-      mobile: ${{ steps.filter.outputs.mobile }}
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@ab7a9404c0f3da075243ca237b5fac12c98deaa5 # v2.19.3
@@ -52,26 +51,9 @@ jobs:
               - 'package.json'
               - 'package-lock.json'
               - '**/package.json'
-            mobile:
-              - 'apps/mobile/**'
-              - 'packages/**'
-
-  check-deps:
-    name: Check Dependencies
-    needs: changes
-    if: needs.changes.outputs.deps == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@ab7a9404c0f3da075243ca237b5fac12c98deaa5 # v2.19.3
-        with:
-          egress-policy: audit
-
-      - name: Checkout code
-        uses: actions/checkout@v5
 
       - name: Setup Node.js
+        if: steps.filter.outputs.src == 'true' || steps.filter.outputs.deps == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: "20"
@@ -80,131 +62,24 @@ jobs:
       # Validate package-lock.json only references the official npm registry
       # over HTTPS — guards against lockfile-injection supply chain attacks.
       - name: Lint lockfile hosts
+        if: steps.filter.outputs.deps == 'true'
         run: npx --yes lockfile-lint@4 --path package-lock.json --type npm --allowed-hosts npm --validate-https
 
-      - name: Cache node_modules
-        id: nm-cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            node_modules
-            apps/*/node_modules
-            packages/*/node_modules
-          key: nm-${{ runner.os }}-node20-${{ hashFiles('package-lock.json') }}
-
       - name: Install dependencies
-        if: steps.nm-cache.outputs.cache-hit != 'true'
+        if: steps.filter.outputs.src == 'true' || steps.filter.outputs.deps == 'true'
         run: npm ci --prefer-offline --no-audit --fund=false
 
       # Verify Sigstore/ECDSA registry signatures on every installed package.
       # Catches tampered registry artifacts and missing publisher signatures.
-      # Slow (per-package network calls) — run only on push to protected
-      # branches, not on every PR push.
       - name: Verify package signatures
-        if: github.event_name == 'push'
+        if: steps.filter.outputs.deps == 'true'
         run: npm audit signatures
 
       - name: Check for dependency conflicts
+        if: steps.filter.outputs.deps == 'true'
         run: npm run check-deps
 
-  validate:
-    name: Lint, Type Check & Test
-    needs: changes
-    if: needs.changes.outputs.src == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@ab7a9404c0f3da075243ca237b5fac12c98deaa5 # v2.19.3
-        with:
-          egress-policy: audit
-
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Cache node_modules
-        id: nm-cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            node_modules
-            apps/*/node_modules
-            packages/*/node_modules
-          key: nm-${{ runner.os }}-node20-${{ hashFiles('package-lock.json') }}
-
-      - name: Install dependencies
-        if: steps.nm-cache.outputs.cache-hit != 'true'
-        run: npm ci --prefer-offline --no-audit --fund=false
-
+      # The mobile `build` script is the same `tsc --noEmit` as its type-check, so it isn't repeated.
       - name: Run lint, type-check, and tests
+        if: steps.filter.outputs.src == 'true'
         run: npx turbo run lint type-check test --continue
-
-  build-mobile:
-    name: Build Mobile App
-    needs: changes
-    # Full mobile build is heavy; only on release PRs and pushes to main.
-    # Other PRs are covered by the type-check in the validate job.
-    if: needs.changes.outputs.mobile == 'true' && (github.event_name == 'push' || github.base_ref == 'main')
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@ab7a9404c0f3da075243ca237b5fac12c98deaa5 # v2.19.3
-        with:
-          egress-policy: audit
-
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Cache node_modules
-        id: nm-cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            node_modules
-            apps/*/node_modules
-            packages/*/node_modules
-          key: nm-${{ runner.os }}-node20-${{ hashFiles('package-lock.json') }}
-
-      - name: Install dependencies
-        if: steps.nm-cache.outputs.cache-hit != 'true'
-        run: npm ci --prefer-offline --no-audit --fund=false
-
-      - name: Build mobile app
-        run: npx turbo run build --filter=@rallia/mobile
-
-  # Aggregator job: branch protection should require ONLY this check.
-  # Fails if any upstream job failed or was cancelled. Skipped jobs (via
-  # paths-filter) are treated as success so PRs aren't blocked forever.
-  ci:
-    name: CI
-    if: always()
-    needs: [changes, check-deps, validate, build-mobile]
-    runs-on: ubuntu-latest
-    timeout-minutes: 1
-    steps:
-      - name: Verify all jobs passed (or were skipped)
-        run: |
-          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
-            echo "One or more required jobs failed or were cancelled."
-            exit 1
-          fi
-          echo "All required jobs passed or were skipped."

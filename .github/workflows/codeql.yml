@@ -1,9 +1,7 @@
 name: CodeQL Security Scanning
 
-# Releases, weekly and manual only: results can't upload on this private repo, so per-PR runs only burned Actions minutes.
+# Weekly and manual only: per-PR and per-release runs only burned Actions minutes.
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: '0 6 * * 1' # Weekly on Mondays at 6:00 UTC
   workflow_dispatch:
