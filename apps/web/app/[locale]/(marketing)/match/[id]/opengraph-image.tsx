@@ -1,5 +1,5 @@
 import { renderMatchCard } from '@/app/api/og/_shared/match-card';
-import { getMatch } from '@/lib/match/get-match';
+import { getSharedMatch } from '@/lib/match/get-match';
 
 export const alt = 'Rallia Match';
 // Kept as a literal: Next reads the metadata convention's `size` statically.
@@ -13,5 +13,5 @@ export default async function Image({
   params: Promise<{ id: string; locale: string }>;
 }) {
   const { id, locale } = await params;
-  return renderMatchCard(await getMatch(id), locale);
+  return renderMatchCard(await getSharedMatch(id), locale);
 }

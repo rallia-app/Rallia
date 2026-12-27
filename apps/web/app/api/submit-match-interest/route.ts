@@ -11,6 +11,17 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServiceRoleClient();
 
+    // The e-mail this sends carries the place and time of the game.
+    const { data: match } = await supabase
+      .from('match')
+      .select('id')
+      .eq('id', body.matchId)
+      .eq('visibility', 'public')
+      .maybeSingle();
+    if (!match) {
+      return NextResponse.json({ error: 'Match not found' }, { status: 404 });
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- table not in generated types until migration runs
     const { data, error } = await (supabase as any)
       .from('match_interest')

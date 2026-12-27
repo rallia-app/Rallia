@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 import { MIN_FAVORITE_FACILITIES, meetsMinimumAge } from '@rallia/shared-utils';
 
+import { getMatchViewer } from '@/lib/match/match-access';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import {
   completeWebJoinProfile,
@@ -143,7 +144,12 @@ export async function POST(request: NextRequest) {
       .eq('id', matchId)
       .single();
 
-    if (matchError || !match || match.cancelled_at || match.visibility !== 'public') {
+    if (
+      matchError ||
+      !match ||
+      match.cancelled_at ||
+      (match.visibility !== 'public' && !(await getMatchViewer(matchId))?.canOpen)
+    ) {
       return NextResponse.json({ error: 'MATCH_UNAVAILABLE' }, { status: 404 });
     }
 

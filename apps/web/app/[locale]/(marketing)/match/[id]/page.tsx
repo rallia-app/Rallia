@@ -7,9 +7,14 @@ import { getRelativeDateLabel, formatDuration } from '../../play/_components/uti
 
 import { MatchLandingClient } from './_components/match-landing-client';
 
-import { getMatch } from '@/lib/match/get-match';
+import { PrivateGameNotice } from '@/components/private-game-notice';
+import { getSharedMatch } from '@/lib/match/get-match';
+import { privateMatchMetadata } from '@/lib/match/private-match-metadata';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Link } from '@/i18n/navigation';
 
 // Invite links get hammered by link-preview bots; the ISR window serves them
 // from the cache instead of a function invocation. 10 min keeps participant
@@ -28,12 +33,14 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id, locale } = await params;
-  const match = await getMatch(id);
+  const shared = await getSharedMatch(id);
   const t = await getTranslations({ locale, namespace: 'matchPage' });
 
-  if (!match) {
+  if (!shared) {
     return { title: t('notFound'), robots: { index: false, follow: false } };
   }
+  if (shared.isPrivate) return privateMatchMetadata(locale);
+  const { match } = shared;
 
   const rawSport = match.sport?.name ?? '';
   const sportName = rawSport.charAt(0).toUpperCase() + rawSport.slice(1);
@@ -85,11 +92,11 @@ export default async function MatchPage({ params }: Props) {
 
   // Attribution, click logging and the Android Play Store redirect all moved
   // into MatchLandingClient so this page renders visitor-agnostic (cacheable).
-  const match = await getMatch(id);
+  const shared = await getSharedMatch(id);
   const t = await getTranslations({ locale, namespace: 'matchPage' });
   const tGames = await getTranslations({ locale, namespace: 'gamesPage' });
 
-  if (!match) {
+  if (!shared) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-24 w-full">
         <h1 className="text-2xl font-bold">{t('notFound')}</h1>
@@ -97,6 +104,28 @@ export default async function MatchPage({ params }: Props) {
       </div>
     );
   }
+
+  if (shared.isPrivate) {
+    const tPrivate = await getTranslations({ locale, namespace: 'privateGame' });
+    return (
+      <Card className="mx-auto w-full max-w-md">
+        <CardContent className="flex flex-col items-center gap-6 pt-6">
+          <PrivateGameNotice />
+          <Button asChild size="lg" className="w-full font-semibold">
+            <Link href={`/join/match/${id}`}>{tPrivate('signIn')}</Link>
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">{tPrivate('appHint')}</p>
+          <MatchLandingClient
+            matchId={id}
+            appStoreLabel={t('appStore')}
+            playStoreLabel={t('googlePlay')}
+            redirectAndroid={false}
+          />
+        </CardContent>
+      </Card>
+    );
+  }
+  const { match } = shared;
 
   // ---------- Derived values (mirrors PublicMatchCard logic) ----------
   const dateLabel = getRelativeDateLabel(
