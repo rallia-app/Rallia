@@ -20,7 +20,7 @@ import { locales, defaultLocale } from '@rallia/shared-translations';
 
 import { renderMatchCard } from '../_shared/match-card';
 
-import { getMatch } from '@/lib/match/get-match';
+import { getSharedMatch } from '@/lib/match/get-match';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { formatDateRange } from '@/lib/format-date-range';
 import { loadOgFonts } from '@/lib/og-fonts';
@@ -250,8 +250,8 @@ export async function GET(request: Request) {
   ];
 
   if (type === 'match' && id) {
-    const match = await getMatch(id);
-    if (match) return renderMatchCard(match, locale);
+    const shared = await getSharedMatch(id);
+    if (shared) return renderMatchCard(shared, locale);
   }
 
   if (type === 'tournament' && id) {

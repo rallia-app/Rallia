@@ -12650,6 +12650,17 @@
       "qrHint": "Ouvrez Rallia sur votre téléphone pour rejoindre cette partie."
     }
   },
+  "privateGame": {
+    "title": "Cette partie est privée",
+    "description": "Seuls l'hôte, les joueurs et les personnes invitées peuvent la voir.",
+    "signIn": "Me connecter pour voir la partie",
+    "signInTitle": "Tu es dans cette partie?",
+    "signInDescription": "Connecte-toi avec ton compte Rallia pour l'ouvrir.",
+    "noAccessTitle": "Tu n'es pas dans cette partie",
+    "noAccessDescription": "Ton compte {email} n'a pas d'invitation pour cette partie. Demande à l'hôte de t'inviter, ou connecte-toi avec le compte invité.",
+    "switchAccount": "Utiliser un autre compte",
+    "appHint": "Tu peux aussi voir tes parties dans l'app."
+  },
   "matchPage": {
     "title": "Détails du match",
     "subtitle": "Téléchargez Rallia pour rejoindre cette partie et découvrir d'autres matchs près de chez vous.",
