@@ -31,6 +31,7 @@ export interface PaymentService {
         payment_intent: string;
         amount: number;
         reason: 'requested_by_customer';
+        reverse_transfer: true;
         metadata: Record<string, string>;
       },
       options: { idempotencyKey: string }
@@ -84,6 +85,8 @@ export async function refundBookingPayment(
       payment_intent: paymentIntent.id,
       amount: refundAmountCents,
       reason: 'requested_by_customer',
+      // The club received the money, so the refund comes out of its balance.
+      reverse_transfer: true,
       metadata: { booking_id: booking.id, ...metadata },
     },
     { idempotencyKey: `booking-refund-${booking.id}` }

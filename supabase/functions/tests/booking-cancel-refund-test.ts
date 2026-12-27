@@ -85,6 +85,7 @@ Deno.test('a real booking gets back what was paid, once', async () => {
   assertEquals(calls.length, 1);
   assertEquals(calls[0][1].payment_intent, 'pi_1');
   assertEquals(calls[0][1].amount, 4000);
+  assertEquals(calls[0][1].reverse_transfer, true);
   assertEquals(calls[0][2], { idempotencyKey: 'booking-refund-b1' });
 });
 

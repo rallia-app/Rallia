@@ -110,6 +110,8 @@ export async function cancelBooking(
               cancelled_by: params.cancelledBy,
               reason: params.reason || 'Customer requested cancellation',
             },
+            // The club received the money, so the refund comes out of its balance.
+            reverseTransfer: true,
             idempotencyKey: `booking-refund-${booking.id}`,
           });
 
