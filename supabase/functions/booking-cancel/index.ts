@@ -9,6 +9,8 @@
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
+import { refundBookingPayment, type RefundStatus } from './refund.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-client-info, apikey',
@@ -128,7 +130,7 @@ Deno.serve(async req => {
       .from('booking')
       .select(
         `id, organization_id, court_id, player_id, booking_date, start_time, end_time,
-         status, price_cents, stripe_payment_intent_id, stripe_charge_id`
+         status, price_cents, stripe_payment_intent_id`
       )
       .eq('id', bookingId)
       .single();
@@ -191,12 +193,13 @@ Deno.serve(async req => {
 
     const policy = await getCancellationPolicy(supabase, booking.organization_id);
 
-    const { refundAmountCents, refundPercent } = forceCancel
-      ? { refundAmountCents: booking.price_cents, refundPercent: 100 }
-      : calculateRefundAmount(booking.price_cents, hoursUntilBooking, policy);
+    const refundFor = (paidCents: number) =>
+      forceCancel
+        ? { refundAmountCents: paidCents, refundPercent: 100 }
+        : calculateRefundAmount(paidCents, hoursUntilBooking, policy);
+    let { refundAmountCents } = refundFor(booking.price_cents);
 
     // ---- Stripe operations ----
-    type RefundStatus = 'none' | 'pending' | 'partial' | 'refunded' | 'failed';
     let refundStatus: RefundStatus = 'none';
     let refundMessage: string | undefined;
 
@@ -204,44 +207,11 @@ Deno.serve(async req => {
       const stripe = new Stripe(stripeSecretKey, { apiVersion: '2023-10-16' });
 
       try {
-        const paymentIntent = await stripe.paymentIntents.retrieve(
-          booking.stripe_payment_intent_id
-        );
-
-        if (
-          paymentIntent.status === 'requires_payment_method' ||
-          paymentIntent.status === 'requires_confirmation' ||
-          paymentIntent.status === 'requires_action'
-        ) {
-          await stripe.paymentIntents.cancel(booking.stripe_payment_intent_id);
-          refundStatus = 'none';
-          refundMessage = 'Payment cancelled (not yet processed)';
-        } else if (paymentIntent.status === 'succeeded' && refundAmountCents > 0) {
-          const chargeId =
-            booking.stripe_charge_id ||
-            (typeof paymentIntent.latest_charge === 'string'
-              ? paymentIntent.latest_charge
-              : paymentIntent.latest_charge?.id);
-
-          if (chargeId) {
-            const refund = await stripe.refunds.create({
-              charge: chargeId,
-              amount: refundAmountCents,
-              reason: 'requested_by_customer',
-              metadata: {
-                booking_id: booking.id,
-                cancelled_by: user.id,
-                reason: reason || 'Customer requested cancellation',
-              },
-            });
-
-            refundStatus = refund.amount === booking.price_cents ? 'refunded' : 'partial';
-            refundMessage = `Refunded ${refundPercent}% (${refund.amount / 100} ${paymentIntent.currency?.toUpperCase()})`;
-          }
-        } else if (paymentIntent.status === 'succeeded' && refundAmountCents === 0) {
-          refundStatus = 'none';
-          refundMessage = 'No refund - cancelled outside refund window';
-        }
+        const refund = await refundBookingPayment(stripe, booking, refundFor, {
+          cancelled_by: user.id,
+          reason: reason || 'Customer requested cancellation',
+        });
+        if (refund) ({ refundAmountCents, refundStatus, refundMessage } = refund);
       } catch (stripeError) {
         console.error('Error processing refund:', stripeError);
         refundStatus = 'failed';

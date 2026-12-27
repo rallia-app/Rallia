@@ -34,6 +34,9 @@ export interface RefundParams {
   amountCents?: number; // If not provided, full refund
   reason?: Stripe.RefundCreateParams.Reason;
   metadata?: Record<string, string>;
+  /** Take the refund back from the connected account that received the payment */
+  reverseTransfer?: boolean;
+  idempotencyKey?: string;
 }
 
 export interface StripeRefundResult {
@@ -116,7 +119,14 @@ export async function createRefund(params: RefundParams): Promise<StripeRefundRe
     refundParams.amount = params.amountCents;
   }
 
-  const refund = await stripe.refunds.create(refundParams);
+  if (params.reverseTransfer) {
+    refundParams.reverse_transfer = true;
+  }
+
+  const refund = await stripe.refunds.create(
+    refundParams,
+    params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : undefined
+  );
 
   return {
     refundId: refund.id,
