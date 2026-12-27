@@ -1,27 +1,64 @@
 name: OTA Update — Preview
 
+# Once a day if dev changed, or on demand (which always publishes).
 on:
-  push:
-    branches: [dev]
-    paths:
-      - 'apps/mobile/**'
-      - 'packages/**'
-      - 'package.json'
-      - 'package-lock.json'
+  schedule:
+    - cron: '0 9 * * *' # 4:00 in Montréal (5:00 in summer)
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ota-update-preview
   cancel-in-progress: true
 
 jobs:
+  # Scheduled runs start from main, so the last published dev commit is kept as a cache key.
+  # No key (failed run, evicted cache) means "changed".
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - name: Checkout dev
+        uses: actions/checkout@v5
+        with:
+          ref: dev
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Compare with the last published commit
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          changed=true last=
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=ota-preview-&sort=created_at&direction=desc&per_page=1" --jq '.actions_caches[0].key // empty | split("-")[2]') || last=
+          fi
+          if [ -n "$last" ] && git merge-base --is-ancestor "$last" HEAD && git diff --quiet "$last" HEAD -- apps/mobile packages package.json package-lock.json; then
+            changed=false
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "Last published: ${last:-unknown}. Changed since: $changed." | tee -a "$GITHUB_STEP_SUMMARY"
+
   ota-update:
     name: Push OTA Update (Preview)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.changed != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout code
+      - name: Checkout dev
         uses: actions/checkout@v5
+        with:
+          ref: dev
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -49,6 +86,16 @@ jobs:
           cd apps/mobile
           eas update --branch preview --environment preview --message "$COMMIT_MSG"
 
+      - name: Note the published commit
+        id: published
+        run: git rev-parse HEAD | tee published-sha | sed 's/^/sha=/' >> "$GITHUB_OUTPUT"
+
+      - name: Keep the published commit for the next daily run
+        uses: actions/cache/save@v5
+        with:
+          path: published-sha
+          key: ota-preview-${{ steps.published.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Upload source maps to Sentry
         # Without this, JS stack traces from OTA launches symbolicate against the wrong bundle.
         if: steps.update.outcome == 'success'
@@ -64,7 +111,7 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          SHORT_SHA="${GITHUB_SHA::7}"
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
           COMMIT_MSG=$(git log -1 --pretty=%s)
 
           if [ "${{ steps.update.outcome }}" = "success" ]; then
