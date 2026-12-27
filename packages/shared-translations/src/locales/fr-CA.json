@@ -11893,6 +11893,10 @@
       "errorGeneric": "Échec de l'envoi du signalement. Veuillez réessayer."
     }
   },
+  "clubBooking": {
+    "courtClosed": "La réservation de terrains dans Rallia est fermée pour le moment. Tu peux toujours réserver directement auprès du club.",
+    "programClosed": "L'inscription aux programmes dans Rallia est fermée pour le moment. Tu peux toujours t'inscrire directement auprès du club."
+  },
   "booking": {
     "selectSlot": "Sélectionner un créneau",
     "selectCourt": "Sélectionner un terrain",

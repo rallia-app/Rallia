@@ -6,6 +6,7 @@
 -- One transaction, ROLLBACK at the end.
 
 BEGIN;
+UPDATE feature_switch SET enabled = true WHERE key = 'club_booking';
 
 DO $$
 DECLARE

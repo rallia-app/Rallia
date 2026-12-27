@@ -11,6 +11,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import Stripe from 'https://esm.sh/stripe@14';
 
 import { requireSecretApikey } from '../_shared/auth.ts';
+import { isClubBookingOpen } from '../_shared/club-booking.ts';
 import { reportHeartbeat } from '../_shared/heartbeat.ts';
 
 const corsHeaders = {
@@ -50,6 +51,9 @@ Deno.serve(async req => {
     const stripe = new Stripe(stripeSecretKey, {
       apiVersion: '2023-10-16',
     });
+
+    // While closed, record payments that already went through but charge nobody.
+    const mayCharge = await isClubBookingOpen(supabase);
 
     const today = new Date().toISOString().split('T')[0];
 
@@ -114,6 +118,11 @@ Deno.serve(async req => {
         continue;
       }
 
+      if (!mayCharge && !payment.stripe_payment_intent_id) {
+        results.skipped++;
+        continue;
+      }
+
       results.processed++;
 
       try {
@@ -135,6 +144,11 @@ Deno.serve(async req => {
               .eq('id', payment.id);
 
             results.succeeded++;
+            continue;
+          }
+
+          if (!mayCharge) {
+            results.skipped++;
             continue;
           }
 

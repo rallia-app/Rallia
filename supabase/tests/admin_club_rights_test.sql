@@ -2,6 +2,7 @@
 -- who may write them by a direct request, and that the real paths still work.
 \set QUIET on
 BEGIN;
+UPDATE feature_switch SET enabled = true WHERE key = 'club_booking';
 \ir helpers/access_checks.sql
 
 SELECT pg_temp.add_person(n) FROM unnest(ARRAY[
