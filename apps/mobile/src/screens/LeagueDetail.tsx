@@ -1197,7 +1197,7 @@ export const LeagueDetail: React.FC = () => {
       setCancelSeasonReason('');
       setCancelSeasonTarget(season);
     },
-    [isCancellingSeason]
+    [isCancellingSeason, setCancelSeasonReason, setCancelSeasonTarget]
   );
 
   const { mutate: publishSessionMut, isPending: isPublishingSession } = usePublishSession(
