@@ -22,11 +22,12 @@
  *
  * POST /player-stripe-onboard  (authenticated — JWT validated internally)
  * Body:     { businessType?: 'individual' | 'company' }
- * Response: { url: string }
+ * Response: { url: string, keptBusinessType?: 'individual' | 'company' }
  */
 
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+import { connectReturnUrls } from '../_shared/connect-return.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -101,9 +102,11 @@ Deno.serve(async req => {
 
     // Individuals get the pre-filled, lighter flow; clubs onboard as a company.
     let businessType: 'individual' | 'company' = 'individual';
+    let picked = false;
     try {
       const body = await req.json();
       if (body?.businessType === 'company') businessType = 'company';
+      picked = body?.businessType === 'company' || body?.businessType === 'individual';
     } catch {
       // No/invalid body — default to individual.
     }
@@ -120,6 +123,7 @@ Deno.serve(async req => {
       .single();
 
     let stripeAccountId: string | undefined;
+    let keptBusinessType: 'individual' | 'company' | undefined;
 
     if (existing) {
       if (existing.onboarding_completed) {
@@ -128,9 +132,26 @@ Deno.serve(async req => {
       } else {
         // Account exists but onboarding isn't done — per our mirror.
         let acct = await stripe.accounts.retrieve(existing.stripe_account_id);
-        if ((acct as unknown as { deleted?: boolean }).deleted) {
-          // Gone at Stripe (dashboard delete, test-mode reset): drop the dead
-          // pointer and fall through to create a fresh account below.
+        let gone = (acct as unknown as { deleted?: boolean }).deleted === true;
+        // Stripe never changes the type of an existing account. While nothing was
+        // submitted it can be replaced; afterwards, say which type it keeps.
+        const knownType = gone ? null : (acct.business_type ?? acct.metadata?.business_type);
+        const currentType =
+          knownType == null ? null : knownType === 'individual' ? 'individual' : 'company';
+        if (picked && currentType && currentType !== businessType) {
+          if (acct.details_submitted !== true && acct.charges_enabled !== true) {
+            try {
+              await stripe.accounts.del(existing.stripe_account_id);
+              gone = true;
+            } catch (err) {
+              console.error('[player-stripe-onboard] could not replace account:', err);
+            }
+          }
+          if (!gone) keptBusinessType = currentType;
+        }
+        if (gone) {
+          // Gone at Stripe (dashboard delete, test-mode reset, replaced above): drop
+          // the dead pointer and fall through to create a fresh account below.
           await admin.from('player_stripe_account').delete().eq('player_id', playerId);
         } else {
           // Legacy accounts (court-reimbursement era) were created
@@ -236,6 +257,7 @@ Deno.serve(async req => {
         },
         metadata: {
           player_id: playerId,
+          business_type: businessType,
         },
       });
       stripeAccountId = account.id;
@@ -252,15 +274,10 @@ Deno.serve(async req => {
     }
 
     // ------------------------------------------------- generate onboarding link
-    const functionUrl =
-      Deno.env.get('SUPABASE_URL')!.replace('/rest/v1', '') + '/functions/v1/player-stripe-onboard';
-
     const accountLink = await stripe.accountLinks.create({
       account: stripeAccountId,
       type: 'account_onboarding',
-      return_url:
-        Deno.env.get('STRIPE_CONNECT_RETURN_URL') ?? 'https://rallia.app/stripe-connect-return',
-      refresh_url: `${functionUrl}?refresh=1`,
+      ...connectReturnUrls(),
       // Ask for everything up front. The default (currently_due) collects only the
       // minimum to get started, so identity verification lands in eventually_due
       // and Stripe returns the organizer to the app still incomplete — they have to
@@ -268,7 +285,7 @@ Deno.serve(async req => {
       collection_options: { fields: 'eventually_due' },
     });
 
-    return json({ url: accountLink.url });
+    return json({ url: accountLink.url, ...(keptBusinessType && { keptBusinessType }) });
   } catch (err) {
     console.error('[player-stripe-onboard]', err);
     return json({ error: 'internal_error' }, 500);

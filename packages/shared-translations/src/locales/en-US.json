@@ -5039,6 +5039,11 @@
     },
     "queuedInLineFirst": "1st in line for a spot"
   },
+  "payoutSetup": {
+    "keptTypeTitle": "Your payout account already exists",
+    "keptIndividual": "It was submitted to Stripe as an individual, and Stripe does not let us change that. To get paid as a business, contact us.",
+    "keptCompany": "It was submitted to Stripe as a business, and Stripe does not let us change that. To get paid as an individual, contact us."
+  },
   "sessionDetail": {
     "membersOnlyBounce": "That session is for members. Join the league to see it.",
     "title": "Session",
