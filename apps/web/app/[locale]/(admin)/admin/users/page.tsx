@@ -15,7 +15,7 @@ import { Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { canPerformAction } from '@/lib/admin-rbac';
-import { getAdminRole } from '@/lib/supabase/check-admin';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import type { AdminRole } from '@rallia/shared-hooks';
 import { redirect } from 'next/navigation';
 
@@ -81,7 +81,7 @@ export default async function AdminUsersPage({
     redirect(`/${locale}/admin/sign-in`);
   }
 
-  const adminRole = (await getAdminRole(user.id)) as AdminRole;
+  const adminRole = await requireAdminPage('/admin/users');
   const canInvite = canPerformAction(adminRole, 'invitations:create');
   const canManagePlayers = canPerformAction(adminRole, 'players:suspend');
   const adminDb = createServiceRoleClient();

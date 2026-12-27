@@ -23,3 +23,4 @@ export * from './payments';
 export * from './ids';
 export * from './onboarding';
 export * from './dispatchGuard';
+export * from './adminRights';

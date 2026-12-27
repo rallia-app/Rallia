@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { Database, Enums } from '@/types';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -37,8 +37,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Validate slug uniqueness
-    const { data: existingOrg } = await supabase
+    // Closed clubs are hidden from the person, but their address is still taken
+    const db = createServiceRoleClient();
+    const { data: existingOrg } = await db
       .from('organization')
       .select('id')
       .eq('slug', body.slug)
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
       let slugExists = true;
 
       while (slugExists) {
-        const { data: check } = await supabase
+        const { data: check } = await db
           .from('organization')
           .select('id')
           .eq('slug', newSlug)
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
         description: body.description || null,
         website: body.website || null,
       })
-      .select()
+      .select('id, name, slug')
       .single();
 
     if (orgError) {
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest) {
     if (memberError) {
       console.error('Organization member creation error:', memberError);
       // Try to delete the organization if member creation fails
-      await supabase.from('organization').delete().eq('id', organization.id);
+      await db.from('organization').delete().eq('id', organization.id);
       return NextResponse.json(
         {
           error: memberError.message || 'Failed to create organization membership',

@@ -12,6 +12,7 @@ export {
   createInstructor,
   getInstructor,
   listInstructors,
+  withInstructorPrivateDetails,
   updateInstructor,
   deleteInstructor,
   createInstructorFromMember,

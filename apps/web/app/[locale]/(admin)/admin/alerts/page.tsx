@@ -1,4 +1,5 @@
 import { AdminAlertsView } from '@/components/admin-alerts-view';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -11,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminAlertsPage() {
+  await requireAdminPage('/admin/alerts');
   const t = await getTranslations('admin.alerts');
 
   return (

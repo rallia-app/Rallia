@@ -7375,7 +7375,8 @@
     },
     "status": {
       "active": "Actif",
-      "inactive": "Inactif"
+      "inactive": "Inactif",
+      "pendingReview": "En attente de Rallia"
     },
     "detail": {
       "title": "Détails du site de jeu",
@@ -7507,7 +7508,8 @@
       "emptyState": {
         "description": "Aucun fichier ajouté. Téléversez des documents, politiques ou autres fichiers liés à votre site de jeu.",
         "uploadButton": "Téléverser des fichiers"
-      }
+      },
+      "downloadError": "Impossible d'ouvrir ce document. Réessaie."
     },
     "edit": {
       "title": "Modifier le site de jeu",
@@ -7558,7 +7560,7 @@
       "organizationChangeWarning": "Changer l'organisation déplacera ce site de jeu et tous ses terrains/contacts vers l'organisation sélectionnée."
     },
     "new": {
-      "subtitle": "Ajoutez une nouveau site de jeu à votre organisation.",
+      "subtitle": "Ajoute un nouveau site de jeu à ton organisation.",
       "cardTitle": "Informations sur le site de jeu",
       "cardDescription": "Entrez les détails de votre nouveau site de jeu ci-dessous.",
       "createButton": "Créer le site de jeu",
@@ -7567,7 +7569,8 @@
       "error": "Échec de la création du site de jeu. Veuillez réessayer.",
       "backToFacilities": "Retour aux sites de jeu",
       "notAuthenticated": "Non authentifié",
-      "noOrganization": "Aucune organisation trouvée"
+      "noOrganization": "Aucune organisation trouvée",
+      "reviewNotice": "Rallia le vérifie avant que les joueurs le voient."
     },
     "facilityTypes": {
       "park": "Parc",
@@ -7588,6 +7591,11 @@
       "cancel": "Annuler",
       "confirm": "Supprimer le site de jeu",
       "deleting": "Suppression..."
+    },
+    "review": {
+      "pendingDescription": "Rallia vérifie chaque nouveau site de jeu avant que les joueurs le voient. Tu peux continuer à le remplir.",
+      "activate": "Activer pour les joueurs",
+      "activateError": "Impossible d'activer ce site de jeu. Réessaie."
     }
   },
   "courts": {

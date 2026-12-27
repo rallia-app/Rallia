@@ -8,6 +8,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0';
 
+import { type AdminDeviceRow, devicesForAlert } from '../_shared/admin-push-recipients.ts';
 import { requireSecretApikey } from '../_shared/auth.ts';
 
 // Initialize Supabase client with service role
@@ -61,7 +62,8 @@ interface ExpoPushResponse {
 async function getEligibleTokens(
   alertType: string,
   severity: string,
-  adminIds?: string[]
+  adminIds?: string[],
+  alertId?: string
 ): Promise<DeviceToken[]> {
   try {
     // Get all active devices with their admin preferences
@@ -71,7 +73,8 @@ async function getEligibleTokens(
         `
         admin_id,
         push_token,
-        platform
+        platform,
+        admin!inner(role)
       `
       )
       .eq('is_active', true);
@@ -81,14 +84,24 @@ async function getEligibleTokens(
       query = query.in('admin_id', adminIds);
     }
 
-    const { data: devices, error: deviceError } = await query;
+    const { data: activeDevices, error: deviceError } = await query;
 
     if (deviceError) {
       console.error('Error fetching devices:', deviceError);
       return [];
     }
 
-    if (!devices || devices.length === 0) {
+    let devices = (activeDevices ?? []) as unknown as AdminDeviceRow[];
+    if (alertId) {
+      const { data: alert } = await supabase
+        .from('admin_alert')
+        .select('target_roles')
+        .eq('id', alertId)
+        .maybeSingle();
+      devices = devicesForAlert(devices, alert?.target_roles);
+    }
+
+    if (devices.length === 0) {
       console.log('No active devices found');
       return [];
     }
@@ -258,7 +271,7 @@ Deno.serve(async (req: Request) => {
     console.log('Processing admin push request:', { alertId, alertType, severity });
 
     // Get eligible device tokens
-    const devices = await getEligibleTokens(alertType, severity, adminIds);
+    const devices = await getEligibleTokens(alertType, severity, adminIds, alertId);
 
     if (devices.length === 0) {
       console.log('No eligible devices for notification');

@@ -94,30 +94,9 @@ import Leaderboard from '#/screens/Leaderboard';
 import LeagueDetail from '#/screens/LeagueDetail';
 import SessionDetail from '#/screens/SessionDetail';
 import NetworkMatches from '#/screens/NetworkMatches';
-import AdminPanelScreen from '#/screens/AdminPanelScreen';
-import AdminDashboardScreen from '#/screens/AdminDashboardScreen';
-import AdminUsersScreen from '#/screens/AdminUsersScreen';
-import AdminUserDetailScreen from '#/screens/AdminUserDetailScreen';
-import AdminNetworksScreen from '#/screens/AdminNetworksScreen';
-import AdminNetworkDetailScreen from '#/screens/AdminNetworkDetailScreen';
-import AdminActivityLogScreen from '#/screens/AdminActivityLogScreen';
-import AdminAlertsScreen from '#/screens/AdminAlertsScreen';
-import AdminSettingsScreen from '#/screens/AdminSettingsScreen';
-import AdminModerationScreen from '#/screens/AdminModerationScreen';
-// Phase 2 Analytics Sub-Views
-import AdminOnboardingAnalyticsScreen from '#/screens/admin/AdminOnboardingAnalyticsScreen';
-import AdminUserAnalyticsScreen from '#/screens/admin/AdminUserAnalyticsScreen';
-import AdminMatchAnalyticsScreen from '#/screens/admin/AdminMatchAnalyticsScreen';
-// Phase 3 Analytics Sub-Views
-import AdminEngagementAnalyticsScreen from '#/screens/admin/AdminEngagementAnalyticsScreen';
-import AdminMessagingAnalyticsScreen from '#/screens/admin/AdminMessagingAnalyticsScreen';
-// Phase 4 Analytics Sub-Views
-import AdminRatingAnalyticsScreen from '#/screens/admin/AdminRatingAnalyticsScreen';
-import AdminModerationAnalyticsScreen from '#/screens/admin/AdminModerationAnalyticsScreen';
-// Phase 5 Analytics Sub-Views
-import AdminCommunityAnalyticsScreen from '#/screens/admin/AdminCommunityAnalyticsScreen';
-import AdminSportAnalyticsScreen from '#/screens/admin/AdminSportAnalyticsScreen';
 import MapScreen from '#/screens/Map';
+
+import { adminScreens } from './adminScreens';
 
 // Components
 import { ThemeLogo } from '#/components/ThemeLogo';
@@ -1370,7 +1349,7 @@ export default function AppNavigator() {
 
       <RootStack.Screen
         name="AdminPanel"
-        getComponent={() => AdminPanelScreen}
+        getComponent={() => adminScreens.AdminPanel}
         options={({ navigation }) => ({
           ...sharedOptions,
           headerTitle: t('admin.title'),
@@ -1380,7 +1359,7 @@ export default function AppNavigator() {
 
       <RootStack.Screen
         name="AdminDashboard"
-        getComponent={() => AdminDashboardScreen}
+        getComponent={() => adminScreens.AdminDashboard}
         options={({ navigation }) => ({
           ...sharedOptions,
           headerTitle: t('admin.analytics.title'),
@@ -1390,7 +1369,7 @@ export default function AppNavigator() {
 
       <RootStack.Screen
         name="AdminUsers"
-        getComponent={() => AdminUsersScreen}
+        getComponent={() => adminScreens.AdminUsers}
         options={({ navigation }) => ({
           ...sharedOptions,
           headerTitle: t('admin.users.title'),
@@ -1400,7 +1379,7 @@ export default function AppNavigator() {
 
       <RootStack.Screen
         name="AdminUserDetail"
-        getComponent={() => AdminUserDetailScreen}
+        getComponent={() => adminScreens.AdminUserDetail}
         options={({ navigation }) => ({
           ...sharedOptions,
           headerTitle: t('admin.users.detail.title'),
@@ -1410,7 +1389,7 @@ export default function AppNavigator() {
 
       <RootStack.Screen
         name="AdminNetworks"
-        getComponent={() => AdminNetworksScreen}
+        getComponent={() => adminScreens.AdminNetworks}
         options={({ navigation }) => ({
           ...sharedOptions,
           headerTitle: t('admin.networks.title'),
@@ -1420,7 +1399,7 @@ export default function AppNavigator() {
 
       <RootStack.Screen
         name="AdminNetworkDetail"
-        getComponent={() => AdminNetworkDetailScreen}
+        getComponent={() => adminScreens.AdminNetworkDetail}
         options={({ navigation }) => ({
           ...sharedOptions,
           headerTitle: t('admin.networks.detail.title'),
@@ -1430,83 +1409,83 @@ export default function AppNavigator() {
 
       <RootStack.Screen
         name="AdminActivityLog"
-        getComponent={() => AdminActivityLogScreen}
+        getComponent={() => adminScreens.AdminActivityLog}
         options={{ headerShown: false }}
       />
 
       <RootStack.Screen
         name="AdminAlerts"
-        getComponent={() => AdminAlertsScreen}
+        getComponent={() => adminScreens.AdminAlerts}
         options={{ headerShown: false }}
       />
 
       <RootStack.Screen
         name="AdminSettings"
-        getComponent={() => AdminSettingsScreen}
+        getComponent={() => adminScreens.AdminSettings}
         options={{ headerShown: false }}
       />
 
       <RootStack.Screen
         name="AdminModeration"
-        getComponent={() => AdminModerationScreen}
+        getComponent={() => adminScreens.AdminModeration}
         options={{ headerShown: false }}
       />
 
       {/* Phase 2 Analytics Sub-Views */}
       <RootStack.Screen
         name="AdminOnboardingAnalytics"
-        getComponent={() => AdminOnboardingAnalyticsScreen}
+        getComponent={() => adminScreens.AdminOnboardingAnalytics}
         options={{ headerShown: false }}
       />
 
       <RootStack.Screen
         name="AdminUserAnalytics"
-        getComponent={() => AdminUserAnalyticsScreen}
+        getComponent={() => adminScreens.AdminUserAnalytics}
         options={{ headerShown: false }}
       />
 
       <RootStack.Screen
         name="AdminMatchAnalytics"
-        getComponent={() => AdminMatchAnalyticsScreen}
+        getComponent={() => adminScreens.AdminMatchAnalytics}
         options={{ headerShown: false }}
       />
 
       {/* Phase 3 Analytics Sub-Views */}
       <RootStack.Screen
         name="AdminEngagementAnalytics"
-        getComponent={() => AdminEngagementAnalyticsScreen}
+        getComponent={() => adminScreens.AdminEngagementAnalytics}
         options={{ headerShown: false }}
       />
 
       <RootStack.Screen
         name="AdminMessagingAnalytics"
-        getComponent={() => AdminMessagingAnalyticsScreen}
+        getComponent={() => adminScreens.AdminMessagingAnalytics}
         options={{ headerShown: false }}
       />
 
       {/* Phase 4 Analytics Sub-Views */}
       <RootStack.Screen
         name="AdminRatingAnalytics"
-        getComponent={() => AdminRatingAnalyticsScreen}
+        getComponent={() => adminScreens.AdminRatingAnalytics}
         options={{ headerShown: false }}
       />
 
       <RootStack.Screen
         name="AdminModerationAnalytics"
-        getComponent={() => AdminModerationAnalyticsScreen}
+        getComponent={() => adminScreens.AdminModerationAnalytics}
         options={{ headerShown: false }}
       />
 
       {/* Phase 5 Analytics Sub-Views */}
       <RootStack.Screen
         name="AdminCommunityAnalytics"
-        getComponent={() => AdminCommunityAnalyticsScreen}
+        getComponent={() => adminScreens.AdminCommunityAnalytics}
         options={{ headerShown: false }}
       />
 
       <RootStack.Screen
         name="AdminSportAnalytics"
-        getComponent={() => AdminSportAnalyticsScreen}
+        getComponent={() => adminScreens.AdminSportAnalytics}
         options={{ headerShown: false }}
       />
 

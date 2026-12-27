@@ -7,7 +7,7 @@ import { ResendFailedButton } from '@/components/resend-failed-button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from '@/i18n/navigation';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils';
 
@@ -55,7 +55,7 @@ export default async function AdminEmailDetailPage({
   params: Promise<{ id: string; locale: string }>;
   searchParams: Promise<{ page?: string }>;
 }) {
-  await requireAdminRole(['super_admin']);
+  await requireAdminPage('/admin/broadcasts/[id]');
   const { id, locale } = await params;
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);

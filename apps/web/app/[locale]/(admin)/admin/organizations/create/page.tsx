@@ -1,5 +1,5 @@
 import { AdminOrganizationForm } from '@/components/admin-organization-form';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminOrganizationCreatePage() {
-  await requireAdminRole(['super_admin']);
+  await requireAdminPage('/admin/organizations/create');
   const t = await getTranslations('admin.organizations.create');
 
   return (

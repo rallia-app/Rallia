@@ -15,6 +15,7 @@ interface AdminOrgProfileHeaderProps {
   updateButtonLabel: string;
   backLabel: string;
   initialData: OrganizationInitialData;
+  canEdit: boolean;
 }
 
 export function AdminOrgProfileHeader({
@@ -25,6 +26,7 @@ export function AdminOrgProfileHeader({
   updateButtonLabel,
   backLabel,
   initialData,
+  canEdit,
 }: AdminOrgProfileHeaderProps) {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
 
@@ -49,13 +51,15 @@ export function AdminOrgProfileHeader({
             <p className="text-muted-foreground mt-2 mb-0">{description}</p>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={() => setEditDialogOpen(true)}>
-            <Edit className="h-4 w-4 mr-2" />
-            {updateButtonLabel}
-          </Button>
-          <OrganizationDeleteButton organizationSlug={slug} organizationName={organizationName} />
-        </div>
+        {canEdit && (
+          <div className="flex gap-2">
+            <Button onClick={() => setEditDialogOpen(true)}>
+              <Edit className="h-4 w-4 mr-2" />
+              {updateButtonLabel}
+            </Button>
+            <OrganizationDeleteButton organizationSlug={slug} organizationName={organizationName} />
+          </div>
+        )}
       </div>
     </>
   );

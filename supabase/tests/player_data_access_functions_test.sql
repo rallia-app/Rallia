@@ -27,8 +27,8 @@ BEGIN
   -- 1 is staff, 2 a colleague, 3 booked a court, 4 has no link to the organization.
   INSERT INTO organization_member (organization_id, user_id, role)
   VALUES (v_org, v_p[1], 'staff'), (v_org, v_p[2], 'member');
-  INSERT INTO booking (court_id, player_id, organization_id, booking_date, start_time, end_time, price_cents)
-  VALUES (v_court, v_p[3], v_org, current_date + 400, '03:00', '04:00', 0);
+  INSERT INTO booking (court_id, player_id, organization_id, booking_date, start_time, end_time, price_cents, created_by)
+  VALUES (v_court, v_p[3], v_org, current_date + 400, '03:00', '04:00', 0, v_p[3]);
 
   -- Guests reach none of them.
   FOREACH v_fn IN ARRAY ARRAY['get_my_profile()', 'get_my_player()', 'admin_profiles()',

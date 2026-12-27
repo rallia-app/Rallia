@@ -1,4 +1,4 @@
-import { AdminCheckError, isAdmin } from '@/lib/supabase/check-admin';
+import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import sharp from 'sharp';
@@ -34,9 +34,8 @@ async function authorize(
     return { error: 'Facility not found', status: 404 } as const;
   }
 
-  // Platform admins have full access
-  const userIsAdmin = await isAdmin(userId);
-  if (userIsAdmin) {
+  const { allowed } = await requireApiRight(userId, 'courts.manage');
+  if (allowed) {
     return { facility } as const;
   }
 

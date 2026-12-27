@@ -15,7 +15,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 type UserRole = 'player' | 'admin' | 'organization_member';
-type AdminRole = 'super_admin' | 'moderator' | 'support';
+type AdminRole = 'super_admin' | 'moderator' | 'support' | 'analyst';
 
 interface UserInvitationModalProps {
   open: boolean;
@@ -149,7 +149,7 @@ export function UserInvitationModal({ open, onOpenChange }: UserInvitationModalP
                 if (e.target.value !== 'admin') {
                   setAdminRole(undefined);
                 } else {
-                  setAdminRole('super_admin');
+                  setAdminRole('analyst');
                 }
                 setErrorMessage(null);
               }}
@@ -184,9 +184,10 @@ export function UserInvitationModal({ open, onOpenChange }: UserInvitationModalP
                 required
                 disabled={isSubmitting}
               >
-                <option value="super_admin">{t('adminRoles.super_admin')}</option>
-                <option value="moderator">{t('adminRoles.moderator')}</option>
+                <option value="analyst">{t('adminRoles.analyst')}</option>
                 <option value="support">{t('adminRoles.support')}</option>
+                <option value="moderator">{t('adminRoles.moderator')}</option>
+                <option value="super_admin">{t('adminRoles.super_admin')}</option>
               </select>
             </div>
           )}

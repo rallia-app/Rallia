@@ -1,4 +1,4 @@
-import { AdminCheckError, requireApiRole } from '@/lib/supabase/check-admin';
+import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
 import { Enums } from '@/types';
 import { NextRequest, NextResponse } from 'next/server';
@@ -400,7 +400,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if user is a super_admin (only super admins can create organizations)
-    const { allowed } = await requireApiRole(user.id, ['super_admin']);
+    const { allowed } = await requireApiRight(user.id, 'clubs.manage');
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
@@ -448,7 +448,7 @@ export async function POST(request: NextRequest) {
         data_provider_id: organization.dataProviderId || null,
         is_active: organization.isActive ?? true,
       })
-      .select()
+      .select('id, name, slug')
       .single();
 
     if (orgError) {

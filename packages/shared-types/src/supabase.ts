@@ -224,7 +224,7 @@ export type Database = {
       admin_audit_log: {
         Row: {
           action_type: Database["public"]["Enums"]["admin_action_type_enum"]
-          admin_id: string
+          admin_id: string | null
           created_at: string
           entity_id: string | null
           entity_name: string | null
@@ -239,7 +239,7 @@ export type Database = {
         }
         Insert: {
           action_type: Database["public"]["Enums"]["admin_action_type_enum"]
-          admin_id: string
+          admin_id?: string | null
           created_at?: string
           entity_id?: string | null
           entity_name?: string | null
@@ -254,7 +254,7 @@ export type Database = {
         }
         Update: {
           action_type?: Database["public"]["Enums"]["admin_action_type_enum"]
-          admin_id?: string
+          admin_id?: string | null
           created_at?: string
           entity_id?: string | null
           entity_name?: string | null
@@ -595,6 +595,7 @@ export type Database = {
           court_id: string | null
           court_slot_id: string | null
           created_at: string | null
+          created_by: string | null
           currency: string | null
           end_time: string
           id: string
@@ -626,6 +627,7 @@ export type Database = {
           court_id?: string | null
           court_slot_id?: string | null
           created_at?: string | null
+          created_by?: string | null
           currency?: string | null
           end_time: string
           id?: string
@@ -657,6 +659,7 @@ export type Database = {
           court_id?: string | null
           court_slot_id?: string | null
           created_at?: string | null
+          created_by?: string | null
           currency?: string | null
           end_time?: string
           id?: string
@@ -704,6 +707,13 @@ export type Database = {
             columns: ["court_slot_id"]
             isOneToOne: false
             referencedRelation: "court_slot"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile"
             referencedColumns: ["id"]
           },
           {
@@ -1544,6 +1554,7 @@ export type Database = {
           name: string
           organization_id: string
           postal_code: string | null
+          reviewed_at: string | null
           slug: string
           timezone: string | null
           updated_at: string
@@ -1572,6 +1583,7 @@ export type Database = {
           name: string
           organization_id: string
           postal_code?: string | null
+          reviewed_at?: string | null
           slug: string
           timezone?: string | null
           updated_at?: string
@@ -1600,6 +1612,7 @@ export type Database = {
           name?: string
           organization_id?: string
           postal_code?: string | null
+          reviewed_at?: string | null
           slug?: string
           timezone?: string | null
           updated_at?: string
@@ -5796,7 +5809,7 @@ export type Database = {
         Row: {
           ban_type: Database["public"]["Enums"]["ban_type_enum"]
           banned_at: string
-          banned_by_admin_id: string
+          banned_by_admin_id: string | null
           created_at: string
           enforced: boolean
           expires_at: string | null
@@ -5818,7 +5831,7 @@ export type Database = {
         Insert: {
           ban_type?: Database["public"]["Enums"]["ban_type_enum"]
           banned_at?: string
-          banned_by_admin_id: string
+          banned_by_admin_id?: string | null
           created_at?: string
           enforced?: boolean
           expires_at?: string | null
@@ -5840,7 +5853,7 @@ export type Database = {
         Update: {
           ban_type?: Database["public"]["Enums"]["ban_type_enum"]
           banned_at?: string
-          banned_by_admin_id?: string
+          banned_by_admin_id?: string | null
           created_at?: string
           enforced?: boolean
           expires_at?: string | null
@@ -11766,6 +11779,15 @@ export type Database = {
           related_entity_id: string
         }[]
       }
+      get_instructor_private_details: {
+        Args: { p_instructor_ids: string[] }
+        Returns: {
+          email: string
+          hourly_rate_cents: number
+          id: string
+          phone: string
+        }[]
+      }
       get_invitation_clicks_timeseries: {
         Args: { p_days?: number }
         Returns: {
@@ -14501,7 +14523,6 @@ export type Database = {
       }
       milestone_1000_reached: { Args: never; Returns: boolean }
       min_favorite_facilities: { Args: never; Returns: number }
-      mo_opponent_agrees: { Args: { p_message_id: string }; Returns: number }
       momentum_bucket: {
         Args: { p_key: string; p_user: string }
         Returns: number

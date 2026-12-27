@@ -8,6 +8,7 @@ import { getSelectedOrganization } from '@/lib/supabase/get-selected-organizatio
 import { GraduationCap, Mail, Phone, Plus, UserPlus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { listInstructors } from '@rallia/shared-services';
 import { getStorageImageUrl } from '@rallia/shared-utils';
 import { redirect } from 'next/navigation';
 
@@ -45,13 +46,9 @@ export default async function InstructorsPage() {
   }> = [];
 
   if (organization) {
-    const { data } = await supabase
-      .from('instructor_profile')
-      .select('*')
-      .eq('organization_id', organization.id)
-      .order('display_name', { ascending: true });
+    const { data } = await listInstructors(supabase, organization.id, { limit: 1000 });
 
-    instructors = (data || []).map(d => ({
+    instructors = data.map(d => ({
       ...d,
       specializations: Array.isArray(d.specializations) ? (d.specializations as string[]) : null,
     }));

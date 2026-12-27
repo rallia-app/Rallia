@@ -17,6 +17,8 @@ export interface CreateBookingParams {
   organizationId: string;
   /** Player ID - optional for guest bookings */
   playerId?: string | null;
+  /** The signed-in person making the booking */
+  createdBy: string;
   bookingDate: string; // YYYY-MM-DD
   startTime: string; // HH:MM:SS
   endTime: string; // HH:MM:SS

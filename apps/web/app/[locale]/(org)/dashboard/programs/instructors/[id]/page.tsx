@@ -9,6 +9,7 @@ import { Calendar, Edit, GraduationCap, Mail, Phone } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { getInstructor } from '@rallia/shared-services';
 import { getStorageImageUrl } from '@rallia/shared-utils';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,13 +45,9 @@ export default async function InstructorDetailPage({
   const organization = await getSelectedOrganization(user.id);
 
   // Fetch instructor
-  const { data: instructor, error } = await supabase
-    .from('instructor_profile')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const { data: instructor } = await getInstructor(supabase, id);
 
-  if (error || !instructor) {
+  if (!instructor) {
     notFound();
   }
 

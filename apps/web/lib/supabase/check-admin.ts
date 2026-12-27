@@ -1,3 +1,4 @@
+import { adminCan, type AdminRight } from '@rallia/shared-utils';
 import * as Sentry from '@sentry/nextjs';
 
 import { createClient } from '@/lib/supabase/server';
@@ -105,18 +106,13 @@ export async function isSuperAdmin(userId: string): Promise<boolean> {
 }
 
 /**
- * Check if a user's admin role is in a list of allowed roles.
- * super_admin always passes regardless of allowedRoles.
- *
- * Returns the role if allowed, or { allowed: false } if not.
- * Throws AdminCheckError if the lookup fails — API routes map it to a 503.
+ * Whether a user holds an admin right (see ADMIN_RIGHTS). Throws
+ * AdminCheckError if the lookup fails; API routes map it to a 503.
  */
-export async function requireApiRole(
+export async function requireApiRight(
   userId: string,
-  allowedRoles: string[]
+  right: AdminRight
 ): Promise<{ allowed: boolean; role: string | null }> {
   const role = await getAdminRole(userId);
-  if (!role) return { allowed: false, role: null };
-  if (role === 'super_admin') return { allowed: true, role };
-  return { allowed: allowedRoles.includes(role), role };
+  return { allowed: adminCan(role, right), role };
 }

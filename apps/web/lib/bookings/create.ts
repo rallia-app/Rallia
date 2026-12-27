@@ -96,6 +96,7 @@ export async function createBooking(
       organization_id: params.organizationId,
       court_id: params.courtId,
       player_id: params.playerId || null,
+      created_by: params.createdBy,
       booking_date: params.bookingDate,
       start_time: params.startTime,
       end_time: params.endTime,

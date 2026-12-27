@@ -3,6 +3,8 @@ import { AdminOrgProfileHeader } from '@/components/admin-org-profile-header';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { canPerformAction } from '@/lib/admin-rbac';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { createClient } from '@/lib/supabase/server';
 import { Tables } from '@/types';
 import { Database, Globe, Mail, MapPin, Phone } from 'lucide-react';
@@ -102,6 +104,8 @@ export default async function OrganizationProfilePage({
 }: {
   params: Promise<{ slug: string; locale: string }>;
 }) {
+  const adminRole = await requireAdminPage('/admin/organizations');
+  const canEdit = canPerformAction(adminRole, 'organizations:edit');
   const { slug, locale } = await params;
   const t = await getTranslations('admin.organizations.profile');
   const supabase = await createClient();
@@ -242,6 +246,7 @@ export default async function OrganizationProfilePage({
           country: organization.country,
           postal_code: organization.postal_code,
         }}
+        canEdit={canEdit}
       />
 
       {/* Organization Info */}
@@ -401,6 +406,7 @@ export default async function OrganizationProfilePage({
         facilities={organization.facilities}
         organizationId={organization.id}
         slug={slug}
+        canEdit={canEdit}
       />
     </div>
   );
