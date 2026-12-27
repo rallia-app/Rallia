@@ -1,6 +1,6 @@
 {
   "name": "rallia",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "packageManager": "npm@11.15.0",
   "workspaces": [
