@@ -104,15 +104,14 @@ import {
 } from '@rallia/shared-hooks';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Enums, Tables } from '@rallia/shared-types';
-import * as WebBrowser from 'expo-web-browser';
 import {
   getTournamentChat,
   getMyPayoutAccount,
   TournamentPaymentError,
-  supabase,
 } from '@rallia/shared-services';
 import type { PlayerSearchResult } from '@rallia/shared-services';
 
+import { openPayoutAccount, startPayoutSetup } from '../features/eventPayments/payoutSetup';
 import { useTranslation, useRequireOnboarding, type TranslationKey } from '../hooks';
 import * as Analytics from '../services/analytics';
 import { useActionsSheet } from '../context';
@@ -348,19 +347,8 @@ export const TournamentDetail: React.FC = () => {
   const handleStripeOnboard = useCallback(
     async (businessType: 'individual' | 'company') => {
       try {
-        const { data, error } = await supabase.functions.invoke('player-stripe-onboard', {
-          body: { businessType },
-        });
-        if (error || !data?.url) throw new Error(error?.message);
-        // The return URL must be the app's custom scheme, not an https URL:
-        // ASWebAuthenticationSession only auto-dismisses on a custom-scheme
-        // callback. Stripe's https return_url bounces to this scheme via the
-        // web /stripe-connect-return page, which closes the modal.
-        const result = await WebBrowser.openAuthSessionAsync(
-          data.url,
-          'rallia://stripe-connect-return'
-        );
-        if (result.type === 'success' && userId) {
+        const cameBack = await startPayoutSetup(businessType, t);
+        if (cameBack && userId) {
           // stripe-connect-webhook flips the mirror asynchronously (usually
           // well under 30 s); poll it so the payout badge updates without the
           // user leaving and reopening the screen.
@@ -543,11 +531,7 @@ export const TournamentDetail: React.FC = () => {
     if (isOpeningPayoutDashboard) return;
     setIsOpeningPayoutDashboard(true);
     try {
-      const { data, error } = await supabase.functions.invoke('player-stripe-manage');
-      if (error || !data?.url) throw new Error(error?.message);
-      // Custom scheme (not https) so the auth session dismisses on return — see
-      // handleStripeOnboard.
-      await WebBrowser.openAuthSessionAsync(data.url, 'rallia://stripe-connect-return');
+      await openPayoutAccount();
       if (userId) {
         void queryClient.invalidateQueries({ queryKey: tournamentKeys.myPayoutAccount(userId) });
       }

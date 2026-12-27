@@ -5041,6 +5041,11 @@
     },
     "queuedInLineFirst": "1re en file pour une place"
   },
+  "payoutSetup": {
+    "keptTypeTitle": "Ton compte de versement existe déjà",
+    "keptIndividual": "Il a été envoyé à Stripe au nom d'un particulier, et Stripe ne permet pas de changer ça. Pour être payé au nom d'une entreprise, écris-nous.",
+    "keptCompany": "Il a été envoyé à Stripe au nom d'une entreprise, et Stripe ne permet pas de changer ça. Pour être payé en tant que particulier, écris-nous."
+  },
   "sessionDetail": {
     "membersOnlyBounce": "Cette séance est réservée aux membres. Rejoins la ligue pour la voir.",
     "title": "Séance",

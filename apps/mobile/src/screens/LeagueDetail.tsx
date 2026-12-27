@@ -21,7 +21,6 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -98,7 +97,6 @@ import {
   isLeagueOrganizer,
   getMyPayoutAccount,
   TournamentPaymentError,
-  supabase,
 } from '@rallia/shared-services';
 import type { PlayerSearchResult, Season, SeasonMemberWithProfile } from '@rallia/shared-services';
 
@@ -155,6 +153,7 @@ import type {
 import { refundedText, withdrawalLines } from '../features/eventPayments/withdrawalText';
 import type { LeagueEditData } from '../features/leagues';
 import { LeagueBanner } from '../features/leagues/components/LeagueBanner';
+import { openPayoutAccount, startPayoutSetup } from '../features/eventPayments/payoutSetup';
 import { useTranslation, useRequireOnboarding, type TranslationKey } from '../hooks';
 import { rpcErrorMessage, type RpcErrorOverrides } from '../utils/rpcErrorMessage';
 import * as Analytics from '../services/analytics';
@@ -437,18 +436,8 @@ export const LeagueDetail: React.FC = () => {
   const handleStripeOnboard = useCallback(
     async (businessType: 'individual' | 'company') => {
       try {
-        const { data, error } = await supabase.functions.invoke('player-stripe-onboard', {
-          body: { businessType },
-        });
-        if (error || !data?.url) throw new Error(error?.message);
-        // Custom scheme (not the https return_url) so ASWebAuthenticationSession
-        // auto-dismisses on the callback — the web /stripe-connect-return page
-        // bounces Stripe's https return to this scheme.
-        const result = await WebBrowser.openAuthSessionAsync(
-          data.url,
-          'rallia://stripe-connect-return'
-        );
-        if (result.type === 'success' && userId) {
+        const cameBack = await startPayoutSetup(businessType, t);
+        if (cameBack && userId) {
           // stripe-connect-webhook flips the mirror asynchronously (usually
           // well under 30 s); poll it so the payout badge updates without the
           // user leaving and reopening the screen.
@@ -509,9 +498,7 @@ export const LeagueDetail: React.FC = () => {
     if (isOpeningPayoutDashboard) return;
     setIsOpeningPayoutDashboard(true);
     try {
-      const { data, error } = await supabase.functions.invoke('player-stripe-manage');
-      if (error || !data?.url) throw new Error(error?.message);
-      await WebBrowser.openAuthSessionAsync(data.url, 'rallia://stripe-connect-return');
+      await openPayoutAccount();
       if (userId) {
         void qc.invalidateQueries({ queryKey: tournamentKeys.myPayoutAccount(userId) });
       }
