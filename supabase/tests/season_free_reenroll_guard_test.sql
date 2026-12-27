@@ -172,11 +172,11 @@ BEGIN
     SELECT status INTO v_st FROM season_members
      WHERE season_id = v_sid AND user_id = v_players[2];
     ASSERT v_st = 'disqualified', '2: roster row must stay disqualified, got ' || v_st;
-    -- Publish pre-seeds a 'pending' presence row per active member; the refusal
+    -- Removal turns their seeded 'pending' answer into 'declined'; the refusal
     -- must leave it there rather than flipping it to confirmed.
     SELECT status INTO v_st FROM session_presence
      WHERE session_id = v_session.id AND user_id = v_players[2];
-    ASSERT v_st = 'pending', '2: refusal must not seat them in the session, got ' || v_st;
+    ASSERT v_st = 'declined', '2: refusal must not seat them in the session, got ' || v_st;
 
     -- Declining stays allowed: it neither enrolls nor takes a seat.
     PERFORM session_confirm_presence(v_session.id, 'declined');
