@@ -27,8 +27,9 @@
  *       The reaper cancels the intent at Stripe, then frees the slot.
  *
  *   payment_intent.canceled
- *     - Mark the ledger 'cancelled' and release the reserved slot (→ 'withdrawn').
- *       The intent can no longer be paid, so this is safe.
+ *     - Mark the ledger 'cancelled' and release the reserved slot (→ 'withdrawn',
+ *       or back to the invitation). The intent can no longer be paid, so this is
+ *       safe.
  *
  * Idempotent by status filter rather than by early return: a re-delivery still
  * re-attempts the registration flip, because an earlier delivery can die
@@ -47,12 +48,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
-import {
-  classifyCanceled,
-  classifySucceeded,
-  shouldFinalize,
-  type LedgerStatus,
-} from './webhook-logic.ts';
+import { finalizePayment, releaseUnpaidSlot } from '../_shared/lt-open-payment.ts';
+
+import { classifySucceeded, shouldFinalize, type LedgerStatus } from './webhook-logic.ts';
 
 // deno-lint-ignore no-explicit-any
 type Admin = SupabaseClient<any, any, any>;
@@ -117,7 +115,7 @@ async function handleSucceeded(
 
   const { data: row, error: readError } = await admin
     .from('lt_registration_payment')
-    .select('id, status, tournament_registration_id, season_user_id')
+    .select('id, status')
     .eq('stripe_payment_intent_id', pi.id)
     .maybeSingle();
   if (readError) throw readError; // 500 → Stripe redelivers
@@ -203,108 +201,24 @@ async function handleSucceeded(
   // it), then flips the slot with a status filter, atomically — shared with
   // the fully-covered branch of lt-create-registration-payment.
   if (!shouldFinalize(decision)) return;
-  const { data: fin, error: finErr } = await admin.rpc('lt_finalize_paid_registration', {
-    p_payment_id: row.id,
-  });
-  if (finErr) throw finErr;
-  const f = (Array.isArray(fin) ? fin[0] : fin) as
-    | { seated: boolean; already_seated: boolean }
-    | undefined;
+  const seated = await finalizePayment(admin, row.id);
 
   // Not seated: the RPC recorded refund_due_at (unless this is a re-delivery for
   // a player who has withdrawn since), and the reaper job refunds it.
-  if (f && !f.seated && !f.already_seated) {
+  if (!seated) {
     console.warn('[lt-payment-webhook] paid but not seated, payment_id=%s pi=%s', row.id, pi.id);
   }
 }
 
-/**
- * True when another ledger row for the SAME slot is still live (pending, or
- * already succeeded). Used to keep a terminal event for a superseded attempt
- * from releasing a reservation the player's current attempt depends on.
- */
-async function hasLivePaymentForSlot(
-  admin: Admin,
-  row: { id: string; tournament_registration_id: string | null; season_user_id: string | null }
-): Promise<boolean> {
-  const column = row.tournament_registration_id ? 'tournament_registration_id' : 'season_user_id';
-  const value = row.tournament_registration_id ?? row.season_user_id;
-  if (!value) return false;
-
-  const { data, error } = await admin
-    .from('lt_registration_payment')
-    .select('id')
-    .eq(column, value)
-    .neq('id', row.id)
-    .in('status', ['pending', 'succeeded'])
-    .limit(1);
-  // Fail safe: if we can't tell, assume a live sibling and leave the slot
-  // alone. A leaked reservation is recoverable; a charged-but-unseated player
-  // is not, without a refund.
-  if (error) {
-    console.error('[lt-payment-webhook] live-sibling check failed, not releasing slot', error);
-    return true;
-  }
-  return (data?.length ?? 0) > 0;
-}
-
+/** The intent can no longer be paid: free its place, unless a newer checkout holds it. */
 async function handleCanceled(admin: Admin, pi: Stripe.PaymentIntent): Promise<void> {
   if (!isOurFlow(pi)) return;
 
-  const { data: row } = await admin
+  const { data: row, error } = await admin
     .from('lt_registration_payment')
-    .select('id, status, tournament_registration_id, season_user_id')
+    .select('id')
     .eq('stripe_payment_intent_id', pi.id)
     .maybeSingle();
-  if (!row) return;
-
-  // Does a newer, live attempt hold this same slot? Retries reuse the
-  // registration/member row, so a terminal event for a superseded attempt must
-  // not evict the attempt that is currently paying for it.
-  const hasLiveSibling = await hasLivePaymentForSlot(admin, row);
-
-  // Don't override a row that already succeeded/refunded (a late failure on a
-  // retried PI), but never return early otherwise: the slot release below still
-  // has to run. Skipping it is the same bug the succeeded path had — a delivery
-  // that died between the ledger write and the release left the slot reserved
-  // forever, and the reaper can't recover a terminal row (it only scans pending).
-  const decision = classifyCanceled(row.status as LedgerStatus, hasLiveSibling);
-  if (!decision.writeLedger && !decision.releaseSlot) return;
-
-  if (decision.writeLedger) {
-    // The status filter is a compare-and-set against what we just read.
-    const { error } = await admin
-      .from('lt_registration_payment')
-      .update({ status: 'cancelled', updated_at: new Date().toISOString() })
-      .eq('id', row.id)
-      .eq('status', row.status);
-    if (error) throw error;
-  }
-
-  if (hasLiveSibling && !decision.releaseSlot) {
-    console.log(
-      '[lt-payment-webhook] terminal event on superseded payment %s; slot left to the live attempt',
-      row.id
-    );
-  }
-
-  // Free the reserved slot. Errors throw so the request 500s and Stripe retries;
-  // swallowing them returned 200 and the retry never came.
-  if (decision.releaseSlot) {
-    if (row.tournament_registration_id) {
-      const { error } = await admin
-        .from('tournament_registrations')
-        .update({ status: 'withdrawn', withdrawn_at: new Date().toISOString() })
-        .eq('id', row.tournament_registration_id)
-        .eq('status', 'payment_pending');
-      if (error) throw error;
-    } else if (row.season_user_id) {
-      const { error } = await admin
-        .from('season_members')
-        .update({ status: 'withdrawn', withdrawn_at: new Date().toISOString() })
-        .eq('id', row.season_user_id)
-        .eq('status', 'payment_pending');
-      if (error) throw error;
-    }
-  }
+  if (error) throw error; // 500 → Stripe redelivers
+  if (row) await releaseUnpaidSlot(admin, row.id);
 }

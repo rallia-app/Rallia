@@ -4,6 +4,7 @@ import {
   disputeNeedsAnswer,
   groupPayouts,
   isDisputeToReport,
+  outsideRefundText,
   payoutKey,
 } from '../lt-settle-event-payments/settle-logic.ts';
 
@@ -62,4 +63,23 @@ Deno.test('disputes: open ones always, closed ones only when recent', () => {
   assertEquals(isDisputeToReport('lost', now - 86_400, now), true);
   assertEquals(disputeNeedsAnswer('needs_response'), true);
   assertEquals(disputeNeedsAnswer('under_review'), false);
+});
+
+Deno.test('a refund made in Stripe: the e-mail says what is left to do', () => {
+  const base = { full: true, stillIn: false, alreadyPaidOut: false, notTakenBack: null };
+  assertEquals(
+    outsideRefundText(base),
+    'The player is no longer in the event. The organizer will not be paid for this entry.'
+  );
+  const part = outsideRefundText({ ...base, full: false, stillIn: true });
+  assertEquals(part.includes('The organizer will be paid what is left.'), true);
+  const late = outsideRefundText({
+    ...base,
+    stillIn: true,
+    alreadyPaidOut: true,
+    notTakenBack: '15.00 CAD',
+  });
+  assertEquals(late.includes('play has started'), true);
+  assertEquals(late.includes('had already been paid'), true);
+  assertEquals(late.includes('15.00 CAD was not taken back'), true);
 });

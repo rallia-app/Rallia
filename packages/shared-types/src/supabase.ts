@@ -14258,6 +14258,16 @@ export type Database = {
         Args: { p_skill_level: Database["public"]["Enums"]["skill_level"] }
         Returns: string
       }
+      lt_record_outside_refund: {
+        Args: { p_payment_id: string; p_refunded_cents: number }
+        Returns: {
+          already_paid_out: boolean
+          event_name: string
+          organizer_amount_cents: number
+          status: string
+          still_in: boolean
+        }[]
+      }
       lt_regenerate_system_organizer_card: {
         Args: { p_actor_id?: string; p_tournament_match_id: string }
         Returns: string
@@ -14307,6 +14317,14 @@ export type Database = {
           stripe_charge_id: string
           stripe_payment_intent_id: string
         }[]
+      }
+      lt_release_unpaid_slot: {
+        Args: { p_payment_id: string }
+        Returns: boolean
+      }
+      lt_report_restricted_organizer: {
+        Args: { p_organizer_id: string }
+        Returns: boolean
       }
       lt_reputation_targets: {
         Args: { p_registration: string; p_tournament_match_id: string }

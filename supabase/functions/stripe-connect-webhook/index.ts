@@ -21,6 +21,8 @@
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
+import { reportRestrictedOrganizer } from '../_shared/lt-restricted-organizer.ts';
+
 // No CORS headers — Stripe calls this directly, not from a browser.
 
 Deno.serve(async req => {
@@ -65,7 +67,7 @@ Deno.serve(async req => {
     // Unconditional update: the granular flags can shift (e.g. payouts_enabled
     // flips while charges_enabled is unchanged), so we can't gate on
     // onboarding_completed alone the way the single-flag version did.
-    const { error } = await admin
+    const { data: updated, error } = await admin
       .from('player_stripe_account')
       .update({
         onboarding_completed: isReady,
@@ -74,7 +76,8 @@ Deno.serve(async req => {
         details_submitted: detailsSubmitted,
         updated_at: new Date().toISOString(),
       })
-      .eq('stripe_account_id', stripeAccountId);
+      .eq('stripe_account_id', stripeAccountId)
+      .select('player_id');
 
     if (error) {
       console.error('[stripe-connect-webhook] Failed to update onboarding state:', error);
@@ -85,6 +88,13 @@ Deno.serve(async req => {
     console.log(
       `[stripe-connect-webhook] account ${stripeAccountId} charges=${isReady} payouts=${payoutsEnabled} details=${detailsSubmitted}`
     );
+
+    // Paid sign-ups that are open now refuse every card.
+    if (!isReady) {
+      for (const { player_id } of updated ?? []) {
+        await reportRestrictedOrganizer(admin, player_id, stripeSecretKey.includes('_test_'));
+      }
+    }
   }
 
   // Always return 200 for events we don't handle — Stripe retries non-200s

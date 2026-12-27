@@ -16,6 +16,9 @@
  *     player is refunded with reverse_transfer:false — two calls, not one
  *     reverse_transfer:true refund; see _shared/lt-refund-logic.ts for why.
  *
+ * Refunds made by hand in the Stripe dashboard are recorded first; see
+ * outside-refunds.ts.
+ *
  * It then looks for what needs a person (payouts the bank returned or that stay
  * blocked, events never closed, refunds that bounced, card disputes) and e-mails
  * the team once per problem; see _shared/lt-payment-alerts.ts.
@@ -41,6 +44,7 @@ import {
   sendPaymentAlerts,
 } from '../_shared/lt-payment-alerts.ts';
 
+import { recordOutsideRefunds } from './outside-refunds.ts';
 import {
   disputeNeedsAnswer,
   groupPayouts,
@@ -400,6 +404,8 @@ Deno.serve(async req => {
     const stripe = new Stripe(stripeSecretKey, { apiVersion: '2023-10-16' });
     const admin = createClient(supabaseUrl, serviceRoleKey);
 
+    // Before the payouts, so only what is left of the entry is paid.
+    await step(admin, 'refunds made in Stripe', () => recordOutsideRefunds(admin, stripe));
     const released = await step(admin, 'payouts', () => releaseCompleted(admin, stripe));
     const refunded = await step(admin, 'cancellation refunds', () =>
       refundCancelled(admin, stripe)

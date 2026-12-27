@@ -47,3 +47,31 @@ export function isDisputeToReport(status: string, createdSec: number, nowSec: nu
 export function disputeNeedsAnswer(status: string): boolean {
   return status === 'needs_response' || status === 'warning_needs_response';
 }
+
+export interface OutsideRefund {
+  full: boolean;
+  stillIn: boolean;
+  alreadyPaidOut: boolean;
+  /** Part of the refund Rallia paid because the organizer's transfer was not reversed. */
+  notTakenBack: string | null;
+}
+
+/** What a refund made in the Stripe dashboard did, and what is left to do by hand. */
+export function outsideRefundText(r: OutsideRefund): string {
+  const text = [
+    r.full
+      ? r.stillIn
+        ? 'The whole entry was given back, but play has started, so the player stays in. Remove them in the app if needed.'
+        : 'The player is no longer in the event.'
+      : 'Part of the entry was given back, the player stays in. To give back the rest, use Stripe again.',
+  ];
+  if (r.alreadyPaidOut) text.push('The organizer had already been paid for this entry.');
+  else if (!r.full) text.push('The organizer will be paid what is left.');
+  else text.push('The organizer will not be paid for this entry.');
+  if (r.notTakenBack) {
+    text.push(
+      `${r.notTakenBack} was not taken back from the organizer: reverse the transfer in Stripe, or Rallia pays it.`
+    );
+  }
+  return text.join(' ');
+}
