@@ -1,4 +1,4 @@
-import { AdminCheckError, getAdminRole } from '@/lib/supabase/check-admin';
+import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
 import { generateUrlSafeToken } from '@/utils/invitation';
 import { NextRequest, NextResponse } from 'next/server';
@@ -8,7 +8,7 @@ const RequestSchema = z.object({
   email: z.string().email().optional(),
   phone: z.string().optional(),
   role: z.enum(['player', 'admin', 'organization_member']),
-  adminRole: z.enum(['super_admin', 'moderator', 'support']).optional(),
+  adminRole: z.enum(['super_admin', 'moderator', 'support', 'analyst']).optional(),
   source: z
     .enum(['manual', 'auto_match', 'invite_list', 'mailing_list', 'growth_prompt'])
     .optional(),
@@ -28,9 +28,8 @@ export async function POST(Request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const adminRole = await getAdminRole(user?.id);
-
-    if (!adminRole || adminRole !== 'super_admin') {
+    const { allowed } = await requireApiRight(user.id, 'admins.manage');
+    if (!allowed) {
       return NextResponse.json(
         { error: 'You are not authorized to create invitations' },
         { status: 401 }

@@ -1,8 +1,26 @@
-import { AdminCheckError, requireApiRole } from '@/lib/supabase/check-admin';
+import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { protectedAccounts } from '@rallia/shared-utils';
 import { NextRequest, NextResponse } from 'next/server';
 
 const DEMO_ACCOUNT_EMAIL = 'demo@rallia.ca';
+const PROTECTED_MESSAGE = 'You cannot do this to your own account or to another admin';
+
+async function touchesProtectedAccount(
+  adminDb: ReturnType<typeof createServiceRoleClient>,
+  actor: { id: string; role: string | null },
+  playerIds: string[]
+): Promise<boolean> {
+  const { data: admins, error } = await adminDb.from('admin').select('id').in('id', playerIds);
+  if (error) throw new AdminCheckError(error);
+  return (
+    protectedAccounts(
+      actor,
+      playerIds,
+      admins.map(a => a.id)
+    ).length > 0
+  );
+}
 
 const USER_STORAGE_BUCKETS = [
   'profile-pictures',
@@ -26,7 +44,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { allowed } = await requireApiRole(user.id, ['super_admin', 'moderator']);
+    const { allowed, role } = await requireApiRight(user.id, 'people.manage');
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
@@ -38,6 +56,10 @@ export async function DELETE(request: NextRequest) {
     }
 
     const adminDb = createServiceRoleClient();
+
+    if (await touchesProtectedAccount(adminDb, { id: user.id, role }, playerIds)) {
+      return NextResponse.json({ error: PROTECTED_MESSAGE }, { status: 403 });
+    }
 
     // Guard: check for demo account
     const { data: profiles } = await adminDb

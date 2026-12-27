@@ -3,6 +3,7 @@
  * PATCH /api/bookings/[id] - Update booking status
  */
 
+import { getClubRole } from '@/lib/supabase/check-organization';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { updateBookingStatus, type BookingStatus } from '@rallia/shared-services';
 import { NextRequest, NextResponse } from 'next/server';
@@ -78,18 +79,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     // Check if user has access to this booking
     const isBookingOwner = booking.player_id === user.id;
 
-    let isOrgMember = false;
-    if (!isBookingOwner && booking.organization_id) {
-      const { data: membership } = await supabase
-        .from('organization_member')
-        .select('role')
-        .eq('organization_id', booking.organization_id)
-        .eq('user_id', user.id)
-        .is('left_at', null)
-        .single();
-
-      isOrgMember = !!membership;
-    }
+    const isOrgMember =
+      !isBookingOwner &&
+      !!booking.organization_id &&
+      !!(await getClubRole(supabase, booking.organization_id, user.id));
 
     if (!isBookingOwner && !isOrgMember) {
       return NextResponse.json(
@@ -98,19 +91,30 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       );
     }
 
+    // The team sees the e-mail of players who booked themselves; simple members do not.
+    const contactEmail = async (): Promise<string | null> => {
+      if (isBookingOwner) return user.email ?? null;
+      if (!booking.organization_id || !booking.player_id) return null;
+      const { data: contacts } = await supabase.rpc('get_org_contacts', {
+        p_organization_id: booking.organization_id,
+        p_player_ids: [booking.player_id],
+      });
+      return contacts?.[0]?.email ?? null;
+    };
+
     // Fetch player/profile info separately if player_id exists
     let player = null;
     if (booking.player_id) {
       const { data: profile } = await createServiceRoleClient()
         .from('profile')
-        .select('id, first_name, last_name, display_name, email')
+        .select('id, first_name, last_name, display_name')
         .eq('id', booking.player_id)
         .single();
 
       if (profile) {
         player = {
           id: booking.player_id,
-          profile,
+          profile: { ...profile, email: await contactEmail() },
         };
       }
     }
@@ -183,24 +187,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 
     // Check if user is an org admin (required for status updates)
-    let isOrgAdmin = false;
-    if (booking.organization_id) {
-      const { data: membership } = await supabase
-        .from('organization_member')
-        .select('role')
-        .eq('organization_id', booking.organization_id)
-        .eq('user_id', user.id)
-        .is('left_at', null)
-        .single();
+    const role = booking.organization_id
+      ? await getClubRole(supabase, booking.organization_id, user.id)
+      : null;
 
-      isOrgAdmin = membership?.role === 'owner' || membership?.role === 'admin';
-    }
-
-    // Players can only mark their own booking as completed
-    const isBookingOwner = booking.player_id === user.id;
-    const canUpdate = isOrgAdmin || (isBookingOwner && newStatus === 'completed');
-
-    if (!canUpdate) {
+    if (role !== 'owner' && role !== 'admin') {
       return NextResponse.json(
         { error: 'You do not have permission to update this booking' },
         { status: 403 }

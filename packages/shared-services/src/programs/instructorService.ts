@@ -14,6 +14,33 @@ import type {
   PaginatedResult,
 } from './types';
 
+export const INSTRUCTOR_COLUMNS =
+  'id, organization_id, organization_member_id, display_name, bio, avatar_url, currency, certifications, specializations, is_external, is_active, created_at, updated_at';
+
+type PublicInstructor = Omit<InstructorProfile, 'email' | 'phone' | 'hourly_rate_cents'>;
+
+/** Adds e-mail, phone and pay where the caller may see them; empty otherwise. */
+export async function withInstructorPrivateDetails<T extends { id: string }>(
+  supabase: SupabaseClient,
+  instructors: T[]
+): Promise<(T & Pick<InstructorProfile, 'email' | 'phone' | 'hourly_rate_cents'>)[]> {
+  if (instructors.length === 0) return [];
+  const { data } = await supabase.rpc('get_instructor_private_details', {
+    p_instructor_ids: instructors.map(i => i.id),
+  });
+  const details = new Map(
+    ((data ?? []) as Pick<InstructorProfile, 'id' | 'email' | 'phone' | 'hourly_rate_cents'>[]).map(
+      d => [d.id, d]
+    )
+  );
+  return instructors.map(i => ({
+    ...i,
+    email: details.get(i.id)?.email ?? null,
+    phone: details.get(i.id)?.phone ?? null,
+    hourly_rate_cents: details.get(i.id)?.hourly_rate_cents ?? null,
+  }));
+}
+
 /**
  * Create a new instructor profile
  */
@@ -37,14 +64,15 @@ export async function createInstructor(
       specializations: params.specializations || [],
       is_external: params.isExternal ?? !params.organizationMemberId,
     })
-    .select()
+    .select(INSTRUCTOR_COLUMNS)
     .single();
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  return { success: true, data };
+  const [instructor] = await withInstructorPrivateDetails(supabase, [data as PublicInstructor]);
+  return { success: true, data: instructor };
 }
 
 /**
@@ -58,7 +86,7 @@ export async function getInstructor(
     .from('instructor_profile')
     .select(
       `
-      *,
+      ${INSTRUCTOR_COLUMNS},
       organization_member:organization_member_id (
         id,
         user_id,
@@ -79,7 +107,10 @@ export async function getInstructor(
     return { success: false, error: error.message };
   }
 
-  return { success: true, data: data as InstructorWithDetails };
+  const [instructor] = await withInstructorPrivateDetails(supabase, [
+    data as unknown as PublicInstructor,
+  ]);
+  return { success: true, data: instructor as InstructorWithDetails };
 }
 
 /**
@@ -100,7 +131,7 @@ export async function listInstructors(
     .from('instructor_profile')
     .select(
       `
-      *,
+      ${INSTRUCTOR_COLUMNS},
       organization_member:organization_member_id (
         id,
         user_id,
@@ -127,7 +158,7 @@ export async function listInstructors(
   }
 
   if (options?.search) {
-    query = query.or(`display_name.ilike.%${options.search}%,email.ilike.%${options.search}%`);
+    query = query.ilike('display_name', `%${options.search}%`);
   }
 
   const limit = options?.limit || 50;
@@ -141,7 +172,10 @@ export async function listInstructors(
   }
 
   return {
-    data: (data || []) as InstructorWithDetails[],
+    data: (await withInstructorPrivateDetails(
+      supabase,
+      (data || []) as unknown as PublicInstructor[]
+    )) as InstructorWithDetails[],
     total: count || 0,
     limit,
     offset,
@@ -173,14 +207,15 @@ export async function updateInstructor(
     .from('instructor_profile')
     .update(updateData)
     .eq('id', instructorId)
-    .select()
+    .select(INSTRUCTOR_COLUMNS)
     .single();
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  return { success: true, data };
+  const [instructor] = await withInstructorPrivateDetails(supabase, [data as PublicInstructor]);
+  return { success: true, data: instructor };
 }
 
 /**
@@ -247,6 +282,7 @@ export async function createInstructorFromMember(
     )
     .eq('id', organizationMemberId)
     .eq('organization_id', organizationId)
+    .is('left_at', null)
     .single();
 
   if (memberError || !member) {
@@ -319,7 +355,7 @@ export async function getAvailableInstructors(
     .from('instructor_profile')
     .select(
       `
-      *,
+      ${INSTRUCTOR_COLUMNS},
       organization_member:organization_member_id (
         id,
         user_id,
@@ -389,5 +425,8 @@ export async function getAvailableInstructors(
     }
   }
 
-  return (instructors as InstructorWithDetails[]).filter(i => !busyInstructorIds.has(i.id));
+  return (await withInstructorPrivateDetails(
+    supabase,
+    (instructors as unknown as PublicInstructor[]).filter(i => !busyInstructorIds.has(i.id))
+  )) as InstructorWithDetails[];
 }

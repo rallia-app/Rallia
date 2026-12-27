@@ -6,9 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { canPerformAction } from '@/lib/admin-rbac';
-import { getAdminRole } from '@/lib/supabase/check-admin';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
-import type { AdminRole } from '@rallia/shared-hooks';
+import { protectedAccounts } from '@rallia/shared-utils';
 import { Calendar, Hand, Mail, MapPin, Phone, Shield, Star, Trophy, User } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -53,6 +53,7 @@ export default async function UserDetailPage({
 }) {
   const { id, locale } = await params;
   const t = await getTranslations('admin.users.detail');
+  const currentAdminRole = await requireAdminPage('/admin/users');
   const tSuspension = await getTranslations('admin.suspension');
   const tReason = await getTranslations('admin.moderation.reportType');
   const supabase = await createClient();
@@ -62,13 +63,7 @@ export default async function UserDetailPage({
   const {
     data: { user: currentUser },
   } = await supabase.auth.getUser();
-  const currentAdminRole = currentUser ? ((await getAdminRole(currentUser.id)) as AdminRole) : null;
-  const canManageUsers = currentAdminRole
-    ? canPerformAction(currentAdminRole, 'players:suspend')
-    : false;
-  const canClearRatingCeiling = currentAdminRole
-    ? canPerformAction(currentAdminRole, 'ratings:clear-ceiling')
-    : false;
+  const canClearRatingCeiling = canPerformAction(currentAdminRole, 'ratings:clear-ceiling');
 
   // Fetch profile (use service role to bypass RLS for admin view)
   const { data: profile, error: profileError } = await adminDb
@@ -444,6 +439,13 @@ export default async function UserDetailPage({
     '-';
 
   const isAdmin = !!adminData;
+  const canManageUsers =
+    canPerformAction(currentAdminRole, 'players:suspend') &&
+    protectedAccounts(
+      { id: currentUser?.id ?? '', role: currentAdminRole },
+      [id],
+      isAdmin ? [id] : []
+    ).length === 0;
   const isPlayer = !!playerData;
   const backTab = isPlayer ? 'players' : 'admins';
 

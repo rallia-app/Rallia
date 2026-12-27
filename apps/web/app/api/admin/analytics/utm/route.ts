@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { NextResponse } from 'next/server';
 
-import { AdminCheckError, requireApiRole } from '@/lib/supabase/check-admin';
+import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
 import {
   isWindowParam,
@@ -181,7 +181,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { allowed } = await requireApiRole(user.id, ['super_admin', 'analyst']);
+    const { allowed } = await requireApiRight(user.id, 'campaigns.manage');
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }

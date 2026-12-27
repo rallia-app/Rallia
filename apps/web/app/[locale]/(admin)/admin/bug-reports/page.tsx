@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { canPerformAction } from '@/lib/admin-rbac';
 import type { AdminBugReport } from '@/lib/bug-reports';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { buildTableQuery } from '@/lib/supabase-table-query';
 import { parseTableParams } from '@/lib/table-params';
 import { createServiceRoleClient } from '@/lib/supabase/server';
@@ -25,7 +25,7 @@ export default async function AdminBugReportsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const role = await requireAdminRole(['super_admin', 'moderator']);
+  const role = await requireAdminPage('/admin/bug-reports');
   const t = await getTranslations('admin.bugReports');
   const params = await searchParams;
   const adminDb = createServiceRoleClient();

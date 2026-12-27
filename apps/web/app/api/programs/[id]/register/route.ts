@@ -4,7 +4,8 @@
  * POST /api/programs/[id]/register - Register for a program
  */
 
-import { createClient } from '@/lib/supabase/server';
+import { maySignUpPlayer } from '@/lib/supabase/check-organization';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import {
   createRegistration,
   calculateInstallmentSchedule,
@@ -36,20 +37,33 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const body = await request.json();
     const playerId = body.playerId || user.id;
 
+    // Get program details for the checks and the payment calculation
+    const { data: program } = await supabase
+      .from('program')
+      .select(
+        'organization_id, waitlist_enabled, price_cents, currency, allow_installments, installment_count, start_date'
+      )
+      .eq('id', programId)
+      .single();
+
+    if (!program) {
+      return NextResponse.json({ error: 'Program not found' }, { status: 404 });
+    }
+
+    if (!(await maySignUpPlayer(supabase, program.organization_id, user.id, playerId))) {
+      return NextResponse.json({ error: 'You can only sign yourself up' }, { status: 403 });
+    }
+
+    // Sign-ups are written by the server only
+    const db = createServiceRoleClient();
+
     // Check capacity
-    const capacity = await checkProgramCapacity(supabase, programId);
+    const capacity = await checkProgramCapacity(db, programId);
 
     if (!capacity.hasCapacity) {
-      // Check if waitlist is enabled
-      const { data: program } = await supabase
-        .from('program')
-        .select('waitlist_enabled')
-        .eq('id', programId)
-        .single();
-
-      if (program?.waitlist_enabled && body.addToWaitlistIfFull) {
+      if (program.waitlist_enabled && body.addToWaitlistIfFull) {
         // Add to waitlist instead
-        const waitlistResult = await addToWaitlist(supabase, {
+        const waitlistResult = await addToWaitlist(db, {
           programId,
           playerId,
           addedBy: user.id,
@@ -73,28 +87,17 @@ export async function POST(request: NextRequest, context: RouteContext) {
       return NextResponse.json(
         {
           error: 'Program is at full capacity',
-          waitlistEnabled: program?.waitlist_enabled,
+          waitlistEnabled: program.waitlist_enabled,
         },
         { status: 400 }
       );
-    }
-
-    // Get program details for payment calculation
-    const { data: program } = await supabase
-      .from('program')
-      .select('price_cents, currency, allow_installments, installment_count, start_date')
-      .eq('id', programId)
-      .single();
-
-    if (!program) {
-      return NextResponse.json({ error: 'Program not found' }, { status: 404 });
     }
 
     // Determine payment plan
     const useInstallments = body.paymentPlan === 'installment' && program.allow_installments;
 
     // Create registration
-    const result = await createRegistration(supabase, {
+    const result = await createRegistration(db, {
       programId,
       playerId,
       registeredBy: user.id,
@@ -122,11 +125,11 @@ export async function POST(request: NextRequest, context: RouteContext) {
         new Date(program.start_date)
       );
 
-      await createInstallmentPayments(supabase, result.data!.id, schedule, body.stripeCustomerId);
+      await createInstallmentPayments(db, result.data!.id, schedule, body.stripeCustomerId);
     } else {
       // Single payment
       await createInstallmentPayments(
-        supabase,
+        db,
         result.data!.id,
         [
           {

@@ -304,6 +304,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .select('role')
       .eq('organization_id', facility.organization_id)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (!membership || !['owner', 'admin', 'staff'].includes(membership.role)) {

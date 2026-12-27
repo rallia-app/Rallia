@@ -5,9 +5,8 @@ import { FacilityFilesSection } from '@/components/facility-files-section';
 import { FacilityImagesSection } from '@/components/facility-images-section';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { canPerformAction } from '@/lib/admin-rbac';
-import { getAdminRole } from '@/lib/supabase/check-admin';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { createClient } from '@/lib/supabase/server';
-import type { AdminRole } from '@rallia/shared-hooks';
 import { Building2, Clock, Database, Globe, Hash, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -35,6 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function AdminFacilityDetailPage({ params }: PageProps) {
+  const adminRole = await requireAdminPage('/admin/organizations');
   const { slug, facilityId } = await params;
   const t = await getTranslations('facilities');
   const tProfile = await getTranslations('admin.organizations.profile');
@@ -63,6 +63,7 @@ export default async function AdminFacilityDetailPage({ params }: PageProps) {
       longitude,
       timezone,
       is_active,
+      reviewed_at,
       membership_required,
       is_first_come_first_serve,
       facility_type,
@@ -144,11 +145,7 @@ export default async function AdminFacilityDetailPage({ params }: PageProps) {
   const courts = Array.isArray(facility.court) ? facility.court : [];
 
   // Only super_admins can edit organizations/facilities
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminRole = user ? ((await getAdminRole(user.id)) as AdminRole) : null;
-  const canEdit = adminRole ? canPerformAction(adminRole, 'organizations:edit') : false;
+  const canEdit = canPerformAction(adminRole, 'organizations:edit');
 
   return (
     <div className="flex flex-col w-full gap-8">
@@ -174,6 +171,8 @@ export default async function AdminFacilityDetailPage({ params }: PageProps) {
         }}
         facilityName={facility.name}
         isActive={facility.is_active}
+        isReviewed={facility.reviewed_at !== null}
+        canEdit={canEdit}
         address={facility.address}
         city={facility.city}
         country={facility.country}

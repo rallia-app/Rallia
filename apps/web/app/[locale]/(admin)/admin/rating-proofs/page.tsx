@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Link } from '@/i18n/navigation';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -26,7 +26,7 @@ type FlaggedProof = {
 };
 
 export default async function AdminRatingProofsPage() {
-  await requireAdminRole(['super_admin', 'moderator']);
+  await requireAdminPage('/admin/rating-proofs');
   const t = await getTranslations('admin.ratingProofs');
   const adminDb = createServiceRoleClient();
 

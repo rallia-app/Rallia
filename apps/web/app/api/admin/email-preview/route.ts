@@ -1,4 +1,4 @@
-import { AdminCheckError, requireApiRole } from '@/lib/supabase/check-admin';
+import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { allowed } = await requireApiRole(user.id, ['super_admin', 'moderator']);
+    const { allowed } = await requireApiRight(user.id, 'communications.send');
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }

@@ -1,4 +1,5 @@
 import { OrgLayoutWrapper } from '@/components/org-layout-wrapper';
+import { Toaster } from '@/components/ui/sonner';
 import { hasOrganizationMembership } from '@/lib/supabase/check-organization';
 import { createClient } from '@/lib/supabase/server';
 import { headers } from 'next/headers';
@@ -32,6 +33,7 @@ export default async function OrgLayout({ children }: { children: React.ReactNod
   return (
     <OrgLayoutWrapper hasOrg={hasOrg} userId={user.id} userEmail={user.email ?? ''}>
       {children}
+      <Toaster position="top-center" richColors />
     </OrgLayoutWrapper>
   );
 }

@@ -47,6 +47,7 @@ export default async function FacilitiesPage() {
       longitude,
       timezone,
       is_active,
+      reviewed_at,
       membership_required,
       is_first_come_first_serve,
       facility_type,

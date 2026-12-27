@@ -80,7 +80,7 @@ const AdminUserDetailScreen: React.FC = () => {
   const { theme } = useTheme();
   const { session } = useAuth();
   const isDark = theme === 'dark';
-  const { isAdmin, role } = useAdminStatus();
+  const { isAdmin, role, adminId } = useAdminStatus();
   const { userId } = route.params;
 
   // State
@@ -126,7 +126,7 @@ const AdminUserDetailScreen: React.FC = () => {
 
   // Access check
   const hasAccess = isAdmin && hasMinimumRole(role, 'support');
-  const canBan = isAdmin && hasMinimumRole(role, 'moderator');
+  const canBan = isAdmin && hasMinimumRole(role, 'moderator') && userId !== adminId;
   const canEdit = isAdmin && hasMinimumRole(role, 'moderator');
 
   // Capitalize sport name helper (defined early for use in callbacks)

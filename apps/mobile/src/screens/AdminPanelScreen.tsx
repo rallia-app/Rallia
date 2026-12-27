@@ -20,7 +20,6 @@ import { Logger } from '@rallia/shared-services';
 import {
   useTheme,
   useAdminStatus,
-  hasMinimumRole,
   useAdminDashboardStats,
   type AdminRole,
 } from '@rallia/shared-hooks';
@@ -34,11 +33,12 @@ import {
   neutral,
   status,
 } from '@rallia/design-system';
-import { lightHaptic } from '@rallia/shared-utils';
+import { adminCan, lightHaptic } from '@rallia/shared-utils';
 
 import { useAdminPush } from '#/hooks/useAdminPush';
 import { useTranslation } from '#/hooks';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
+import { ADMIN_SCREEN_RIGHTS, type AdminScreenName } from '#/navigation/adminScreenRights';
 import type { RootStackParamList } from '#/navigation/types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -55,7 +55,7 @@ interface AdminSectionItem {
   titleKey: string;
   descriptionKey: string;
   onPress: () => void;
-  minimumRole: AdminRole;
+  screen: AdminScreenName;
   badge?: number;
   comingSoon?: boolean;
 }
@@ -147,7 +147,7 @@ const AdminPanelScreen: React.FC = () => {
           Logger.logUserAction('admin_users_pressed');
           navigation.navigate('AdminUsers');
         },
-        minimumRole: 'support',
+        screen: 'AdminUsers',
         comingSoon: false,
       },
       {
@@ -160,7 +160,7 @@ const AdminPanelScreen: React.FC = () => {
           Logger.logUserAction('admin_networks_pressed');
           navigation.navigate('AdminNetworks');
         },
-        minimumRole: 'support',
+        screen: 'AdminNetworks',
         comingSoon: false,
       },
       {
@@ -173,7 +173,7 @@ const AdminPanelScreen: React.FC = () => {
           Logger.logUserAction('admin_analytics_pressed');
           navigation.navigate('AdminDashboard');
         },
-        minimumRole: 'analyst',
+        screen: 'AdminDashboard',
         comingSoon: false,
       },
       {
@@ -186,7 +186,7 @@ const AdminPanelScreen: React.FC = () => {
           Logger.logUserAction('admin_moderation_pressed');
           navigation.navigate('AdminModeration');
         },
-        minimumRole: 'moderator',
+        screen: 'AdminModeration',
         comingSoon: false,
       },
       {
@@ -199,7 +199,7 @@ const AdminPanelScreen: React.FC = () => {
           Logger.logUserAction('admin_notifications_pressed');
           navigation.navigate('AdminAlerts');
         },
-        minimumRole: 'moderator',
+        screen: 'AdminAlerts',
         comingSoon: false,
       },
       {
@@ -212,7 +212,7 @@ const AdminPanelScreen: React.FC = () => {
           Logger.logUserAction('admin_audit_pressed');
           navigation.navigate('AdminActivityLog');
         },
-        minimumRole: 'moderator',
+        screen: 'AdminActivityLog',
         comingSoon: false,
       },
       {
@@ -225,7 +225,7 @@ const AdminPanelScreen: React.FC = () => {
           Logger.logUserAction('admin_settings_pressed');
           navigation.navigate('AdminSettings');
         },
-        minimumRole: 'super_admin',
+        screen: 'AdminSettings',
         comingSoon: false,
       },
     ],
@@ -234,7 +234,7 @@ const AdminPanelScreen: React.FC = () => {
 
   // Filter sections based on user's role
   const visibleSections = adminSections.filter(section =>
-    hasMinimumRole(role, section.minimumRole)
+    adminCan(role, ADMIN_SCREEN_RIGHTS[section.screen])
   );
 
   // Section card component

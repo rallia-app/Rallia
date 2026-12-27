@@ -33,7 +33,7 @@ BEGIN
     SELECT id INTO v_p3 FROM player WHERE NOT public.is_admin(id) ORDER BY id OFFSET 2 LIMIT 1;
     ASSERT v_p1 IS NOT NULL AND v_p2 IS NOT NULL AND v_p3 IS NOT NULL, 'need three seeded non-admin players';
     -- p3 becomes staff for the admin cases (rolled back with the transaction)
-    INSERT INTO admin (id, role) VALUES (v_p3, 'support') ON CONFLICT (id) DO NOTHING;
+    INSERT INTO admin (id, role) VALUES (v_p3, 'super_admin') ON CONFLICT (id) DO NOTHING;
 
     -- ── 0. Definition hardening ──────────────────────────────────────────────
     FOREACH v_fn IN ARRAY ARRAY[

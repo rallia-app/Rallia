@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { AnalyticsTabsNav } from '@/components/admin/analytics-tabs-nav';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AdminAnalyticsLayout({ children }: { children: ReactNode }) {
   // Single role gate for all analytics tabs — child pages don't need to repeat it.
-  await requireAdminRole(['super_admin', 'analyst']);
+  await requireAdminPage('/admin/analytics');
   const t = await getTranslations('admin.analytics');
 
   return (

@@ -1,5 +1,6 @@
 import type { AdminRole } from '@rallia/shared-hooks';
 import { AdminLayoutWrapper } from '@/components/admin-layout-wrapper';
+import { Toaster } from '@/components/ui/sonner';
 import { getAdminRole } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
 import { getLocale } from 'next-intl/server';
@@ -29,5 +30,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect(`/${locale}/dashboard`);
   }
 
-  return <AdminLayoutWrapper role={role as AdminRole}>{children}</AdminLayoutWrapper>;
+  return (
+    <AdminLayoutWrapper role={role as AdminRole}>
+      {children}
+      <Toaster position="top-center" richColors />
+    </AdminLayoutWrapper>
+  );
 }

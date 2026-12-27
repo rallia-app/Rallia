@@ -1,9 +1,6 @@
-import { requireApiRole } from '@/lib/supabase/check-admin';
+import { requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
-
-// Fee changes reprice every future paid registration — super_admin only.
-const ALLOWED_ROLES = ['super_admin'];
 
 async function getAuthedAdminDb() {
   const supabase = await createClient();
@@ -16,7 +13,7 @@ async function getAuthedAdminDb() {
     return { adminDb: null, error: 'Unauthorized' as const };
   }
 
-  const { allowed } = await requireApiRole(user.id, ALLOWED_ROLES);
+  const { allowed } = await requireApiRight(user.id, 'settings.manage');
   if (!allowed) {
     return { adminDb: null, error: 'Forbidden' as const };
   }

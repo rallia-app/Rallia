@@ -26,6 +26,9 @@ import {
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { toast } from 'sonner';
+
+const DOCUMENTS_PREFIX = 'facility-files/';
 
 interface FacilityFile {
   id: string;
@@ -81,6 +84,23 @@ export function FacilityFilesSection({ facilityId, files, canEdit }: FacilityFil
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+  };
+
+  const handleDownload = async ({ file }: FacilityFile) => {
+    if (!file.storage_key.startsWith(DOCUMENTS_PREFIX)) {
+      window.open(file.url, '_blank');
+      return;
+    }
+    const { data, error } = await createClient()
+      .storage.from('facility-files')
+      .createSignedUrl(file.storage_key.slice(DOCUMENTS_PREFIX.length), 60, {
+        download: file.original_name,
+      });
+    if (error) {
+      toast.error(t('downloadError'));
+      return;
+    }
+    window.location.assign(data.signedUrl);
   };
 
   const handleDeleteClick = (file: FacilityFile) => {
@@ -237,7 +257,7 @@ export function FacilityFilesSection({ facilityId, files, canEdit }: FacilityFil
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => window.open(file.file.url, '_blank')}
+                        onClick={() => handleDownload(file)}
                         className="size-8"
                         title={t('download')}
                       >

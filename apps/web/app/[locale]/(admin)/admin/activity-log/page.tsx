@@ -1,5 +1,5 @@
 import { AuditLogView } from '@/components/audit-log-view';
-import { requireAdminRole } from '@/lib/admin-rbac.server';
+import { requireAdminPage } from '@/lib/admin-rbac.server';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminActivityLogPage() {
-  await requireAdminRole(['super_admin', 'moderator']);
+  await requireAdminPage('/admin/activity-log');
   const t = await getTranslations('admin.audit');
 
   return (
