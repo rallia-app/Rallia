@@ -2900,6 +2900,7 @@ export type Database = {
           amount_charged_cents: number
           created_at: string
           credit_applied_cents: number
+          credit_refund_cents: number
           currency: string
           entry_cents: number
           entry_tax_cents: number
@@ -2935,6 +2936,7 @@ export type Database = {
           amount_charged_cents: number
           created_at?: string
           credit_applied_cents?: number
+          credit_refund_cents?: number
           currency?: string
           entry_cents: number
           entry_tax_cents?: number
@@ -2970,6 +2972,7 @@ export type Database = {
           amount_charged_cents?: number
           created_at?: string
           credit_applied_cents?: number
+          credit_refund_cents?: number
           currency?: string
           entry_cents?: number
           entry_tax_cents?: number
