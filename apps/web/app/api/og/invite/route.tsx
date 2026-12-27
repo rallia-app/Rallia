@@ -15,7 +15,7 @@ import { ImageResponse } from 'next/og';
 import { getTranslations } from 'next-intl/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { primary, secondary, neutral, accent, status } from '@rallia/design-system';
-import { getTournamentLogoUrl } from '@rallia/shared-utils';
+import { getTournamentLogoUrl, lastDayOf } from '@rallia/shared-utils';
 import { locales, defaultLocale } from '@rallia/shared-translations';
 
 import { renderMatchCard } from '../_shared/match-card';
@@ -839,7 +839,7 @@ async function tournamentStoryImage(
           day: 'numeric',
           month: 'long',
           timeZone: 'America/Toronto',
-        }).format(new Date(tournament.registration_closes_at))
+        }).format(lastDayOf(tournament.registration_closes_at))
       : null;
 
   const qrTarget = code

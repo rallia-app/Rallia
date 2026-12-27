@@ -4521,7 +4521,8 @@
       "closeSeasonConfirm": "Close season",
       "suspendTitle": "Suspend {name}?",
       "suspendMessage": "{name} stays in the league but can't join sessions until you reinstate them.",
-      "suspendConfirm": "Suspend"
+      "suspendConfirm": "Suspend",
+      "leavePaidSeason": "You're also leaving the season you paid for."
     },
     "acceptInvite": "Accept invitation",
     "accepting": "Accepting...",
@@ -4752,9 +4753,9 @@
       "liabilityNotice": "The organizer runs this season, not Rallia. Rallia only handles the payment.",
       "refundNone": "No refunds once you've joined.",
       "refundFull": "Full refund of the entry if you withdraw.",
-      "refundFullUntil": "Full refund of the entry if you withdraw before {date}.",
+      "refundFullUntil": "Full refund of the entry if you leave by {date}.",
       "refundPartial": "{pct}% of the entry is refunded if you withdraw.",
-      "refundPartialUntil": "{pct}% of the entry is refunded if you withdraw before {date}.",
+      "refundPartialUntil": "{pct}% of the entry is refunded if you leave by {date}.",
       "withdrawConfirmTitle": "Leave this season?",
       "withdrawConfirmPaid": "You paid {amount}.",
       "withdrawConfirmRefund": "You'll get {amount} back.",
@@ -4927,7 +4928,8 @@
         "notRemovable": "This member can't be removed anymore.",
         "stale": "Something changed. Refresh and try again.",
         "generic": "Couldn't remove the member. Please try again."
-      }
+      },
+      "removedByOrganizer": "The organizer removed you from this season, so you can't join it again."
     },
     "createSeason": {
       "title": "Create a season",
@@ -4982,9 +4984,9 @@
         "refundNoneTitle": "No refund",
         "refundNoneDescription": "The entry price isn't refundable.",
         "refundPctInvalid": "Enter a refund percentage between 1 and 99.",
-        "refundCutoffLabel": "Refund cutoff",
+        "refundCutoffLabel": "Last day for a refund",
         "refundCutoffPlaceholder": "Select a date",
-        "refundCutoffHint": "Refunds aren't allowed after this date. Defaults to the season's start date.",
+        "refundCutoffHint": "Players can leave with a refund until the end of this day. By default, the day the season starts.",
         "payoutNote": "Entry payments are held securely, then paid out to your bank account once the season closes.",
         "lockedNote": "Entry fee and refund policy lock once the season opens."
       }
@@ -5561,7 +5563,8 @@
       "consentTermsLink": "participation terms",
       "consentMiddle": " and the ",
       "consentWaiverLink": "liability waiver",
-      "consentSuffix": "."
+      "consentSuffix": ".",
+      "refundWhileOpen": "You can withdraw only while sign-up is open. The organizer can close it earlier."
     },
     "loading": "Loading tournament...",
     "notFound": "Tournament not found",
@@ -5872,7 +5875,9 @@
       "errorGeneric": "Couldn't cancel the tournament. Please try again.",
       "errorNotCancellable": "This tournament can't be cancelled in its current state.",
       "errorLockConflict": "Someone else made changes. Please refresh and try again.",
-      "paidRefundWarning": "{count} paid registration(s) will be refunded, {amount} in total. Rallia service fees are not refunded."
+      "paidRefundWarning": "{count} paid registration(s) will be refunded, {amount} in total. Rallia service fees are not refunded.",
+      "paidRefundCredit": "{amount} in Rallia credit also goes back to players.",
+      "paidRefundUnknown": "Every paid registration will be refunded. Rallia service fees are not refunded."
     },
     "archiveModal": {
       "title": "Archive this tournament?",
@@ -6212,7 +6217,32 @@
     "selfReport": {
       "title": "Enter your result",
       "subtitle": "Enter the final score you agreed on with your opponent. It counts right away and moves the bracket forward. The organizer can fix mistakes."
+    },
+    "withdrawConfirm": {
+      "titlePending": "Withdraw your request?",
+      "body": "You'll lose your spot. You can sign up again while registration is open and there's room.",
+      "bodyTeam": "Your whole team will lose its spot. You can sign up again while registration is open and there's room.",
+      "bodyPending": "You can sign up again while registration is open and there's room."
     }
+  },
+  "eventPayments": {
+    "paidCard": "You paid {amount}.",
+    "paidCredit": "You used {credit} of Rallia credit.",
+    "paidCardAndCredit": "You paid {amount} and used {credit} of Rallia credit.",
+    "backToCard": "{amount} goes back to your card.",
+    "backToCredit": "{amount} goes back to your Rallia credit.",
+    "feesKept": "The service fee and its GST/QST ({amount}) aren't refunded.",
+    "refundedCard": "You're out. {amount} is on its way back to your card.",
+    "refundedCredit": "You're out. {credit} is back in your Rallia credit.",
+    "refundedCardAndCredit": "You're out. {amount} is on its way back to your card and {credit} is back in your Rallia credit.",
+    "amountsUnavailable": "We couldn't load the amounts. Check your connection and try again.",
+    "confirming": "Confirming your payment...",
+    "confirmingSlow": "We got your payment. Your spot will be confirmed in a few minutes, no need to pay again.",
+    "arrivedTooLate": "Your payment came in too late to keep a spot. All of it will be refunded.",
+    "partnerPaidTitle": "The person who paid has to withdraw the team",
+    "partnerPaidBody": "{name} paid for the team, so only they can withdraw it and get the refund.",
+    "yourPartner": "Your partner",
+    "receipt": "View receipt"
   },
   "tournamentCreation": {
     "title": "Create a tournament",
@@ -6254,11 +6284,13 @@
       "refundNoneTitle": "No refund",
       "refundNoneDescription": "The entry price isn't refundable.",
       "refundPctLabel": "Refund percentage",
-      "refundCutoffLabel": "Refund cutoff",
+      "refundCutoffLabel": "Last day for a refund",
       "refundCutoffPlaceholder": "Select a date",
-      "refundCutoffHint": "Refunds aren't allowed after this date. Defaults to the start date.",
+      "refundCutoffHint": "Players can leave with a refund until the end of this day, while sign-up is open. By default, the last day of sign-up.",
       "prizeMoneyLabel": "Prize money",
-      "prizeMoneyHint": "Optional. Shown on the tournament so players know what's at stake."
+      "prizeMoneyHint": "Optional. Shown on the tournament so players know what's at stake.",
+      "previewEntryTaxAdded": "GST + QST added on the entry",
+      "previewEntryTaxIncluded": "GST + QST included in the entry"
     },
     "step1Title": "Basics",
     "step1Description": "Name your tournament, set dates, and add a poster",
@@ -6361,7 +6393,8 @@
       "poolRoundSemis": "semifinals",
       "poolRoundQuarters": "quarterfinals",
       "poolRoundOf16": "round of 16",
-      "poolRoundOf32": "round of 32"
+      "poolRoundOf32": "round of 32",
+      "registrationCloses": "Sign-up closes on {date} at the latest."
     },
     "validation": {
       "nameRequired": "Tournament name is required",
@@ -6370,7 +6403,8 @@
       "datesRequired": "Both start and end dates are required",
       "endBeforeStart": "End date must be on or after the start date",
       "startInPast": "Start date must be in the future",
-      "refundPctRange": "Enter a refund percentage between 1 and 100"
+      "refundPctRange": "Enter a refund percentage between 1 and 100",
+      "entryFeeMin": "The entry fee must be at least {amount}, or 0 for a free event."
     },
     "errors": {
       "sportMismatch": "You don't have this sport active on your profile",
@@ -12764,6 +12798,7 @@
     "singles": "Singles",
     "doubles": "Doubles",
     "free": "Free",
+    "plusTaxes": "{amount} + taxes",
     "full": "Full",
     "spotsLeft": "{count, plural, =1 {1 spot left} other {# spots left}}",
     "viewTournament": "View tournament",

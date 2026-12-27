@@ -21,7 +21,7 @@ import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@rallia/shared-components';
 import { neutral } from '@rallia/design-system';
-import { getHumanName } from '@rallia/shared-utils';
+import { formatDeadline, getHumanName } from '@rallia/shared-utils';
 import type {
   PlayerProfile,
   PlayerRatingReputation,
@@ -150,13 +150,7 @@ export function seasonRefundPolicyLine(
   locale: string
 ): string | null {
   if (!quote) return null;
-  const cutoff = quote.refundCutoffAt
-    ? new Date(quote.refundCutoffAt).toLocaleDateString(locale, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : null;
+  const cutoff = quote.refundCutoffAt ? formatDeadline(quote.refundCutoffAt, locale) : null;
   if (quote.refundPolicyKind === 'none') return t('leagueDetail.paid.refundNone');
   if (quote.refundPolicyKind === 'full')
     return cutoff

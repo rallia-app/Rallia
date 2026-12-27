@@ -13950,6 +13950,15 @@ export type Database = {
           stripe_payment_intent_id: string
         }[]
       }
+      lt_cancel_refund_preview: {
+        Args: { p_tournament_id: string }
+        Returns: {
+          card_cents: number
+          credit_cents: number
+          currency: string
+          paid_count: number
+        }[]
+      }
       lt_champion_base: { Args: never; Returns: number }
       lt_claim_payment: {
         Args: { p_action: string; p_payment_id: string }

@@ -1008,9 +1008,78 @@ export async function getRegistrationReceiptUrl(registrationId: string): Promise
   return data?.stripe_receipt_url ?? null;
 }
 
+/** The caller's own payment for one entry, as stored. Null when someone else paid. */
+export interface MyEntryPayment {
+  id: string;
+  status: Enums<'lt_payment_status_enum'>;
+  feePayer: Enums<'fee_payer_enum'>;
+  amountChargedCents: number;
+  serviceFeeCents: number;
+  feeTaxCents: number;
+  creditAppliedCents: number;
+  currency: string;
+  /** Set when the payment arrived with no place left: all of it goes back. */
+  refundDueAt: string | null;
+}
+
+export async function getMyEntryPayment(
+  entry: { registrationId: string } | { seasonMemberId: string }
+): Promise<MyEntryPayment | null> {
+  const query = supabase
+    .from('lt_registration_payment')
+    .select(
+      'id, status, fee_payer, amount_charged_cents, service_fee_cents, fee_tax_cents, credit_applied_cents, currency, refund_due_at'
+    );
+  const { data, error } = await (
+    'registrationId' in entry
+      ? query.eq('tournament_registration_id', entry.registrationId)
+      : query.eq('season_user_id', entry.seasonMemberId)
+  )
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  return {
+    id: data.id,
+    status: data.status,
+    feePayer: data.fee_payer,
+    amountChargedCents: data.amount_charged_cents,
+    serviceFeeCents: data.service_fee_cents,
+    feeTaxCents: data.fee_tax_cents,
+    creditAppliedCents: data.credit_applied_cents,
+    currency: data.currency,
+    refundDueAt: data.refund_due_at,
+  };
+}
+
 export interface TournamentRefundResult {
   withdrawn: boolean;
   refundedCents: number;
+  /** Rallia credit given back on top of the card refund. */
+  creditReturnedCents: number;
+}
+
+/** What cancelling a paid tournament sends back, for whoever may cancel it. */
+export interface CancelRefundPreview {
+  paidCount: number;
+  cardCents: number;
+  creditCents: number;
+  currency: string | null;
+}
+
+export async function getCancelRefundPreview(tournamentId: string): Promise<CancelRefundPreview> {
+  const { data, error } = await supabase.rpc('lt_cancel_refund_preview', {
+    p_tournament_id: tournamentId,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    paidCount: row?.paid_count ?? 0,
+    cardCents: Number(row?.card_cents ?? 0),
+    creditCents: Number(row?.credit_cents ?? 0),
+    currency: row?.currency ?? null,
+  };
 }
 
 /**
@@ -1042,7 +1111,11 @@ export async function refundTournamentRegistration(
   if (code) throw new TournamentPaymentError(code);
   if (error) throw new Error(error.message);
 
-  return { withdrawn: !!data?.withdrawn, refundedCents: data?.refundedCents ?? 0 };
+  return {
+    withdrawn: !!data?.withdrawn,
+    refundedCents: data?.refundedCents ?? 0,
+    creditReturnedCents: data?.creditReturnedCents ?? 0,
+  };
 }
 
 /** A released bracket slot with no linked game yet — a home call-to-action. */

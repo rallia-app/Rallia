@@ -40,6 +40,7 @@ interface PublicTournament {
   venue_name: string | null;
   entry_format: 'singles' | 'doubles';
   entry_fee_cents: number;
+  entry_tax_mode: 'none' | 'included' | 'added' | null;
   currency: string;
   max_participants: number;
   organizer_id: string;
@@ -71,7 +72,7 @@ async function getPublicEvents(): Promise<PublicEvent[]> {
   const { data, error } = await supabase
     .from('tournaments')
     .select(
-      'id, name, description, logo_url, status, start_date, end_date, city, venue_name, entry_format, entry_fee_cents, currency, max_participants, organizer_id, sport:sport_id (name), facility:facility_id (name, city), tournament_registrations(user_id)'
+      'id, name, description, logo_url, status, start_date, end_date, city, venue_name, entry_format, entry_fee_cents, entry_tax_mode, currency, max_participants, organizer_id, sport:sport_id (name), facility:facility_id (name, city), tournament_registrations(user_id)'
     )
     .eq('visibility', 'public')
     .in('status', ['registration_open', 'registration_closed', 'in_progress'])
@@ -133,10 +134,13 @@ function EventCard({ event, locale, t }: { event: PublicEvent; locale: Locale; t
     ? event.sport.name.charAt(0).toUpperCase() + event.sport.name.slice(1)
     : null;
   const format = event.entry_format === 'doubles' ? t('doubles') : t('singles');
+  const price = formatPrice(event.entry_fee_cents, event.currency, { locale, trimZeroCents: true });
   const priceLabel =
-    event.entry_fee_cents > 0
-      ? formatPrice(event.entry_fee_cents, event.currency, { locale, trimZeroCents: true })
-      : t('free');
+    event.entry_fee_cents <= 0
+      ? t('free')
+      : event.entry_tax_mode === 'added'
+        ? t('plusTaxes', { amount: price })
+        : price;
   // Spots only matter while people can still register.
   const spotsLeft =
     event.status === 'registration_open'

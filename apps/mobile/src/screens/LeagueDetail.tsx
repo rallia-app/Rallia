@@ -69,6 +69,7 @@ import {
   useCloseLeague,
   useSeasonFeeQuote,
   useEventEarnings,
+  useMyEntryPayment,
   useCreateSeasonEnrollmentPayment,
   useRefundSeasonEnrollment,
   leagueKeys,
@@ -79,7 +80,7 @@ import {
   useSeasonRankings,
   useSeasonMembers,
   useMySeasonMembership,
-  useSeasonReceiptUrl,
+  useMySeasonReceipts,
   useEnrollInSeason,
   useWithdrawFromSeason,
   useRemoveSeasonMember,
@@ -151,6 +152,7 @@ import type {
   ScreenColors,
   SessionStatus,
 } from '../features/leagues/detail/components';
+import { refundedText, withdrawalLines } from '../features/eventPayments/withdrawalText';
 import type { LeagueEditData } from '../features/leagues';
 import { LeagueBanner } from '../features/leagues/components/LeagueBanner';
 import { useTranslation, useRequireOnboarding, type TranslationKey } from '../hooks';
@@ -728,6 +730,7 @@ export const LeagueDetail: React.FC = () => {
 
   const { data: mySeasonMembership } = useMySeasonMembership(openSeasonId, userId);
   const isEnrolledInSeason = mySeasonMembership?.status === 'enrolled';
+  const isRemovedFromSeason = mySeasonMembership?.status === 'disqualified';
   const canParticipateInSeason = isOrganizer || myMembership?.status === 'active';
 
   const { mutate: enrollSeasonMut, isPending: isEnrollingSeason } = useEnrollInSeason(
@@ -760,16 +763,40 @@ export const LeagueDetail: React.FC = () => {
 
   // ---------------------------------------------------------------- paid seasons
   const isPaidSeason = (openSeason?.entry_fee_cents ?? 0) > 0;
-  const { data: seasonFeeQuote } = useSeasonFeeQuote(openSeasonId, isPaidSeason);
+  const { data: seasonFeeQuote, refetch: refetchSeasonFeeQuote } = useSeasonFeeQuote(
+    openSeasonId,
+    isPaidSeason
+  );
+  // One price everywhere on the page: after credit, as the payment sheet charges it.
+  const seasonPriceLabel = seasonFeeQuote
+    ? formatPrice(
+        Math.max(seasonFeeQuote.totalCents - (seasonFeeQuote.creditApplicableCents ?? 0), 0),
+        seasonFeeQuote.currency,
+        { locale, trimZeroCents: true }
+      )
+    : null;
+  // A free season holds every active member, without a row until they answer or leave.
+  const isFreeSeasonMember =
+    !isPaidSeason &&
+    myMembership?.status === 'active' &&
+    mySeasonMembership !== undefined &&
+    (mySeasonMembership === null || mySeasonMembership.status === 'pending');
   // What the open season has collected — the organizer's only in-app money view
   // (the Stripe dashboard is account-wide and can't be tied back to one season).
   const { data: seasonEarnings } = useEventEarnings(
     { seasonId: openSeasonId },
     isOrganizer && isPaidSeason
   );
-  // Stripe-hosted receipt for the viewer's own paid enrollment. Not gated on
-  // enrollment: after a withdrawal that same receipt is where the refund shows up.
-  const { data: seasonReceiptUrl } = useSeasonReceiptUrl(mySeasonMembership?.id, isPaidSeason);
+  // Stripe-hosted receipts for the viewer's own paid seasons, closed ones and
+  // withdrawals included: the refund shows up on that same receipt.
+  const seasonIds = useMemo(() => seasons.map(s => s.id), [seasons]);
+  const { data: mySeasonReceipts } = useMySeasonReceipts(seasonIds, userId);
+  const { refetch: refetchMySeasonPayment } = useMyEntryPayment(
+    { seasonMemberId: mySeasonMembership?.id },
+    isPaidSeason
+  );
+  // Paid, but the confirmation is slow: the button must not offer to pay again.
+  const [isConfirmingSeasonPayment, setIsConfirmingSeasonPayment] = useState(false);
   const { mutateAsync: createSeasonPayment, isPending: isPayingSeason } =
     useCreateSeasonEnrollmentPayment();
   const { mutateAsync: refundSeasonEnrollmentAsync, isPending: isRefundingSeason } =
@@ -777,7 +804,13 @@ export const LeagueDetail: React.FC = () => {
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
 
   const handlePaidEnroll = useCallback(async () => {
-    if (!openSeasonId || !seasonFeeQuote) return;
+    if (!openSeasonId) return;
+    const quote = seasonFeeQuote ?? (await refetchSeasonFeeQuote()).data;
+    if (!quote) {
+      warningHaptic();
+      toast.error(t('eventPayments.amountsUnavailable'));
+      return;
+    }
 
     // Point-of-sale disclosure before any charge: the full price breakdown,
     // the refund policy, that the service fee isn't refundable, and that
@@ -785,41 +818,35 @@ export const LeagueDetail: React.FC = () => {
     // GST/QST rides on Rallia's service fee; the player only pays the fee and
     // its tax in player_pays mode (organizer_absorbs nets them from the
     // organizer's take, so the player sees the entry price and nothing else).
-    const cur = seasonFeeQuote.currency;
+    const cur = quote.currency;
     const money = (cents: number) => formatPrice(cents, cur, { locale });
-    const playerPaysFee = seasonFeeQuote.feePayer === 'player_pays';
+    const playerPaysFee = quote.feePayer === 'player_pays';
     // A fee-waived season (0% override) still bills player_pays, so the fee
     // lines have to key off the amount, not the mode.
-    const chargesServiceFee = playerPaysFee && seasonFeeQuote.serviceFeeCents > 0;
-    const seasonCreditCents = seasonFeeQuote.creditApplicableCents ?? 0;
-    const seasonPayableCents = Math.max(seasonFeeQuote.totalCents - seasonCreditCents, 0);
+    const chargesServiceFee = playerPaysFee && quote.serviceFeeCents > 0;
+    const seasonCreditCents = quote.creditApplicableCents ?? 0;
+    const seasonPayableCents = Math.max(quote.totalCents - seasonCreditCents, 0);
     const seasonCreditLine =
       seasonCreditCents > 0
         ? t('leagueDetail.paid.breakdownCredit').replace('{amount}', money(seasonCreditCents))
         : null;
     const breakdown = playerPaysFee
       ? ([
-          t('leagueDetail.paid.breakdownEntry').replace(
-            '{amount}',
-            money(seasonFeeQuote.entryCents)
-          ),
-          seasonFeeQuote.entryTaxCents > 0
+          t('leagueDetail.paid.breakdownEntry').replace('{amount}', money(quote.entryCents)),
+          quote.entryTaxCents > 0
             ? t('leagueDetail.paid.breakdownEntryTax').replace(
                 '{amount}',
-                money(seasonFeeQuote.entryTaxCents)
+                money(quote.entryTaxCents)
               )
             : null,
           chargesServiceFee
             ? t('leagueDetail.paid.breakdownServiceFee').replace(
                 '{amount}',
-                money(seasonFeeQuote.serviceFeeCents)
+                money(quote.serviceFeeCents)
               )
             : null,
-          seasonFeeQuote.feeTaxCents > 0
-            ? t('leagueDetail.paid.breakdownFeeTax').replace(
-                '{amount}',
-                money(seasonFeeQuote.feeTaxCents)
-              )
+          quote.feeTaxCents > 0
+            ? t('leagueDetail.paid.breakdownFeeTax').replace('{amount}', money(quote.feeTaxCents))
             : null,
           seasonCreditLine,
           t('leagueDetail.paid.breakdownTotal').replace('{amount}', money(seasonPayableCents)),
@@ -827,14 +854,11 @@ export const LeagueDetail: React.FC = () => {
           .filter(Boolean)
           .join('\n') as string)
       : [
-          t('leagueDetail.paid.breakdownEntry').replace(
-            '{amount}',
-            money(seasonFeeQuote.entryCents)
-          ),
-          seasonFeeQuote.entryTaxCents > 0
+          t('leagueDetail.paid.breakdownEntry').replace('{amount}', money(quote.entryCents)),
+          quote.entryTaxCents > 0
             ? t('leagueDetail.paid.breakdownEntryTax').replace(
                 '{amount}',
-                money(seasonFeeQuote.entryTaxCents)
+                money(quote.entryTaxCents)
               )
             : null,
           t('leagueDetail.paid.feeCoveredByOrganizer'),
@@ -848,7 +872,7 @@ export const LeagueDetail: React.FC = () => {
           .join('\n');
     const lines = [
       breakdown,
-      seasonRefundPolicyLine(seasonFeeQuote, t, locale),
+      seasonRefundPolicyLine(quote, t, locale),
       chargesServiceFee ? t('leagueDetail.paid.confirmFeeNonRefundable') : null,
       t('leagueDetail.paid.liabilityNotice'),
     ].filter(Boolean) as string[];
@@ -882,7 +906,8 @@ export const LeagueDetail: React.FC = () => {
       }
 
       successHaptic();
-      toast.success(t('leagueDetail.roster.enrolled'));
+      setIsConfirmingSeasonPayment(true);
+      toast.success(t('tournamentDetail.payments.successToast'));
 
       // The webhook flips payment_pending -> enrolled asynchronously, and it is
       // routinely slower than the payment sheet takes to close. Poll until the
@@ -900,22 +925,39 @@ export const LeagueDetail: React.FC = () => {
       void awaitWebhookSettle({
         refresh,
         isSettled: () => qc.getQueryData<{ status?: string }>(membershipKey)?.status === 'enrolled',
+      }).then(async settled => {
+        if (settled) {
+          setIsConfirmingSeasonPayment(false);
+          return;
+        }
+        const late = (await refetchMySeasonPayment()).data?.refundDueAt;
+        setIsConfirmingSeasonPayment(!late);
+        if (late) toast.error(t('eventPayments.arrivedTooLate'));
+        else toast.info(t('eventPayments.confirmingSlow'));
       });
     } catch (e) {
       warningHaptic();
       const code = e instanceof TournamentPaymentError ? e.code : null;
+      // Already in, or already paying: show the real state behind the message.
+      if (code === 'already_enrolled' || code === 'payment_processing') {
+        void qc.invalidateQueries({
+          queryKey: leagueKeys.mySeasonMembership(openSeasonId, userId ?? ''),
+        });
+      }
       const key =
         code === 'season_not_open'
           ? 'leagueDetail.paid.errors.seasonNotOpen'
           : code === 'already_enrolled'
             ? 'leagueDetail.paid.errors.alreadyEnrolled'
-            : code === 'enrollment_removed'
-              ? 'leagueDetail.paid.errors.enrollmentRemoved'
-              : code === 'organizer_not_ready'
-                ? 'leagueDetail.paid.errors.organizerNotReady'
-                : code === 'not_league_member'
-                  ? 'leagueDetail.paid.errors.notMember'
-                  : 'leagueDetail.paid.errors.generic';
+            : code === 'payment_processing'
+              ? 'eventPayments.confirmingSlow'
+              : code === 'enrollment_removed'
+                ? 'leagueDetail.paid.errors.enrollmentRemoved'
+                : code === 'organizer_not_ready'
+                  ? 'leagueDetail.paid.errors.organizerNotReady'
+                  : code === 'not_league_member'
+                    ? 'leagueDetail.paid.errors.notMember'
+                    : 'leagueDetail.paid.errors.generic';
       toast.error(t(key));
     }
   }, [
@@ -926,113 +968,83 @@ export const LeagueDetail: React.FC = () => {
     openSeasonId,
     presentPaymentSheet,
     qc,
+    refetchMySeasonPayment,
+    refetchSeasonFeeQuote,
     seasonFeeQuote,
     t,
     toast,
     userId,
   ]);
 
-  const handleWithdrawSeason = useCallback(() => {
-    // A paid enrolment must go through the refund path, not a plain withdraw:
-    // the refund RPC is what reverses the charge per the season's policy.
-    if (isPaidSeason && mySeasonMembership) {
-      // Client-side mirror of the SQL policy math, for the confirm copy only —
-      // the server recomputes the authoritative amount.
-      const estimate = estimateSeasonRefundCents(seasonFeeQuote);
-      const money = (cents: number) =>
-        formatPrice(cents, seasonFeeQuote?.currency ?? 'CAD', { locale });
-      // The fee + its GST/QST only exist on the player's side in player_pays mode.
-      const feesKeptCents = seasonFeeQuote
-        ? seasonFeeQuote.serviceFeeCents + seasonFeeQuote.feeTaxCents
-        : 0;
-      const playerPaidFee =
-        !!seasonFeeQuote && seasonFeeQuote.feePayer === 'player_pays' && feesKeptCents > 0;
-      const cutoffLabel = seasonFeeQuote?.refundCutoffAt
-        ? new Date(seasonFeeQuote.refundCutoffAt).toLocaleDateString(locale, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          })
-        : '';
-      const zeroLine =
-        seasonRefundZeroReason(seasonFeeQuote) === 'cutoff'
-          ? t('leagueDetail.paid.withdrawConfirmCutoffPassed').replace('{date}', cutoffLabel)
-          : t('leagueDetail.paid.withdrawConfirmNoRefund');
-      const message = [
-        seasonFeeQuote
-          ? t('leagueDetail.paid.withdrawConfirmPaid').replace(
-              '{amount}',
-              money(seasonFeeQuote.totalCents)
-            )
-          : null,
-        estimate > 0
-          ? t('leagueDetail.paid.withdrawConfirmRefund').replace('{amount}', money(estimate))
-          : zeroLine,
-        estimate > 0 && playerPaidFee
-          ? t('leagueDetail.paid.withdrawConfirmFeesKept').replace('{amount}', money(feesKeptCents))
-          : null,
-      ]
-        .filter(Boolean)
-        .join('\n');
-      Alert.alert(t('leagueDetail.paid.withdrawConfirmTitle'), message, [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('leagueDetail.roster.leave'),
-          style: 'destructive',
-          onPress: () => {
-            void (async () => {
-              try {
-                const r = await refundSeasonEnrollmentAsync({
-                  seasonMemberId: mySeasonMembership.id,
-                  versionWas: mySeasonMembership.version,
-                  seasonId: mySeasonMembership.season_id,
-                  leagueId,
-                });
-                lightHaptic();
-                toast.success(
-                  r.refundedCents > 0
-                    ? t('leagueDetail.paid.refunded').replace(
-                        '{amount}',
-                        formatPrice(r.refundedCents, seasonFeeQuote?.currency ?? 'CAD', {
-                          locale,
-                        })
-                      )
-                    : t('leagueDetail.roster.withdrew')
-                );
-              } catch {
-                warningHaptic();
-                toast.error(t('leagueDetail.paid.errors.refundFailed'));
-              }
-            })();
-          },
-        },
-      ]);
-      return;
+  // The paid entry the viewer holds in the open season, freshly read, with the
+  // text that says what comes back. Null = nothing paid; undefined = not loaded.
+  const loadPaidSeasonExit = useCallback(async () => {
+    if (!isPaidSeason || !openSeason || mySeasonMembership?.status !== 'enrolled') return null;
+    const { data: payment, isError } = await refetchMySeasonPayment();
+    if (isError) {
+      warningHaptic();
+      toast.error(t('eventPayments.amountsUnavailable'));
+      return undefined;
     }
-
-    Alert.alert(
-      t('leagueDetail.roster.leaveConfirmTitle'),
-      t('leagueDetail.roster.leaveConfirmBody'),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('leagueDetail.roster.leave'),
-          style: 'destructive',
-          onPress: () => withdrawSeasonMut(),
-        },
-      ]
-    );
+    if (payment?.status !== 'succeeded') return null;
+    return {
+      lines: withdrawalLines(payment, openSeason, t, locale, {
+        policy: 'leagueDetail.paid.withdrawConfirmNoRefund',
+        cutoff: 'leagueDetail.paid.withdrawConfirmCutoffPassed',
+      }),
+      currency: payment.currency,
+      entry: {
+        seasonMemberId: mySeasonMembership.id,
+        versionWas: mySeasonMembership.version,
+        seasonId: mySeasonMembership.season_id,
+        leagueId,
+      },
+    };
   }, [
     isPaidSeason,
     leagueId,
     locale,
     mySeasonMembership,
-    refundSeasonEnrollmentAsync,
-    seasonFeeQuote,
+    openSeason,
+    refetchMySeasonPayment,
     t,
     toast,
-    withdrawSeasonMut,
   ]);
+
+  const refundSeason = useCallback(
+    async (exit: NonNullable<Awaited<ReturnType<typeof loadPaidSeasonExit>>>) => {
+      try {
+        const r = await refundSeasonEnrollmentAsync(exit.entry);
+        lightHaptic();
+        toast.success(refundedText(r, exit.currency, t, locale, 'leagueDetail.roster.withdrew'));
+        return true;
+      } catch {
+        warningHaptic();
+        toast.error(t('leagueDetail.paid.errors.refundFailed'));
+        return false;
+      }
+    },
+    [locale, refundSeasonEnrollmentAsync, t, toast]
+  );
+
+  const handleWithdrawSeason = useCallback(async () => {
+    // A paid enrolment must go through the refund path, not a plain withdraw:
+    // the refund RPC is what reverses the charge per the season's policy.
+    const exit = await loadPaidSeasonExit();
+    if (exit === undefined) return;
+    Alert.alert(
+      t('leagueDetail.roster.leaveConfirmTitle'),
+      exit ? exit.lines : t('leagueDetail.roster.leaveConfirmBody'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('leagueDetail.roster.leave'),
+          style: 'destructive',
+          onPress: () => (exit ? void refundSeason(exit) : withdrawSeasonMut()),
+        },
+      ]
+    );
+  }, [loadPaidSeasonExit, refundSeason, t, withdrawSeasonMut]);
 
   // Organizer removes a roster member. Removal marks the member disqualified;
   // on a paid season that queues an automatic refund through the settle cron
@@ -1178,50 +1190,6 @@ export const LeagueDetail: React.FC = () => {
   const [cancelSeasonTarget, setCancelSeasonTarget] = useState<Season | null>(null);
   const [cancelSeasonReason, setCancelSeasonReason] = useState('');
 
-  // Money summary for the open season, from the payment ledger. Alert keeps it
-  // glanceable; the Stripe dashboard remains the detailed view.
-  const showSeasonEarnings = useCallback(() => {
-    if (!seasonEarnings) return;
-    const cur = seasonEarnings.currency ?? 'CAD';
-    const money = (cents: number) => formatPrice(cents, cur, { locale });
-    const e = seasonEarnings;
-    const lines =
-      e.paidCount === 0 && e.pendingCount === 0 && e.refundedCount === 0
-        ? [t('leagueDetail.earnings.none')]
-        : [
-            t('leagueDetail.earnings.paidLine')
-              .replace('{count}', String(e.paidCount))
-              .replace('{amount}', money(e.entryCents)),
-            t('leagueDetail.earnings.feesLine').replace(
-              '{amount}',
-              money(e.serviceFeeCents + e.feeTaxCents)
-            ),
-            ...(e.refundedCents > 0
-              ? [
-                  t('leagueDetail.earnings.refundedLine').replace(
-                    '{amount}',
-                    money(e.refundedCents)
-                  ),
-                ]
-              : []),
-            ...(e.pendingCount > 0
-              ? [t('leagueDetail.earnings.pendingLine').replace('{count}', String(e.pendingCount))]
-              : []),
-            t('leagueDetail.earnings.netLine').replace('{amount}', money(e.netToOrganizerCents)),
-            ...(e.releasedCount > 0
-              ? [
-                  t('leagueDetail.earnings.releasedLine').replace(
-                    '{count}',
-                    String(e.releasedCount)
-                  ),
-                ]
-              : []),
-          ];
-    Alert.alert(t('leagueDetail.earnings.title'), lines.join('\n'), [
-      { text: t('leagueDetail.earnings.close') },
-    ]);
-  }, [seasonEarnings, t, locale]);
-
   const handleCancelSeason = useCallback(
     (season: Season) => {
       if (isCancellingSeason) return;
@@ -1229,7 +1197,7 @@ export const LeagueDetail: React.FC = () => {
       setCancelSeasonReason('');
       setCancelSeasonTarget(season);
     },
-    [isCancellingSeason]
+    [isCancellingSeason, setCancelSeasonReason, setCancelSeasonTarget]
   );
 
   const { mutate: publishSessionMut, isPending: isPublishingSession } = usePublishSession(
@@ -1404,11 +1372,19 @@ export const LeagueDetail: React.FC = () => {
     [revokeInvite, isRevoking]
   );
 
-  const handleLeavePress = useCallback(() => {
-    if (isLeaving) return;
+  const handleLeavePress = useCallback(async () => {
+    if (isLeaving || isRefundingSeason) return;
+    // Leaving the league gives back the paid season first, in the same step.
+    const exit = await loadPaidSeasonExit();
+    if (exit === undefined) return;
     Alert.alert(
       t('leagueDetail.confirm.leaveTitle'),
-      t('leagueDetail.confirm.leaveMessage', { name: league?.name ?? '' }),
+      [
+        t('leagueDetail.confirm.leaveMessage', { name: league?.name ?? '' }),
+        exit ? `${t('leagueDetail.confirm.leavePaidSeason')}\n${exit.lines}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
       [
         { text: t('leagueDetail.confirm.cancel'), style: 'cancel' },
         {
@@ -1416,18 +1392,31 @@ export const LeagueDetail: React.FC = () => {
           style: 'destructive',
           onPress: () => {
             warningHaptic();
-            leaveLeagueMut(undefined, {
-              onSuccess: () => {
-                successHaptic();
-                toast.success(t('leagueDetail.leftLeague'));
-                invalidateAll();
-              },
-            });
+            void (async () => {
+              if (exit && !(await refundSeason(exit))) return;
+              leaveLeagueMut(undefined, {
+                onSuccess: () => {
+                  successHaptic();
+                  if (!exit) toast.success(t('leagueDetail.leftLeague'));
+                  invalidateAll();
+                },
+              });
+            })();
           },
         },
       ]
     );
-  }, [isLeaving, leaveLeagueMut, t, toast, league?.name, invalidateAll]);
+  }, [
+    isLeaving,
+    isRefundingSeason,
+    leaveLeagueMut,
+    loadPaidSeasonExit,
+    refundSeason,
+    t,
+    toast,
+    league?.name,
+    invalidateAll,
+  ]);
 
   const handleCancelRequestPress = useCallback(() => {
     if (isLeaving) return;
@@ -1923,9 +1912,9 @@ export const LeagueDetail: React.FC = () => {
     organizerRows.push({
       icon: 'exit-outline',
       label: t('leagueDetail.leaveLeague'),
-      onPress: handleLeavePress,
+      onPress: () => void handleLeavePress(),
       destructive: true,
-      disabled: isLeaving,
+      disabled: isLeaving || isRefundingSeason,
       testID: 'action-leave-league',
     });
   }
@@ -2016,25 +2005,17 @@ export const LeagueDetail: React.FC = () => {
       openSeason &&
       isPaidSeason &&
       canParticipateInSeason &&
-      !isEnrolledInSeason
+      !isEnrolledInSeason &&
+      !isRemovedFromSeason
     ) {
-      const busy = isEnrollingSeason || isPayingSeason;
+      const busy = isEnrollingSeason || isPayingSeason || isConfirmingSeasonPayment;
       return {
         label: busy
-          ? t('leagueDetail.roster.enrolling')
-          : isPaidSeason && seasonFeeQuote
-            ? t('leagueDetail.paid.enrollFor').replace(
-                '{amount}',
-                // Post-credit, matching the confirmation dialog.
-                formatPrice(
-                  Math.max(
-                    seasonFeeQuote.totalCents - (seasonFeeQuote.creditApplicableCents ?? 0),
-                    0
-                  ),
-                  seasonFeeQuote.currency,
-                  { locale, trimZeroCents: true }
-                )
-              )
+          ? isConfirmingSeasonPayment
+            ? t('eventPayments.confirming')
+            : t('leagueDetail.roster.enrolling')
+          : seasonPriceLabel
+            ? t('leagueDetail.paid.enrollFor', { amount: seasonPriceLabel })
             : t('leagueDetail.roster.enroll'),
         icon: 'person-add-outline',
         onPress: () => {
@@ -2228,12 +2209,12 @@ export const LeagueDetail: React.FC = () => {
                   }
                 />
               )}
-              {seasonReceiptUrl ? (
+              {openSeasonId && mySeasonReceipts?.[openSeasonId] ? (
                 <HeroChip
                   icon="receipt-outline"
                   tone="outline"
                   colors={colors}
-                  onPress={() => void Linking.openURL(seasonReceiptUrl)}
+                  onPress={() => void Linking.openURL(mySeasonReceipts[openSeasonId])}
                   label={t('leagueDetail.viewReceipt')}
                 />
               ) : null}
@@ -2337,16 +2318,17 @@ export const LeagueDetail: React.FC = () => {
             canParticipateInSeason={canParticipateInSeason}
             isEnrolledInSeason={isEnrolledInSeason}
             isPaidSeason={isPaidSeason}
-            seasonFeeQuote={seasonFeeQuote}
-            seasonEarnings={seasonEarnings}
-            showSeasonEarnings={showSeasonEarnings}
+            seasonPriceLabel={seasonPriceLabel}
+            isRemovedFromSeason={isRemovedFromSeason}
+            isFreeSeasonMember={isFreeSeasonMember}
+            mySeasonReceipts={mySeasonReceipts}
             handleOpenCreateSeason={handleOpenCreateSeason}
             handleCloseSeasonPress={handleCloseSeasonPress}
             handleCancelSeason={handleCancelSeason}
             handlePlayerPress={handlePlayerPress}
             handleRemoveSeasonMember={handleRemoveSeasonMember}
             handlePaidEnroll={handlePaidEnroll}
-            handleWithdrawSeason={handleWithdrawSeason}
+            handleWithdrawSeason={() => void handleWithdrawSeason()}
             enrollSeasonMut={enrollSeasonMut}
             openSeasonMut={openSeasonMut}
             isOpeningSeason={isOpeningSeason}
@@ -2354,7 +2336,8 @@ export const LeagueDetail: React.FC = () => {
             isCancellingSeason={isCancellingSeason}
             isEnrollingSeason={isEnrollingSeason}
             isWithdrawingSeason={isWithdrawingSeason}
-            isPayingSeason={isPayingSeason}
+            isPayingSeason={isPayingSeason || isConfirmingSeasonPayment}
+            isConfirmingSeasonPayment={isConfirmingSeasonPayment}
             isRefundingSeason={isRefundingSeason}
           />
         )}

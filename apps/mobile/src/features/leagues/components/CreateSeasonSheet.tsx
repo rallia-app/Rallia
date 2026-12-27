@@ -23,6 +23,8 @@ import {
   warningHaptic,
   formatPrice,
   quoteRegistration,
+  endOfLocalDay,
+  MIN_ENTRY_FEE_CENTS,
   type FeePayer,
   toCalendarDateString,
 } from '@rallia/shared-utils';
@@ -106,7 +108,9 @@ export function CreateSeasonActionSheet({ payload }: SheetProps<'create-season'>
   const [feePayer, setFeePayer] = useState<FeePayer>('player_pays');
   const [refundKind, setRefundKind] = useState<RefundKind>('none');
   const [refundPct, setRefundPct] = useState('50');
-  const [refundCutoff, setRefundCutoff] = useState<Date>(() => new Date());
+  // Null = follows the start date, as the hint says.
+  const [pickedCutoff, setPickedCutoff] = useState<Date | null>(null);
+  const refundCutoff = pickedCutoff && pickedCutoff < startDate ? pickedCutoff : startDate;
 
   const entryFeeCents = dollarsToCents(entryFee);
   const isPaid = entryFeeCents > 0;
@@ -168,7 +172,6 @@ export function CreateSeasonActionSheet({ payload }: SheetProps<'create-season'>
       );
       setStartDate(start);
       setEndDate(end);
-      setRefundCutoff(prev => (prev > start ? start : prev));
     },
     [t]
   );
@@ -176,8 +179,6 @@ export function CreateSeasonActionSheet({ payload }: SheetProps<'create-season'>
   const handleStartChange = useCallback((date: Date) => {
     setStartDate(date);
     setEndDate(prev => (prev < date ? date : prev));
-    // Refunds can't be promised past the season's own start date.
-    setRefundCutoff(prev => (prev > date ? date : prev));
   }, []);
 
   const handleSubmit = useCallback(() => {
@@ -190,6 +191,15 @@ export function CreateSeasonActionSheet({ payload }: SheetProps<'create-season'>
     if (endDate < startDate) {
       warningHaptic();
       toast.error(t('leagueDetail.validation.endBeforeStart'));
+      return;
+    }
+    if (isPaid && entryFeeCents < MIN_ENTRY_FEE_CENTS) {
+      warningHaptic();
+      toast.error(
+        t('tournamentCreation.validation.entryFeeMin', {
+          amount: formatPrice(MIN_ENTRY_FEE_CENTS, 'CAD', { locale }),
+        })
+      );
       return;
     }
     const pct = Number.parseInt(refundPct, 10);
@@ -218,7 +228,8 @@ export function CreateSeasonActionSheet({ payload }: SheetProps<'create-season'>
       feePayer: isPaid ? feePayer : 'player_pays',
       refundPolicyKind: isPaid ? refundKind : 'none',
       refundPartialBps: isPaid && refundKind === 'partial' ? pct * 100 : null,
-      refundCutoffAt: isPaid && refundKind !== 'none' ? refundCutoff.toISOString() : null,
+      refundCutoffAt:
+        isPaid && refundKind !== 'none' ? endOfLocalDay(refundCutoff).toISOString() : null,
     });
   }, [
     name,
@@ -235,6 +246,7 @@ export function CreateSeasonActionSheet({ payload }: SheetProps<'create-season'>
     refundKind,
     refundPct,
     refundCutoff,
+    locale,
   ]);
 
   return (
@@ -528,7 +540,7 @@ export function CreateSeasonActionSheet({ payload }: SheetProps<'create-season'>
                   displayValue={formatDate(refundCutoff)}
                   mode="date"
                   maximumDate={startDate}
-                  onChange={setRefundCutoff}
+                  onChange={setPickedCutoff}
                   colors={colors}
                   isDark={isDark}
                   testID="season-refund-cutoff-field"

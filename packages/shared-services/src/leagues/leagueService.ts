@@ -14,6 +14,7 @@ import {
   type LinkableMatch,
   type LinkableMatchState,
   type RegistrationPaymentIntent,
+  type TournamentRefundResult,
 } from '../tournaments/tournamentService';
 import { generateInvitationLink } from '../invitation/invitationLinkService';
 import { supabase } from '../supabase';
@@ -403,23 +404,25 @@ export async function createSeasonEnrollmentPayment(
   };
 }
 
-/**
- * Stripe-hosted receipt page for the caller's paid season enrollment, or null
- * while the webhook hasn't stored one (or the season was free). Refunded
- * statuses are included: Stripe updates the same receipt to show the refund.
- */
-export async function getSeasonReceiptUrl(seasonMemberId: string): Promise<string | null> {
+/** The caller's receipts for a league's seasons, closed ones included, by season id. */
+export async function listMySeasonReceipts(
+  seasonIds: string[],
+  userId: string
+): Promise<Record<string, string>> {
   const { data, error } = await supabase
     .from('lt_registration_payment')
-    .select('stripe_receipt_url')
-    .eq('season_user_id', seasonMemberId)
+    .select('season_id, stripe_receipt_url')
+    .eq('payer_user_id', userId)
+    .in('season_id', seasonIds)
     .in('status', ['succeeded', 'partially_refunded', 'refunded'])
     .not('stripe_receipt_url', 'is', null)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .order('created_at', { ascending: true });
   if (error) throw new Error(error.message);
-  return data?.stripe_receipt_url ?? null;
+  const receipts: Record<string, string> = {};
+  for (const row of data ?? []) {
+    if (row.season_id && row.stripe_receipt_url) receipts[row.season_id] = row.stripe_receipt_url;
+  }
+  return receipts;
 }
 
 /** Withdraw from a paid season and refund per policy. The entry only — the
@@ -427,7 +430,7 @@ export async function getSeasonReceiptUrl(seasonMemberId: string): Promise<strin
 export async function refundSeasonEnrollment(
   seasonMemberId: string,
   versionWas: number
-): Promise<{ withdrawn: boolean; refundedCents: number }> {
+): Promise<TournamentRefundResult> {
   const { data, error } = await supabase.functions.invoke('lt-refund-registration', {
     body: { seasonMemberId, versionWas },
   });
@@ -446,7 +449,11 @@ export async function refundSeasonEnrollment(
   if (code) throw new TournamentPaymentError(code);
   if (error) throw new Error(error.message);
 
-  return { withdrawn: !!data?.withdrawn, refundedCents: data?.refundedCents ?? 0 };
+  return {
+    withdrawn: !!data?.withdrawn,
+    refundedCents: data?.refundedCents ?? 0,
+    creditReturnedCents: data?.creditReturnedCents ?? 0,
+  };
 }
 
 export interface SeasonUpdatePatch {
