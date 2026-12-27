@@ -18,6 +18,9 @@ export * from './validation';
 // Cancellation policy functions
 export * from './policy';
 
+// Which payment belongs to which booking
+export * from './paymentMatch';
+
 // Status functions
 export * from './status';
 
