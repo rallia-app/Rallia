@@ -34,6 +34,7 @@ export interface RefundParams {
   amountCents?: number; // If not provided, full refund
   reason?: Stripe.RefundCreateParams.Reason;
   metadata?: Record<string, string>;
+  idempotencyKey?: string;
 }
 
 export interface StripeRefundResult {
@@ -116,7 +117,10 @@ export async function createRefund(params: RefundParams): Promise<StripeRefundRe
     refundParams.amount = params.amountCents;
   }
 
-  const refund = await stripe.refunds.create(refundParams);
+  const refund = await stripe.refunds.create(
+    refundParams,
+    params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : undefined
+  );
 
   return {
     refundId: refund.id,

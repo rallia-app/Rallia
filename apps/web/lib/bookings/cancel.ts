@@ -10,7 +10,11 @@ import type {
   CancelBookingResult,
   RefundStatus,
 } from '@rallia/shared-services';
-import { getCancellationPolicy, calculateRefundAmount } from '@rallia/shared-services';
+import {
+  getCancellationPolicy,
+  calculateRefundAmount,
+  isPaymentOfBooking,
+} from '@rallia/shared-services';
 import { createRefund, cancelPaymentIntent, getPaymentIntent } from '@/lib/stripe/payments';
 import { organizationNotificationFactory } from '@rallia/shared-services';
 
@@ -35,8 +39,7 @@ export async function cancelBooking(
       end_time,
       status,
       price_cents,
-      stripe_payment_intent_id,
-      stripe_charge_id
+      stripe_payment_intent_id
     `
     )
     .eq('id', params.bookingId)
@@ -64,9 +67,11 @@ export async function cancelBooking(
   const policy = await getCancellationPolicy(supabase, booking.organization_id);
 
   // 5. Calculate refund amount
-  const { refundAmountCents, refundPercent } = params.forceCancel
-    ? { refundAmountCents: booking.price_cents, refundPercent: 100 }
-    : calculateRefundAmount(booking.price_cents, hoursUntilBooking, policy);
+  const refundFor = (paidCents: number) =>
+    params.forceCancel
+      ? { refundAmountCents: paidCents, refundPercent: 100 }
+      : calculateRefundAmount(paidCents, hoursUntilBooking, policy);
+  let { refundAmountCents, refundPercent } = refundFor(booking.price_cents);
 
   // 6. Process refund if applicable
   let refundStatus: RefundStatus = 'none';
@@ -77,7 +82,12 @@ export async function cancelBooking(
       // Check the PaymentIntent status
       const paymentIntent = await getPaymentIntent(booking.stripe_payment_intent_id);
 
-      if (
+      if (!isPaymentOfBooking(paymentIntent.metadata, booking)) {
+        console.error('Payment is not for this booking', booking.id);
+        refundAmountCents = 0;
+        refundStatus = 'failed';
+        refundMessage = 'Failed to process refund. Please contact support.';
+      } else if (
         paymentIntent.status === 'requires_payment_method' ||
         paymentIntent.status === 'requires_confirmation' ||
         paymentIntent.status === 'requires_action'
@@ -86,17 +96,13 @@ export async function cancelBooking(
         await cancelPaymentIntent(booking.stripe_payment_intent_id);
         refundStatus = 'none';
         refundMessage = 'Payment cancelled (not yet processed)';
-      } else if (paymentIntent.status === 'succeeded' && refundAmountCents > 0) {
-        // Payment was successful, process refund
-        const chargeId =
-          booking.stripe_charge_id ||
-          (typeof paymentIntent.latest_charge === 'string'
-            ? paymentIntent.latest_charge
-            : paymentIntent.latest_charge?.id);
+      } else if (paymentIntent.status === 'succeeded') {
+        // What was paid counts, not the price or charge written on the booking.
+        ({ refundAmountCents, refundPercent } = refundFor(paymentIntent.amount_received));
 
-        if (chargeId) {
+        if (refundAmountCents > 0) {
           const refundResult = await createRefund({
-            chargeId,
+            paymentIntentId: paymentIntent.id,
             amountCents: refundAmountCents,
             reason: 'requested_by_customer',
             metadata: {
@@ -104,14 +110,16 @@ export async function cancelBooking(
               cancelled_by: params.cancelledBy,
               reason: params.reason || 'Customer requested cancellation',
             },
+            idempotencyKey: `booking-refund-${booking.id}`,
           });
 
-          refundStatus = refundResult.amountCents === booking.price_cents ? 'refunded' : 'partial';
+          refundStatus =
+            refundResult.amountCents === paymentIntent.amount_received ? 'refunded' : 'partial';
           refundMessage = `Refunded ${refundPercent}% (${refundResult.amountCents / 100} ${paymentIntent.currency?.toUpperCase()})`;
+        } else {
+          refundStatus = 'none';
+          refundMessage = 'No refund - cancelled outside refund window';
         }
-      } else if (paymentIntent.status === 'succeeded' && refundAmountCents === 0) {
-        refundStatus = 'none';
-        refundMessage = 'No refund - cancelled outside refund window';
       }
     } catch (stripeError) {
       console.error('Error processing refund:', stripeError);
