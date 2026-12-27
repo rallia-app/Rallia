@@ -419,7 +419,7 @@ BEGIN
         '4d: removed paid player must be a refund candidate';
 
     -- complete the event; the removed player must NOT be a payout candidate.
-    UPDATE tournaments SET status = 'completed',
+    UPDATE tournaments SET status = 'completed', completed_at = now() - interval '25 hours',
            start_date = now() - interval '72 hours', end_date = now() - interval '48 hours'
      WHERE id = v_tid;
     ASSERT NOT EXISTS (SELECT 1 FROM lt_release_candidates() r
@@ -428,12 +428,12 @@ BEGIN
         '4d: removed paid player must not be paid out to the organizer';
 
     -- 4e. a normal completed registration IS still paid out.
-    UPDATE tournaments SET status = 'registration_open',
+    UPDATE tournaments SET status = 'registration_open', completed_at = NULL,
            start_date = now() + interval '7 days', end_date = now() + interval '8 days'
      WHERE id = v_tid;
     v_reg := pg_temp.reserve(v_tid, v_players[3]);
     PERFORM pg_temp.mark_paid(v_reg);
-    UPDATE tournaments SET status = 'completed',
+    UPDATE tournaments SET status = 'completed', completed_at = now() - interval '25 hours',
            start_date = now() - interval '72 hours', end_date = now() - interval '48 hours'
      WHERE id = v_tid;
     ASSERT EXISTS (SELECT 1 FROM lt_release_candidates() r
@@ -467,7 +467,7 @@ BEGIN
                        WHERE p.tournament_registration_id = v_pool_reg),
         '4f: a mid-pool forfeit must NOT be refunded';
 
-    UPDATE tournaments SET status = 'completed',
+    UPDATE tournaments SET status = 'completed', completed_at = now() - interval '25 hours',
            start_date = now() - interval '72 hours', end_date = now() - interval '48 hours'
      WHERE id = v_tid;
     ASSERT EXISTS (SELECT 1 FROM lt_release_candidates() r

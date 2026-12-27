@@ -5,9 +5,9 @@
  * balance at charge time (destination charge). This cron drives the two
  * terminal transitions:
  *
- *   COMPLETED (end_date + 24h)  → PAYOUT the organizer's share from their
- *     connected balance to their bank: the whole share, or what is left of it
- *     after a partial refund. Rallia only decides the timing — it never held
+ *   FINISHED, then 24h (rule: private.event_payout_due_at)  → PAYOUT the
+ *     organizer's share from their connected balance to their bank: the whole
+ *     share, or what is left of it after a partial refund. Rallia only decides the timing — it never held
  *     the money.
  *
  *   CANCELLED (or a player removed by the organizer) → full ENTRY refund to

@@ -203,10 +203,10 @@ BEGIN
         RAISE EXCEPTION 'expected 0 refund candidates, got %', v_cnt;
     END IF;
 
-    -- And at completion the entries settle to the organizer like any played
-    -- entry, so no payment sits 'succeeded' forever.
+    -- And 24 hours after completion the entries settle to the organizer like any
+    -- played entry, so no payment sits 'succeeded' forever.
     UPDATE tournaments
-       SET status = 'completed', start_date = now() - interval '3 days',
+       SET status = 'completed', completed_at = now() - interval '25 hours', start_date = now() - interval '3 days',
            end_date = now() - interval '2 days'
      WHERE id = v_t.id;
     SELECT count(*) INTO v_cnt FROM public.lt_release_candidates() c
@@ -214,7 +214,7 @@ BEGIN
      WHERE p.tournament_registration_id
            IN (v_m2.player1_registration_id, v_m2.player2_registration_id);
     IF v_cnt <> 2 THEN
-        RAISE EXCEPTION 'expected both double-walkover entries releasable at completion, got %', v_cnt;
+        RAISE EXCEPTION 'expected both double-walkover entries releasable 24 hours after completion, got %', v_cnt;
     END IF;
 
     RAISE NOTICE 'tournament_paid_ladder_test: ALL PASS';
