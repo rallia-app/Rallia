@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getSiteOrigin } from '@/lib/site-origin';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { createConnectAccount, createAccountLink } from '@/lib/stripe';
 
 export async function POST(request: NextRequest) {
@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
       .select('role')
       .eq('organization_id', organizationId)
       .eq('user_id', user.id)
+      .is('left_at', null)
       .single();
 
     if (memberError || !membership || membership.role !== 'owner') {
@@ -106,15 +107,17 @@ export async function POST(request: NextRequest) {
     });
 
     // Store the account ID in the database
-    const { error: insertError } = await supabase.from('organization_stripe_account').insert({
-      organization_id: organizationId,
-      stripe_account_id: result.accountId,
-      stripe_account_type: 'express',
-      onboarding_complete: false,
-      charges_enabled: false,
-      payouts_enabled: false,
-      default_currency: 'CAD',
-    });
+    const { error: insertError } = await createServiceRoleClient()
+      .from('organization_stripe_account')
+      .insert({
+        organization_id: organizationId,
+        stripe_account_id: result.accountId,
+        stripe_account_type: 'express',
+        onboarding_complete: false,
+        charges_enabled: false,
+        payouts_enabled: false,
+        default_currency: 'CAD',
+      });
 
     if (insertError) {
       console.error('Error storing Stripe account:', insertError);

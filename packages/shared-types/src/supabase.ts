@@ -6231,6 +6231,35 @@ export type Database = {
           },
         ]
       }
+      player_private: {
+        Row: {
+          certified_organizer_notes: string | null
+          expo_push_token: string | null
+          player_id: string
+          updated_at: string
+        }
+        Insert: {
+          certified_organizer_notes?: string | null
+          expo_push_token?: string | null
+          player_id: string
+          updated_at?: string
+        }
+        Update: {
+          certified_organizer_notes?: string | null
+          expo_push_token?: string | null
+          player_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_private_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "player"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_rating_history: {
         Row: {
           admin_clear_reason: string | null
@@ -13182,6 +13211,15 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      invitation_sender_allowed: {
+        Args: {
+          p_inviter_id: string
+          p_org_role: string
+          p_organization_id: string
+          p_role: Database["public"]["Enums"]["app_role_enum"]
+        }
+        Returns: boolean
       }
       is_account_suspended: { Args: never; Returns: boolean }
       is_active_league_member: {

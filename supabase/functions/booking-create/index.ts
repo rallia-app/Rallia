@@ -9,6 +9,8 @@
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
+import { isPaymentWaived } from './payment-rule.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-client-info, apikey',
@@ -238,19 +240,19 @@ Deno.serve(async req => {
     const organizationId = facility.organization_id;
 
     // ---- Staff / guest permission checks ----
+    const { data: membership } = await supabase
+      .from('organization_member')
+      .select('role')
+      .eq('organization_id', organizationId)
+      .eq('user_id', user.id)
+      .is('left_at', null)
+      .maybeSingle();
+    const isOrgStaff = !!membership && ['owner', 'admin', 'staff'].includes(membership.role);
+
     let effectivePlayerId = user.id;
     let isStaffBooking = false;
 
     if (requestedPlayerId && requestedPlayerId !== user.id) {
-      const { data: membership } = await supabase
-        .from('organization_member')
-        .select('role')
-        .eq('organization_id', organizationId)
-        .eq('user_id', user.id)
-        .is('left_at', null)
-        .single();
-
-      const isOrgStaff = membership?.role && ['owner', 'admin', 'staff'].includes(membership.role);
       if (!isOrgStaff) {
         return new Response(
           JSON.stringify({
@@ -265,15 +267,6 @@ Deno.serve(async req => {
 
     const isGuestBooking = guestName && !requestedPlayerId;
     if (isGuestBooking) {
-      const { data: membership } = await supabase
-        .from('organization_member')
-        .select('role')
-        .eq('organization_id', organizationId)
-        .eq('user_id', user.id)
-        .is('left_at', null)
-        .single();
-
-      const isOrgStaff = membership?.role && ['owner', 'admin', 'staff'].includes(membership.role);
       if (!isOrgStaff) {
         return new Response(
           JSON.stringify({ error: 'Only organization staff can create guest bookings' }),
@@ -329,8 +322,12 @@ Deno.serve(async req => {
     // ---- Payment determination ----
     const slotPriceCents = matchingSlot.price_cents ?? 0;
     const isFreeSlot = slotPriceCents === 0;
-    const shouldSkipPayment =
-      skipPayment || isFreeSlot || (isStaffBooking && skipPayment !== false);
+    const shouldSkipPayment = isPaymentWaived({
+      isFreeSlot,
+      isOrgStaff,
+      isStaffBooking,
+      skipPayment,
+    });
 
     let stripeAccountId: string | undefined;
     if (!shouldSkipPayment) {

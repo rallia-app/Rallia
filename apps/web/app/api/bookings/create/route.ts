@@ -5,7 +5,7 @@
  * Supports both cookie-based auth (web) and Bearer token auth (mobile).
  */
 
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { createBooking } from '@/lib/bookings';
 import { normalizeTimeForComparison } from '@rallia/shared-services';
 import { NextRequest, NextResponse } from 'next/server';
@@ -100,22 +100,20 @@ export async function POST(request: NextRequest) {
     const facility = court.facility as { id: string; organization_id: string };
     const organizationId = facility.organization_id;
 
+    const { data: membership } = await supabase
+      .from('organization_member')
+      .select('role')
+      .eq('organization_id', organizationId)
+      .eq('user_id', user.id)
+      .is('left_at', null)
+      .maybeSingle();
+    const isOrgStaff = !!membership && ['owner', 'admin', 'staff'].includes(membership.role);
+
     // Determine the player ID - if a different playerId is provided, verify the requester is org staff
     let effectivePlayerId = user.id;
     let isStaffBooking = false;
 
     if (requestedPlayerId && requestedPlayerId !== user.id) {
-      // Check if the current user is org staff
-      const { data: membership } = await supabase
-        .from('organization_member')
-        .select('role')
-        .eq('organization_id', organizationId)
-        .eq('user_id', user.id)
-        .is('left_at', null)
-        .single();
-
-      const isOrgStaff = membership?.role && ['owner', 'admin', 'staff'].includes(membership.role);
-
       if (!isOrgStaff) {
         return NextResponse.json(
           { error: 'Only organization staff can create bookings for other players' },
@@ -130,17 +128,6 @@ export async function POST(request: NextRequest) {
     // Check if this is a guest booking (staff-only)
     const isGuestBooking = guestName && !requestedPlayerId;
     if (isGuestBooking) {
-      // Check if the current user is org staff
-      const { data: membership } = await supabase
-        .from('organization_member')
-        .select('role')
-        .eq('organization_id', organizationId)
-        .eq('user_id', user.id)
-        .is('left_at', null)
-        .single();
-
-      const isOrgStaff = membership?.role && ['owner', 'admin', 'staff'].includes(membership.role);
-
       if (!isOrgStaff) {
         return NextResponse.json(
           { error: 'Only organization staff can create guest bookings' },
@@ -186,12 +173,12 @@ export async function POST(request: NextRequest) {
 
     const requiresApproval = settings?.require_booking_approval || false;
 
-    // For staff-created bookings with skipPayment, skip payment requirement check
+    // Only club staff may waive the payment
     // Also skip payment for free slots (price_cents = 0)
     const slotPriceCents = matchingSlot.price_cents ?? 0;
     const isFreeSlot = slotPriceCents === 0;
     const shouldSkipPayment =
-      skipPayment || isFreeSlot || (isStaffBooking && skipPayment !== false);
+      isFreeSlot || (isOrgStaff && !!skipPayment) || (isStaffBooking && skipPayment !== false);
 
     // Get Stripe account for the organization (only if payment is needed)
     let stripeAccountId: string | undefined;
@@ -225,7 +212,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create the booking
-    const result = await createBooking(supabase, {
+    const result = await createBooking(createServiceRoleClient(), {
       courtId,
       organizationId,
       playerId: isGuestBooking ? null : effectivePlayerId,
