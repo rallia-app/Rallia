@@ -323,7 +323,10 @@ export default function NewBookingPage() {
       const failCount = results.filter(r => r.status === 'rejected').length;
 
       if (failCount > 0 && successCount === 0) {
-        throw new Error(`Failed to create bookings`);
+        const refused = results.find(r => r.status === 'rejected');
+        throw refused?.reason instanceof Error
+          ? refused.reason
+          : new Error('Failed to create bookings');
       }
 
       if (failCount > 0) {

@@ -11874,6 +11874,10 @@
       "errorGeneric": "Failed to submit report. Please try again."
     }
   },
+  "clubBooking": {
+    "courtClosed": "Court booking in Rallia is closed for now. You can still book directly with the club.",
+    "programClosed": "Program sign-up in Rallia is closed for now. You can still sign up directly with the club."
+  },
   "booking": {
     "selectSlot": "Select Time Slot",
     "selectCourt": "Select Court",
