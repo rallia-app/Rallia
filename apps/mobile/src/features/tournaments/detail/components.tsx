@@ -91,6 +91,7 @@ export const STATUS_TONE: Record<Status, 'neutral' | 'positive' | 'active' | 'mu
 export const PAID_REGISTER_ERROR_KEYS: Record<string, TranslationKey> = {
   tournament_full: 'tournamentDetail.payments.errors.full',
   already_registered: 'tournamentDetail.payments.errors.alreadyRegistered',
+  payment_processing: 'eventPayments.confirmingSlow',
   organizer_not_ready: 'tournamentDetail.payments.errors.organizerNotReady',
   tournament_reg_closed: 'tournamentDetail.payments.errors.closed',
   // Reachable when a share-link holder tries to pay into a paid invite_only

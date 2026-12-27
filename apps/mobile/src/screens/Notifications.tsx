@@ -502,6 +502,19 @@ const Notifications: React.FC = () => {
           return;
         }
 
+        // Payout setup: open the event it concerns.
+        if (notification.type === 'payouts_setup_required') {
+          const payload = notification.payload as Record<string, unknown> | null;
+          if (typeof payload?.tournamentId === 'string') {
+            appNavigation.navigate('TournamentDetail', { tournamentId: payload.tournamentId });
+            return;
+          }
+          if (typeof payload?.leagueId === 'string') {
+            appNavigation.navigate('LeagueDetail', { leagueId: payload.leagueId });
+            return;
+          }
+        }
+
         // Handle tournament notifications - navigate to TournamentDetail
         if (TOURNAMENT_NOTIFICATION_TYPES.includes(notification.type)) {
           Logger.logUserAction('notification_tournament_tapped', {

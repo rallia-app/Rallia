@@ -66,7 +66,9 @@ import {
   useTournamentFeeQuote,
   useParticipationTerms,
   useMyPayoutAccount,
+  useCancelRefundPreview,
   useEventEarnings,
+  useMyEntryPayment,
   useCreateRegistrationPayment,
   useRefundRegistration,
   useOpenTournamentRegistration,
@@ -151,6 +153,7 @@ import {
   refundPolicyLine,
   seedFallbackLabel,
 } from '../features/tournaments/detail/components';
+import { refundedText, withdrawalLines } from '../features/eventPayments/withdrawalText';
 import type {
   PendingRequestRow,
   PlayersSegment,
@@ -499,7 +502,17 @@ export const TournamentDetail: React.FC = () => {
   // price display + the payment branch in onRegister.
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const isPaidTournament = (tournament?.entry_fee_cents ?? 0) > 0;
-  const { data: feeQuote } = useTournamentFeeQuote(params.tournamentId, isPaidTournament);
+  const { data: feeQuote, refetch: refetchFeeQuote } = useTournamentFeeQuote(
+    params.tournamentId,
+    isPaidTournament
+  );
+  const paysOwnEntry = isPaidTournament && myRegistration?.user_id === userId;
+  const { refetch: refetchMyPayment } = useMyEntryPayment(
+    { registrationId: myRegistration?.id },
+    paysOwnEntry
+  );
+  // Paid, but the confirmation is slow: the button must not offer to pay again.
+  const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
   // Only paid entry needs the consent tick, so only fetch the terms there.
   const { data: participationTerms } = useParticipationTerms(isPaidTournament);
   // Payout status drives the manage/onboard card. Primary only: the entry
@@ -517,10 +530,7 @@ export const TournamentDetail: React.FC = () => {
   );
   // Stripe-hosted receipt for the payer's own paid registration. Not gated on
   // status: after a withdrawal that same receipt is where the refund shows up.
-  const { data: receiptUrl } = useRegistrationReceiptUrl(
-    myRegistration?.id,
-    isPaidTournament && myRegistration?.user_id === userId
-  );
+  const { data: receiptUrl } = useRegistrationReceiptUrl(myRegistration?.id, paysOwnEntry);
 
   // Post-onboarding management: opens the Stripe Express dashboard (update bank
   // details, view payouts) when ready, or resumes onboarding when unfinished.
@@ -604,6 +614,13 @@ export const TournamentDetail: React.FC = () => {
     async (partnerId?: string) => {
       if (!tournament) return;
 
+      const quote = feeQuote ?? (await refetchFeeQuote()).data;
+      if (!quote) {
+        warningHaptic();
+        toast.error(t('eventPayments.amountsUnavailable'));
+        return;
+      }
+
       // The actual charge — only runs after the player accepts the disclosure
       // and, on a paid entry, ticks the participation-terms consent. The
       // accepted version rides along so the server stamps it on the row.
@@ -631,6 +648,7 @@ export const TournamentDetail: React.FC = () => {
             }
           }
           successHaptic();
+          setIsConfirmingPayment(true);
           toast.success(t('tournamentDetail.payments.successToast'), inviteNudgeAction());
           // The webhook flips payment_pending → registered asynchronously, and it
           // is routinely slower than the payment sheet takes to close. Poll until
@@ -659,10 +677,25 @@ export const TournamentDetail: React.FC = () => {
             isSettled: () =>
               queryClient.getQueryData<{ status?: string }>(myRegistrationKey)?.status ===
               'registered',
+          }).then(async settled => {
+            if (settled) {
+              setIsConfirmingPayment(false);
+              return;
+            }
+            const late = (await refetchMyPayment()).data?.refundDueAt;
+            setIsConfirmingPayment(!late);
+            if (late) toast.error(t('eventPayments.arrivedTooLate'));
+            else toast.info(t('eventPayments.confirmingSlow'));
           });
         } catch (e) {
           warningHaptic();
           const code = e instanceof TournamentPaymentError ? e.code : undefined;
+          // Already in, or already paying: show the real state behind the message.
+          if (code === 'already_registered' || code === 'payment_processing') {
+            void queryClient.invalidateQueries({
+              queryKey: tournamentKeys.myRegistration(tournament.id, userId ?? ''),
+            });
+          }
           const key = code
             ? (PAID_REGISTER_ERROR_KEYS[code] ?? 'tournamentDetail.payments.errors.generic')
             : 'tournamentDetail.payments.errors.generic';
@@ -676,76 +709,70 @@ export const TournamentDetail: React.FC = () => {
       // GST/QST rides on Rallia's service fee; the player only pays the fee and
       // its tax in player_pays mode (organizer_absorbs nets them from the
       // organizer's take, so the player sees the entry price and nothing else).
-      const money = (cents: number) =>
-        feeQuote ? formatPrice(cents, feeQuote.currency, { locale }) : '';
-      const playerPaysFee = !!feeQuote && feeQuote.feePayer === 'player_pays';
+      const money = (cents: number) => formatPrice(cents, quote.currency, { locale });
+      const playerPaysFee = quote.feePayer === 'player_pays';
       // A fee-waived event (0% override) still bills player_pays, so the fee
       // lines have to key off the amount, not the mode.
-      const chargesServiceFee = !!feeQuote && playerPaysFee && feeQuote.serviceFeeCents > 0;
-      const creditCents = feeQuote?.creditApplicableCents ?? 0;
-      const payableCents = feeQuote ? Math.max(feeQuote.totalCents - creditCents, 0) : 0;
+      const chargesServiceFee = playerPaysFee && quote.serviceFeeCents > 0;
+      const creditCents = quote.creditApplicableCents ?? 0;
+      const payableCents = Math.max(quote.totalCents - creditCents, 0);
       const creditLine =
         creditCents > 0
           ? t('tournamentDetail.payments.breakdownCredit').replace('{amount}', money(creditCents))
           : null;
-      const breakdown = !feeQuote
-        ? null
-        : playerPaysFee
-          ? [
-              t('tournamentDetail.payments.breakdownEntry').replace(
-                '{amount}',
-                money(feeQuote.entryCents)
-              ),
-              feeQuote.entryTaxCents > 0
-                ? t('tournamentDetail.payments.breakdownEntryTax').replace(
-                    '{amount}',
-                    money(feeQuote.entryTaxCents)
-                  )
-                : null,
-              chargesServiceFee
-                ? t('tournamentDetail.payments.breakdownServiceFee').replace(
-                    '{amount}',
-                    money(feeQuote.serviceFeeCents)
-                  )
-                : null,
-              feeQuote.feeTaxCents > 0
-                ? t('tournamentDetail.payments.breakdownFeeTax').replace(
-                    '{amount}',
-                    money(feeQuote.feeTaxCents)
-                  )
-                : null,
-              creditLine,
-              t('tournamentDetail.payments.breakdownTotal').replace(
-                '{amount}',
-                money(payableCents)
-              ),
-            ]
-              .filter(Boolean)
-              .join('\n')
-          : [
-              t('tournamentDetail.payments.breakdownEntry').replace(
-                '{amount}',
-                money(feeQuote.entryCents)
-              ),
-              feeQuote.entryTaxCents > 0
-                ? t('tournamentDetail.payments.breakdownEntryTax').replace(
-                    '{amount}',
-                    money(feeQuote.entryTaxCents)
-                  )
-                : null,
-              t('tournamentDetail.payments.feeCoveredByOrganizer'),
-              creditLine,
-              t('tournamentDetail.payments.breakdownTotalTaxesIncluded').replace(
-                '{amount}',
-                money(payableCents)
-              ),
-            ]
-              .filter(Boolean)
-              .join('\n');
-      const totalLabel = feeQuote ? money(payableCents) : null;
+      const breakdown = playerPaysFee
+        ? [
+            t('tournamentDetail.payments.breakdownEntry').replace(
+              '{amount}',
+              money(quote.entryCents)
+            ),
+            quote.entryTaxCents > 0
+              ? t('tournamentDetail.payments.breakdownEntryTax').replace(
+                  '{amount}',
+                  money(quote.entryTaxCents)
+                )
+              : null,
+            chargesServiceFee
+              ? t('tournamentDetail.payments.breakdownServiceFee').replace(
+                  '{amount}',
+                  money(quote.serviceFeeCents)
+                )
+              : null,
+            quote.feeTaxCents > 0
+              ? t('tournamentDetail.payments.breakdownFeeTax').replace(
+                  '{amount}',
+                  money(quote.feeTaxCents)
+                )
+              : null,
+            creditLine,
+            t('tournamentDetail.payments.breakdownTotal').replace('{amount}', money(payableCents)),
+          ]
+            .filter(Boolean)
+            .join('\n')
+        : [
+            t('tournamentDetail.payments.breakdownEntry').replace(
+              '{amount}',
+              money(quote.entryCents)
+            ),
+            quote.entryTaxCents > 0
+              ? t('tournamentDetail.payments.breakdownEntryTax').replace(
+                  '{amount}',
+                  money(quote.entryTaxCents)
+                )
+              : null,
+            t('tournamentDetail.payments.feeCoveredByOrganizer'),
+            creditLine,
+            t('tournamentDetail.payments.breakdownTotalTaxesIncluded').replace(
+              '{amount}',
+              money(payableCents)
+            ),
+          ]
+            .filter(Boolean)
+            .join('\n');
+      const totalLabel = money(payableCents);
       const disclosureLines = [
         breakdown,
-        refundPolicyLine(feeQuote, t, locale),
+        refundPolicyLine(quote, t, locale),
         chargesServiceFee ? t('tournamentDetail.payments.confirmFeeNonRefundable') : null,
         t('tournamentDetail.payments.liabilityNotice'),
         // What the entry does NOT buy. Court time is the one cost players
@@ -778,6 +805,8 @@ export const TournamentDetail: React.FC = () => {
       t,
       locale,
       feeQuote,
+      refetchFeeQuote,
+      refetchMyPayment,
       participationTerms,
       inviteNudgeAction,
     ]
@@ -791,12 +820,13 @@ export const TournamentDetail: React.FC = () => {
     onSuccess: r => {
       successHaptic();
       toast.success(
-        r.refundedCents > 0
-          ? t('tournamentDetail.payments.refundIssued').replace(
-              '{amount}',
-              formatPrice(r.refundedCents, tournament?.currency ?? 'CAD', { locale })
-            )
-          : t('tournamentDetail.payments.withdrawnNoRefund')
+        refundedText(
+          r,
+          tournament?.currency ?? 'CAD',
+          t,
+          locale,
+          'tournamentDetail.payments.withdrawnNoRefund'
+        )
       );
     },
     onError: e => showError(e.message, 'tournamentDetail.errors.withdrawFailed'),
@@ -814,6 +844,31 @@ export const TournamentDetail: React.FC = () => {
   });
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const { data: cancelRefund, isSuccess: cancelRefundLoaded } = useCancelRefundPreview(
+    params.tournamentId,
+    showCancelModal && isOrganizer && isPaidTournament
+  );
+  const cancelMoney = (cents: number) =>
+    formatPrice(cents, cancelRefund?.currency ?? 'CAD', { locale });
+  const cancelRefundLines: string[] = !isPaidTournament
+    ? []
+    : !cancelRefundLoaded || !cancelRefund
+      ? [t('tournamentDetail.cancelModal.paidRefundUnknown')]
+      : cancelRefund.paidCount === 0
+        ? []
+        : [
+            t('tournamentDetail.cancelModal.paidRefundWarning', {
+              count: String(cancelRefund.paidCount),
+              amount: cancelMoney(cancelRefund.cardCents),
+            }),
+            ...(cancelRefund.creditCents > 0
+              ? [
+                  t('tournamentDetail.cancelModal.paidRefundCredit', {
+                    amount: cancelMoney(cancelRefund.creditCents),
+                  }),
+                ]
+              : []),
+          ];
   const [showArchiveModal, setShowArchiveModal] = useState(false);
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -1039,99 +1094,78 @@ export const TournamentDetail: React.FC = () => {
     guardAction,
   ]);
 
-  const onWithdraw = useCallback(() => {
-    if (!tournament || !myActiveRegistration) return;
-    lightHaptic();
+  const onWithdraw = useCallback(
+    async (partnerName: string) => {
+      if (!tournament || !myActiveRegistration) return;
+      lightHaptic();
+      const entry = {
+        registrationId: myActiveRegistration.id,
+        versionWas: myActiveRegistration.version,
+        tournamentId: tournament.id,
+      };
+      const confirm = (title: string, message: string, onPress: () => void) =>
+        Alert.alert(title, message, [
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('tournamentDetail.actions.withdraw'), style: 'destructive', onPress },
+        ]);
 
-    // Paid registration: confirm with the refund estimate, then withdraw+refund.
-    // Only a confirmed (paid) row has a captured payment to refund — an unpaid
-    // pending invite falls through to the plain withdraw below.
-    if (isPaidTournament && myActiveRegistration.status === 'registered') {
-      const pastCutoff =
-        !!feeQuote?.refundCutoffAt && new Date(feeQuote.refundCutoffAt) < new Date();
-      const estimateCents = !feeQuote
-        ? 0
-        : feeQuote.refundPolicyKind === 'none' || pastCutoff
-          ? 0
-          : feeQuote.refundPolicyKind === 'full'
-            ? feeQuote.entryCents
-            : Math.round((feeQuote.entryCents * (feeQuote.refundPartialBps ?? 0)) / 10000);
-      const currency = tournament.currency ?? 'CAD';
-      const money = (cents: number) => formatPrice(cents, currency, { locale });
-      // What the player was charged vs what comes back. The fee + its GST/QST
-      // only exist on the player's side in player_pays mode.
-      const feesKeptCents = feeQuote ? feeQuote.serviceFeeCents + feeQuote.feeTaxCents : 0;
-      const playerPaidFee = !!feeQuote && feeQuote.feePayer === 'player_pays' && feesKeptCents > 0;
-      const cutoffLabel = feeQuote?.refundCutoffAt
-        ? new Date(feeQuote.refundCutoffAt).toLocaleDateString(locale, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          })
-        : '';
-      // Deadline passed reads differently from a no-refund policy: the player
-      // had a refund window and missed it, so say that instead of "not
-      // refundable" and let them confirm the withdrawal knowingly.
-      const zeroLine =
-        pastCutoff && feeQuote?.refundPolicyKind !== 'none'
-          ? t('tournamentDetail.payments.withdrawConfirmCutoffPassed').replace(
-              '{date}',
-              cutoffLabel
-            )
-          : t('tournamentDetail.payments.withdrawConfirmNoRefund');
-      const message = [
-        feeQuote
-          ? t('tournamentDetail.payments.withdrawConfirmPaid').replace(
-              '{amount}',
-              money(feeQuote.totalCents)
-            )
-          : null,
-        estimateCents > 0
-          ? t('tournamentDetail.payments.withdrawConfirmRefund').replace(
-              '{amount}',
-              money(estimateCents)
-            )
-          : zeroLine,
-        estimateCents > 0 && playerPaidFee
-          ? t('tournamentDetail.payments.withdrawConfirmFeesKept').replace(
-              '{amount}',
-              money(feesKeptCents)
-            )
-          : null,
-      ]
-        .filter(Boolean)
-        .join('\n');
-      Alert.alert(t('tournamentDetail.payments.withdrawConfirmTitle'), message, [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('tournamentDetail.actions.withdraw'),
-          style: 'destructive',
-          onPress: () =>
-            refundRegistration.mutate({
-              registrationId: myActiveRegistration.id,
-              versionWas: myActiveRegistration.version,
-              tournamentId: tournament.id,
+      if (isPaidTournament && myActiveRegistration.status === 'registered') {
+        if (myActiveRegistration.user_id !== userId) {
+          // Only the payer can withdraw a paid team: the refund is theirs.
+          Alert.alert(
+            t('eventPayments.partnerPaidTitle'),
+            t('eventPayments.partnerPaidBody', {
+              name: partnerName || t('eventPayments.yourPartner'),
+            })
+          );
+          return;
+        }
+        const { data: payment, isError } = await refetchMyPayment();
+        if (isError) {
+          warningHaptic();
+          toast.error(t('eventPayments.amountsUnavailable'));
+          return;
+        }
+        if (payment?.status === 'succeeded') {
+          confirm(
+            t('tournamentDetail.payments.withdrawConfirmTitle'),
+            withdrawalLines(payment, tournament, t, locale, {
+              policy: 'tournamentDetail.payments.withdrawConfirmNoRefund',
+              cutoff: 'tournamentDetail.payments.withdrawConfirmCutoffPassed',
             }),
-        },
-      ]);
-      return;
-    }
+            () => refundRegistration.mutate(entry)
+          );
+          return;
+        }
+      }
 
-    withdraw.mutate({
-      registrationId: myActiveRegistration.id,
-      versionWas: myActiveRegistration.version,
-      tournamentId: tournament.id,
-    });
-  }, [
-    tournament,
-    myActiveRegistration,
-    withdraw,
-    isPaidTournament,
-    feeQuote,
-    refundRegistration,
-    t,
-    locale,
-  ]);
+      const isRequest = myActiveRegistration.status === 'pending';
+      confirm(
+        isRequest
+          ? t('tournamentDetail.withdrawConfirm.titlePending')
+          : t('tournamentDetail.payments.withdrawConfirmTitle'),
+        isRequest
+          ? t('tournamentDetail.withdrawConfirm.bodyPending')
+          : isDoubles
+            ? t('tournamentDetail.withdrawConfirm.bodyTeam')
+            : t('tournamentDetail.withdrawConfirm.body'),
+        () => withdraw.mutate(entry)
+      );
+    },
+    [
+      tournament,
+      myActiveRegistration,
+      withdraw,
+      isPaidTournament,
+      isDoubles,
+      userId,
+      refetchMyPayment,
+      refundRegistration,
+      toast,
+      t,
+      locale,
+    ]
+  );
 
   const onAcceptInvite = useCallback(() => {
     if (!tournament) return;
@@ -2408,7 +2442,11 @@ export const TournamentDetail: React.FC = () => {
         )
       : null;
   const refundSummary = isPaidTournament ? refundPolicyLine(feeQuote, t, locale) : null;
-  const registerBusy = registerPending || createRegistrationPayment.isPending;
+  const registerBusy =
+    registerPending || createRegistrationPayment.isPending || isConfirmingPayment;
+  const registerBusyLabel = isConfirmingPayment
+    ? t('eventPayments.confirming')
+    : t('tournamentDetail.actions.registering');
 
   // Late entry by share link: registration closed but the bracket isn't
   // published, so a still-active invite link still gets a visitor in.
@@ -2501,10 +2539,13 @@ export const TournamentDetail: React.FC = () => {
 
     // Organizer-sent invite: accepted via tournament_accept_invite.
     if (isInvitedPending) {
-      const busy = acceptInvite.isPending || createRegistrationPayment.isPending;
+      const busy =
+        acceptInvite.isPending || createRegistrationPayment.isPending || isConfirmingPayment;
       return {
         label: busy
-          ? t('tournamentDetail.actions.accepting')
+          ? isConfirmingPayment
+            ? registerBusyLabel
+            : t('tournamentDetail.actions.accepting')
           : withFee(t('tournamentDetail.actions.acceptInvite')),
         icon: 'checkmark-circle-outline',
         onPress: onAcceptInvite,
@@ -2530,9 +2571,7 @@ export const TournamentDetail: React.FC = () => {
     if (!isOrganizer && !myActiveRegistration) {
       if (tournament.status === 'registration_open' && spotsLeft > 0) {
         return {
-          label: registerBusy
-            ? t('tournamentDetail.actions.registering')
-            : withFee(t('tournamentDetail.actions.register')),
+          label: registerBusy ? registerBusyLabel : withFee(t('tournamentDetail.actions.register')),
           icon: 'person-add-outline',
           onPress: onRegister,
           disabled: registerBusy,
@@ -3024,7 +3063,7 @@ export const TournamentDetail: React.FC = () => {
             handleOpenRoundChat={handleOpenRoundChat}
             openRoundChat={openRoundChat}
             openRoundChatPendingId={openRoundChatPendingId}
-            onWithdraw={onWithdraw}
+            onWithdraw={() => void onWithdraw(myPartnerName)}
             withdraw={withdraw}
             refundRegistration={refundRegistration}
             organizerName={organizerName}
@@ -3311,16 +3350,7 @@ export const TournamentDetail: React.FC = () => {
         message={
           // Cancelling a paid event refunds every entry; say so with the real
           // numbers instead of letting the organizer confirm a silent refund.
-          isPaidTournament && (earnings?.paidCount ?? 0) > 0
-            ? `${t('tournamentDetail.cancelModal.description')}\n\n${t(
-                'tournamentDetail.cancelModal.paidRefundWarning'
-              )
-                .replace('{count}', String(earnings?.paidCount ?? 0))
-                .replace(
-                  '{amount}',
-                  formatPrice(earnings?.entryCents ?? 0, earnings?.currency ?? 'CAD', { locale })
-                )}`
-            : t('tournamentDetail.cancelModal.description')
+          [t('tournamentDetail.cancelModal.description'), ...cancelRefundLines].join('\n\n')
         }
         confirmLabel={t('tournamentDetail.cancelModal.confirm')}
         cancelLabel={t('tournamentDetail.cancelModal.keepIt')}

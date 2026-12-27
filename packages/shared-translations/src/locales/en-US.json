@@ -4521,7 +4521,8 @@
       "closeSeasonConfirm": "Close season",
       "suspendTitle": "Suspend {name}?",
       "suspendMessage": "{name} stays in the league but can't join sessions until you reinstate them.",
-      "suspendConfirm": "Suspend"
+      "suspendConfirm": "Suspend",
+      "leavePaidSeason": "You're also leaving the season you paid for."
     },
     "acceptInvite": "Accept invitation",
     "accepting": "Accepting...",
@@ -4927,7 +4928,8 @@
         "notRemovable": "This member can't be removed anymore.",
         "stale": "Something changed. Refresh and try again.",
         "generic": "Couldn't remove the member. Please try again."
-      }
+      },
+      "removedByOrganizer": "The organizer removed you from this season, so you can't join it again."
     },
     "createSeason": {
       "title": "Create a season",
@@ -5872,7 +5874,9 @@
       "errorGeneric": "Couldn't cancel the tournament. Please try again.",
       "errorNotCancellable": "This tournament can't be cancelled in its current state.",
       "errorLockConflict": "Someone else made changes. Please refresh and try again.",
-      "paidRefundWarning": "{count} paid registration(s) will be refunded, {amount} in total. Rallia service fees are not refunded."
+      "paidRefundWarning": "{count} paid registration(s) will be refunded, {amount} in total. Rallia service fees are not refunded.",
+      "paidRefundCredit": "{amount} in Rallia credit also goes back to players.",
+      "paidRefundUnknown": "Every paid registration will be refunded. Rallia service fees are not refunded."
     },
     "archiveModal": {
       "title": "Archive this tournament?",
@@ -6212,7 +6216,32 @@
     "selfReport": {
       "title": "Enter your result",
       "subtitle": "Enter the final score you agreed on with your opponent. It counts right away and moves the bracket forward. The organizer can fix mistakes."
+    },
+    "withdrawConfirm": {
+      "titlePending": "Withdraw your request?",
+      "body": "You'll lose your spot. You can sign up again while registration is open and there's room.",
+      "bodyTeam": "Your whole team will lose its spot. You can sign up again while registration is open and there's room.",
+      "bodyPending": "You can sign up again while registration is open and there's room."
     }
+  },
+  "eventPayments": {
+    "paidCard": "You paid {amount}.",
+    "paidCredit": "You used {credit} of Rallia credit.",
+    "paidCardAndCredit": "You paid {amount} and used {credit} of Rallia credit.",
+    "backToCard": "{amount} goes back to your card.",
+    "backToCredit": "{amount} goes back to your Rallia credit.",
+    "feesKept": "The service fee and its GST/QST ({amount}) aren't refunded.",
+    "refundedCard": "You're out. {amount} is on its way back to your card.",
+    "refundedCredit": "You're out. {credit} is back in your Rallia credit.",
+    "refundedCardAndCredit": "You're out. {amount} is on its way back to your card and {credit} is back in your Rallia credit.",
+    "amountsUnavailable": "We couldn't load the amounts. Check your connection and try again.",
+    "confirming": "Confirming your payment...",
+    "confirmingSlow": "We got your payment. Your spot will be confirmed in a few minutes, no need to pay again.",
+    "arrivedTooLate": "Your payment came in too late to keep a spot. All of it will be refunded.",
+    "partnerPaidTitle": "The person who paid has to withdraw the team",
+    "partnerPaidBody": "{name} paid for the team, so only they can withdraw it and get the refund.",
+    "yourPartner": "Your partner",
+    "receipt": "View receipt"
   },
   "tournamentCreation": {
     "title": "Create a tournament",
@@ -12764,6 +12793,7 @@
     "singles": "Singles",
     "doubles": "Doubles",
     "free": "Free",
+    "plusTaxes": "{amount} + taxes",
     "full": "Full",
     "spotsLeft": "{count, plural, =1 {1 spot left} other {# spots left}}",
     "viewTournament": "View tournament",

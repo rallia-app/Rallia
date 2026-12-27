@@ -4,9 +4,10 @@
  */
 
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { Alert, Linking, View, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text } from '@rallia/shared-components';
+import { Button, Text } from '@rallia/shared-components';
+import { useEventEarnings } from '@rallia/shared-hooks';
 import { getHumanName, lightHaptic } from '@rallia/shared-utils';
 import type {
   PlayerRatingReputation,
@@ -43,9 +44,13 @@ interface SeasonsTabProps {
   canParticipateInSeason: boolean;
   isEnrolledInSeason: boolean;
   isPaidSeason: boolean;
-  seasonFeeQuote: { totalCents: number; currency: string } | null | undefined;
-  seasonEarnings: { netToOrganizerCents: number; currency: string | null } | null | undefined;
-  showSeasonEarnings: () => void;
+  isRemovedFromSeason: boolean;
+  /** In a free season by being in the league, before any answer. */
+  isFreeSeasonMember: boolean;
+  /** What joining the open season costs, after credit. */
+  seasonPriceLabel: string | null;
+  /** The viewer's receipts by season id. */
+  mySeasonReceipts: Record<string, string> | undefined;
   handleOpenCreateSeason: () => void;
   handleCloseSeasonPress: (seasonId: string, version: number, name: string) => void;
   handleCancelSeason: (season: Season) => void;
@@ -61,8 +66,59 @@ interface SeasonsTabProps {
   isEnrollingSeason: boolean;
   isWithdrawingSeason: boolean;
   isPayingSeason: boolean;
+  isConfirmingSeasonPayment: boolean;
   isRefundingSeason: boolean;
 }
+
+/** What one paid season collected, open or closed. The owner's view only: the
+ *  server refuses a co-organizer, and then nothing shows. */
+const SeasonEarningsButton: React.FC<
+  Pick<SeasonsTabProps, 'colors' | 't' | 'locale' | 'formatPrice'> & {
+    seasonId: string;
+    isOpen: boolean;
+  }
+> = ({ seasonId, isOpen, colors, t, locale, formatPrice }) => {
+  const { data: e } = useEventEarnings({ seasonId });
+  if (!e) return null;
+  const isEmpty = e.paidCount === 0 && e.pendingCount === 0 && e.refundedCents === 0;
+  if (isEmpty && !isOpen) return null;
+  const money = (cents: number) => formatPrice(cents, e.currency ?? 'CAD', { locale });
+  const show = () => {
+    const lines = isEmpty
+      ? [t('leagueDetail.earnings.none')]
+      : [
+          t('leagueDetail.earnings.paidLine', {
+            count: String(e.paidCount),
+            amount: money(e.entryCents),
+          }),
+          t('leagueDetail.earnings.feesLine', { amount: money(e.serviceFeeCents + e.feeTaxCents) }),
+          e.refundedCents > 0
+            ? t('leagueDetail.earnings.refundedLine', { amount: money(e.refundedCents) })
+            : null,
+          e.pendingCount > 0
+            ? t('leagueDetail.earnings.pendingLine', { count: String(e.pendingCount) })
+            : null,
+          t('leagueDetail.earnings.netLine', { amount: money(e.netToOrganizerCents) }),
+          e.releasedCount > 0
+            ? t('leagueDetail.earnings.releasedLine', { count: String(e.releasedCount) })
+            : null,
+        ].filter(Boolean);
+    Alert.alert(t('leagueDetail.earnings.title'), lines.join('\n'), [
+      { text: t('leagueDetail.earnings.close') },
+    ]);
+  };
+  return (
+    <TouchableOpacity
+      onPress={show}
+      testID="cta-season-earnings"
+      style={[styles.seasonCtaButton, { borderColor: colors.primary }]}
+    >
+      <Text size="sm" weight="semibold" color={colors.primary}>
+        {`${t('leagueDetail.earnings.row')} · ${money(e.netToOrganizerCents)}`}
+      </Text>
+    </TouchableOpacity>
+  );
+};
 
 export const SeasonsTab: React.FC<SeasonsTabProps> = ({
   colors,
@@ -80,9 +136,10 @@ export const SeasonsTab: React.FC<SeasonsTabProps> = ({
   canParticipateInSeason,
   isEnrolledInSeason,
   isPaidSeason,
-  seasonFeeQuote,
-  seasonEarnings,
-  showSeasonEarnings,
+  isRemovedFromSeason,
+  isFreeSeasonMember,
+  seasonPriceLabel,
+  mySeasonReceipts,
   handleOpenCreateSeason,
   handleCloseSeasonPress,
   handleCancelSeason,
@@ -98,6 +155,7 @@ export const SeasonsTab: React.FC<SeasonsTabProps> = ({
   isEnrollingSeason,
   isWithdrawingSeason,
   isPayingSeason,
+  isConfirmingSeasonPayment,
   isRefundingSeason,
 }) => (
   <View style={styles.tabContent}>
@@ -165,24 +223,27 @@ export const SeasonsTab: React.FC<SeasonsTabProps> = ({
                   </Text>
                 </TouchableOpacity>
               )}
-              {isOrganizer && s.status === 'open' && s.id === openSeasonId && isPaidSeason && (
-                <TouchableOpacity
-                  onPress={showSeasonEarnings}
-                  testID="cta-season-earnings"
-                  style={[styles.seasonCtaButton, { borderColor: colors.primary }]}
+              {isOrganizer &&
+                (s.status === 'open' || s.status === 'closed') &&
+                (s.entry_fee_cents ?? 0) > 0 && (
+                  <SeasonEarningsButton
+                    seasonId={s.id}
+                    isOpen={s.status === 'open'}
+                    colors={colors}
+                    t={t}
+                    locale={locale}
+                    formatPrice={formatPrice}
+                  />
+                )}
+              {mySeasonReceipts?.[s.id] && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onPress={() => void Linking.openURL(mySeasonReceipts[s.id])}
+                  testID="cta-season-receipt"
                 >
-                  <Text size="sm" weight="semibold" color={colors.primary}>
-                    {t('leagueDetail.earnings.row')}
-                    {seasonEarnings
-                      ? ' · ' +
-                        formatPrice(
-                          seasonEarnings.netToOrganizerCents,
-                          seasonEarnings.currency ?? 'CAD',
-                          { locale }
-                        )
-                      : ''}
-                  </Text>
-                </TouchableOpacity>
+                  {t('eventPayments.receipt')}
+                </Button>
               )}
               {isOrganizer && s.status === 'open' && (
                 <TouchableOpacity
@@ -268,8 +329,19 @@ export const SeasonsTab: React.FC<SeasonsTabProps> = ({
             ))}
           </>
         )}
-        {canParticipateInSeason &&
-          (isEnrolledInSeason ? (
+        {isRemovedFromSeason ? (
+          <Text size="xs" color={colors.textMuted} testID="season-removed-note">
+            {t('leagueDetail.roster.removedByOrganizer')}
+          </Text>
+        ) : isEnrolledInSeason || isFreeSeasonMember ? (
+          // Also for someone who left the league first: their place and refund
+          // are still here.
+          <>
+            {isFreeSeasonMember && (
+              <Text size="xs" color={colors.textMuted} testID="season-auto-enrolled-note">
+                {t('leagueDetail.roster.autoEnrolled')}
+              </Text>
+            )}
             <TouchableOpacity
               onPress={handleWithdrawSeason}
               disabled={isWithdrawingSeason || isRefundingSeason}
@@ -282,40 +354,31 @@ export const SeasonsTab: React.FC<SeasonsTabProps> = ({
                   : t('leagueDetail.roster.leave')}
               </Text>
             </TouchableOpacity>
-          ) : !isPaidSeason ? (
-            // Free season: membership is the enrolment. Say so instead of
-            // offering a step that changes nothing.
-            <Text size="xs" color={colors.textMuted} testID="season-auto-enrolled-note">
-              {t('leagueDetail.roster.autoEnrolled')}
-            </Text>
-          ) : (
-            <TouchableOpacity
-              onPress={() => {
-                lightHaptic();
-                // Paid seasons must go through Stripe: season_enroll is
-                // blocked by the payment-required trigger.
-                if (isPaidSeason) void handlePaidEnroll();
-                else enrollSeasonMut();
-              }}
-              disabled={isEnrollingSeason || isPayingSeason}
-              testID="cta-enroll-season"
-              style={[styles.seasonCtaButton, { borderColor: colors.primary }]}
-            >
-              <Text size="sm" weight="semibold" color={colors.primary}>
-                {isEnrollingSeason || isPayingSeason
+          </>
+        ) : canParticipateInSeason ? (
+          <TouchableOpacity
+            onPress={() => {
+              lightHaptic();
+              // Paid seasons must go through Stripe: season_enroll is
+              // blocked by the payment-required trigger.
+              if (isPaidSeason) void handlePaidEnroll();
+              else enrollSeasonMut();
+            }}
+            disabled={isEnrollingSeason || isPayingSeason}
+            testID="cta-enroll-season"
+            style={[styles.seasonCtaButton, { borderColor: colors.primary }]}
+          >
+            <Text size="sm" weight="semibold" color={colors.primary}>
+              {isConfirmingSeasonPayment
+                ? t('eventPayments.confirming')
+                : isEnrollingSeason || isPayingSeason
                   ? t('leagueDetail.roster.enrolling')
-                  : isPaidSeason && seasonFeeQuote
-                    ? t('leagueDetail.paid.enrollFor').replace(
-                        '{amount}',
-                        formatPrice(seasonFeeQuote.totalCents, seasonFeeQuote.currency, {
-                          locale,
-                          trimZeroCents: true,
-                        })
-                      )
+                  : isPaidSeason && seasonPriceLabel
+                    ? t('leagueDetail.paid.enrollFor', { amount: seasonPriceLabel })
                     : t('leagueDetail.roster.enroll')}
-              </Text>
-            </TouchableOpacity>
-          ))}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
       </Section>
     )}
 

@@ -17,6 +17,8 @@ import {
   listMyActiveRegistrations,
   getMyRegistration,
   getRegistrationReceiptUrl,
+  getCancelRefundPreview,
+  getMyEntryPayment,
   openTournamentRegistration,
   closeTournamentRegistration,
   reopenTournamentRegistration,
@@ -102,6 +104,8 @@ import {
   type ParticipationTerms,
   type EventEarnings,
   type PayoutAccountStatus,
+  type CancelRefundPreview,
+  type MyEntryPayment,
   type RegistrationPaymentIntent,
   type TournamentRefundResult,
 } from '@rallia/shared-services';
@@ -149,6 +153,9 @@ export const tournamentKeys = {
   feeQuote: (tournamentId: string) => [...tournamentKeys.all, 'feeQuote', tournamentId] as const,
   participationTerms: () => [...tournamentKeys.all, 'participationTerms'] as const,
   earnings: (eventId: string) => [...tournamentKeys.all, 'earnings', eventId] as const,
+  myEntryPayment: (entryId: string) => [...tournamentKeys.all, 'myEntryPayment', entryId] as const,
+  cancelRefundPreview: (tournamentId: string) =>
+    [...tournamentKeys.all, 'cancelRefundPreview', tournamentId] as const,
   myPayoutAccount: (userId: string) => [...tournamentKeys.all, 'myPayoutAccount', userId] as const,
   myServiceFeeParams: (userId: string) =>
     [...tournamentKeys.all, 'myServiceFeeParams', userId] as const,
@@ -1041,6 +1048,30 @@ export function useEventEarnings(
         ids.tournamentId ? { tournamentId: ids.tournamentId } : { seasonId: ids.seasonId as string }
       ),
     enabled: !!eventId && enabled,
+  });
+}
+
+/** The caller's own payment for an entry: what was really paid, card and credit. */
+export function useMyEntryPayment(
+  entry: { registrationId?: string; seasonMemberId?: string },
+  enabled = true
+) {
+  const { registrationId, seasonMemberId } = entry;
+  return useQuery<MyEntryPayment | null>({
+    queryKey: tournamentKeys.myEntryPayment(registrationId ?? seasonMemberId ?? ''),
+    queryFn: () =>
+      getMyEntryPayment(registrationId ? { registrationId } : { seasonMemberId: seasonMemberId! }),
+    enabled: !!(registrationId ?? seasonMemberId) && enabled,
+  });
+}
+
+/** What cancelling would refund. Works for co-organizers, unlike the earnings. */
+export function useCancelRefundPreview(tournamentId: string | undefined, enabled = true) {
+  return useQuery<CancelRefundPreview>({
+    queryKey: tournamentKeys.cancelRefundPreview(tournamentId ?? ''),
+    queryFn: () => getCancelRefundPreview(tournamentId!),
+    enabled: !!tournamentId && enabled,
+    staleTime: 0,
   });
 }
 
