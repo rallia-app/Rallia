@@ -123,6 +123,12 @@ export async function POST(request: NextRequest) {
 
     if (invitationError) {
       console.error('Invitation error:', invitationError);
+      if (invitationError.message.includes('INVITATION_LIMIT_REACHED')) {
+        return NextResponse.json(
+          { error: 'Daily invitation limit reached. Try again tomorrow.' },
+          { status: 429 }
+        );
+      }
       return NextResponse.json(
         { error: invitationError.message || 'Failed to create invitation' },
         { status: 500 }
@@ -239,8 +245,9 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Invitation ID is required' }, { status: 400 });
     }
 
-    // Get the invitation to check organization
-    const { data: invitation, error: invitationError } = await supabase
+    // Any owner or admin may cancel an invitation a colleague sent; the rows only show to their sender.
+    const adminClient = createServiceRoleClient();
+    const { data: invitation, error: invitationError } = await adminClient
       .from('invitation')
       .select('organization_id')
       .eq('id', invitationId)
@@ -278,14 +285,15 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Revoke the invitation (using 'cancelled' status as that's the closest available)
-    const { error: updateError } = await supabase
+    const { error: updateError } = await adminClient
       .from('invitation')
       .update({
         status: 'cancelled',
         revoked_at: new Date().toISOString(),
         revoked_by: user.id,
       })
-      .eq('id', invitationId);
+      .eq('id', invitationId)
+      .in('status', ['pending', 'sent', 'expired']);
 
     if (updateError) {
       console.error('Error revoking invitation:', updateError);

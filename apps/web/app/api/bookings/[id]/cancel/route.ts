@@ -4,7 +4,7 @@
  * Cancels a booking with refund processing based on cancellation policy.
  */
 
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { cancelBooking } from '@/lib/bookings';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -48,6 +48,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         .select('role')
         .eq('organization_id', booking.organization_id)
         .eq('user_id', user.id)
+        .is('left_at', null)
         .single();
 
       isOrgAdmin = membership?.role === 'owner' || membership?.role === 'admin';
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     // Cancel the booking
-    const result = await cancelBooking(supabase, {
+    const result = await cancelBooking(createServiceRoleClient(), {
       bookingId,
       cancelledBy: user.id,
       reason,

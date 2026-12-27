@@ -1,5 +1,6 @@
 import { isAdmin } from '@/lib/supabase/check-admin';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { isInvitationSenderAllowed } from '@/lib/invitations/sender';
 import { getLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 
@@ -27,7 +28,9 @@ export default async function AdminPostAuthPage({
   const token = params.token;
 
   if (token) {
-    const { data: invitation, error: invitationError } = await supabase
+    // The invited person cannot read the invitation themselves.
+    const adminClient = createServiceRoleClient();
+    const { data: invitation, error: invitationError } = await adminClient
       .from('invitation')
       .select('*')
       .eq('token', token)
@@ -80,8 +83,13 @@ export default async function AdminPostAuthPage({
 
     // Process admin invitation
     if (invitation.role === 'admin' && invitation.admin_role) {
+      if (!(await isInvitationSenderAllowed(adminClient, invitation))) {
+        console.error('Invitation sender may not invite admins');
+        redirect(`/${locale}/admin/sign-in?error=invalid_invitation`);
+      }
+
       // First check if admin already exists
-      const { data: existingAdmin } = await supabase
+      const { data: existingAdmin } = await adminClient
         .from('admin')
         .select('*')
         .eq('id', user.id)
@@ -89,7 +97,7 @@ export default async function AdminPostAuthPage({
 
       if (existingAdmin) {
         // Admin already exists, just update the invitation
-        const { error: updateError } = await supabase
+        const { error: updateError } = await adminClient
           .from('invitation')
           .update({
             status: 'accepted',
@@ -107,7 +115,7 @@ export default async function AdminPostAuthPage({
       }
 
       // Create new admin record
-      const { data: admin, error: adminError } = await supabase
+      const { data: admin, error: adminError } = await adminClient
         .from('admin')
         .insert({
           id: user.id,
@@ -123,7 +131,7 @@ export default async function AdminPostAuthPage({
 
       if (admin) {
         // Update invitation status to accepted
-        const { error: updateError } = await supabase
+        const { error: updateError } = await adminClient
           .from('invitation')
           .update({
             status: 'accepted',

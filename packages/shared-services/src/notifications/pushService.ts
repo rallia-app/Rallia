@@ -19,7 +19,7 @@ export type PushTokenRegistrationResult =
 
 /**
  * Register a push token for a user
- * This stores the Expo push token in the player table
+ * Written through the player row; a trigger stores it where only the server reads it
  */
 export async function registerPushToken(
   userId: string,
@@ -59,28 +59,6 @@ export async function unregisterPushToken(userId: string): Promise<void> {
 }
 
 /**
- * Get push token for a user
- */
-export async function getPushToken(userId: string): Promise<string | null> {
-  const { data, error } = await supabase
-    .rpc('get_my_player')
-    .select('expo_push_token, push_notifications_enabled')
-    .eq('id', userId)
-    .single();
-
-  if (error) {
-    throw new Error(`Failed to get push token: ${error.message}`);
-  }
-
-  // Return null if push is disabled
-  if (!data?.push_notifications_enabled) {
-    return null;
-  }
-
-  return data?.expo_push_token ?? null;
-}
-
-/**
  * Enable or disable push notifications globally for a user
  */
 export async function setPushNotificationsEnabled(userId: string, enabled: boolean): Promise<void> {
@@ -117,7 +95,6 @@ export async function isPushNotificationsEnabled(userId: string): Promise<boolea
 export const pushService = {
   registerPushToken,
   unregisterPushToken,
-  getPushToken,
   setPushNotificationsEnabled,
   isPushNotificationsEnabled,
 };

@@ -85,6 +85,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         .select('role')
         .eq('organization_id', booking.organization_id)
         .eq('user_id', user.id)
+        .is('left_at', null)
         .single();
 
       isOrgMember = !!membership;
@@ -189,6 +190,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         .select('role')
         .eq('organization_id', booking.organization_id)
         .eq('user_id', user.id)
+        .is('left_at', null)
         .single();
 
       isOrgAdmin = membership?.role === 'owner' || membership?.role === 'admin';
@@ -206,7 +208,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 
     // Update the booking status
-    const result = await updateBookingStatus(supabase, {
+    const result = await updateBookingStatus(createServiceRoleClient(), {
       bookingId,
       newStatus,
       updatedBy: user.id,
