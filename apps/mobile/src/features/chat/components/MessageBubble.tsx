@@ -381,15 +381,17 @@ function MessageBubbleComponent({
                   onPress={onReplyPress}
                   activeOpacity={0.7}
                 >
-                  <Text
-                    style={[
-                      styles.replyName,
-                      { color: isOwnMessage ? 'rgba(255,255,255,0.9)' : primary[500] },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {message.reply_to.sender_name}
-                  </Text>
+                  {!message.reply_to.is_hidden && (
+                    <Text
+                      style={[
+                        styles.replyName,
+                        { color: isOwnMessage ? 'rgba(255,255,255,0.9)' : primary[500] },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {message.reply_to.sender_name}
+                    </Text>
+                  )}
                   <Text
                     style={[
                       styles.replyText,
@@ -397,7 +399,9 @@ function MessageBubbleComponent({
                     ]}
                     numberOfLines={1}
                   >
-                    {message.reply_to.content}
+                    {message.reply_to.is_hidden
+                      ? t('chat.message.hidden')
+                      : message.reply_to.content}
                   </Text>
                 </TouchableOpacity>
               )}

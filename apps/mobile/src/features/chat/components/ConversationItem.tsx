@@ -216,6 +216,8 @@ function ConversationItemComponent({
     // Show blocked message for direct chats where user has blocked the other person
     previewText = t('chat.conversation.blockedUser');
     isBlockedPreview = true;
+  } else if (conversation.last_message_meta?.hidden) {
+    previewText = t('chat.message.hidden');
   } else if (conversation.last_message_content) {
     // Structured cards and system notes are written server-side, so their stored
     // `content` cannot be in the reader's language. Localize those here from the

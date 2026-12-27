@@ -5,6 +5,8 @@
 
 import { supabase } from '../supabase';
 
+import { RALLIA_PLAYER_ID } from './hiddenMessages';
+
 import type {
   Conversation,
   ConversationPreview,
@@ -900,6 +902,16 @@ export async function syncMatchConversationTitle(
 // UNREAD COUNT
 // ============================================================================
 
+/** The player and everyone they blocked, as a PostgREST list. */
+async function sendersNotCounted(playerId: string): Promise<string> {
+  const { data } = await supabase
+    .from('player_block')
+    .select('blocked_player_id')
+    .eq('player_id', playerId);
+  const hidden = (data ?? []).map(b => b.blocked_player_id).filter(id => id !== RALLIA_PLAYER_ID);
+  return `(${[playerId, ...hidden].join(',')})`;
+}
+
 /**
  * Get unread message count for a specific conversation for a player
  */
@@ -907,6 +919,8 @@ export async function getConversationUnreadCount(
   conversationId: string,
   playerId: string
 ): Promise<number> {
+  const notCounted = await sendersNotCounted(playerId);
+
   // Get player's last_read_at timestamp for this conversation
   const { data: participation } = await supabase
     .from('conversation_participant')
@@ -923,7 +937,7 @@ export async function getConversationUnreadCount(
       .from('message')
       .select('*', { count: 'exact', head: true })
       .eq('conversation_id', conversationId)
-      .neq('sender_id', playerId)
+      .not('sender_id', 'in', notCounted)
       .gt('created_at', lastReadAt);
     return count || 0;
   } else {
@@ -932,7 +946,7 @@ export async function getConversationUnreadCount(
       .from('message')
       .select('*', { count: 'exact', head: true })
       .eq('conversation_id', conversationId)
-      .neq('sender_id', playerId);
+      .not('sender_id', 'in', notCounted);
     return count || 0;
   }
 }
@@ -944,6 +958,8 @@ export async function getConversationUnreadCountLast7Days(
   conversationId: string,
   playerId: string
 ): Promise<number> {
+  const notCounted = await sendersNotCounted(playerId);
+
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const sevenDaysAgoISO = sevenDaysAgo.toISOString();
@@ -969,7 +985,7 @@ export async function getConversationUnreadCountLast7Days(
       .from('message')
       .select('*', { count: 'exact', head: true })
       .eq('conversation_id', conversationId)
-      .neq('sender_id', playerId)
+      .not('sender_id', 'in', notCounted)
       .gt('created_at', lastReadAt)
       .gte('created_at', sevenDaysAgoISO);
     if (error) {
@@ -983,7 +999,7 @@ export async function getConversationUnreadCountLast7Days(
       .from('message')
       .select('*', { count: 'exact', head: true })
       .eq('conversation_id', conversationId)
-      .neq('sender_id', playerId)
+      .not('sender_id', 'in', notCounted)
       .gte('created_at', sevenDaysAgoISO);
     if (error) {
       console.error('Error counting unread messages (no lastReadAt):', error);

@@ -380,6 +380,7 @@ const DEFAULT_PRIORITIES: Record<ExtendedNotificationTypeEnum, NotificationPrior
   chat: 'normal',
   friend_request: 'high',
   rating_verified: 'normal',
+  account_suspended: 'high',
   // Community notifications
   community_join_request: 'high',
   community_join_accepted: 'high',
@@ -509,6 +510,7 @@ const TITLE_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   chat: 'New message',
   friend_request: 'Friend request',
   rating_verified: 'Rating verified!',
+  account_suspended: 'Your Rallia account is suspended',
   // Community notifications
   community_join_request: 'Join request',
   community_join_accepted: 'Request accepted',
@@ -644,6 +646,7 @@ const BODY_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   new_message: '{messagePreview}',
   chat: 'You have a new message waiting for you',
   friend_request: '{playerName} sent you a friend request.',
+  account_suspended: 'Write to us at contact@rallia.ca if you think this is a mistake.',
   rating_verified:
     'Congrats! Your {ratingSystemName} rating of {ratingValue} for {sportName} is now verified.',
   // Community notifications

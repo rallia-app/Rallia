@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@rallia/shared-components';
 import { spacingPixels, radiusPixels, fontSizePixels, primary } from '@rallia/design-system';
 import { useSearchMessages } from '@rallia/shared-hooks';
+import { isHiddenSender } from '@rallia/shared-services';
 
 import { useThemeStyles, useTranslation } from '#/hooks';
 
@@ -19,6 +20,8 @@ interface ChatSearchBarProps {
   onClose: () => void;
   onSearchChange: (query: string, matchedMessageIds: string[]) => void;
   onNavigateToMatch: (messageId: string) => void;
+  /** People whose messages are hidden here: search must not find them. */
+  hiddenSenderIds: ReadonlySet<string>;
 }
 
 // Debounce hook
@@ -44,6 +47,7 @@ function ChatSearchBarComponent({
   onClose,
   onSearchChange,
   onNavigateToMatch,
+  hiddenSenderIds,
 }: ChatSearchBarProps) {
   const { colors, isDark } = useThemeStyles();
   const { t } = useTranslation();
@@ -54,7 +58,10 @@ function ChatSearchBarComponent({
   const { data: results, isLoading } = useSearchMessages(conversationId, debouncedQuery, visible);
 
   // Get array of matched message IDs - wrapped in useMemo for stable reference
-  const matchedMessageIds = useMemo(() => results?.map(r => r.id) || [], [results]);
+  const matchedMessageIds = useMemo(
+    () => (results ?? []).filter(r => !isHiddenSender(r.sender_id, hiddenSenderIds)).map(r => r.id),
+    [results, hiddenSenderIds]
+  );
   const totalMatches = matchedMessageIds.length;
 
   // Notify parent of search changes

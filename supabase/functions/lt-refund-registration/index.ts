@@ -26,7 +26,8 @@
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
-import { executeEntryRefund } from '../_shared/lt-entry-refund.ts';
+import { executeEntryRefund, hourKey } from '../_shared/lt-entry-refund.ts';
+import { errorText, formatCents, raisePaymentAlert } from '../_shared/lt-payment-alerts.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -84,6 +85,7 @@ interface RefundPlan {
   stripe_charge_id: string | null;
   entry_cents: number;
   refundable_entry_cents: number;
+  currency: string;
 }
 
 Deno.serve(async req => {
@@ -164,7 +166,7 @@ Deno.serve(async req => {
     // keys), so a retry skips whatever already went through — including a
     // reversal that succeeded before the refund failed — and the retry then
     // withdraws and marks the ledger correctly.
-    const rollbackWithdrawal = async () => {
+    const rollbackWithdrawal = async (): Promise<boolean> => {
       const at = new Date().toISOString();
       const { error } = registrationId
         ? await admin
@@ -185,6 +187,7 @@ Deno.serve(async req => {
           error
         );
       }
+      return !error;
     };
 
     // The entry sits in the organizer's connected balance; the executor claws
@@ -197,11 +200,24 @@ Deno.serve(async req => {
         chargeId: plan.stripe_charge_id,
         refundableEntryCents: refundable,
         reason: 'withdraw',
-        idempotencyPrefix: 'lt-refund',
+        // Hourly: Stripe repeats a refused answer for 24h on the same key.
+        idempotencyPrefix: `lt-refund-${hourKey()}`,
       });
     } catch (e) {
       console.error('[lt-refund-registration] stripe refund failed, undoing withdrawal', e);
-      await rollbackWithdrawal();
+      const restored = await rollbackWithdrawal();
+      await raisePaymentAlert(admin, {
+        key: `withdraw_refund:${plan.payment_id}:${new Date().toISOString().slice(0, 10)}`,
+        kind: 'withdraw_refund',
+        title: 'Refund failed when a player withdrew',
+        detail:
+          `${formatCents(refundable, plan.currency)} not refunded. ${errorText(e)}. ` +
+          (restored
+            ? 'The player keeps their place and can try again. '
+            : 'The player LOST their place and has no refund. ') +
+          `Payment ${plan.payment_id}, Stripe ${pi}.`,
+        remind: false,
+      });
       return err('refund_failed', 502);
     }
 
@@ -232,6 +248,15 @@ Deno.serve(async req => {
         plan.payment_id,
         ledgerError
       );
+      await raisePaymentAlert(admin, {
+        key: `withdraw_ledger:${plan.payment_id}`,
+        kind: 'withdraw_ledger',
+        title: 'Refund sent but not recorded in the app',
+        detail:
+          `${formatCents(refundable, plan.currency)} went back to the player, but the payment ` +
+          `still reads as unrefunded. Payment ${plan.payment_id}, Stripe ${pi}.`,
+        remind: false,
+      });
       return err('refund_failed', 500);
     }
 

@@ -11,17 +11,14 @@
  */
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Alert } from 'react-native';
-import { Logger } from '@rallia/shared-services';
+import { Alert, Keyboard } from 'react-native';
+import { isAccountSuspendedError, Logger } from '@rallia/shared-services';
 import { lightHaptic, mediumHaptic, successHaptic, warningHaptic } from '@rallia/shared-utils';
 
+import { useSignInErrorMessage } from '#/features/auth/hooks/useSignInErrorMessage';
 import { useAuth, useTranslation } from '#/hooks';
 import { supabase } from '#/lib/supabase';
-import {
-  checkOnboardingStatus,
-  getFriendlyErrorMessage,
-  RESEND_COOLDOWN_SECONDS,
-} from '#/features/auth/utils';
+import { checkOnboardingStatus, RESEND_COOLDOWN_SECONDS } from '#/features/auth/utils';
 import * as Analytics from '#/services/analytics';
 
 interface UseAuthWizardOptions {
@@ -86,6 +83,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
   const { onVerificationError, onError, onSuccess, onWarning } = options;
   const { signInWithEmail, verifyOtp } = useAuth();
   const { locale } = useTranslation();
+  const signInErrorMessage = useSignInErrorMessage();
 
   // State
   const [email, setEmail] = useState('');
@@ -244,7 +242,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
         setIsLoading(false);
         return true;
       } else {
-        const friendlyError = getFriendlyErrorMessage(result.error);
+        const friendlyError = signInErrorMessage(result.error);
         setErrorMessage(friendlyError);
         showError(friendlyError);
         warningHaptic();
@@ -253,14 +251,22 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       }
     } catch (error) {
       Logger.error('Failed to send OTP', error as Error, { emailDomain: email.split('@')[1] });
-      const friendlyError = getFriendlyErrorMessage(error);
+      const friendlyError = signInErrorMessage(error);
       setErrorMessage(friendlyError);
       showError(friendlyError);
       warningHaptic();
       setIsLoading(false);
       return false;
     }
-  }, [email, isEmailValid, locale, signInWithEmail, startResendCooldown, showError]);
+  }, [
+    email,
+    isEmailValid,
+    locale,
+    signInWithEmail,
+    startResendCooldown,
+    showError,
+    signInErrorMessage,
+  ]);
 
   /**
    * Resend verification code (with rate limiting)
@@ -290,14 +296,14 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
         startResendCooldown(); // Start cooldown after successful resend
         showSuccess('Verification code sent!');
       } else {
-        const friendlyError = getFriendlyErrorMessage(result.error);
+        const friendlyError = signInErrorMessage(result.error);
         setErrorMessage(friendlyError);
         showError(friendlyError);
         warningHaptic();
       }
     } catch (error) {
       Logger.error('Failed to resend OTP', error as Error, { emailDomain: email.split('@')[1] });
-      const friendlyError = getFriendlyErrorMessage(error);
+      const friendlyError = signInErrorMessage(error);
       setErrorMessage(friendlyError);
       showError(friendlyError);
       warningHaptic();
@@ -305,6 +311,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       setIsLoading(false);
     }
   }, [
+    signInErrorMessage,
     email,
     locale,
     signInWithEmail,
@@ -343,7 +350,9 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       const result = await verifyOtp(email, code);
 
       if (!result.success) {
-        const friendlyError = getFriendlyErrorMessage(result.error);
+        // The toast sits behind the number pad.
+        if (isAccountSuspendedError(result.error)) Keyboard.dismiss();
+        const friendlyError = signInErrorMessage(result.error);
         setErrorMessage(friendlyError);
         showVerificationError(friendlyError);
         warningHaptic();
@@ -392,14 +401,14 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       return { success: true, needsOnboarding };
     } catch (error) {
       Logger.error('Error during OTP verification', error as Error);
-      const friendlyError = getFriendlyErrorMessage(error);
+      const friendlyError = signInErrorMessage(error);
       setErrorMessage(friendlyError);
       showVerificationError(friendlyError);
       warningHaptic();
       setIsLoading(false);
       return { success: false, needsOnboarding: false };
     }
-  }, [code, email, locale, verifyOtp, showVerificationError]);
+  }, [code, email, locale, verifyOtp, showVerificationError, signInErrorMessage]);
 
   return {
     // State

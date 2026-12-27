@@ -137,7 +137,9 @@ function ChatHeaderComponent({
   ];
 
   // Filter menu items based on chat type
-  const visibleMenuItems = menuItems.filter(item => !item.directOnly || isDirectChat);
+  const visibleMenuItems = menuItems.filter(
+    item => (!item.directOnly || isDirectChat) && !(item.id === 'favorite' && isBlocked)
+  );
 
   return (
     <View

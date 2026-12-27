@@ -75,8 +75,11 @@ export async function sendEmail(
   }
 
   try {
+    // An account notice is sent whatever the preferences, so it offers no unsubscribe.
     const unsubscribeUrl =
-      (await buildUnsubscribeUrl(notification.user_id, options.unsubscribeType)) ?? undefined;
+      notification.type === 'account_suspended'
+        ? undefined
+        : ((await buildUnsubscribeUrl(notification.user_id, options.unsubscribeType)) ?? undefined);
     const htmlContent = generateEmailHtml(notification, locale, SITE_URL, unsubscribeUrl);
     const subject = generateEmailSubject(notification);
 

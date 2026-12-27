@@ -360,7 +360,11 @@ export interface MessageWithSender extends Message {
     id: string;
     content: string;
     sender_name: string;
+    sender_id?: string;
+    is_hidden?: boolean;
   } | null;
+  /** Written by someone the reader blocked: the text was removed. */
+  is_hidden?: boolean;
 }
 
 // ============================================================================
@@ -434,6 +438,8 @@ export interface ConversationPreview {
     no_overlap?: boolean;
     system_note?: string;
     actor_name?: string;
+    /** Only people the reader blocked wrote here: there is no text to show. */
+    hidden?: boolean;
   } | null;
   unread_count: number;
   participant_count: number;

@@ -153,13 +153,13 @@ const check = (name, pass, detail) => results.push(`${pass ? 'PASS' : 'FAIL'}  $
   check('W5 refunded not re-seated', s.ledger === 'refunded' && s.reg === 'payment_pending', `ledger=${s.ledger} reg=${s.reg}`);
 }
 
-// W6: payment_failed releases the slot
+// W6: a declined card keeps the slot (the same intent can still be paid)
 {
   const pi = 'pi_w6';
   seed(pi, 'a006');
   await send('payment_intent.payment_failed', PI(pi));
   const s = state(pi);
-  check('W6 failure releases slot', s.ledger === 'failed' && s.reg === 'withdrawn', `ledger=${s.ledger} reg=${s.reg}`);
+  check('W6 decline keeps the slot', s.ledger === 'pending' && s.reg === 'payment_pending', `ledger=${s.ledger} reg=${s.reg}`);
 }
 
 // W7: bad signature rejected
