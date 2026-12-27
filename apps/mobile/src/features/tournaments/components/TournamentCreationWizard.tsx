@@ -65,6 +65,16 @@ import {
   getTournamentLogoUrl,
   quoteRegistration,
   formatPrice,
+  formatDeadline,
+  defaultRegistrationClose,
+  lastDayOf,
+  movedRegistrationClose,
+  refundCutoffFor,
+  refundDeadline,
+  DEFAULT_SERVICE_FEE_PARAMS,
+  MIN_ENTRY_FEE_CENTS,
+  type EntryTaxMode,
+  type ServiceFeeParams,
 } from '@rallia/shared-utils';
 import {
   useTheme,
@@ -89,6 +99,7 @@ import * as Analytics from '../../../services/analytics';
 
 const BASE_WHITE = '#ffffff';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const DAY_MS = 24 * 60 * 60 * 1000;
 const TOTAL_STEPS = 4;
 const BRACKET_SIZES = [4, 8, 16, 32, 64] as const;
 /** pool_knockout admits non-powers of two; pools of 4 by default. */
@@ -262,6 +273,11 @@ export interface TournamentEditData {
   refundPolicyKind: RefundKind;
   refundPartialBps: number | null;
   refundCutoffAt: string | null;
+  /** Settings the form shows but does not edit. */
+  organizerId: string;
+  registrationClosesAt: string | null;
+  entryTaxMode: EntryTaxMode;
+  serviceFeeOverride: { [K in keyof ServiceFeeParams]: number | null };
 }
 
 export interface TournamentCreationWizardProps {
@@ -710,11 +726,12 @@ const DetailsStep: React.FC<{
   canEditStructure: boolean;
   startDate: Date | null;
   endDate: Date | null;
+  registrationClosesOn: string | null;
   setStartDate: (d: Date) => void;
   setEndDate: (d: Date) => void;
   errors: Record<string, string | undefined>;
   colors: ThemeColors;
-  t: (k: TranslationKey) => string;
+  t: (k: TranslationKey, options?: Record<string, string>) => string;
   locale: string;
   isDark: boolean;
   /** Edit mode allows a start date in the past (the tournament may have begun). */
@@ -755,6 +772,7 @@ const DetailsStep: React.FC<{
   canEditStructure,
   startDate,
   endDate,
+  registrationClosesOn,
   setStartDate,
   setEndDate,
   errors,
@@ -980,6 +998,18 @@ const DetailsStep: React.FC<{
                 testID="tournament-end-date"
               />
             </View>
+            {registrationClosesOn && (
+              <Text
+                size="xs"
+                color={colors.textMuted}
+                style={styles.helperText}
+                testID="tournament-registration-closes"
+              >
+                {t('tournamentCreation.fields.registrationCloses', {
+                  date: registrationClosesOn,
+                })}
+              </Text>
+            )}
           </View>
 
           <TournamentDatePickerSheet
@@ -1488,12 +1518,14 @@ const PaymentsStep: React.FC<{
   setRefundKind: (v: RefundKind) => void;
   refundPctInput: string;
   setRefundPctInput: (v: string) => void;
-  refundCutoff: Date | null;
+  /** Last moment a player can leave with a refund, under the settings above. */
+  refundStopsAt: Date | null;
+  refundLatest: Date | null;
   setRefundCutoff: (d: Date | null) => void;
   prizeMoneyInput: string;
   setPrizeMoneyInput: (v: string) => void;
-  startDate: Date | null;
   feeLocked: boolean;
+  editTournament?: TournamentEditData;
   allowEntryFee: boolean;
   errors: Record<string, string | undefined>;
   colors: ThemeColors;
@@ -1510,12 +1542,13 @@ const PaymentsStep: React.FC<{
   setRefundKind,
   refundPctInput,
   setRefundPctInput,
-  refundCutoff,
+  refundStopsAt,
+  refundLatest,
   setRefundCutoff,
   prizeMoneyInput,
   setPrizeMoneyInput,
-  startDate,
   feeLocked,
+  editTournament,
   allowEntryFee,
   errors,
   colors,
@@ -1528,15 +1561,11 @@ const PaymentsStep: React.FC<{
   const [cutoffPickerValue, setCutoffPickerValue] = useState<Date>(() => todayAtLocalMidnight());
 
   const openCutoffPicker = useCallback(() => {
-    const today = todayAtLocalMidnight();
-    const seed = refundCutoff
-      ? startOfLocalDay(refundCutoff)
-      : startDate
-        ? startOfLocalDay(startDate)
-        : today;
-    setCutoffPickerValue(seed);
+    setCutoffPickerValue(
+      refundStopsAt ? startOfLocalDay(lastDayOf(refundStopsAt)) : todayAtLocalMidnight()
+    );
     setCutoffPickerOpen(true);
-  }, [refundCutoff, startDate]);
+  }, [refundStopsAt]);
 
   const commitCutoff = useCallback(
     (value: Date) => {
@@ -1546,15 +1575,26 @@ const PaymentsStep: React.FC<{
   );
 
   const cutoffMinimumDate = isEditMode ? undefined : todayAtLocalMidnight();
-  const cutoffMaximumDate = startDate ? startOfLocalDay(startDate) : undefined;
+  const cutoffMaximumDate = refundLatest ? startOfLocalDay(lastDayOf(refundLatest)) : undefined;
 
   const entryFeeCents = dollarsToCents(entryFeeInput);
   const isPaid = entryFeeCents > 0;
-  // Preview with the server-resolved fee params (admin-tunable default +
-  // per-organizer override) instead of the hardcoded TS defaults.
+  // Preview with the rates the server will apply: the event's own, then its
+  // organizer's, then the default.
   const { session } = useAuth();
-  const { data: feeParams } = useMyServiceFeeParams(session?.user?.id, isPaid);
-  const quote = quoteRegistration(entryFeeCents, feePayer, feeParams);
+  const { data: organizerParams } = useMyServiceFeeParams(
+    editTournament?.organizerId ?? session?.user?.id,
+    isPaid
+  );
+  const base = organizerParams ?? DEFAULT_SERVICE_FEE_PARAMS;
+  const own = editTournament?.serviceFeeOverride;
+  const feeParams = {
+    pctBps: own?.pctBps ?? base.pctBps,
+    flatCents: own?.flatCents ?? base.flatCents,
+    capCents: own?.capCents ?? base.capCents,
+  };
+  const entryTaxMode = editTournament?.entryTaxMode ?? 'none';
+  const quote = quoteRegistration(entryFeeCents, feePayer, feeParams, entryTaxMode);
   const fmt = (cents: number) => formatPrice(cents, FEE_CURRENCY, { locale });
 
   // Prize money is advertising, not a fee obligation, so it renders even when
@@ -1706,10 +1746,16 @@ const PaymentsStep: React.FC<{
               {FEE_CURRENCY}
             </Text>
           </View>
-          <Text size="xs" color={colors.textMuted} style={styles.helperText}>
-            {isPaid
-              ? t('tournamentCreation.payments.entryFeeHintPaid' as TranslationKey)
-              : t('tournamentCreation.payments.entryFeeHintFree' as TranslationKey)}
+          <Text
+            size="xs"
+            color={errors.entryFee ? colors.error : colors.textMuted}
+            style={styles.helperText}
+            testID="tournament-entry-fee-hint"
+          >
+            {errors.entryFee ??
+              (isPaid
+                ? t('tournamentCreation.payments.entryFeeHintPaid' as TranslationKey)
+                : t('tournamentCreation.payments.entryFeeHintFree' as TranslationKey))}
           </Text>
         </View>
       )}
@@ -1753,6 +1799,20 @@ const PaymentsStep: React.FC<{
                 {fmt(quote.totalCents)}
               </Text>
             </View>
+            {quote.entryTaxCents > 0 && (
+              <View style={styles.previewRow}>
+                <Text size="sm" color={colors.textMuted}>
+                  {t(
+                    entryTaxMode === 'added'
+                      ? 'tournamentCreation.payments.previewEntryTaxAdded'
+                      : 'tournamentCreation.payments.previewEntryTaxIncluded'
+                  )}
+                </Text>
+                <Text size="sm" color={colors.text}>
+                  {fmt(quote.entryTaxCents)}
+                </Text>
+              </View>
+            )}
             <View style={styles.previewRow}>
               <Text size="sm" color={colors.textMuted}>
                 {t('tournamentCreation.payments.previewServiceFee' as TranslationKey)}
@@ -1911,7 +1971,7 @@ const PaymentsStep: React.FC<{
                 <DateField
                   nested
                   label={t('tournamentCreation.payments.refundCutoffLabel' as TranslationKey)}
-                  date={refundCutoff}
+                  date={refundStopsAt ? lastDayOf(refundStopsAt) : null}
                   onPress={openCutoffPicker}
                   placeholder={t(
                     'tournamentCreation.payments.refundCutoffPlaceholder' as TranslationKey
@@ -2216,9 +2276,37 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
     (d: Date) => {
       setStartDate(d);
       if (!endDate || endDate < d) setEndDate(d);
+      // The refund day keeps its distance to the start.
+      if (startDate)
+        setRefundCutoff(prev => {
+          if (!prev) return prev;
+          const moved = new Date(prev);
+          moved.setDate(moved.getDate() + Math.round((d.getTime() - startDate.getTime()) / DAY_MS));
+          return moved < todayAtLocalMidnight() ? todayAtLocalMidnight() : moved;
+        });
     },
-    [endDate]
+    [startDate, endDate]
   );
+
+  // Sign-up closes 24 hours before the start, and follows it when it moves.
+  const registrationClose = useMemo(() => {
+    if (!startDate) return null;
+    if (!editTournament) return defaultRegistrationClose(startDate);
+    if (!editTournament.registrationClosesAt) return null;
+    return movedRegistrationClose(
+      new Date(editTournament.registrationClosesAt),
+      startOfLocalDay(new Date(editTournament.startDate)),
+      startDate
+    );
+  }, [startDate, editTournament]);
+  const feeLocked = isEditMode && editTournament?.status !== 'draft';
+  const showsRegistrationClose =
+    !editTournament ||
+    editTournament.status === 'draft' ||
+    editTournament.status === 'registration_open';
+  // Players can only leave while sign-up is open, so refunds stop there at the latest.
+  const refundLatest = refundDeadline(registrationClose, startDate);
+  const refundStopsAt = refundLatest ? refundCutoffFor(refundCutoff, refundLatest) : null;
 
   const validateStep = useCallback(
     (step: number): boolean => {
@@ -2259,6 +2347,10 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
       }
       if (step === 4) {
         const cents = dollarsToCents(entryFeeInput);
+        if (!feeLocked && cents > 0 && cents < MIN_ENTRY_FEE_CENTS)
+          next.entryFee = t('tournamentCreation.validation.entryFeeMin', {
+            amount: formatPrice(MIN_ENTRY_FEE_CENTS, FEE_CURRENCY, { locale }),
+          });
         if (cents > 0 && refundKind === 'partial') {
           const pct = Number(refundPctInput);
           if (!Number.isFinite(pct) || pct < 1 || pct > 100)
@@ -2277,6 +2369,8 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
       selectedFacility,
       cityInput,
       entryFeeInput,
+      feeLocked,
+      locale,
       refundKind,
       refundPctInput,
       t,
@@ -2355,9 +2449,7 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
       const refundPartialBps =
         isPaid && refundKindFinal === 'partial' ? Math.round(Number(refundPctInput) * 100) : null;
       const refundCutoffIso =
-        isPaid && refundKindFinal !== 'none'
-          ? ((refundCutoff ?? startDate)?.toISOString() ?? null)
-          : null;
+        isPaid && refundKindFinal !== 'none' ? (refundStopsAt?.toISOString() ?? null) : null;
 
       // ---- Location (step 1) + prize (step 5) → snapshot for create/patch ----
       // Facility mode denormalizes the facility's name/address/city so display
@@ -2422,6 +2514,13 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
           patch.startDate = startDate.toISOString();
         if (endDate.toISOString() !== new Date(editTournament.endDate).toISOString())
           patch.endDate = endDate.toISOString();
+        if (
+          showsRegistrationClose &&
+          registrationClose &&
+          editTournament.registrationClosesAt &&
+          registrationClose.getTime() !== new Date(editTournament.registrationClosesAt).getTime()
+        )
+          patch.registrationClosesAt = registrationClose.toISOString();
         if (canEditStructure) {
           // The update RPC's size allowlist is single-elim only; pool field
           // sizes are fixed at creation for now.
@@ -2446,7 +2545,8 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
           const refundChanged =
             refundKindFinal !== editTournament.refundPolicyKind ||
             (refundPartialBps ?? null) !== (editTournament.refundPartialBps ?? null) ||
-            (refundCutoffIso ?? null) !== (editTournament.refundCutoffAt ?? null);
+            (refundCutoffIso ? Date.parse(refundCutoffIso) : null) !==
+              (editTournament.refundCutoffAt ? Date.parse(editTournament.refundCutoffAt) : null);
           if (refundChanged) {
             patch.refundPolicyKind = refundKindFinal;
             patch.refundPartialBps = refundKindFinal === 'partial' ? refundPartialBps : null;
@@ -2498,6 +2598,7 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
         qualifiersPerPool: structure === 'pool_knockout' ? qualifiersPerPool : undefined,
         startDate: startDate.toISOString(),
         endDate: endDate.toISOString(),
+        registrationClosesAt: registrationClose?.toISOString(),
         visibility: visibility as Visibility,
         registrationMode,
         matchFormat,
@@ -2551,7 +2652,9 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
     feePayer,
     refundKind,
     refundPctInput,
-    refundCutoff,
+    refundStopsAt,
+    registrationClose,
+    showsRegistrationClose,
     locationMode,
     selectedFacility,
     cityInput,
@@ -2650,6 +2753,10 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
       endDate,
       setStartDate: handleSetStartDate,
       setEndDate,
+      registrationClosesOn:
+        showsRegistrationClose && registrationClose
+          ? formatDeadline(registrationClose, locale)
+          : null,
       errors,
       colors,
       t,
@@ -2693,6 +2800,8 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
       startDate,
       endDate,
       handleSetStartDate,
+      registrationClose,
+      showsRegistrationClose,
       errors,
       locale,
       isDark,
@@ -2852,12 +2961,13 @@ export const TournamentCreationWizard: React.FC<TournamentCreationWizardProps> =
                 setRefundKind={setRefundKind}
                 refundPctInput={refundPctInput}
                 setRefundPctInput={setRefundPctInput}
-                refundCutoff={refundCutoff}
+                refundStopsAt={refundStopsAt}
+                refundLatest={refundLatest}
                 setRefundCutoff={setRefundCutoff}
                 prizeMoneyInput={prizeMoneyInput}
                 setPrizeMoneyInput={setPrizeMoneyInput}
-                startDate={startDate}
-                feeLocked={isEditMode && editTournament?.status !== 'draft'}
+                feeLocked={feeLocked}
+                editTournament={editTournament}
                 allowEntryFee={isAdmin || (editTournament?.entryFeeCents ?? 0) > 0}
                 errors={errors}
                 colors={colors}

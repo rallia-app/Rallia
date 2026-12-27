@@ -24,7 +24,12 @@ import { View, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@rallia/shared-components';
 import { primary, accent, neutral, secondary, duration } from '@rallia/design-system';
-import { getHumanName, tournamentPointsLadder } from '@rallia/shared-utils';
+import {
+  formatDeadline,
+  getHumanName,
+  refundDeadline,
+  tournamentPointsLadder,
+} from '@rallia/shared-utils';
 import type { Enums } from '@rallia/shared-types';
 import type { PlayerSearchResult } from '@rallia/shared-services';
 import type { TournamentPlacement } from '@rallia/shared-utils';
@@ -862,17 +867,14 @@ export function refundPolicyLine(
       }
     | null
     | undefined,
+  closesAt: string | null,
   t: (k: TranslationKey) => string,
   locale: string
 ): string | null {
   if (!feeQuote) return null;
-  const cutoff = feeQuote.refundCutoffAt
-    ? new Date(feeQuote.refundCutoffAt).toLocaleDateString(locale, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : null;
+  // Leaving is only possible while sign-up is open.
+  const stopsAt = refundDeadline(feeQuote.refundCutoffAt, closesAt);
+  const cutoff = stopsAt ? formatDeadline(stopsAt, locale) : null;
   if (feeQuote.refundPolicyKind === 'none') return t('tournamentDetail.payments.refundNone');
   if (feeQuote.refundPolicyKind === 'full')
     return cutoff

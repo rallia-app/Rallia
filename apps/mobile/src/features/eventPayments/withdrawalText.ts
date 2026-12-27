@@ -1,5 +1,10 @@
 import type { MyEntryPayment, TournamentRefundResult } from '@rallia/shared-services';
-import { formatPrice, withdrawalAmounts, type RefundRule } from '@rallia/shared-utils';
+import {
+  formatDeadline,
+  formatPrice,
+  withdrawalAmounts,
+  type RefundRule,
+} from '@rallia/shared-utils';
 
 import type { TranslationKey } from '../../hooks';
 
@@ -34,13 +39,7 @@ export function withdrawalLines(
       : card === 0
         ? t('eventPayments.paidCredit', { credit: money(credit) })
         : t('eventPayments.paidCardAndCredit', { amount: money(card), credit: money(credit) });
-  const cutoff = event.refund_cutoff_at
-    ? new Date(event.refund_cutoff_at).toLocaleDateString(locale, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : '';
+  const cutoff = event.refund_cutoff_at ? formatDeadline(event.refund_cutoff_at, locale) : '';
   return [
     paid,
     back.cardBackCents > 0

@@ -4753,9 +4753,9 @@
       "liabilityNotice": "C'est l'organisateur qui gère cette saison, pas Rallia. Rallia s'occupe juste du paiement.",
       "refundNone": "Aucun remboursement une fois que t'es inscrit.",
       "refundFull": "Remboursement complet de l'inscription si tu te retires.",
-      "refundFullUntil": "Remboursement complet de l'inscription si tu te retires avant le {date}.",
+      "refundFullUntil": "Remboursement complet de l'inscription si tu te retires au plus tard le {date}.",
       "refundPartial": "{pct} % de l'inscription est remboursé si tu te retires.",
-      "refundPartialUntil": "{pct} % de l'inscription est remboursé si tu te retires avant le {date}.",
+      "refundPartialUntil": "{pct} % de l'inscription est remboursé si tu te retires au plus tard le {date}.",
       "withdrawConfirmTitle": "Quitter cette saison?",
       "withdrawConfirmPaid": "Tu as payé {amount}.",
       "withdrawConfirmRefund": "Tu vas ravoir {amount}.",
@@ -4984,9 +4984,9 @@
         "refundNoneTitle": "Aucun remboursement",
         "refundNoneDescription": "L'inscription n'est pas remboursable.",
         "refundPctInvalid": "Entre un pourcentage de remboursement entre 1 et 99.",
-        "refundCutoffLabel": "Date limite de remboursement",
+        "refundCutoffLabel": "Dernier jour pour un remboursement",
         "refundCutoffPlaceholder": "Choisis une date",
-        "refundCutoffHint": "Aucun remboursement après cette date. Par défaut, la date de début de la saison.",
+        "refundCutoffHint": "Les joueurs peuvent se retirer et être remboursés jusqu'à la fin de cette journée. Par défaut, le jour du début de la saison.",
         "payoutNote": "Les paiements sont gardés en sécurité, puis versés dans ton compte bancaire une fois la saison fermée.",
         "lockedNote": "Les frais et la politique de remboursement se verrouillent dès l'ouverture de la saison."
       }
@@ -5563,7 +5563,8 @@
       "consentTermsLink": "conditions générales de participation",
       "consentMiddle": " et la ",
       "consentWaiverLink": "décharge de responsabilité",
-      "consentSuffix": "."
+      "consentSuffix": ".",
+      "refundWhileOpen": "Tu peux te retirer seulement pendant que les inscriptions sont ouvertes. L'organisateur peut les fermer plus tôt."
     },
     "loading": "Chargement du tournoi...",
     "notFound": "Tournoi introuvable",
@@ -6283,11 +6284,13 @@
       "refundNoneTitle": "Aucun remboursement",
       "refundNoneDescription": "Le prix d'inscription n'est pas remboursable.",
       "refundPctLabel": "Pourcentage remboursé",
-      "refundCutoffLabel": "Date limite de remboursement",
+      "refundCutoffLabel": "Dernier jour pour un remboursement",
       "refundCutoffPlaceholder": "Choisis une date",
-      "refundCutoffHint": "Aucun remboursement après cette date. Par défaut, la date de début.",
+      "refundCutoffHint": "Les joueurs peuvent se retirer et être remboursés jusqu'à la fin de cette journée, tant que les inscriptions sont ouvertes. Par défaut, le dernier jour des inscriptions.",
       "prizeMoneyLabel": "Bourse",
-      "prizeMoneyHint": "Optionnel. Affichée sur le tournoi pour que les joueurs sachent ce qu'il y a à gagner."
+      "prizeMoneyHint": "Optionnel. Affichée sur le tournoi pour que les joueurs sachent ce qu'il y a à gagner.",
+      "previewEntryTaxAdded": "TPS + TVQ ajoutées à l'inscription",
+      "previewEntryTaxIncluded": "TPS + TVQ incluses dans l'inscription"
     },
     "step1Title": "Infos de base",
     "step1Description": "Nomme ton tournoi, fixe les dates et ajoute une affiche",
@@ -6390,7 +6393,8 @@
       "poolRoundSemis": "en demi-finales",
       "poolRoundQuarters": "en quarts de finale",
       "poolRoundOf16": "au tableau de 16",
-      "poolRoundOf32": "au tableau de 32"
+      "poolRoundOf32": "au tableau de 32",
+      "registrationCloses": "Les inscriptions ferment au plus tard le {date}."
     },
     "validation": {
       "nameRequired": "Le nom du tournoi est requis",
@@ -6399,7 +6403,8 @@
       "datesRequired": "Les dates de début et de fin sont requises",
       "endBeforeStart": "La date de fin doit être après ou égale à la date de début",
       "startInPast": "La date de début doit être dans le futur",
-      "refundPctRange": "Entre un pourcentage de remboursement entre 1 et 100"
+      "refundPctRange": "Entre un pourcentage de remboursement entre 1 et 100",
+      "entryFeeMin": "Les frais d'inscription doivent être d'au moins {amount}, ou 0 pour un événement gratuit."
     },
     "errors": {
       "sportMismatch": "Tu n'as pas ce sport actif sur ton profil",

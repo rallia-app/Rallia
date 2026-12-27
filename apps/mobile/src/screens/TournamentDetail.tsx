@@ -56,6 +56,7 @@ import {
   tournamentRankingHeadline,
   tournamentPointsLadder,
   awaitWebhookSettle,
+  lastDayOf,
 } from '@rallia/shared-utils';
 import {
   useTheme,
@@ -772,7 +773,8 @@ export const TournamentDetail: React.FC = () => {
       const totalLabel = money(payableCents);
       const disclosureLines = [
         breakdown,
-        refundPolicyLine(quote, t, locale),
+        refundPolicyLine(quote, tournament?.registration_closes_at ?? null, t, locale),
+        quote.refundPolicyKind !== 'none' ? t('tournamentDetail.payments.refundWhileOpen') : null,
         chargesServiceFee ? t('tournamentDetail.payments.confirmFeeNonRefundable') : null,
         t('tournamentDetail.payments.liabilityNotice'),
         // What the entry does NOT buy. Court time is the one cost players
@@ -2184,6 +2186,14 @@ export const TournamentDetail: React.FC = () => {
       refundPolicyKind: tournament.refund_policy_kind,
       refundPartialBps: tournament.refund_partial_bps,
       refundCutoffAt: tournament.refund_cutoff_at,
+      organizerId: tournament.organizer_id,
+      registrationClosesAt: tournament.registration_closes_at,
+      entryTaxMode: tournament.entry_tax_mode,
+      serviceFeeOverride: {
+        pctBps: tournament.fee_pct_bps_override,
+        flatCents: tournament.fee_flat_cents_override,
+        capCents: tournament.fee_cap_cents_override,
+      },
     });
   }, [tournament, sport, openSheetForTournamentEdit]);
 
@@ -2418,7 +2428,7 @@ export const TournamentDetail: React.FC = () => {
   const registerCloseHint = tournament.registration_closes_at
     ? t('tournamentList.registerBy').replace(
         '{date}',
-        formatDate(tournament.registration_closes_at)
+        formatDate(lastDayOf(tournament.registration_closes_at).toISOString())
       )
     : null;
 
@@ -2441,7 +2451,9 @@ export const TournamentDetail: React.FC = () => {
           formatPrice(feeQuote.creditApplicableCents, feeQuote.currency, { locale })
         )
       : null;
-  const refundSummary = isPaidTournament ? refundPolicyLine(feeQuote, t, locale) : null;
+  const refundSummary = isPaidTournament
+    ? refundPolicyLine(feeQuote, tournament.registration_closes_at, t, locale)
+    : null;
   const registerBusy =
     registerPending || createRegistrationPayment.isPending || isConfirmingPayment;
   const registerBusyLabel = isConfirmingPayment
