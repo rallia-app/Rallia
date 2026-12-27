@@ -11,6 +11,7 @@ import { normalizeTimeForComparison } from '@rallia/shared-services';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types';
+import { clubBookingClosedResponse, isClubBookingOpen } from '@/lib/bookings/club-booking-switch';
 
 export async function POST(request: NextRequest) {
   try {
@@ -53,6 +54,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       }
       user = data.user;
+    }
+
+    if (!(await isClubBookingOpen())) {
+      return await clubBookingClosedResponse(user.id, 'courtClosed');
     }
 
     // Get request body
