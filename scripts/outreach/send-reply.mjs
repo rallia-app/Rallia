@@ -15,6 +15,7 @@
  *   - Dry run unless you pass --execute.
  *   - Refuses the prod project ref unless you ALSO pass --allow-prod.
  *   - Verifies the conversation exists and the sender is a participant before posting.
+ *   - Skips the thread if someone in it refused or has an inactive account (refusals.mjs).
  *
  * Required env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  *
@@ -28,6 +29,10 @@
 
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
+
+import { refusalReason } from './refusals.mjs';
+
+const FOUNDER_EMAILS = ['lefrancmathis@gmail.com', 'jdl.sonkin@gmail.com'];
 
 const SENDER_EMAIL = 'lefrancmathis@gmail.com';
 const PROD_REF = 'ncewkeoohdkpbcovbppd';
@@ -99,6 +104,23 @@ async function main() {
       }
       if (!parts.some(p => p.player_id === sender.id)) {
         console.log(`SKIP  ${r.conversation_id}  -> sender is not a participant`);
+        summary.skipped++;
+        continue;
+      }
+
+      const { data: people, error: aErr } = await supabase
+        .from('profile')
+        .select('id, email, account_status, email_status')
+        .in('id', parts.map(p => p.player_id));
+      if (aErr) throw aErr;
+      const isFounder = p => p.id === sender.id || FOUNDER_EMAILS.includes((p.email || '').toLowerCase());
+      const founderIds = people.filter(isFounder).map(p => p.id);
+      let refusal = null;
+      for (const profile of people.filter(p => !isFounder(p))) {
+        refusal ??= await refusalReason(supabase, { profile, founderIds, conversationId: r.conversation_id });
+      }
+      if (refusal) {
+        console.log(`SKIP  ${r.conversation_id}  -> ${refusal}`);
         summary.skipped++;
         continue;
       }
