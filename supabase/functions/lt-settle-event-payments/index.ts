@@ -5,10 +5,11 @@
  * balance at charge time (destination charge). This cron drives the two
  * terminal transitions:
  *
- *   COMPLETED (end_date + 24h)  → PAYOUT the organizer's share from their
- *     connected balance to their bank: the whole share, or what is left of it
- *     after a partial refund. Rallia only decides the timing — it never held
- *     the money.
+ *   FINISHED, then 24h (rule: private.event_payout_due_at)  → PAYOUT the
+ *     organizer's share from their connected balance to their bank: the whole
+ *     share, or what is left of it after a partial refund. Rallia only decides the timing — it never held
+ *     the money. An entry with an open card dispute waits until it closes; a lost
+ *     one is never paid.
  *
  *   CANCELLED (or a player removed by the organizer) → full ENTRY refund to
  *     every affected paid player (service fee retained). An explicit transfer
@@ -36,7 +37,12 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
 import { requireSecretApikey } from '../_shared/auth.ts';
-import { executeEntryRefund, hourKey, retrieveCharge } from '../_shared/lt-entry-refund.ts';
+import {
+  disputeStatuses,
+  executeEntryRefund,
+  hourKey,
+  retrieveCharge,
+} from '../_shared/lt-entry-refund.ts';
 import {
   errorText,
   formatCents,
@@ -46,11 +52,16 @@ import {
 
 import { recordOutsideRefunds } from './outside-refunds.ts';
 import {
+  combineDisputes,
+  disputeMoneyText,
   disputeNeedsAnswer,
+  disputeState,
   groupPayouts,
   isDisputeToReport,
   isReturned,
   payoutKey,
+  type DisputeState,
+  type DisputedEntry,
   type PaymentPayouts,
 } from './settle-logic.ts';
 
@@ -162,6 +173,18 @@ async function recordPayout(admin: Admin, paymentId: string, payoutId: string): 
   return !error;
 }
 
+async function recordDispute(
+  admin: Admin,
+  paymentId: string,
+  state: DisputeState | null
+): Promise<void> {
+  const { error } = await admin
+    .from('lt_registration_payment')
+    .update({ dispute_status: state, updated_at: new Date().toISOString() })
+    .eq('id', paymentId);
+  if (error) throw error;
+}
+
 async function releaseCompleted(admin: Admin, stripe: Stripe): Promise<number> {
   const payouts = await readPayouts(admin, stripe);
   const candidates = await rpcRows<ReleaseRow>(admin, 'lt_release_candidates');
@@ -189,6 +212,12 @@ async function releaseCompleted(admin: Admin, stripe: Stripe): Promise<number> {
         row.stripe_payment_intent_id
       );
       if (!charge) throw new Error('no charge found at Stripe');
+      // Asked for every payout: if Stripe does not answer, nothing is sent this time.
+      const dispute = combineDisputes(await disputeStatuses(stripe, charge.id));
+      if (dispute === 'open' || dispute === 'lost') {
+        await recordDispute(admin, row.payment_id, dispute);
+        continue;
+      }
       if (charge.amount_refunded !== row.refund_amount_cents) {
         await raisePaymentAlert(admin, {
           key: `ledger_mismatch:${row.payment_id}`,
@@ -287,16 +316,21 @@ async function refundCancelled(admin: Admin, stripe: Stripe): Promise<number> {
   return refunded;
 }
 
+interface LedgerEntry extends DisputedEntry {
+  id: string;
+  stripe_payment_intent_id: string;
+  dispute_status: DisputeState | null;
+}
+
 /** Ledger rows for these PaymentIntents: only our own money is reported. */
-async function ledgerByIntent(admin: Admin, intents: string[]): Promise<Map<string, string>> {
-  const map = new Map<string, string>();
+async function ledgerByIntent(admin: Admin, intents: string[]): Promise<Map<string, LedgerEntry>> {
+  const map = new Map<string, LedgerEntry>();
   for (let i = 0; i < intents.length; i += 100) {
-    const { data, error } = await admin
-      .from('lt_registration_payment')
-      .select('id, stripe_payment_intent_id')
-      .in('stripe_payment_intent_id', intents.slice(i, i + 100));
+    const { data, error } = await admin.rpc('lt_payments_by_intent', {
+      p_intents: intents.slice(i, i + 100),
+    });
     if (error) throw error;
-    for (const r of data ?? []) map.set(r.stripe_payment_intent_id, r.id);
+    for (const r of (data ?? []) as LedgerEntry[]) map.set(r.stripe_payment_intent_id, r);
   }
   return map;
 }
@@ -304,35 +338,51 @@ async function ledgerByIntent(admin: Admin, intents: string[]): Promise<Map<stri
 const idOf = (v: string | { id: string } | null | undefined): string | null =>
   typeof v === 'string' ? v : (v?.id ?? null);
 
-async function reportDisputes(admin: Admin, stripe: Stripe): Promise<void> {
+/** Record what each dispute does to its entry, and tell the team. */
+async function syncDisputes(admin: Admin, stripe: Stripe): Promise<void> {
   const now = Math.floor(Date.now() / 1000);
   const disputes = (
     await stripe.disputes
       .list({ limit: 100, created: { gte: daysAgo(180) } })
       .autoPagingToArray({ limit: 1000 })
-  ).filter(d => idOf(d.payment_intent) && isDisputeToReport(d.status, d.created, now));
-  const ledger = await ledgerByIntent(
-    admin,
-    disputes.map(d => idOf(d.payment_intent)!)
-  );
+  ).filter(d => idOf(d.payment_intent));
+  const ledger = await ledgerByIntent(admin, [
+    ...new Set(disputes.map(d => idOf(d.payment_intent)!)),
+  ]);
 
+  const byIntent = new Map<string, typeof disputes>();
   for (const d of disputes) {
-    const paymentId = ledger.get(idOf(d.payment_intent)!);
-    if (!paymentId) continue;
-    const open = disputeNeedsAnswer(d.status);
-    const due = d.evidence_details?.due_by;
-    await raisePaymentAlert(admin, {
-      key: `dispute:${d.id}`,
-      kind: 'dispute',
-      title: `Card dispute of ${formatCents(d.amount, d.currency)}`,
-      detail:
-        `Reason: ${d.reason}. Status: ${d.status}. ` +
-        (open && due
-          ? `Answer in Stripe before ${new Date(due * 1000).toISOString().slice(0, 10)}. `
-          : '') +
-        `The organizer's payout is not held back. Payment ${paymentId}, dispute ${d.id}.`,
-      remind: open,
-    });
+    const pi = idOf(d.payment_intent)!;
+    byIntent.set(pi, [...(byIntent.get(pi) ?? []), d]);
+  }
+
+  for (const [pi, all] of byIntent) {
+    const entry = ledger.get(pi);
+    if (!entry) continue;
+    const state = combineDisputes(all.map(d => d.status))!;
+    const changed = state !== entry.dispute_status;
+
+    for (const d of all) {
+      if (!isDisputeToReport(d.status, d.created, now, changed)) continue;
+      const own = disputeState(d.status);
+      const due = d.evidence_details?.due_by;
+      await raisePaymentAlert(admin, {
+        // A new key once it closes, so the team also gets the outcome.
+        key: `dispute:${d.id}` + (own === 'open' ? '' : `:${d.status}`),
+        kind: 'dispute',
+        title: `Card dispute of ${formatCents(d.amount, d.currency)}${own === 'open' ? '' : `: ${d.status}`}`,
+        detail:
+          `Reason: ${d.reason}. Status: ${d.status}. ` +
+          (disputeNeedsAnswer(d.status) && due
+            ? `Answer in Stripe before ${new Date(due * 1000).toISOString().slice(0, 10)}. `
+            : '') +
+          disputeMoneyText(state, entry, formatCents(entry.share_cents, d.currency)) +
+          ` Payment ${entry.id}, dispute ${d.id}.`,
+        remind: own === 'open',
+      });
+    }
+    // Last: if it fails, the next run sees the same change and reports it again.
+    if (changed) await recordDispute(admin, entry.id, state);
   }
 }
 
@@ -349,7 +399,7 @@ async function reportBouncedRefunds(admin: Admin, stripe: Stripe): Promise<void>
   );
 
   for (const r of bounced) {
-    const paymentId = ledger.get(idOf(r.payment_intent)!);
+    const paymentId = ledger.get(idOf(r.payment_intent)!)?.id;
     if (!paymentId) continue;
     await raisePaymentAlert(admin, {
       key: `refund_bounced:${r.id}`,
@@ -406,11 +456,12 @@ Deno.serve(async req => {
 
     // Before the payouts, so only what is left of the entry is paid.
     await step(admin, 'refunds made in Stripe', () => recordOutsideRefunds(admin, stripe));
+    // Before the payouts, so the organizer's summary is right the same hour.
+    await step(admin, 'disputes', () => syncDisputes(admin, stripe));
     const released = await step(admin, 'payouts', () => releaseCompleted(admin, stripe));
     const refunded = await step(admin, 'cancellation refunds', () =>
       refundCancelled(admin, stripe)
     );
-    await step(admin, 'disputes', () => reportDisputes(admin, stripe));
     await step(admin, 'bounced refunds', () => reportBouncedRefunds(admin, stripe));
     await step(admin, 'watchlist', () => reportWatchlist(admin));
     const alerted = await sendPaymentAlerts(admin, stripeSecretKey.includes('_test_'));

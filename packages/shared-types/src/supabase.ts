@@ -2902,6 +2902,7 @@ export type Database = {
           credit_applied_cents: number
           credit_refund_cents: number
           currency: string
+          dispute_status: string | null
           entry_cents: number
           entry_tax_cents: number
           entry_tax_mode: Database["public"]["Enums"]["entry_tax_mode_enum"]
@@ -2938,6 +2939,7 @@ export type Database = {
           credit_applied_cents?: number
           credit_refund_cents?: number
           currency?: string
+          dispute_status?: string | null
           entry_cents: number
           entry_tax_cents?: number
           entry_tax_mode?: Database["public"]["Enums"]["entry_tax_mode_enum"]
@@ -2974,6 +2976,7 @@ export type Database = {
           credit_applied_cents?: number
           credit_refund_cents?: number
           currency?: string
+          dispute_status?: string | null
           entry_cents?: number
           entry_tax_cents?: number
           entry_tax_mode?: Database["public"]["Enums"]["entry_tax_mode_enum"]
@@ -13999,8 +14002,10 @@ export type Database = {
         Returns: {
           charged_cents: number
           currency: string
+          dispute_lost_cents: number
           entry_cents: number
           fee_tax_cents: number
+          held_cents: number
           net_to_organizer_cents: number
           paid_count: number
           pending_count: number
@@ -14230,6 +14235,17 @@ export type Database = {
         }[]
       }
       lt_payment_alerts_sent: { Args: { p_keys: string[] }; Returns: undefined }
+      lt_payments_by_intent: {
+        Args: { p_intents: string[] }
+        Returns: {
+          dispute_status: string
+          id: string
+          owed_back: boolean
+          share_cents: number
+          stripe_payment_intent_id: string
+          stripe_payout_id: string
+        }[]
+      }
       lt_payout_accounts: {
         Args: never
         Returns: {

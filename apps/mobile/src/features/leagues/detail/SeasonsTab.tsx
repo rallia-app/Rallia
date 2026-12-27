@@ -98,7 +98,13 @@ const SeasonEarningsButton: React.FC<
           e.pendingCount > 0
             ? t('leagueDetail.earnings.pendingLine', { count: String(e.pendingCount) })
             : null,
+          e.disputeLostCents > 0
+            ? t('leagueDetail.earnings.disputeLostLine', { amount: money(e.disputeLostCents) })
+            : null,
           t('leagueDetail.earnings.netLine', { amount: money(e.netToOrganizerCents) }),
+          e.heldCents > 0
+            ? t('leagueDetail.earnings.heldLine', { amount: money(e.heldCents) })
+            : null,
           e.releasedCount > 0
             ? t('leagueDetail.earnings.releasedLine', { count: String(e.releasedCount) })
             : null,

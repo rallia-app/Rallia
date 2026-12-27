@@ -847,6 +847,10 @@ export interface EventEarnings {
   /** What settlement will (or did) release to the organizer. */
   netToOrganizerCents: number;
   releasedCount: number;
+  /** Part of the net that waits for an open card dispute. */
+  heldCents: number;
+  /** Entries lost to a card dispute before the payout: not in the net. */
+  disputeLostCents: number;
   currency: string | null;
 }
 
@@ -876,6 +880,8 @@ export async function getEventEarnings(
     refundedCents: Number(row?.refunded_cents ?? 0),
     netToOrganizerCents: Number(row?.net_to_organizer_cents ?? 0),
     releasedCount: row?.released_count ?? 0,
+    heldCents: Number(row?.held_cents ?? 0),
+    disputeLostCents: Number(row?.dispute_lost_cents ?? 0),
     currency: row?.currency ?? null,
   };
 }

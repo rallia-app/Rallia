@@ -5005,7 +5005,9 @@
       "feesLine": "Frais de service retenus par Rallia : {amount}",
       "refundedLine": "Remboursé : {amount}",
       "pendingLine": "Paiement en cours : {count}",
+      "disputeLostLine": "Perdu dans une contestation bancaire, non versé : {amount}",
       "netLine": "Ton montant : {amount}",
+      "heldLine": "Dont {amount} en attente de la fin d'une contestation bancaire",
       "releasedLine": "Déjà versé sur ton compte Stripe : {count} paiement(s)",
       "none": "Aucun paiement reçu pour le moment.",
       "close": "Fermer"
@@ -6118,7 +6120,9 @@
       "feesLine": "Frais de service retenus par Rallia : {amount}",
       "refundedLine": "Remboursé : {amount}",
       "pendingLine": "Paiement en cours : {count}",
+      "disputeLostLine": "Perdu dans une contestation bancaire, non versé : {amount}",
       "netLine": "Ton montant : {amount}",
+      "heldLine": "Dont {amount} en attente de la fin d'une contestation bancaire",
       "releasedLine": "Déjà versé sur ton compte Stripe : {count} paiement(s)",
       "none": "Aucun paiement reçu pour le moment.",
       "close": "Fermer"
