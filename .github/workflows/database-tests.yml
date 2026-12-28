@@ -5,7 +5,7 @@ name: Database Tests
 # Always reports, so it can become required: with no database change, only the steps are skipped.
 on:
   pull_request:
-    branches: [main]
+    branches: ['test/**']
   workflow_dispatch:
 
 permissions:
