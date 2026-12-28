@@ -97,8 +97,6 @@ const ACTIVE_NOTIFICATION_TYPES = new Set<ExtendedNotificationTypeEnum>([
   'reference_request_dismissed',
   // Email digest
   'morning_digest',
-  // Weekly availability refresh nudge
-  'availability_refresh_reminder',
   // Platform-wide announcements (email-only broadcasts)
   'admin_broadcast',
   // Leagues & Tournaments (player-facing competition lifecycle)
@@ -177,8 +175,6 @@ const NOTIFICATION_DS_COLORS: Partial<Record<ExtendedNotificationTypeEnum, strin
   match_time_suggested: accent[600],
   match_time_suggestion_accepted: status.success.light,
   match_time_suggestion_declined: secondary[500],
-  // Weekly availability refresh
-  availability_refresh_reminder: primary[500],
   // Platform announcements
   admin_broadcast: status.info.DEFAULT,
   // Match outcome

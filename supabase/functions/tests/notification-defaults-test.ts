@@ -36,7 +36,21 @@ Deno.test('cancellations, removals and decisions leave the bell', () => {
   ]) {
     assertEquals(byDefault(type), ['email', 'push'], type);
   }
-  assertEquals(byDefault('availability_refresh_reminder'), ['push']);
+});
+
+Deno.test('the check-in reminder never leaves the bell', () => {
+  assertEquals(byDefault('availability_refresh_reminder'), []);
+  // Not even for a player who once turned every channel on.
+  const allOn = new Map<DeliveryChannel, boolean>([
+    ['email', true],
+    ['push', true],
+    ['sms', true],
+  ]);
+  assertEquals([...channelsByPreference('availability_refresh_reminder', allOn)], []);
+});
+
+Deno.test('a kind without defaults stays in the bell', () => {
+  assertEquals(byDefault('kind_nobody_listed'), []);
 });
 
 Deno.test("the player's own choice wins over the default", () => {

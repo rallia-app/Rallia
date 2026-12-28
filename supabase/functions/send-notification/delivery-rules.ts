@@ -1,4 +1,7 @@
-import { NOTIFICATION_DEFAULTS } from '../../../packages/shared-types/src/notificationDefaults.ts';
+import {
+  BELL_ONLY_KINDS,
+  NOTIFICATION_DEFAULTS,
+} from '../../../packages/shared-types/src/notificationDefaults.ts';
 
 import type { DeliveryChannel } from './types.ts';
 
@@ -9,6 +12,8 @@ export function channelsByPreference(
   notificationType: string,
   explicitPrefs: Map<DeliveryChannel, boolean>
 ): Set<DeliveryChannel> {
+  if (BELL_ONLY_KINDS.includes(notificationType)) return new Set();
+
   const defaults = (
     NOTIFICATION_DEFAULTS as Record<string, Record<DeliveryChannel, boolean> | undefined>
   )[notificationType];

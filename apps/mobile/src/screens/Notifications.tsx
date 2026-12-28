@@ -438,7 +438,7 @@ const Notifications: React.FC = () => {
         Analytics.notificationMarkedRead({ type: notification.type, source: 'tap' });
       }
 
-      // The weekly check-in reminder targets a wizard, not a record, so it
+      // The check-in reminder targets a wizard, not a record, so it
       // carries no target_id and has to route ahead of the gate below.
       if (notification.type === 'availability_refresh_reminder') {
         Logger.logUserAction('notification_weekly_checkin_tapped', {
