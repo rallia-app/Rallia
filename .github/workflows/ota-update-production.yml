@@ -1,67 +1,29 @@
 name: OTA Update — Production
 
+# Last step of production-release.yml, and only reachable through it: an app update must never go out
+# ahead of the tests and the database. To send one by hand, start "Production Release".
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
     inputs:
       rollout_percentage:
-        description: "Canary rollout percentage (1-99). Leave at 100 to ship at full bore (flag omitted)."
         required: false
         default: "100"
         type: string
 
-concurrency:
-  group: ota-update-production
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
-  # Compares with the commit of the previous run, and only if that run succeeded, so whatever a
-  # failed or cancelled run left behind goes out with the next push. Any doubt means "changed".
-  changes:
-    name: Detect Changes
-    runs-on: ubuntu-slim
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      changed: ${{ steps.diff.outputs.changed }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-          filter: blob:none
-
-      - name: Compare with the previous run
-        id: diff
-        env:
-          GH_TOKEN: ${{ github.token }}
-          WORKFLOW: ota-update-production.yml
-        run: |
-          paths=(apps/mobile packages package.json package-lock.json .github/workflows/ota-update-production.yml)
-          changed=true last=
-          if [ "$GITHUB_EVENT_NAME" = push ]; then
-            # run_started_at, not the run number: re-running an old run also changes what is live.
-            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?per_page=30" --jq '[.workflow_runs[] | select(.id != ('"$GITHUB_RUN_ID"'))] | max_by(.run_started_at) | select(.conclusion == "success") | .head_sha') || last=
-          fi
-          if [ -n "$last" ] && git merge-base --is-ancestor "$last" HEAD && git diff --quiet "$last" HEAD -- "${paths[@]}"; then
-            changed=false
-          fi
-          echo "changed=$changed" >> "$GITHUB_OUTPUT"
-          echo "Previous successful run: ${last:-none}. Changed since: $changed." | tee -a "$GITHUB_STEP_SUMMARY"
-
   ota-update:
     name: Push OTA Update (Production)
-    needs: changes
-    # Skipped only on a clear "nothing changed": if the comparison breaks, the update still ships.
-    if: ${{ !cancelled() && needs.changes.outputs.changed != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+
+      - name: Check that this commit may ship
+        run: .github/scripts/check-release-commit.sh
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -85,7 +47,7 @@ jobs:
         id: update
         # Metro export OOMs at the default ~2GB heap on 2-core/7GB private-repo runners.
         env:
-          DISPATCH_ROLLOUT: ${{ github.event.inputs.rollout_percentage }}
+          DISPATCH_ROLLOUT: ${{ inputs.rollout_percentage }}
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
           COMMIT_MSG=$(git log -1 --pretty=%s)
@@ -111,6 +73,7 @@ jobs:
 
       - name: Notify Discord
         if: ${{ !cancelled() }}
+        continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |

@@ -39,6 +39,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Test the release scripts
+        run: .github/scripts/release-scripts.test.sh
+
       - name: Detect changed paths
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
@@ -47,6 +50,7 @@ jobs:
             src:
               - 'apps/**'
               - 'packages/**'
+              - 'turbo.json'
             deps:
               - 'package.json'
               - 'package-lock.json'
@@ -81,5 +85,20 @@ jobs:
 
       # The mobile `build` script is the same `tsc --noEmit` as its type-check, so it isn't repeated.
       - name: Run lint, type-check, and tests
-        if: steps.filter.outputs.src == 'true'
+        if: steps.filter.outputs.src == 'true' || steps.filter.outputs.deps == 'true'
         run: npx turbo run lint type-check test --continue
+
+      # production-release.yml looks for this name, and runs the tests itself when it is missing.
+      - name: Name the tested code
+        id: tested
+        if: steps.filter.outputs.src == 'true' || steps.filter.outputs.deps == 'true'
+        run: echo "name=$(.github/scripts/tested-code.sh name)" | tee tested-code >> "$GITHUB_OUTPUT"
+
+      - name: Remember that this code passed
+        if: steps.tested.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: ${{ steps.tested.outputs.name }}
+          path: tested-code
+          overwrite: true
