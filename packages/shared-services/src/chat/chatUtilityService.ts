@@ -285,12 +285,16 @@ export async function getTotalUnreadCount(playerId: string): Promise<number> {
 }
 
 /**
- * Get count of conversations with unread messages (for Unread chip badge).
- * Uses a lightweight RPC instead of fetching all conversations.
+ * Unread conversations the inbox lists for a sport (chat tab badge).
+ * Without a sport, counts every sport, as the inbox does.
  */
-export async function getUnreadConversationsCount(playerId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('get_unread_conversations_count', {
+export async function getUnreadConversationsCount(
+  playerId: string,
+  sportId?: string
+): Promise<number> {
+  const { data, error } = await supabase.rpc('get_unread_conversations_count_for_sport', {
     p_player_id: playerId,
+    p_sport_id: sportId,
   });
 
   if (error) {

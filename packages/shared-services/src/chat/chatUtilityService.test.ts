@@ -3,14 +3,14 @@
  *
  * getTotalUnreadCount powers the chat tab badge and must hit the dedicated
  * get_total_unread_count RPC (not the full conversation list), and degrade to
- * 0 instead of throwing.
+ * 0 instead of throwing. getUnreadConversationsCount must ask for one sport.
  */
 
 jest.mock('../supabase', () => ({
   supabase: { from: jest.fn(), rpc: jest.fn() },
 }));
 
-import { getTotalUnreadCount } from './chatUtilityService';
+import { getTotalUnreadCount, getUnreadConversationsCount } from './chatUtilityService';
 import { supabase } from '../supabase';
 
 const mockRpc = supabase.rpc as jest.Mock;
@@ -45,5 +45,18 @@ describe('getTotalUnreadCount', () => {
     await expect(getTotalUnreadCount('player-1')).resolves.toBe(0);
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+});
+
+describe('getUnreadConversationsCount', () => {
+  it('asks for the selected sport only', async () => {
+    mockRpc.mockResolvedValue({ data: 2, error: null });
+
+    await expect(getUnreadConversationsCount('player-1', 'sport-1')).resolves.toBe(2);
+
+    expect(mockRpc).toHaveBeenCalledWith('get_unread_conversations_count_for_sport', {
+      p_player_id: 'player-1',
+      p_sport_id: 'sport-1',
+    });
   });
 });

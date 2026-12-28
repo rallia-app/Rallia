@@ -13065,6 +13065,10 @@ export type Database = {
         Args: { p_player_id: string }
         Returns: number
       }
+      get_unread_conversations_count_for_sport: {
+        Args: { p_player_id: string; p_sport_id?: string }
+        Returns: number
+      }
       get_upcoming_games_from_co_players: {
         Args: { p_limit?: number; p_match_id: string }
         Returns: {

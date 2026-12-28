@@ -39,7 +39,8 @@ BEGIN
     FOREACH v_fn IN ARRAY ARRAY[
         'public.get_player_conversations_optimized(uuid,uuid)',
         'public.get_player_conversations_filtered(uuid,text,text,int,int,uuid)',
-        'public.get_unread_conversations_count(uuid)'
+        'public.get_unread_conversations_count(uuid)',
+        'public.get_unread_conversations_count_for_sport(uuid,uuid)'
     ] LOOP
         ASSERT NOT has_function_privilege('anon', v_fn, 'EXECUTE'), v_fn || ': anon cannot execute';
         ASSERT has_function_privilege('authenticated', v_fn, 'EXECUTE'), v_fn || ': authenticated can execute';
