@@ -120,7 +120,7 @@ function MessageBubbleComponent({
   const replyIconOpacity = useMemo(() => new Animated.Value(0), []);
   const replyIconScale = useMemo(() => new Animated.Value(0.5), []);
 
-  const senderName = getShortName(message.sender?.profile, 'Unknown');
+  const senderName = getShortName(message.sender?.profile, t('playerProfile.unknownPlayer'));
 
   const formattedTime = formatTimeOfDay(new Date(message.created_at), locale, { hour: '2-digit' });
 

@@ -57,6 +57,7 @@ import {
   tournamentPointsLadder,
   awaitWebhookSettle,
   lastDayOf,
+  tournamentRemovalLines,
 } from '@rallia/shared-utils';
 import {
   useTheme,
@@ -68,6 +69,7 @@ import {
   useParticipationTerms,
   useMyPayoutAccount,
   useCancelRefundPreview,
+  useTournamentRemovalRefund,
   useEventEarnings,
   useMyEntryPayment,
   useCreateRegistrationPayment,
@@ -109,7 +111,7 @@ import {
   getMyPayoutAccount,
   TournamentPaymentError,
 } from '@rallia/shared-services';
-import type { PlayerSearchResult } from '@rallia/shared-services';
+import type { PlayerSearchResult, TournamentMatch } from '@rallia/shared-services';
 
 import { openPayoutAccount, startPayoutSetup } from '../features/eventPayments/payoutSetup';
 import { useTranslation, useRequireOnboarding, type TranslationKey } from '../hooks';
@@ -122,6 +124,7 @@ import { styles } from '../features/tournaments/detail/detailStyles';
 import { BracketTab } from '../features/tournaments/detail/BracketTab';
 import { OverviewTab } from '../features/tournaments/detail/OverviewTab';
 import { parseScoreSets, roundLabel } from '../features/tournaments/detail/BracketSection';
+import { isSettled } from '../features/tournaments/matchStatus';
 import { DetailsTab } from '../features/tournaments/detail/DetailsTab';
 import { PlayersTab } from '../features/tournaments/detail/PlayersTab';
 import { RulesTab } from '../features/tournaments/detail/RulesTab';
@@ -885,6 +888,7 @@ export const TournamentDetail: React.FC = () => {
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<PlayerSearchResult | null>(null);
+  const [removeRefundLines, setRemoveRefundLines] = useState<string[]>([]);
   const insets = useSafeAreaInsets();
 
   // Decline reuses the remove RPC (sets 'disqualified'); the ref lets the
@@ -1227,7 +1231,7 @@ export const TournamentDetail: React.FC = () => {
     'archived',
   ];
   const shouldFetchBracket = !!tournament && bracketStatuses.includes(tournament.status);
-  const { data: matches = [] } = useTournamentMatches(
+  const { data: matches = [], refetch: refetchBracket } = useTournamentMatches(
     shouldFetchBracket ? tournament?.id : undefined
   );
 
@@ -1515,10 +1519,45 @@ export const TournamentDetail: React.FC = () => {
     ? playersSegment
     : 'confirmed';
 
-  const handleRemovePress = useCallback((player: PlayerSearchResult) => {
-    lightHaptic();
-    setRemoveTarget(player);
-  }, []);
+  const { mutateAsync: loadRemovalRefund, isPending: isLoadingRemovalRefund } =
+    useTournamentRemovalRefund();
+  const handleRemovePress = useCallback(
+    async (player: PlayerSearchResult) => {
+      if (isLoadingRemovalRefund) return;
+      lightHaptic();
+      const reg = registrationByUserId.get(player.id);
+      let lines: string[] = [];
+      // A forfeit refunds nothing, and a pending player has not paid.
+      if (isPaidTournament && !canForfeitRegistrants && reg && reg.status !== 'pending') {
+        const refund = await loadRemovalRefund(reg.id).catch(() => null);
+        if (!refund) {
+          warningHaptic();
+          toast.error(t('eventPayments.amountsUnavailable'));
+          return;
+        }
+        const money = (cents: number) => formatPrice(cents, refund.currency ?? 'CAD', { locale });
+        lines = tournamentRemovalLines(refund).map(({ key, params: amounts }) =>
+          t(key as TranslationKey, {
+            amount: money(amounts.amountCents),
+            refunded: money(amounts.refundedCents ?? 0),
+          })
+        );
+        if (lines.length === 0) lines = [t('leagueDetail.roster.removeConfirmNothingPaid')];
+      }
+      setRemoveRefundLines(lines);
+      setRemoveTarget(player);
+    },
+    [
+      canForfeitRegistrants,
+      isLoadingRemovalRefund,
+      isPaidTournament,
+      loadRemovalRefund,
+      locale,
+      registrationByUserId,
+      t,
+      toast,
+    ]
+  );
 
   const handleRevokeInvite = useCallback(
     (row: PendingRequestRow) => {
@@ -1564,11 +1603,10 @@ export const TournamentDetail: React.FC = () => {
     : removeTargetIsPending
       ? 'declineModal'
       : 'removeModal';
-  // Only the remove/forfeit paths have a paid variant; a pending request never
-  // reached checkout.
+  // Removing a paid player adds the exact refund below the message instead.
   const removeModalMessageKey: TranslationKey =
-    isPaidTournament && removeModalCopy !== 'declineModal'
-      ? `tournamentDetail.${removeModalCopy}.messagePaid`
+    isPaidTournament && removeModalCopy === 'forfeitModal'
+      ? 'tournamentDetail.forfeitModal.messagePaid'
       : `tournamentDetail.${removeModalCopy}.message`;
 
   const confirmRemove = useCallback(() => {
@@ -2044,6 +2082,47 @@ export const TournamentDetail: React.FC = () => {
     [openRecordScore]
   );
 
+  // A notice asked the organizer to decide a game: open its result sheet. Read
+  // it again first, another organizer may have decided it in the meantime.
+  const [matchToDecide, setMatchToDecide] = useState<TournamentMatch | null>(null);
+  useEffect(() => {
+    const matchId = params.decideMatchId;
+    if (!matchId || !isOrganizer || !shouldFetchBracket) return;
+    let isMounted = true;
+    void refetchBracket().then(({ data }) => {
+      if (!isMounted) return;
+      navigation.setParams({ decideMatchId: undefined });
+      setActiveTabKey('bracket');
+      const match = data?.find(m => m.id === matchId);
+      if (!match) return;
+      if (isSettled(match.status)) toast.info(t('eventScores.alreadyDecided'));
+      else setMatchToDecide(match);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [params.decideMatchId, isOrganizer, shouldFetchBracket, refetchBracket, navigation, toast, t]);
+
+  useEffect(() => {
+    const p1 = matchToDecide?.player1_registration_id;
+    const p2 = matchToDecide?.player2_registration_id;
+    if (!matchToDecide || !p1 || !p2 || !nameByRegId.has(p1) || !nameByRegId.has(p2)) return;
+    setMatchToDecide(null);
+    handleOrganizerOverride(matchToDecide.id, p1, p2);
+  }, [matchToDecide, nameByRegId, handleOrganizerOverride]);
+
+  const opponentOf = useCallback(
+    (tournamentMatchId: string) => {
+      const match = matches.find(m => m.id === tournamentMatchId);
+      const regId =
+        match?.player1_registration_id === myRegId
+          ? match?.player2_registration_id
+          : match?.player1_registration_id;
+      return (regId && nameByRegId.get(regId)) || t('eventScores.opponent');
+    },
+    [matches, myRegId, nameByRegId, t]
+  );
+
   const themeColors = isDark ? darkTheme : lightTheme;
   const colors = useMemo<ScreenColors>(
     () => ({
@@ -2473,17 +2552,6 @@ export const TournamentDetail: React.FC = () => {
     ? t('eventPayments.confirming')
     : t('tournamentDetail.actions.registering');
 
-  // Late entry by share link: registration closed but the bracket isn't
-  // published, so a still-active invite link still gets a visitor in.
-  const canLateEnterViaInvite =
-    !isOrganizer &&
-    tournament.status === 'registration_closed' &&
-    !tournament.bracket_locked_at &&
-    !!params.inviteToken &&
-    !isPaidTournament &&
-    !myActiveRegistration &&
-    spotsLeft > 0;
-
   const spotsLeftLabel =
     spotsLeft > 0
       ? t(
@@ -2603,18 +2671,6 @@ export const TournamentDetail: React.FC = () => {
           hint: registerHint || null,
           note: creditAppliedNote,
           testID: 'cta-register',
-        };
-      }
-      if (canLateEnterViaInvite) {
-        return {
-          label: registerBusy
-            ? t('tournamentDetail.actions.registering')
-            : t('tournamentDetail.actions.register'),
-          icon: 'person-add-outline',
-          onPress: onRegister,
-          disabled: registerBusy,
-          hint: t('tournamentDetail.dashboard.registerCta.inviteLateDescription'),
-          testID: 'cta-register-invite-late',
         };
       }
     }
@@ -2817,12 +2873,12 @@ export const TournamentDetail: React.FC = () => {
   // paid entry (lt-settle-event-payments). The deadline lines are here rather
   // than only in the funnel because this is the screen someone reads BEFORE
   // registering, and losing a game you never played is the thing most worth
-  // knowing in advance.
+  // knowing in advance. They only hold where the app decides at the deadline.
   const goodToKnowLines = [
     t('tournamentDetail.goodToKnow.courts'),
     t('tournamentDetail.goodToKnow.scheduling'),
-    t('tournamentDetail.goodToKnow.availabilityRule'),
-    t('tournamentDetail.goodToKnow.deadlineRule'),
+    funnelEnabled ? t('tournamentDetail.goodToKnow.availabilityRule') : null,
+    funnelEnabled ? t('tournamentDetail.goodToKnow.deadlineRule') : null,
     isPaidTournament ? t('tournamentDetail.goodToKnow.cancelRefund') : null,
   ].filter((l): l is string => !!l);
 
@@ -3049,6 +3105,7 @@ export const TournamentDetail: React.FC = () => {
         {currentTabKey === 'overview' && (
           <OverviewTab
             tournament={tournament}
+            opponentOf={opponentOf}
             colors={colors}
             t={t}
             locale={locale}
@@ -3433,9 +3490,12 @@ export const TournamentDetail: React.FC = () => {
       <ConfirmationModal
         visible={!!removeTarget && !!tournament}
         title={t(`tournamentDetail.${removeModalCopy}.title`)}
-        message={t(removeModalMessageKey, {
-          name: removeTarget ? getHumanName(removeTarget, '') : '',
-        })}
+        message={[
+          t(removeModalMessageKey, {
+            name: removeTarget ? getHumanName(removeTarget, '') : '',
+          }),
+          ...removeRefundLines,
+        ].join('\n\n')}
         confirmLabel={t(`tournamentDetail.${removeModalCopy}.confirm`)}
         cancelLabel={t(`tournamentDetail.${removeModalCopy}.keepIt`)}
         destructive

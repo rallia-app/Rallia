@@ -46,6 +46,15 @@ DECLARE
     v_org uuid; v_t tournaments; v_ver int; v_u uuid; v_res record; v_n int;
     v_roster uuid[]; v_name text; v_size int;
 BEGIN
+    -- Staging or local only, proven by the address this database's own cron jobs call. No proof, no run.
+    IF NOT EXISTS (
+        SELECT 1 FROM vault.decrypted_secrets
+         WHERE name = 'supabase_functions_url'
+           AND decrypted_secret ~ '^(https://ahbaeewecdeguxtxtvhr\.supabase\.co|http://(host\.docker\.internal|127\.0\.0\.1|localhost)(:[0-9]+)?)/?$'
+    ) THEN
+        RAISE EXCEPTION 'REFUSED: this script only runs on staging or on a local database. The vault secret supabase_functions_url does not prove that this is one.';
+    END IF;
+
     -- ÉTAPE 0 check
     SELECT count(*) INTO v_n FROM tournaments
      WHERE name LIKE 'Série 3 Montréal · Tennis ·%' AND scheduling_funnel_enabled

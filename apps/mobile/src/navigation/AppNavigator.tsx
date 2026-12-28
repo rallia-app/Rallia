@@ -950,13 +950,20 @@ function CommunityTabIcon({ color, size }: { color: string; size: number }) {
 }
 
 /**
- * Chat tab icon with tour step and a badge counting conversations with unread messages
+ * Chat tab icon with tour step and a badge counting the selected sport's unread conversations
  */
 function ChatTabIconWithTour({ color, size }: { color: string; size: number }) {
   const { t } = useTranslation();
   const { session } = useAuth();
   const playerId = session?.user?.id;
-  const { data: unreadCount } = useUnreadConversationsCount(playerId);
+  const { selectedSport, userSports, isLoading: isLoadingSports } = useSport();
+  // Wait for the sport at launch, so the badge never flashes the all-sports count.
+  const isSportKnown = !!selectedSport || (!isLoadingSports && userSports.length === 0);
+  const { data: unreadCount } = useUnreadConversationsCount(
+    playerId,
+    selectedSport?.id,
+    isSportKnown
+  );
   const { colors } = useThemeStyles();
   const queryClient = useQueryClient();
 

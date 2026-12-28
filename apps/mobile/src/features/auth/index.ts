@@ -16,4 +16,4 @@ export { useSocialAuth } from './hooks/useSocialAuth';
 export type { SocialProvider, SocialAuthResult } from './hooks/useSocialAuth';
 
 // Utilities
-export { checkOnboardingStatus, getFriendlyErrorMessage, RESEND_COOLDOWN_SECONDS } from './utils';
+export { checkOnboardingStatus, RESEND_COOLDOWN_SECONDS } from './utils';

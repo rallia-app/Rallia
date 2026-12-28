@@ -31,6 +31,7 @@ import {
   navigateToIncomingReferenceRequestsFromOutside,
   navigateToWeeklyCheckInFromOutside,
 } from '#/navigation/navigationRef';
+import { gameToDecide } from '@rallia/shared-utils';
 import * as Analytics from '#/services/analytics';
 import { buildRecoveryFilters } from '#/utils/recoveryFilters';
 
@@ -496,7 +497,7 @@ export function usePushNotifications(
       return;
     }
 
-    // Weekly check-in reminder — opens the wizard. It carries no target id, so
+    // Check-in reminder: opens the wizard. It carries no target id, so
     // it routes ahead of the id-keyed branches below.
     if (notificationType === 'availability_refresh_reminder') {
       navigateToWeeklyCheckInFromOutside('push');
@@ -598,7 +599,7 @@ export function usePushNotifications(
       if (isTournamentNotification) {
         const tournamentId = (data.tournamentId ?? data.targetId) as string | undefined;
         if (tournamentId) {
-          navigateToTournamentDetailFromOutside(tournamentId);
+          navigateToTournamentDetailFromOutside(tournamentId, gameToDecide(notificationType, data));
           Logger.logUserAction('push_notification_deep_link', {
             tournamentId,
             type: notificationType,
@@ -617,7 +618,11 @@ export function usePushNotifications(
         const sessionId = (data.sessionId ?? data.targetId) as string | undefined;
         const leagueId = data.leagueId as string | undefined;
         if (sessionId && leagueId) {
-          navigateToSessionDetailFromOutside(sessionId, leagueId);
+          navigateToSessionDetailFromOutside(
+            sessionId,
+            leagueId,
+            gameToDecide(notificationType, data)
+          );
           Logger.logUserAction('push_notification_deep_link', {
             sessionId,
             leagueId,

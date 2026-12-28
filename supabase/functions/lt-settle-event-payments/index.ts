@@ -44,6 +44,7 @@ import {
   retrieveCharge,
 } from '../_shared/lt-entry-refund.ts';
 import {
+  alertOverRefund,
   errorText,
   formatCents,
   raisePaymentAlert,
@@ -279,7 +280,7 @@ async function refundCancelled(admin: Admin, stripe: Stripe): Promise<number> {
         // The entry sits in the organizer's connected balance; the executor claws
         // it back with an explicit transfer reversal, then refunds the player.
         // Rallia's service fee is kept either way.
-        await executeEntryRefund(stripe, {
+        const { overCents } = await executeEntryRefund(stripe, {
           paymentId: row.payment_id,
           paymentIntentId: row.stripe_payment_intent_id,
           chargeId: row.stripe_charge_id,
@@ -287,6 +288,7 @@ async function refundCancelled(admin: Admin, stripe: Stripe): Promise<number> {
           reason: 'event_cancelled',
           idempotencyPrefix: `lt-cancel-refund-${hourKey()}`,
         });
+        if (overCents > 0) await alertOverRefund(admin, row.payment_id, overCents, row.currency);
       }
 
       const now = new Date().toISOString();

@@ -4,6 +4,7 @@
 
 import { getTranslations as getLocaleTranslations } from '@rallia/shared-translations';
 import type { Locale } from '@rallia/shared-translations';
+import { DEFAULT_NOTIFICATION_PREFERENCES, type DeliveryChannelEnum } from '@rallia/shared-types';
 
 // ---------------------------------------------------------------------------
 // Notification types (mirrors supabase/functions/send-notification/types.ts)
@@ -127,66 +128,15 @@ export const NOTIFICATION_CATEGORIES: Record<NotificationType, NotificationCateg
 };
 
 // ---------------------------------------------------------------------------
-// Default delivery preferences (mirrors types.ts DEFAULT_PREFERENCES)
+// Default delivery preferences: the list the app and send-notification use
 // ---------------------------------------------------------------------------
 
-export type DeliveryChannel = 'email' | 'push' | 'sms';
+export type DeliveryChannel = DeliveryChannelEnum;
 
-export const DEFAULT_PREFERENCES: Record<NotificationType, Record<DeliveryChannel, boolean>> = {
-  match_invitation: { email: true, push: true, sms: false },
-  match_join_request: { email: true, push: true, sms: false },
-  match_join_accepted: { email: true, push: true, sms: false },
-  match_join_rejected: { email: true, push: true, sms: false },
-  match_player_joined: { email: false, push: true, sms: false },
-  match_cancelled: { email: true, push: true, sms: true },
-  match_updated: { email: false, push: true, sms: false },
-  match_starting_soon: { email: false, push: true, sms: true },
-  match_check_in_available: { email: true, push: true, sms: false },
-  match_new_available: { email: false, push: true, sms: false },
-  match_spot_opened: { email: false, push: true, sms: false },
-  court_booking_nudge: { email: false, push: true, sms: false },
-  recurring_court_opened: { email: false, push: true, sms: false },
-  match_last_minute_spots: { email: false, push: true, sms: false },
-  match_unfilled_recovery: { email: false, push: true, sms: false },
-  play_rhythm_nudge: { email: false, push: true, sms: false },
-  tournament_registration_open: { email: false, push: true, sms: false },
-  nearby_match_available: { email: false, push: true, sms: false },
-  player_kicked: { email: true, push: true, sms: false },
-  player_left: { email: false, push: true, sms: false },
-  chat: { email: false, push: true, sms: false },
-  new_message: { email: false, push: true, sms: false },
-  rating_verified: { email: true, push: true, sms: false },
-  reminder: { email: false, push: true, sms: false },
-  payment: { email: true, push: true, sms: false },
-  support: { email: true, push: false, sms: false },
-  system: { email: true, push: false, sms: false },
-  feedback_request: { email: true, push: true, sms: false },
-  feedback_reminder: { email: true, push: true, sms: false },
-  score_confirmation: { email: true, push: true, sms: false },
-  reference_request_received: { email: false, push: true, sms: false },
-  reference_request_accepted: { email: false, push: true, sms: false },
-  reference_request_declined: { email: false, push: true, sms: false },
-  reference_request_dismissed: { email: false, push: true, sms: false },
-  community_join_request: { email: false, push: true, sms: false },
-  community_join_accepted: { email: false, push: true, sms: false },
-  community_join_rejected: { email: false, push: true, sms: false },
-  booking_created: { email: true, push: false, sms: false },
-  booking_cancelled_by_player: { email: true, push: false, sms: false },
-  booking_modified: { email: true, push: false, sms: false },
-  new_member_joined: { email: true, push: false, sms: false },
-  member_left: { email: true, push: false, sms: false },
-  member_role_changed: { email: true, push: false, sms: false },
-  payment_received: { email: true, push: false, sms: false },
-  payment_failed: { email: true, push: false, sms: true },
-  refund_processed: { email: true, push: false, sms: false },
-  daily_summary: { email: false, push: false, sms: false },
-  weekly_report: { email: true, push: false, sms: false },
-  booking_confirmed: { email: true, push: false, sms: false },
-  booking_reminder: { email: true, push: false, sms: true },
-  booking_cancelled_by_org: { email: true, push: false, sms: true },
-  membership_approved: { email: true, push: false, sms: false },
-  org_announcement: { email: true, push: false, sms: false },
-};
+export const DEFAULT_PREFERENCES: Record<
+  NotificationType,
+  Record<DeliveryChannel, boolean>
+> = DEFAULT_NOTIFICATION_PREFERENCES;
 
 // ---------------------------------------------------------------------------
 // Email template registry (matches supabase/functions/email-preview TEMPLATES)

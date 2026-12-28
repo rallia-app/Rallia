@@ -1,0 +1,60 @@
+name: Database Tests
+
+# Payments, tournament rules and access rights, tested on a throwaway database.
+# Not required by the ruleset on main: a failure shows on the pull request but does not block it.
+# Always reports, so it can become required: with no database change, only the steps are skipped.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read # for paths-filter
+
+concurrency:
+  group: database-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-tests:
+    name: Database Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # as in ci.yml, for paths-filter
+
+      - name: Detect database changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            database:
+              - 'supabase/**'
+              - 'scripts/tournaments/**'
+              - 'scripts/dev/db-test.sh'
+              - 'scripts/dev/test-tournament-script-guards.sh'
+              - '.github/workflows/database-tests.yml'
+
+      # Unset when started by hand: the tests run.
+      - name: Start a database with every migration
+        if: steps.filter.outputs.database != 'false'
+        run: npx --yes supabase@2.122.1 db start
+
+      - name: Load the sample data
+        if: steps.filter.outputs.database != 'false'
+        run: psql "$DB_URL" -q -v ON_ERROR_STOP=1 -v seed_env=local -f supabase/seed.sql > seed.log 2>&1 || { tail -50 seed.log; exit 1; }
+
+      - name: Run the database tests
+        if: steps.filter.outputs.database != 'false'
+        run: bash scripts/dev/db-test.sh "$DB_URL"
+
+      - name: Check that the tournament scripts refuse production
+        if: steps.filter.outputs.database != 'false'
+        run: bash scripts/dev/test-tournament-script-guards.sh "$DB_URL"

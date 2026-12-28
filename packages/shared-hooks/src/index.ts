@@ -25,6 +25,7 @@ export * from './useCreateMatch';
 export * from './useCoPlayerUpcomingGames';
 export * from './useTournaments';
 export * from './useLeagues';
+export * from './useScoreContest';
 export * from './useEvents';
 export * from './useUpdateMatch';
 export * from './useMatches';
@@ -92,6 +93,7 @@ export * from './useProfileCompleteness';
 export * from './useOnboardingGaps';
 export * from './onboardingGapItems';
 export * from './useCoverageCheck';
+export * from './homeLocationSync';
 export * from './useMarket';
 
 // Platform-specific exports - Metro resolves .native.ts for React Native builds

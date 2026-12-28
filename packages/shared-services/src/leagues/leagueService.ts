@@ -120,10 +120,8 @@ export interface LeagueMemberWithProfile extends LeagueMember {
 export async function listPublicLeagues(
   opts: { sportId?: string; marketId?: string | null } = {}
 ): Promise<LeagueListItem[]> {
-  // Paused leagues stay listed on purpose. They take no new members (league_join
-  // requires status 'active' and answers LEAGUE_NOT_ACTIVE), but a league that
-  // pauses for a season should not vanish from discovery. 'closed' is excluded:
-  // there is nothing left to join or follow.
+  // Only leagues that take new members: league_join answers LEAGUE_NOT_ACTIVE
+  // on a paused one. Members still find theirs through listMyLeagues.
   //
   // Community visibility is deliberately NOT surfaced here. leagues_select would
   // permit it (it restricts community leagues to active members of the league's
@@ -133,7 +131,7 @@ export async function listPublicLeagues(
     .from('leagues')
     .select(LIST_SELECT)
     .eq('visibility', 'public')
-    .in('status', ['active', 'paused'])
+    .eq('status', 'active')
     .eq('league_members.status', 'active')
     .order('created_at', { ascending: false });
   if (opts.sportId) query = query.eq('sport_id', opts.sportId);
@@ -1173,6 +1171,33 @@ export async function getSeasonClosePreview(seasonId: string): Promise<SeasonClo
     paidCount: row?.paid_count ?? 0,
     cardCents: Number(row?.card_cents ?? 0),
     creditCents: Number(row?.credit_cents ?? 0),
+    currency: row?.currency ?? null,
+  };
+}
+
+export interface SeasonRemovalRefund {
+  /** What is left to give back, after any earlier refund. */
+  cardCents: number;
+  creditCents: number;
+  refundedCents: number;
+  currency: string | null;
+}
+
+/** What removing this player from the season gives back to them. */
+export async function getSeasonRemovalRefund(
+  seasonId: string,
+  userId: string
+): Promise<SeasonRemovalRefund> {
+  const { data, error } = await supabase.rpc('season_removal_refund_preview', {
+    p_season_id: seasonId,
+    p_user_id: userId,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    cardCents: Number(row?.card_cents ?? 0),
+    creditCents: Number(row?.credit_cents ?? 0),
+    refundedCents: Number(row?.refunded_cents ?? 0),
     currency: row?.currency ?? null,
   };
 }

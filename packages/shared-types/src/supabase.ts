@@ -13065,6 +13065,10 @@ export type Database = {
         Args: { p_player_id: string }
         Returns: number
       }
+      get_unread_conversations_count_for_sport: {
+        Args: { p_player_id: string; p_sport_id?: string }
+        Returns: number
+      }
       get_upcoming_games_from_co_players: {
         Args: { p_limit?: number; p_match_id: string }
         Returns: {
@@ -15335,6 +15339,15 @@ export type Database = {
           user_id: string
         }[]
       }
+      season_removal_refund_preview: {
+        Args: { p_season_id: string; p_user_id: string }
+        Returns: {
+          card_cents: number
+          credit_cents: number
+          currency: string
+          refunded_cents: number
+        }[]
+      }
       season_remove_member: {
         Args: { p_season_member_id: string; p_version_was: number }
         Returns: {
@@ -15562,6 +15575,44 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      session_contest_score: {
+        Args: { p_session_match_id: string }
+        Returns: {
+          court_id: string | null
+          court_label: string | null
+          created_at: string
+          format: Database["public"]["Enums"]["entry_format"]
+          id: string
+          is_drill: boolean
+          is_three_player: boolean
+          locked: boolean
+          match_id: string | null
+          played_at: string | null
+          round_number: number
+          scheduled_at: string | null
+          score: string | null
+          session_id: string
+          status: Database["public"]["Enums"]["session_match_status"]
+          team_a_user_ids: string[]
+          team_b_user_ids: string[]
+          updated_at: string
+          version: number
+          winner_team: Database["public"]["Enums"]["pairing_team"] | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "session_matches"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      session_contestable_scores: {
+        Args: { p_session_id: string }
+        Returns: {
+          id: string
+          score: string
+        }[]
       }
       session_create: {
         Args: {
@@ -16440,6 +16491,50 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      tournament_contest_score: {
+        Args: { p_tournament_match_id: string }
+        Returns: {
+          bracket_side: string
+          court_id: string | null
+          created_at: string
+          deadline_nudge12_at: string | null
+          deadline_nudge48_at: string | null
+          deadline_override_at: string | null
+          id: string
+          loser_next_match_id: string | null
+          match_id: string | null
+          match_position: number
+          next_match_id: string | null
+          next_match_slot: number | null
+          played_at: string | null
+          player1_is_bye: boolean
+          player1_registration_id: string | null
+          player2_is_bye: boolean
+          player2_registration_id: string | null
+          pool_number: number | null
+          round_number: number
+          scheduled_at: string | null
+          score: string | null
+          status: Database["public"]["Enums"]["tournament_match_status"]
+          tournament_id: string
+          updated_at: string
+          version: number
+          winner_registration_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tournament_matches"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      tournament_contestable_scores: {
+        Args: { p_tournament_id: string }
+        Returns: {
+          id: string
+          score: string
+        }[]
+      }
       tournament_create: {
         Args: {
           p_bracket_type?: Database["public"]["Enums"]["bracket_type"]
@@ -17078,6 +17173,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      tournament_removal_refund_preview: {
+        Args: { p_registration_id: string }
+        Returns: {
+          card_cents: number
+          credit_cents: number
+          currency: string
+          refunded_cents: number
+        }[]
       }
       tournament_remove_co_organizer: {
         Args: { p_tournament_id: string; p_user_id: string }
@@ -18026,6 +18130,8 @@ export type Database = {
         | "tournament_match_cancelled"
         | "reference_request_dismissed"
         | "account_suspended"
+        | "session_score_contested"
+        | "season_member_removed"
       odd_cardinality_mode: "bye" | "three_player" | "drill"
       opponent_level_assessment_enum: "below" | "at" | "above"
       organization_nature_enum: "public" | "private"
@@ -18733,6 +18839,8 @@ export const Constants = {
         "tournament_match_cancelled",
         "reference_request_dismissed",
         "account_suspended",
+        "session_score_contested",
+        "season_member_removed",
       ],
       odd_cardinality_mode: ["bye", "three_player", "drill"],
       opponent_level_assessment_enum: ["below", "at", "above"],

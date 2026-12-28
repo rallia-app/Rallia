@@ -763,8 +763,8 @@ const CardFooter: React.FC<CardFooterProps> = ({
     ctaBorderColor = status.warning.DEFAULT;
     ctaDisabled = true;
     ctaIcon = 'time-outline';
-  } else if (isInvited && !isFull && !isRequestMode) {
-    // Invited (pending status) to direct-join match with spots → opens the
+  } else if (isInvited && !isFull) {
+    // Invited (pending status) to a match with spots, ask-to-join or not → opens the
     // detail sheet where the user can accept, decline, or suggest a different
     // time, so "Manage" reads more honestly than "Accept" here.
     ctaLabel = t('match.cta.manageInvitation' as TranslationKey);

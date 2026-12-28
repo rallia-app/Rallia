@@ -9,6 +9,7 @@ import {
   useMutation,
   useQueryClient,
   useInfiniteQuery,
+  focusManager,
   type InfiniteData,
   type QueryClient,
   type QueryKey,
@@ -58,6 +59,16 @@ import {
   type PairingScoreContext,
 } from '@rallia/shared-services';
 import type { ConversationFilter } from '@rallia/shared-types';
+import { generateUuidV4 } from '@rallia/shared-utils';
+
+import { createCatchUp, MESSAGES_PAGE_SIZE, RECENT_MESSAGES_LIMIT } from './chatCatchUp';
+import {
+  getOldestCursor,
+  insertMessage,
+  optimisticId,
+  type MessageCursor,
+  type MessagesPages,
+} from './chatMessagesCache';
 
 // ============================================================================
 // QUERY KEYS
@@ -84,8 +95,8 @@ export const chatKeys = {
   // Filtered + paginated conversations (extends playerConversations for partial-key invalidation)
   filteredConversations: (playerId: string, params?: Record<string, unknown>) =>
     [...chatKeys.playerConversations(playerId), params] as const,
-  unreadConversationsCount: (playerId: string) =>
-    [...chatKeys.all, 'unreadConversationsCount', playerId] as const,
+  unreadConversationsCount: (playerId: string, sportId?: string) =>
+    [...chatKeys.all, 'unreadConversationsCount', playerId, ...(sportId ? [sportId] : [])] as const,
   // New enhanced keys
   onlineStatus: (playerIds: string[]) =>
     [...chatKeys.all, 'onlineStatus', playerIds.join(',')] as const,
@@ -198,13 +209,17 @@ export function useFilteredConversations(options: UseFilteredConversationsOption
 }
 
 /**
- * Get count of conversations with unread messages (for Unread chip badge)
+ * Count the unread conversations the inbox lists for a sport (chat tab badge)
  */
-export function useUnreadConversationsCount(playerId: string | undefined) {
+export function useUnreadConversationsCount(
+  playerId: string | undefined,
+  sportId?: string,
+  enabled = true
+) {
   return useQuery({
-    queryKey: chatKeys.unreadConversationsCount(playerId || ''),
-    queryFn: () => getUnreadConversationsCount(playerId!),
-    enabled: !!playerId,
+    queryKey: chatKeys.unreadConversationsCount(playerId || '', sportId),
+    queryFn: () => getUnreadConversationsCount(playerId!, sportId),
+    enabled: enabled && !!playerId,
     staleTime: 10 * 1000, // 10 seconds
   });
 }
@@ -287,30 +302,29 @@ export function useGetOrCreateDirectConversation() {
 // ============================================================================
 
 /**
- * Get messages for a conversation with infinite scroll
+ * Get messages for a conversation with infinite scroll.
+ *
+ * Pair it with useChatRealtime, which catches up when the app or the network
+ * comes back: refetching here would reload every page already scrolled through.
  */
-export function useMessages(conversationId: string | undefined, pageSize = 50) {
+export function useMessages(conversationId: string | undefined) {
   return useInfiniteQuery({
     queryKey: chatKeys.messages(conversationId || ''),
-    queryFn: async ({ pageParam = 0 }) => {
-      const messages = await getMessages(conversationId!, {
-        limit: pageSize,
-        offset: pageParam,
-      });
-      return messages;
-    },
-    getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.length < pageSize) {
-        return undefined; // No more pages
-      }
-      return allPages.flat().length;
-    },
-    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      getMessages(conversationId!, { limit: MESSAGES_PAGE_SIZE, before: pageParam }),
+    // Paging from the oldest message, not by count: messages keep arriving.
+    getNextPageParam: lastPage =>
+      lastPage.length < MESSAGES_PAGE_SIZE ? undefined : getOldestCursor(lastPage),
+    initialPageParam: null as MessageCursor | null,
     enabled: !!conversationId,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 }
 
-type MessagesPages = { pages: MessageWithSender[][]; pageParams: number[] };
+// Id of each message being sent, chosen before sending so the placeholder and
+// the server row can be matched whichever way the row comes back.
+const outgoingIds = new WeakMap<SendMessageInput, string>();
 
 /**
  * Send a message optimistically.
@@ -325,16 +339,20 @@ export function useSendMessage() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: SendMessageInput) => sendMessage(input),
+    mutationFn: (input: SendMessageInput) =>
+      sendMessage({ ...input, id: input.id ?? outgoingIds.get(input) }),
     onMutate: async input => {
       const messagesKey = chatKeys.messages(input.conversation_id);
 
       // Stop in-flight refetches from clobbering the optimistic insert
+      const interruptedLoad = queryClient.isFetching({ queryKey: messagesKey, exact: true }) > 0;
       await queryClient.cancelQueries({ queryKey: messagesKey });
 
       const previousMessages = queryClient.getQueryData<MessagesPages>(messagesKey);
 
-      const tempId = `optimistic-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const messageId = input.id ?? generateUuidV4();
+      outgoingIds.set(input, messageId);
+      const tempId = optimisticId(messageId);
 
       // Enrich with the sender's own profile from the cached conversation
       const conversation = queryClient.getQueryData<ConversationWithDetails>(
@@ -378,7 +396,7 @@ export function useSendMessage() {
 
       queryClient.setQueryData(messagesKey, (oldData: MessagesPages | undefined) => {
         if (!oldData?.pages) {
-          return { pages: [[optimisticMessage]], pageParams: [0] };
+          return { pages: [[optimisticMessage]], pageParams: [null] };
         }
         const firstPage = oldData.pages[0] || [];
         return {
@@ -387,37 +405,13 @@ export function useSendMessage() {
         };
       });
 
-      return { tempId };
+      return { tempId, interruptedLoad };
     },
-    onSuccess: (newMessage, variables, context) => {
-      const realMsg = newMessage as MessageWithSender;
-      const tempId = context?.tempId;
-
+    onSuccess: (newMessage, variables) => {
       queryClient.setQueryData(
         chatKeys.messages(variables.conversation_id),
-        (oldData: MessagesPages | undefined) => {
-          if (!oldData?.pages) return oldData;
-
-          // Replace the optimistic placeholder in place with the server row
-          const tempExists = oldData.pages.some(page => page.some(m => m.id === tempId));
-          if (tempExists) {
-            return {
-              ...oldData,
-              pages: oldData.pages.map(page => page.map(m => (m.id === tempId ? realMsg : m))),
-            };
-          }
-
-          // Placeholder is gone (e.g. cache was reset) — make sure the real
-          // message is present without duplicating it
-          if (oldData.pages.some(page => page.some(m => m.id === realMsg.id))) {
-            return oldData;
-          }
-          const firstPage = oldData.pages[0] || [];
-          return {
-            ...oldData,
-            pages: [[realMsg, ...firstPage], ...oldData.pages.slice(1)],
-          };
-        }
+        (oldData: MessagesPages | undefined) =>
+          oldData?.pages ? insertMessage(oldData, newMessage) : oldData
       );
 
       // Invalidate conversations list so the inbox shows the latest message
@@ -442,6 +436,10 @@ export function useSendMessage() {
           };
         }
       );
+    },
+    onSettled: (_data, _err, variables, context) => {
+      if (!context?.interruptedLoad) return;
+      queryClient.invalidateQueries({ queryKey: chatKeys.messages(variables.conversation_id) });
     },
   });
 }
@@ -492,6 +490,13 @@ function findCachedConversation(
   return undefined;
 }
 
+// The sport of a list or count key: both carry it right after the player id, alone or in the params.
+function sportOfKey(queryKey: QueryKey): string | undefined {
+  const scope = queryKey[chatKeys.playerConversations('').length];
+  if (typeof scope === 'string') return scope;
+  return (scope as { sportId?: string } | undefined)?.sportId;
+}
+
 const MARK_MESSAGES_AS_READ_KEY = [...chatKeys.all, 'markMessagesAsRead'] as const;
 
 /**
@@ -517,9 +522,11 @@ export function useMarkMessagesAsRead() {
       const previousLists = queryClient.getQueriesData<ConversationListCache>({
         queryKey: listKey,
       });
-      const previousCounts = [totalKey, convsKey].flatMap(queryKey =>
-        queryClient.getQueriesData<number>({ queryKey, exact: true })
-      );
+      const previousTotals = queryClient.getQueriesData<number>({
+        queryKey: totalKey,
+        exact: true,
+      });
+      const previousConvs = queryClient.getQueriesData<number>({ queryKey: convsKey });
       const cached = findCachedConversation(previousLists, variables.conversationId);
 
       patchConversationCaches(queryClient, variables.playerId, conv =>
@@ -534,12 +541,25 @@ export function useMarkMessagesAsRead() {
         queryClient.setQueriesData<number>({ queryKey: totalKey, exact: true }, old =>
           old === undefined ? old : Math.max(0, old - unread)
         );
-        queryClient.setQueriesData<number>({ queryKey: convsKey, exact: true }, old =>
-          old === undefined ? old : Math.max(0, old - 1)
-        );
       }
+      // One count per sport: only those whose own list holds the conversation go down.
+      previousConvs.forEach(([queryKey, count]) => {
+        const sportId = sportOfKey(queryKey);
+        const listed = findCachedConversation(
+          previousLists.filter(([key]) => sportOfKey(key) === sportId),
+          variables.conversationId
+        );
+        if (count === undefined || !listed || listed.is_archived || listed.unread_count === 0) {
+          return;
+        }
+        queryClient.setQueryData<number>(queryKey, Math.max(0, count - 1));
+      });
 
-      const previous: Array<[QueryKey, unknown]> = [...previousLists, ...previousCounts];
+      const previous: Array<[QueryKey, unknown]> = [
+        ...previousLists,
+        ...previousTotals,
+        ...previousConvs,
+      ];
       return { previous };
     },
     onError: (_err, _variables, context) => {
@@ -822,7 +842,7 @@ export function useConversationUnreadRealtime(
   useEffect(() => {
     if (!conversationId || !playerId) return;
 
-    const channel = subscribeToMessages(conversationId, {
+    const unsubscribe = subscribeToMessages(conversationId, {
       onInsert: () => {
         // Invalidate both unread count queries when a new message arrives
         queryClient.invalidateQueries({
@@ -834,9 +854,7 @@ export function useConversationUnreadRealtime(
       },
     });
 
-    return () => {
-      unsubscribeFromChannel(channel);
-    };
+    return unsubscribe;
   }, [conversationId, playerId, queryClient]);
 }
 
@@ -846,13 +864,16 @@ export function useConversationUnreadRealtime(
 
 /**
  * Subscribe to real-time messages in a conversation
- * Handles new messages, edits, and deletions
+ * Handles new messages, edits, and deletions, and catches up on what was
+ * missed when the app comes back to the foreground or the connection returns
  */
 export function useChatRealtime(
   conversationId: string | undefined,
   playerId: string | undefined,
   callbacks?: {
     onNewMessage?: (message: Message) => void;
+    /** Other people's messages found on return: they never went through onNewMessage. */
+    onMissedMessages?: () => void;
     onMessageUpdated?: (message: Message) => void;
     onMessageDeleted?: (messageId: string) => void;
   }
@@ -866,7 +887,26 @@ export function useChatRealtime(
   useEffect(() => {
     if (!conversationId || !playerId) return;
 
-    const channel = subscribeToMessages(conversationId, {
+    const messagesKey = chatKeys.messages(conversationId);
+    const catchUp = createCatchUp({
+      queryClient,
+      queryKey: messagesKey,
+      conversationId,
+      onMissed: messages => {
+        if (messages.some(message => message.sender_id !== playerId)) {
+          callbacksRef.current?.onMissedMessages?.();
+        }
+      },
+    });
+    let hasJoined = false;
+
+    const unsubscribe = subscribeToMessages(conversationId, {
+      // Runs again after every reconnection.
+      onSubscribed: () => {
+        catchUp.run(hasJoined ? MESSAGES_PAGE_SIZE : RECENT_MESSAGES_LIMIT);
+        hasJoined = true;
+      },
+
       // Handle new messages from OTHER users only.
       // Own messages are inserted optimistically in useSendMessage.onMutate and
       // replaced in place by onSuccess. This guard is load-bearing: without it,
@@ -887,24 +927,13 @@ export function useChatRealtime(
           sender: participant?.player ?? null,
         };
 
-        queryClient.setQueryData(
-          chatKeys.messages(conversationId),
-          (oldData: { pages: MessageWithSender[][]; pageParams: number[] } | undefined) => {
-            if (!oldData) return oldData;
-
-            const firstPage = oldData.pages[0] || [];
-
-            // Already present — skip
-            if (firstPage.some(m => m.id === newMessage.id)) {
-              return oldData;
-            }
-
-            return {
-              ...oldData,
-              pages: [[enrichedMessage, ...firstPage], ...oldData.pages.slice(1)],
-            };
-          }
+        queryClient.setQueryData(messagesKey, (oldData: MessagesPages | undefined) =>
+          oldData ? insertMessage(oldData, enrichedMessage) : oldData
         );
+        // A load in progress may have read the server before this message.
+        if (queryClient.isFetching({ queryKey: messagesKey, exact: true }) > 0) {
+          catchUp.run(RECENT_MESSAGES_LIMIT);
+        }
 
         // Call custom handler via ref (avoids stale closure)
         callbacksRef.current?.onNewMessage?.(newMessage);
@@ -914,7 +943,7 @@ export function useChatRealtime(
       onUpdate: updatedMessage => {
         queryClient.setQueryData(
           chatKeys.messages(conversationId),
-          (oldData: { pages: MessageWithSender[][]; pageParams: number[] } | undefined) => {
+          (oldData: MessagesPages | undefined) => {
             if (!oldData) return oldData;
 
             // Update the message in the cache
@@ -937,7 +966,7 @@ export function useChatRealtime(
       onDelete: messageId => {
         queryClient.setQueryData(
           chatKeys.messages(conversationId),
-          (oldData: { pages: MessageWithSender[][]; pageParams: number[] } | undefined) => {
+          (oldData: MessagesPages | undefined) => {
             if (!oldData) return oldData;
 
             // Mark message as deleted in the cache (soft delete)
@@ -959,8 +988,14 @@ export function useChatRealtime(
       },
     });
 
+    const unsubscribeFromFocus = focusManager.subscribe(isFocused => {
+      if (isFocused) catchUp.run(MESSAGES_PAGE_SIZE);
+    });
+
     return () => {
-      unsubscribeFromChannel(channel);
+      catchUp.stop();
+      unsubscribeFromFocus();
+      unsubscribe();
     };
   }, [conversationId, playerId, queryClient]);
 }

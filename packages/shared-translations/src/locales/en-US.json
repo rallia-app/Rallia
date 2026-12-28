@@ -172,6 +172,29 @@
     "verificationCodeSent": "Verification code sent successfully",
     "enterAllDigits": "Please enter all 6 digits",
     "authFailed": "Authentication failed. Please try again.",
+    "sessionExpired": "Your session has ended. Please sign in again.",
+    "pleaseWait": "Please wait",
+    "resendIn": "You can request a new code in {seconds} s.",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "signInFailed": "Sign-in failed. Please try again.",
+      "invalidCredentials": "Invalid email or password. Please try again.",
+      "invalidEmail": "This email address doesn't look right. Check it and try again.",
+      "emailNotConfirmed": "Please verify your email address before signing in.",
+      "userNotFound": "No account found with this email address.",
+      "tooManyAttempts": "Too many attempts. Wait a few minutes before trying again.",
+      "waitBeforeNewCode": "Please wait a moment before requesting a new code.",
+      "codeUnavailable": "Sign-in by email is unavailable right now. Please try again later.",
+      "cancelled": "Sign-in was cancelled.",
+      "inProgress": "A sign-in is already in progress.",
+      "playServices": "Google Play Services is required. Update it and try again.",
+      "googleUnavailable": "Google sign-in is not available right now. Please try again.",
+      "configuration": "Sign-in is not working right now. Please try again or contact support.",
+      "appleUnavailable": "Sign in with Apple is not available on this device.",
+      "appleFailed": "Sign in with Apple failed. Please try again.",
+      "connection": "Unable to connect. Check your internet connection.",
+      "timeout": "This is taking too long. Please try again."
+    },
     "welcomeTitle": "Welcome to Rallia",
     "welcomeSubtitle": "Play More, Plan Less.",
     "continueWithGoogle": "Continue with Google",
@@ -314,10 +337,16 @@
       "tournament_completed": "Tournament finished",
       "tournament_pool_eliminated": "Pool stage result",
       "tournament_action_required": "Action needed",
+      "tournament_match_walkover": "Decided without play",
+      "tournament_dispute_escalated": "Contested tournament score",
+      "session_score_contested": "Contested league score",
+      "session_cancelled": "Session cancelled",
+      "season_cancelled": "Season cancelled",
       "league_invitation": "League invitation",
       "league_member_request": "League join request",
       "league_member_approved": "League join approved",
-      "league_member_rejected": "League request declined",
+      "league_member_rejected": "Request declined or league removal",
+      "season_member_removed": "Removed from a season",
       "session_published": "Schedule published",
       "session_confirm_reminder": "Confirm your spot",
       "season_closed": "Season closed",
@@ -1891,7 +1920,8 @@
       "preferencesUpdated": "Preferences updated successfully",
       "availabilityUpdated": "Availability updated successfully",
       "ratingUpdated": "Rating updated successfully",
-      "locationUpdated": "Location updated successfully"
+      "locationUpdated": "Location updated successfully",
+      "locationSavedOffline": "Saved on your phone. Your profile will update when you're back online."
     },
     "success": {
       "title": "Welcome to Rallia!",
@@ -2257,8 +2287,8 @@
     "typeMessage": "Type your message",
     "today": "Today",
     "yesterday": "Yesterday",
-    "participants": "{count} participant",
-    "participants_plural": "{count} participants",
+    "participants": "{count} participants",
+    "participants_one": "{count} participant",
     "agreement": {
       "welcome": "Welcome to Rallia Chat",
       "description": "Please be respectful and follow our community guidelines in all conversations.",
@@ -2314,6 +2344,13 @@
       "failedToSubmit": "Failed to submit report",
       "warningText": "Reports are taken seriously. Please only report genuine violations.",
       "selectReason": "Select a reason",
+      "reasons": {
+        "inappropriate_behavior": "Inappropriate behavior",
+        "harassment": "Harassment",
+        "spam": "Spam",
+        "cheating": "Cheating",
+        "other": "Other"
+      },
       "additionalDetails": "Additional details (optional)",
       "provideContext": "Provide more context about this report...",
       "addEvidence": "Add Evidence (Optional)",
@@ -2393,6 +2430,26 @@
       "addGroupDescription": "Add group description",
       "addMembers": "Add members",
       "inviteViaLinkOrQR": "Invite via link or QR code"
+    },
+    "groupInfo": {
+      "title": "Group info",
+      "notFound": "Conversation not found",
+      "viewProfile": "View profile",
+      "leave": "Leave group",
+      "leaveMessage": "Are you sure you want to leave this group?",
+      "leaveConfirm": "Leave",
+      "remove": "Remove from group",
+      "removeMessage": "Are you sure you want to remove {name} from this group?",
+      "removeConfirm": "Remove",
+      "promote": "Make admin",
+      "promoteMessage": "Are you sure you want to make {name} an admin?",
+      "promoteConfirm": "Make admin",
+      "demote": "Remove as admin",
+      "demoteMessage": "{name} will stay in the group but will no longer be an admin.",
+      "demoteConfirm": "Remove as admin",
+      "photoAccess": "Allow access to your photos to change the group image.",
+      "nameUpdateFailed": "The group name wasn't changed. Please try again.",
+      "imageUpdateFailed": "The group image wasn't changed. Please try again."
     },
     "messageActions": {
       "addReaction": "Add Reaction",
@@ -3560,7 +3617,7 @@
     "checkedIn": "Checked in",
     "checkInSuccess": "You have successfully checked in!",
     "checkInFailed": "Check-in Failed",
-    "checkInTooFar": "You need to be within 100 meters of the game location to check in.",
+    "checkInTooFar": "You need to be within 500 meters of the game location to check in.",
     "checkInError": "Unable to check in. Please try again.",
     "checkInNoLocation": "This match doesn't have a precise location set. Ask the organizer to update the location so you can check in.",
     "checkInLocationError": "Unable to get your location. Please ensure location services are enabled.",
@@ -3694,6 +3751,8 @@
     "contestScoreCta": "Contest it",
     "contestScoreDone": "Contested. The organizer will settle it.",
     "contestScoreError": "Could not contest this score. Try again.",
+    "contestFriendlyScoreBody": "The score will show as unsettled for everyone in this game. Nobody rules on it for you, so sort it out with the other players. Do this only if the score is wrong.",
+    "contestFriendlyScoreDone": "Contested. The score now shows as unsettled.",
     "checkInLocationDenied": {
       "title": "Location is off",
       "body": "Check-in confirms you're at the court, so Rallia needs your location. Turn it on in Settings, then try again."
@@ -4524,7 +4583,8 @@
       "suspendTitle": "Suspend {name}?",
       "suspendMessage": "{name} stays in the league but can't join sessions until you reinstate them.",
       "suspendConfirm": "Suspend",
-      "leavePaidSeason": "You're also leaving the season you paid for."
+      "leavePaidSeason": "You're also leaving the season you paid for.",
+      "removeMessagePaid": "{name} will lose access to this league and to its current season, and won't be able to join that season again."
     },
     "acceptInvite": "Accept invitation",
     "accepting": "Accepting...",
@@ -4553,14 +4613,12 @@
       "cancelConfirm": "Cancel season",
       "cancelConfirmTitle": "Cancel {name}?",
       "cancelConfirmBody": "This ends the season for everyone and can't be undone.",
-      "cancelConfirmBodyPaid": "This refunds every enrolled player per the season's refund policy and can't be undone. The Rallia service fee isn't refunded.",
       "errors": {
         "notCancellable": "This season can't be cancelled anymore.",
         "stale": "Something changed. Refresh and try again.",
         "cancelFailed": "Couldn't cancel the season. Please try again."
       },
-      "cancelReasonPlaceholder": "Reason (optional), members will see it",
-      "cancelAmounts": "{count} paid enrollment(s), {amount} in total."
+      "cancelReasonPlaceholder": "Reason (optional), members will see it"
     },
     "joinErrors": {
       "ratingRequired": "You need a rating in this sport to join this league.",
@@ -4919,10 +4977,7 @@
       "leaveConfirmBody": "You'll drop off the season roster. You can join again while the season is open.",
       "removeAccessibility": "Remove {name}",
       "removeConfirmTitle": "Remove {name}?",
-      "removeConfirmFree": "They'll be removed from the season roster.",
-      "removeConfirmRefund": "They'll be removed and refunded {amount} per the season's policy (the Rallia service fee isn't refunded). It can take a few days to land on their card.",
-      "removeConfirmNoRefund": "They'll be removed. This season has a no-refund policy, so no money goes back.",
-      "removeConfirmCutoffPassed": "They'll be removed. The refund deadline has passed, so no money goes back.",
+      "removeConfirmFree": "They'll be removed from this season and won't be able to join it again.",
       "keepMember": "Keep",
       "removeConfirm": "Remove",
       "removed": "Removed from the season",
@@ -4932,7 +4987,8 @@
         "stale": "Something changed. Refresh and try again.",
         "generic": "Couldn't remove the member. Please try again."
       },
-      "removedByOrganizer": "The organizer removed you from this season, so you can't join it again."
+      "removedByOrganizer": "The organizer removed you from this season, so you can't join it again.",
+      "removeConfirmNothingPaid": "There's no payment to refund."
     },
     "createSeason": {
       "title": "Create a season",
@@ -5044,7 +5100,13 @@
         "generic": "Couldn't prepare the invite link. Please try again."
       }
     },
-    "queuedInLineFirst": "1st in line for a spot"
+    "queuedInLineFirst": "1st in line for a spot",
+    "seasonRefund": {
+      "player": "They get their full entry back, {amount}, whatever the season's refund policy says. The Rallia service fee isn't refunded. It can take a few days to land on their card.",
+      "playerCredit": "{amount} in Rallia credit goes back to them.",
+      "everyone": "Every paid player gets their full entry back, whatever the season's refund policy says: {count} paid registration(s), {amount} in total. The Rallia service fee isn't refunded.",
+      "everyoneCredit": "{amount} in Rallia credit goes back to players."
+    }
   },
   "payoutSetup": {
     "keptTypeTitle": "Your payout account already exists",
@@ -5134,6 +5196,7 @@
       "generating": "Generating...",
       "ready": "Game sheet ready 🙌",
       "round": "Round {n}",
+      "disputed": "Contested, waiting for the organizer",
       "vs": "vs",
       "bye": "Bye: {names}",
       "lock": "Lock game",
@@ -5667,8 +5730,7 @@
         "full": "Tournament full",
         "fullDescription": "All spots are taken.",
         "spotsLeft": "{n} spots left",
-        "spotsLeftTeams": "{n} team spots left",
-        "inviteLateDescription": "Registration has closed, but your invite link still gets you in until the bracket is set."
+        "spotsLeftTeams": "{n} team spots left"
       },
       "withdrawCta": {
         "title": "You're registered",
@@ -5903,7 +5965,6 @@
     "removeModal": {
       "title": "Remove this player?",
       "message": "Remove {name} from the tournament? They won't be able to register for this tournament again.",
-      "messagePaid": "Remove {name} from the tournament? Their entry fee goes back to them, and they won't be able to register for this tournament again.",
       "confirm": "Remove",
       "keepIt": "Cancel",
       "success": "Player removed"
@@ -6237,7 +6298,16 @@
       "bodyPending": "You can sign up again while registration is open and there's room."
     }
   },
+  "eventScores": {
+    "enteredAgainst": "Score entered against {name}: {score}",
+    "contestHint": "If it is wrong, you can ask the organizer to decide.",
+    "contestClosed": "This score can no longer be contested.",
+    "alreadyDecided": "This game has already been decided.",
+    "opponent": "your opponent"
+  },
   "eventPayments": {
+    "removalFull": "They get their full entry back, {amount}. The Rallia service fee isn't refunded. It can take a few days to land on their card.",
+    "removalRest": "Part of their entry was already refunded ({refunded}). They get the rest back, {amount}. The Rallia service fee isn't refunded. It can take a few days to land on their card.",
     "paidCard": "You paid {amount}.",
     "paidCredit": "You used {credit} of Rallia credit.",
     "paidCardAndCredit": "You paid {amount} and used {credit} of Rallia credit.",
@@ -9297,6 +9367,7 @@
       "detail": {
         "title": "User Details",
         "backToUsers": "Back to Users",
+        "loadError": "Couldn't load this section. Reload the page to try again.",
         "noUser": "User not found",
         "error": "Failed to load user",
         "sections": {
@@ -9305,7 +9376,7 @@
           "sportProfiles": "Sport Profiles",
           "matchActivity": "Match Activity",
           "rating": "Rating & Certification",
-          "matchFeedback": "Match Feedback Received",
+          "matchFeedback": "Game Feedback Received",
           "reports": "Reports About Player",
           "feedback": "Feedback",
           "banHistory": "Suspension history",
@@ -9353,7 +9424,7 @@
           "noMatches": "No match history"
         },
         "matchFeedback": {
-          "empty": "No match feedback received",
+          "empty": "No game feedback received",
           "showedUp": "Showed up",
           "noShow": "No-show",
           "late": "Late",
@@ -9529,7 +9600,8 @@
             "completed": "Completed",
             "declined": "Declined",
             "expired": "Expired",
-            "cancelled": "Cancelled"
+            "cancelled": "Cancelled",
+            "dismissed": "Passed on"
           },
           "supported": "Supported",
           "notSupported": "Not Supported"

@@ -41,6 +41,8 @@ export interface EntryRefundResult {
   refundedCents: number;
   /** Clawed back from the organizer by this call. */
   reversedCents: number;
+  /** Given back beyond the entry, when someone refunded in Stripe at the same instant. */
+  overCents: number;
 }
 
 export async function executeEntryRefund(
@@ -107,20 +109,31 @@ export async function executeEntryRefund(
     );
   }
 
+  // Read again at the last moment: someone may be refunding in the dashboard right now.
+  let refundCents = 0;
   if (plan.refundCents > 0) {
+    const latest = await stripe.charges.retrieve(charge.id);
+    refundCents = Math.max(params.refundableEntryCents - latest.amount_refunded, 0);
+  }
+
+  let overCents = 0;
+  if (refundCents > 0) {
     await stripe.refunds.create(
       {
         payment_intent: params.paymentIntentId,
-        amount: plan.refundCents,
+        amount: refundCents,
         reverse_transfer: false,
         refund_application_fee: false,
         metadata,
       },
       { idempotencyKey: `${params.idempotencyPrefix}-v2-${params.paymentId}` }
     );
+    // The money has moved: a failed read here must not look like a failed refund.
+    const after = await stripe.charges.retrieve(charge.id).catch(() => null);
+    overCents = Math.max((after?.amount_refunded ?? 0) - params.refundableEntryCents, 0);
   }
 
-  return { refundedCents: plan.refundCents, reversedCents: plan.reversalCents };
+  return { refundedCents: refundCents, reversedCents: plan.reversalCents, overCents };
 }
 
 /** The charge behind a ledger row, found through the intent when not stored yet. */

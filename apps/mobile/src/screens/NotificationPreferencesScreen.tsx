@@ -97,8 +97,6 @@ const ACTIVE_NOTIFICATION_TYPES = new Set<ExtendedNotificationTypeEnum>([
   'reference_request_dismissed',
   // Email digest
   'morning_digest',
-  // Weekly availability refresh nudge
-  'availability_refresh_reminder',
   // Platform-wide announcements (email-only broadcasts)
   'admin_broadcast',
   // Leagues & Tournaments (player-facing competition lifecycle)
@@ -116,10 +114,14 @@ const ACTIVE_NOTIFICATION_TYPES = new Set<ExtendedNotificationTypeEnum>([
   'tournament_completed',
   'tournament_pool_eliminated',
   'tournament_action_required',
+  'tournament_match_walkover',
+  'tournament_dispute_escalated',
+  'session_score_contested',
   'league_invitation',
   'league_member_request',
   'league_member_approved',
   'league_member_rejected',
+  'season_member_removed',
   'session_published',
   'session_confirm_reminder',
   'session_cancelled',
@@ -173,8 +175,6 @@ const NOTIFICATION_DS_COLORS: Partial<Record<ExtendedNotificationTypeEnum, strin
   match_time_suggested: accent[600],
   match_time_suggestion_accepted: status.success.light,
   match_time_suggestion_declined: secondary[500],
-  // Weekly availability refresh
-  availability_refresh_reminder: primary[500],
   // Platform announcements
   admin_broadcast: status.info.DEFAULT,
   // Match outcome
@@ -194,10 +194,14 @@ const NOTIFICATION_DS_COLORS: Partial<Record<ExtendedNotificationTypeEnum, strin
   tournament_completed: status.success.light,
   tournament_pool_eliminated: status.info.DEFAULT,
   tournament_action_required: accent[600],
+  tournament_match_walkover: accent[600],
+  tournament_dispute_escalated: secondary[500],
+  session_score_contested: secondary[500],
   league_invitation: primary[500],
   league_member_request: primary[500],
   league_member_approved: status.success.light,
   league_member_rejected: status.error.light,
+  season_member_removed: status.error.light,
   session_published: status.info.DEFAULT,
   session_confirm_reminder: accent[600],
   // Cancellations share the tournament_cancelled colour: same kind of bad news.

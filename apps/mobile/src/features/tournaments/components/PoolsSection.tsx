@@ -201,7 +201,11 @@ export const PoolsSection: React.FC<{
               const p1Won = !!winnerRegId && winnerRegId === m.player1_registration_id;
               const p2Won = !!winnerRegId && winnerRegId === m.player2_registration_id;
               const label = !settled
-                ? t('tournamentDetail.pools.toPlay')
+                ? t(
+                    m.status === 'disputed'
+                      ? 'tournamentDetail.bracket.disputed'
+                      : 'tournamentDetail.pools.toPlay'
+                  )
                 : m.status === 'walkover'
                   ? t(
                       winnerRegId

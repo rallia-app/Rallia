@@ -172,6 +172,29 @@
     "verificationCodeSent": "Code de vérification envoyé avec succès",
     "enterAllDigits": "Entre les 6 chiffres",
     "authFailed": "L'authentification a échoué. Réessaie.",
+    "sessionExpired": "Ta session a pris fin. Reconnecte-toi.",
+    "pleaseWait": "Un instant",
+    "resendIn": "Tu pourras demander un nouveau code dans {seconds} s.",
+    "errors": {
+      "generic": "Quelque chose n'a pas fonctionné. Réessaie.",
+      "signInFailed": "La connexion a échoué. Réessaie.",
+      "invalidCredentials": "Courriel ou mot de passe incorrect. Réessaie.",
+      "invalidEmail": "Cette adresse courriel ne semble pas valide. Vérifie-la et réessaie.",
+      "emailNotConfirmed": "Confirme ton adresse courriel avant de te connecter.",
+      "userNotFound": "Aucun compte trouvé avec cette adresse courriel.",
+      "tooManyAttempts": "Trop de tentatives. Attends quelques minutes avant de réessayer.",
+      "waitBeforeNewCode": "Attends un peu avant de demander un nouveau code.",
+      "codeUnavailable": "La connexion par courriel n'est pas disponible pour l'instant. Réessaie plus tard.",
+      "cancelled": "La connexion a été annulée.",
+      "inProgress": "Une connexion est déjà en cours.",
+      "playServices": "Les services Google Play sont requis. Mets-les à jour et réessaie.",
+      "googleUnavailable": "La connexion avec Google n'est pas disponible pour l'instant. Réessaie.",
+      "configuration": "La connexion ne fonctionne pas pour l'instant. Réessaie ou contacte le soutien.",
+      "appleUnavailable": "La connexion avec Apple n'est pas disponible sur cet appareil.",
+      "appleFailed": "La connexion avec Apple a échoué. Réessaie.",
+      "connection": "Connexion impossible. Vérifie ta connexion Internet.",
+      "timeout": "Ça prend trop de temps. Réessaie."
+    },
     "welcomeTitle": "Bienvenue sur Rallia",
     "welcomeSubtitle": "Ta prochaine partie t'attend.",
     "continueWithGoogle": "Continuer avec Google",
@@ -314,10 +337,16 @@
       "tournament_completed": "Tournoi terminé",
       "tournament_pool_eliminated": "Résultat de poule",
       "tournament_action_required": "Action requise",
+      "tournament_match_walkover": "Partie décidée sans jouer",
+      "tournament_dispute_escalated": "Score de tournoi contesté",
+      "session_score_contested": "Score de ligue contesté",
+      "session_cancelled": "Séance annulée",
+      "season_cancelled": "Saison annulée",
       "league_invitation": "Invitation à la ligue",
       "league_member_request": "Demande pour la ligue",
       "league_member_approved": "Inscription à la ligue acceptée",
-      "league_member_rejected": "Demande pour la ligue refusée",
+      "league_member_rejected": "Demande refusée ou retrait d'une ligue",
+      "season_member_removed": "Retrait d'une saison",
       "session_published": "Horaire publié",
       "session_confirm_reminder": "Confirme ta présence",
       "season_closed": "Saison terminée",
@@ -1891,7 +1920,8 @@
       "preferencesUpdated": "Préférences mises à jour avec succès",
       "availabilityUpdated": "Disponibilités mises à jour avec succès",
       "ratingUpdated": "Classement mis à jour avec succès",
-      "locationUpdated": "Localisation mise à jour avec succès"
+      "locationUpdated": "Localisation mise à jour avec succès",
+      "locationSavedOffline": "C'est noté sur ton téléphone. Ton profil se mettra à jour dès que tu seras en ligne."
     },
     "success": {
       "title": "Bienvenue sur Rallia!",
@@ -2254,11 +2284,11 @@
       "title": "Aucune conversation trouvée",
       "description": "Aucune conversation ne correspond au filtre sélectionné"
     },
-    "typeMessage": "Tapez votre message",
+    "typeMessage": "Écris ton message",
     "today": "Aujourd'hui",
     "yesterday": "Hier",
-    "participants": "{count} participant",
-    "participants_plural": "{count} participants",
+    "participants": "{count} participants",
+    "participants_one": "{count} participant",
     "agreement": {
       "welcome": "Bienvenue sur Rallia Chat",
       "description": "Veuillez être respectueux et suivre nos règles communautaires dans toutes les conversations.",
@@ -2335,6 +2365,13 @@
       "failedToSubmit": "Échec de la soumission du signalement",
       "warningText": "Les signalements sont pris au sérieux. Veuillez signaler uniquement les violations authentiques.",
       "selectReason": "Sélectionnez une raison",
+      "reasons": {
+        "inappropriate_behavior": "Comportement inapproprié",
+        "harassment": "Harcèlement",
+        "spam": "Pourriel",
+        "cheating": "Tricherie",
+        "other": "Autre"
+      },
       "additionalDetails": "Détails supplémentaires (optionnel)",
       "provideContext": "Fournissez plus de contexte sur ce signalement...",
       "addEvidence": "Ajouter des preuves (optionnel)",
@@ -2393,6 +2430,26 @@
       "addGroupDescription": "Ajouter une description de groupe",
       "addMembers": "Ajouter des membres",
       "inviteViaLinkOrQR": "Inviter par lien ou code QR"
+    },
+    "groupInfo": {
+      "title": "Infos du groupe",
+      "notFound": "Conversation introuvable",
+      "viewProfile": "Voir le profil",
+      "leave": "Quitter le groupe",
+      "leaveMessage": "Veux-tu vraiment quitter ce groupe?",
+      "leaveConfirm": "Quitter",
+      "remove": "Retirer du groupe",
+      "removeMessage": "Veux-tu vraiment retirer {name} de ce groupe?",
+      "removeConfirm": "Retirer",
+      "promote": "Nommer admin",
+      "promoteMessage": "Veux-tu vraiment nommer {name} admin?",
+      "promoteConfirm": "Nommer admin",
+      "demote": "Retirer le rôle d'admin",
+      "demoteMessage": "{name} restera dans le groupe, mais ne sera plus admin.",
+      "demoteConfirm": "Retirer le rôle",
+      "photoAccess": "Autorise l'accès à tes photos pour changer l'image du groupe.",
+      "nameUpdateFailed": "Le nom du groupe n'a pas été changé. Réessaie.",
+      "imageUpdateFailed": "L'image du groupe n'a pas été changée. Réessaie."
     },
     "messageActions": {
       "addReaction": "Ajouter une réaction",
@@ -3560,7 +3617,7 @@
     "checkedIn": "Présence confirmée",
     "checkInSuccess": "Votre présence a été confirmée!",
     "checkInFailed": "Échec de la confirmation",
-    "checkInTooFar": "Vous devez être à moins de 100 mètres du lieu de la partie pour confirmer votre présence.",
+    "checkInTooFar": "Tu dois être à moins de 500 mètres du lieu de la partie pour confirmer ta présence.",
     "checkInError": "Impossible de confirmer votre présence. Veuillez réessayer.",
     "checkInNoLocation": "Cette partie n'a pas d'emplacement précis. Demandez à l'organisateur de mettre à jour le lieu pour confirmer votre présence.",
     "checkInLocationError": "Impossible d'obtenir votre position. Veuillez vérifier que les services de localisation sont activés.",
@@ -3694,6 +3751,8 @@
     "contestScoreCta": "Contester",
     "contestScoreDone": "Contesté. L'organisateur va trancher.",
     "contestScoreError": "Impossible de contester ce score. Réessaie.",
+    "contestFriendlyScoreBody": "Le score s'affichera comme non résolu pour tout le monde dans cette partie. Personne d'autre ne tranche, alors parles-en avec les autres joueurs. À faire seulement si le score est faux.",
+    "contestFriendlyScoreDone": "Contesté. Le score s'affiche maintenant comme non résolu.",
     "checkInLocationDenied": {
       "title": "Localisation désactivée",
       "body": "Pour confirmer ta présence au terrain, Rallia a besoin de ta position. Active-la dans les paramètres, puis réessaie."
@@ -4524,7 +4583,8 @@
       "suspendTitle": "Suspendre {name}?",
       "suspendMessage": "{name} reste dans la ligue mais ne peut pas rejoindre de session tant que tu ne l'as pas réactivée.",
       "suspendConfirm": "Suspendre",
-      "leavePaidSeason": "Tu quittes aussi la saison que tu as payée."
+      "leavePaidSeason": "Tu quittes aussi la saison que tu as payée.",
+      "removeMessagePaid": "{name} va perdre l'accès à la ligue et à la saison en cours, et ne pourra plus s'inscrire à cette saison."
     },
     "acceptInvite": "Accepter l'invitation",
     "accepting": "Acceptation...",
@@ -4553,14 +4613,12 @@
       "cancelConfirm": "Annuler la saison",
       "cancelConfirmTitle": "Annuler {name} ?",
       "cancelConfirmBody": "Ça met fin à la saison pour tout le monde et c'est irréversible.",
-      "cancelConfirmBodyPaid": "Ça rembourse chaque joueur inscrit selon la politique de la saison et c'est irréversible. Les frais de service Rallia ne sont pas remboursés.",
       "errors": {
         "notCancellable": "Cette saison ne peut plus être annulée.",
         "stale": "Quelque chose a changé. Rafraîchis et réessaie.",
         "cancelFailed": "Impossible d'annuler la saison. Réessaie."
       },
-      "cancelReasonPlaceholder": "Motif (optionnel), les membres le verront",
-      "cancelAmounts": "{count} inscription(s) payée(s), {amount} au total."
+      "cancelReasonPlaceholder": "Motif (optionnel), les membres le verront"
     },
     "joinErrors": {
       "ratingRequired": "Ça te prend une cote dans ce sport pour rejoindre cette ligue.",
@@ -4919,10 +4977,7 @@
       "leaveConfirmBody": "Tu seras retiré de la liste des joueurs. Tu pourras revenir tant que la saison est ouverte.",
       "removeAccessibility": "Retirer {name}",
       "removeConfirmTitle": "Retirer {name} ?",
-      "removeConfirmFree": "La personne sera retirée de la liste des joueurs.",
-      "removeConfirmRefund": "La personne sera retirée et remboursée de {amount} selon la politique de la saison (les frais de service Rallia ne sont pas remboursés). Ça peut prendre quelques jours avant d'apparaître sur sa carte.",
-      "removeConfirmNoRefund": "La personne sera retirée. Cette saison ne prévoit aucun remboursement, donc aucun montant n'est remis.",
-      "removeConfirmCutoffPassed": "La personne sera retirée. La date limite de remboursement est passée, donc aucun montant n'est remis.",
+      "removeConfirmFree": "Cette personne sera retirée de la saison et ne pourra plus s'y inscrire.",
       "keepMember": "Garder",
       "removeConfirm": "Retirer",
       "removed": "Retiré de la saison",
@@ -4932,7 +4987,8 @@
         "stale": "Quelque chose a changé. Rafraîchis et réessaie.",
         "generic": "Impossible de retirer le membre. Réessaie."
       },
-      "removedByOrganizer": "L'organisateur t'a retiré de cette saison. Tu ne peux plus t'y inscrire."
+      "removedByOrganizer": "L'organisateur t'a retiré de cette saison. Tu ne peux plus t'y inscrire.",
+      "removeConfirmNothingPaid": "Il n'y a aucun paiement à rembourser."
     },
     "createSeason": {
       "title": "Créer une saison",
@@ -5044,7 +5100,13 @@
         "generic": "Impossible de préparer le lien d'invitation. Réessaie."
       }
     },
-    "queuedInLineFirst": "1re en file pour une place"
+    "queuedInLineFirst": "1re en file pour une place",
+    "seasonRefund": {
+      "player": "Son inscription lui est remboursée au complet, soit {amount}, peu importe la politique de remboursement de la saison. Les frais de service Rallia ne sont pas remboursés. Ça peut prendre quelques jours avant d'apparaître sur sa carte.",
+      "playerCredit": "{amount} de crédit Rallia lui est remis.",
+      "everyone": "Chaque joueur qui a payé est remboursé au complet, peu importe la politique de remboursement de la saison : {count} inscription(s) payée(s), {amount} au total. Les frais de service Rallia ne sont pas remboursés.",
+      "everyoneCredit": "{amount} de crédit Rallia est remis aux joueurs."
+    }
   },
   "payoutSetup": {
     "keptTypeTitle": "Ton compte de versement existe déjà",
@@ -5134,6 +5196,7 @@
       "generating": "Génération...",
       "ready": "Feuille de parties prête 🙌",
       "round": "Ronde {n}",
+      "disputed": "Contesté, en attente de l'organisateur",
       "vs": "vs",
       "bye": "Bye : {names}",
       "lock": "Verrouiller la partie",
@@ -5667,8 +5730,7 @@
         "full": "Tournoi complet",
         "fullDescription": "Toutes les places sont prises.",
         "spotsLeft": "{n} places restantes",
-        "spotsLeftTeams": "{n} places d'équipe restantes",
-        "inviteLateDescription": "Les inscriptions sont fermées, mais ton lien d'invitation te laisse entrer tant que le tableau n'est pas fait."
+        "spotsLeftTeams": "{n} places d'équipe restantes"
       },
       "withdrawCta": {
         "title": "T'es inscrit",
@@ -5903,7 +5965,6 @@
     "removeModal": {
       "title": "Retirer ce joueur ?",
       "message": "Retirer {name} du tournoi ? Cette personne ne pourra plus s'inscrire à ce tournoi.",
-      "messagePaid": "Retirer {name} du tournoi ? Ses frais d'inscription lui sont remis, et cette personne ne pourra plus s'inscrire à ce tournoi.",
       "confirm": "Retirer",
       "keepIt": "Annuler",
       "success": "Joueur retiré"
@@ -6237,7 +6298,16 @@
       "bodyPending": "Tu pourras te réinscrire tant que les inscriptions sont ouvertes et qu'il reste de la place."
     }
   },
+  "eventScores": {
+    "enteredAgainst": "Score entré contre {name} : {score}",
+    "contestHint": "S'il est faux, tu peux demander à l'organisateur de trancher.",
+    "contestClosed": "Ce score ne peut plus être contesté.",
+    "alreadyDecided": "Cette partie est déjà réglée.",
+    "opponent": "ton adversaire"
+  },
   "eventPayments": {
+    "removalFull": "Son inscription lui est remboursée au complet, soit {amount}. Les frais de service Rallia ne sont pas remboursés. Ça peut prendre quelques jours avant d'apparaître sur sa carte.",
+    "removalRest": "Son inscription a déjà été remboursée en partie ({refunded}). Le reste lui est remboursé, soit {amount}. Les frais de service Rallia ne sont pas remboursés. Ça peut prendre quelques jours avant d'apparaître sur sa carte.",
     "paidCard": "Tu as payé {amount}.",
     "paidCredit": "Tu as utilisé {credit} de crédit Rallia.",
     "paidCardAndCredit": "Tu as payé {amount} et utilisé {credit} de crédit Rallia.",
@@ -9297,6 +9367,7 @@
       "detail": {
         "title": "Détails de l'utilisateur",
         "backToUsers": "Retour aux utilisateurs",
+        "loadError": "Impossible de charger cette section. Recharge la page pour réessayer.",
         "noUser": "Utilisateur introuvable",
         "error": "Échec du chargement de l'utilisateur",
         "sections": {
@@ -9529,7 +9600,8 @@
             "completed": "Complétée",
             "declined": "Déclinée",
             "expired": "Expirée",
-            "cancelled": "Annulée"
+            "cancelled": "Annulée",
+            "dismissed": "Passée"
           },
           "supported": "Supporté",
           "notSupported": "Non supporté"

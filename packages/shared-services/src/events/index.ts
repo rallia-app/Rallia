@@ -9,3 +9,4 @@ export {
 } from './eventSummary';
 
 export type { EventSummary, EventEngine, EventFormat, EventPhase } from './eventSummary';
+export * from './scoreContest';

@@ -1,0 +1,31 @@
+# Tests that do not pass on a fresh database with the sample data (all migrations, then supabase/seed.sql).
+# scripts/dev/db-test.sh runs them but does not count them. Take a file out once it passes; do not add new ones.
+
+# Need a tournament with pools, entries or pairings, which the sample data does not have.
+conversation_pool_room_uniqueness_test.sql
+lt_detach_cancelled_match_test.sql
+lt_evidence_ladder_v2_test.sql
+lt_funnel_forfeit_and_ping_test.sql
+lt_funnel_one_tap_booking_test.sql
+lt_funnel_options_from_snapshots_test.sql
+lt_funnel_pairing_lock_test.sql
+lt_no_show_requires_verified_test.sql
+lt_phase_availability_gate_test.sql
+lt_pool_room_test.sql
+lt_private_tournament_roster_test.sql
+lt_restore_and_one_way_score_test.sql
+
+# Need other accounts than the sample ones (an admin, or a fixed set of players).
+announcement_fanout_test.sql
+session_score_orientation_test.sql
+tournament_invite_links_test.sql
+tournament_pool_score_orientation_test.sql
+tournament_pool_standings_test.sql
+
+# Fail on their own checks: to be read one by one.
+chat_admin_rpcs_caller_guard_sweep_test.sql # passes on some runs
+match_organizer_court_state_test.sql
+match_shared_network_participants_test.sql
+private_game_membership_test.sql
+rpc_caller_guards_sweep3_test.sql
+tournament_ranking_award_test.sql

@@ -49,7 +49,13 @@ import { renderNearbyMatchCard } from './nearbyNotificationCard';
 // the push-notification tap handler stay in sync.
 
 const BASE_WHITE = '#ffffff';
-import { lightHaptic, mediumHaptic, successHaptic, warningHaptic } from '@rallia/shared-utils';
+import {
+  gameToDecide,
+  lightHaptic,
+  mediumHaptic,
+  successHaptic,
+  warningHaptic,
+} from '@rallia/shared-utils';
 
 import * as Analytics from '#/services/analytics';
 import { buildRecoveryFilters } from '#/utils/recoveryFilters';
@@ -432,7 +438,7 @@ const Notifications: React.FC = () => {
         Analytics.notificationMarkedRead({ type: notification.type, source: 'tap' });
       }
 
-      // The weekly check-in reminder targets a wizard, not a record, so it
+      // The check-in reminder targets a wizard, not a record, so it
       // carries no target_id and has to route ahead of the gate below.
       if (notification.type === 'availability_refresh_reminder') {
         Logger.logUserAction('notification_weekly_checkin_tapped', {
@@ -524,6 +530,10 @@ const Notifications: React.FC = () => {
           });
           appNavigation.navigate('TournamentDetail', {
             tournamentId: notification.target_id,
+            decideMatchId: gameToDecide(
+              notification.type,
+              notification.payload as Record<string, unknown> | null
+            ),
           });
           return;
         }
@@ -559,7 +569,11 @@ const Notifications: React.FC = () => {
             type: notification.type,
           });
           if (sessionId && leagueId) {
-            appNavigation.navigate('SessionDetail', { sessionId, leagueId });
+            appNavigation.navigate('SessionDetail', {
+              sessionId,
+              leagueId,
+              decideMatchId: gameToDecide(notification.type, payload),
+            });
           }
           return;
         }
