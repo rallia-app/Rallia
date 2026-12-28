@@ -314,10 +314,16 @@
       "tournament_completed": "Tournament finished",
       "tournament_pool_eliminated": "Pool stage result",
       "tournament_action_required": "Action needed",
+      "tournament_match_walkover": "Decided without play",
+      "tournament_dispute_escalated": "Contested tournament score",
+      "session_score_contested": "Contested league score",
+      "session_cancelled": "Session cancelled",
+      "season_cancelled": "Season cancelled",
       "league_invitation": "League invitation",
       "league_member_request": "League join request",
       "league_member_approved": "League join approved",
-      "league_member_rejected": "League request declined",
+      "league_member_rejected": "Request declined or league removal",
+      "season_member_removed": "Removed from a season",
       "session_published": "Schedule published",
       "session_confirm_reminder": "Confirm your spot",
       "season_closed": "Season closed",
@@ -5134,6 +5140,7 @@
       "generating": "Generating...",
       "ready": "Game sheet ready 🙌",
       "round": "Round {n}",
+      "disputed": "Contested, waiting for the organizer",
       "vs": "vs",
       "bye": "Bye: {names}",
       "lock": "Lock game",
@@ -6236,6 +6243,13 @@
       "bodyTeam": "Your whole team will lose its spot. You can sign up again while registration is open and there's room.",
       "bodyPending": "You can sign up again while registration is open and there's room."
     }
+  },
+  "eventScores": {
+    "enteredAgainst": "Score entered against {name}: {score}",
+    "contestHint": "If it is wrong, you can ask the organizer to decide.",
+    "contestClosed": "This score can no longer be contested.",
+    "alreadyDecided": "This game has already been decided.",
+    "opponent": "your opponent"
   },
   "eventPayments": {
     "paidCard": "You paid {amount}.",

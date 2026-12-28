@@ -314,10 +314,16 @@
       "tournament_completed": "Tournoi terminé",
       "tournament_pool_eliminated": "Résultat de poule",
       "tournament_action_required": "Action requise",
+      "tournament_match_walkover": "Partie décidée sans jouer",
+      "tournament_dispute_escalated": "Score de tournoi contesté",
+      "session_score_contested": "Score de ligue contesté",
+      "session_cancelled": "Séance annulée",
+      "season_cancelled": "Saison annulée",
       "league_invitation": "Invitation à la ligue",
       "league_member_request": "Demande pour la ligue",
       "league_member_approved": "Inscription à la ligue acceptée",
-      "league_member_rejected": "Demande pour la ligue refusée",
+      "league_member_rejected": "Demande refusée ou retrait d'une ligue",
+      "season_member_removed": "Retrait d'une saison",
       "session_published": "Horaire publié",
       "session_confirm_reminder": "Confirme ta présence",
       "season_closed": "Saison terminée",
@@ -5134,6 +5140,7 @@
       "generating": "Génération...",
       "ready": "Feuille de parties prête 🙌",
       "round": "Ronde {n}",
+      "disputed": "Contesté, en attente de l'organisateur",
       "vs": "vs",
       "bye": "Bye : {names}",
       "lock": "Verrouiller la partie",
@@ -6236,6 +6243,13 @@
       "bodyTeam": "Toute ton équipe va perdre sa place. Vous pourrez vous réinscrire tant que les inscriptions sont ouvertes et qu'il reste de la place.",
       "bodyPending": "Tu pourras te réinscrire tant que les inscriptions sont ouvertes et qu'il reste de la place."
     }
+  },
+  "eventScores": {
+    "enteredAgainst": "Score entré contre {name} : {score}",
+    "contestHint": "S'il est faux, tu peux demander à l'organisateur de trancher.",
+    "contestClosed": "Ce score ne peut plus être contesté.",
+    "alreadyDecided": "Cette partie est déjà réglée.",
+    "opponent": "ton adversaire"
   },
   "eventPayments": {
     "paidCard": "Tu as payé {amount}.",

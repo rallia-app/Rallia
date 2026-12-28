@@ -260,6 +260,11 @@ const CTA_BY_TYPE: Record<string, CtaSpec> = {
     to: 'tournament',
     idFrom: 'tournamentId',
   },
+  tournament_registration_approved: {
+    buttonKey: 'match.button.viewTournament',
+    to: 'tournament',
+    idFrom: 'tournamentId',
+  },
   tournament_registration_removed: {
     buttonKey: 'match.button.viewTournament',
     to: 'tournament',
@@ -276,6 +281,16 @@ const CTA_BY_TYPE: Record<string, CtaSpec> = {
     idFrom: 'tournamentId',
   },
   tournament_match_completed: {
+    buttonKey: 'match.button.viewDraw',
+    to: 'tournament',
+    idFrom: 'tournamentId',
+  },
+  tournament_match_walkover: {
+    buttonKey: 'match.button.viewDraw',
+    to: 'tournament',
+    idFrom: 'tournamentId',
+  },
+  tournament_dispute_escalated: {
     buttonKey: 'match.button.viewDraw',
     to: 'tournament',
     idFrom: 'tournamentId',

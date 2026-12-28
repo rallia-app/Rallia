@@ -109,7 +109,7 @@ import {
   getMyPayoutAccount,
   TournamentPaymentError,
 } from '@rallia/shared-services';
-import type { PlayerSearchResult } from '@rallia/shared-services';
+import type { PlayerSearchResult, TournamentMatch } from '@rallia/shared-services';
 
 import { openPayoutAccount, startPayoutSetup } from '../features/eventPayments/payoutSetup';
 import { useTranslation, useRequireOnboarding, type TranslationKey } from '../hooks';
@@ -122,6 +122,7 @@ import { styles } from '../features/tournaments/detail/detailStyles';
 import { BracketTab } from '../features/tournaments/detail/BracketTab';
 import { OverviewTab } from '../features/tournaments/detail/OverviewTab';
 import { parseScoreSets, roundLabel } from '../features/tournaments/detail/BracketSection';
+import { isSettled } from '../features/tournaments/matchStatus';
 import { DetailsTab } from '../features/tournaments/detail/DetailsTab';
 import { PlayersTab } from '../features/tournaments/detail/PlayersTab';
 import { RulesTab } from '../features/tournaments/detail/RulesTab';
@@ -1227,7 +1228,7 @@ export const TournamentDetail: React.FC = () => {
     'archived',
   ];
   const shouldFetchBracket = !!tournament && bracketStatuses.includes(tournament.status);
-  const { data: matches = [] } = useTournamentMatches(
+  const { data: matches = [], refetch: refetchBracket } = useTournamentMatches(
     shouldFetchBracket ? tournament?.id : undefined
   );
 
@@ -2042,6 +2043,47 @@ export const TournamentDetail: React.FC = () => {
       openRecordScore(tournamentMatchId, p1RegId, p2RegId, 'organizer');
     },
     [openRecordScore]
+  );
+
+  // A notice asked the organizer to decide a game: open its result sheet. Read
+  // it again first, another organizer may have decided it in the meantime.
+  const [matchToDecide, setMatchToDecide] = useState<TournamentMatch | null>(null);
+  useEffect(() => {
+    const matchId = params.decideMatchId;
+    if (!matchId || !isOrganizer || !shouldFetchBracket) return;
+    let isMounted = true;
+    void refetchBracket().then(({ data }) => {
+      if (!isMounted) return;
+      navigation.setParams({ decideMatchId: undefined });
+      setActiveTabKey('bracket');
+      const match = data?.find(m => m.id === matchId);
+      if (!match) return;
+      if (isSettled(match.status)) toast.info(t('eventScores.alreadyDecided'));
+      else setMatchToDecide(match);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [params.decideMatchId, isOrganizer, shouldFetchBracket, refetchBracket, navigation, toast, t]);
+
+  useEffect(() => {
+    const p1 = matchToDecide?.player1_registration_id;
+    const p2 = matchToDecide?.player2_registration_id;
+    if (!matchToDecide || !p1 || !p2 || !nameByRegId.has(p1) || !nameByRegId.has(p2)) return;
+    setMatchToDecide(null);
+    handleOrganizerOverride(matchToDecide.id, p1, p2);
+  }, [matchToDecide, nameByRegId, handleOrganizerOverride]);
+
+  const opponentOf = useCallback(
+    (tournamentMatchId: string) => {
+      const match = matches.find(m => m.id === tournamentMatchId);
+      const regId =
+        match?.player1_registration_id === myRegId
+          ? match?.player2_registration_id
+          : match?.player1_registration_id;
+      return (regId && nameByRegId.get(regId)) || t('eventScores.opponent');
+    },
+    [matches, myRegId, nameByRegId, t]
   );
 
   const themeColors = isDark ? darkTheme : lightTheme;
@@ -3049,6 +3091,7 @@ export const TournamentDetail: React.FC = () => {
         {currentTabKey === 'overview' && (
           <OverviewTab
             tournament={tournament}
+            opponentOf={opponentOf}
             colors={colors}
             t={t}
             locale={locale}
