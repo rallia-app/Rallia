@@ -15341,6 +15341,7 @@ export type Database = {
           card_cents: number
           credit_cents: number
           currency: string
+          refunded_cents: number
         }[]
       }
       season_remove_member: {
@@ -17168,6 +17169,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      tournament_removal_refund_preview: {
+        Args: { p_registration_id: string }
+        Returns: {
+          card_cents: number
+          credit_cents: number
+          currency: string
+          refunded_cents: number
+        }[]
       }
       tournament_remove_co_organizer: {
         Args: { p_tournament_id: string; p_user_id: string }

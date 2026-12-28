@@ -57,6 +57,7 @@ import {
   tournamentPointsLadder,
   awaitWebhookSettle,
   lastDayOf,
+  tournamentRemovalLines,
 } from '@rallia/shared-utils';
 import {
   useTheme,
@@ -68,6 +69,7 @@ import {
   useParticipationTerms,
   useMyPayoutAccount,
   useCancelRefundPreview,
+  useTournamentRemovalRefund,
   useEventEarnings,
   useMyEntryPayment,
   useCreateRegistrationPayment,
@@ -886,6 +888,7 @@ export const TournamentDetail: React.FC = () => {
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<PlayerSearchResult | null>(null);
+  const [removeRefundLines, setRemoveRefundLines] = useState<string[]>([]);
   const insets = useSafeAreaInsets();
 
   // Decline reuses the remove RPC (sets 'disqualified'); the ref lets the
@@ -1516,10 +1519,45 @@ export const TournamentDetail: React.FC = () => {
     ? playersSegment
     : 'confirmed';
 
-  const handleRemovePress = useCallback((player: PlayerSearchResult) => {
-    lightHaptic();
-    setRemoveTarget(player);
-  }, []);
+  const { mutateAsync: loadRemovalRefund, isPending: isLoadingRemovalRefund } =
+    useTournamentRemovalRefund();
+  const handleRemovePress = useCallback(
+    async (player: PlayerSearchResult) => {
+      if (isLoadingRemovalRefund) return;
+      lightHaptic();
+      const reg = registrationByUserId.get(player.id);
+      let lines: string[] = [];
+      // A forfeit refunds nothing, and a pending player has not paid.
+      if (isPaidTournament && !canForfeitRegistrants && reg && reg.status !== 'pending') {
+        const refund = await loadRemovalRefund(reg.id).catch(() => null);
+        if (!refund) {
+          warningHaptic();
+          toast.error(t('eventPayments.amountsUnavailable'));
+          return;
+        }
+        const money = (cents: number) => formatPrice(cents, refund.currency ?? 'CAD', { locale });
+        lines = tournamentRemovalLines(refund).map(({ key, params: amounts }) =>
+          t(key as TranslationKey, {
+            amount: money(amounts.amountCents),
+            refunded: money(amounts.refundedCents ?? 0),
+          })
+        );
+        if (lines.length === 0) lines = [t('leagueDetail.roster.removeConfirmNothingPaid')];
+      }
+      setRemoveRefundLines(lines);
+      setRemoveTarget(player);
+    },
+    [
+      canForfeitRegistrants,
+      isLoadingRemovalRefund,
+      isPaidTournament,
+      loadRemovalRefund,
+      locale,
+      registrationByUserId,
+      t,
+      toast,
+    ]
+  );
 
   const handleRevokeInvite = useCallback(
     (row: PendingRequestRow) => {
@@ -1565,11 +1603,10 @@ export const TournamentDetail: React.FC = () => {
     : removeTargetIsPending
       ? 'declineModal'
       : 'removeModal';
-  // Only the remove/forfeit paths have a paid variant; a pending request never
-  // reached checkout.
+  // Removing a paid player adds the exact refund below the message instead.
   const removeModalMessageKey: TranslationKey =
-    isPaidTournament && removeModalCopy !== 'declineModal'
-      ? `tournamentDetail.${removeModalCopy}.messagePaid`
+    isPaidTournament && removeModalCopy === 'forfeitModal'
+      ? 'tournamentDetail.forfeitModal.messagePaid'
       : `tournamentDetail.${removeModalCopy}.message`;
 
   const confirmRemove = useCallback(() => {
@@ -3453,9 +3490,12 @@ export const TournamentDetail: React.FC = () => {
       <ConfirmationModal
         visible={!!removeTarget && !!tournament}
         title={t(`tournamentDetail.${removeModalCopy}.title`)}
-        message={t(removeModalMessageKey, {
-          name: removeTarget ? getHumanName(removeTarget, '') : '',
-        })}
+        message={[
+          t(removeModalMessageKey, {
+            name: removeTarget ? getHumanName(removeTarget, '') : '',
+          }),
+          ...removeRefundLines,
+        ].join('\n\n')}
         confirmLabel={t(`tournamentDetail.${removeModalCopy}.confirm`)}
         cancelLabel={t(`tournamentDetail.${removeModalCopy}.keepIt`)}
         destructive

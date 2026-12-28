@@ -1067,6 +1067,7 @@ export const LeagueDetail: React.FC = () => {
         t(key as TranslationKey, {
           count: String(params.count ?? 0),
           amount: formatPrice(params.amountCents, amounts.currency ?? 'CAD', { locale }),
+          refunded: formatPrice(params.refundedCents ?? 0, amounts.currency ?? 'CAD', { locale }),
         })
       ),
     [locale, t]
