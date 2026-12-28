@@ -15,6 +15,7 @@
  *   - Refuses to run against the prod project ref unless you ALSO pass --allow-prod.
  *   - Idempotent: skips a recipient who already has this campaign's message,
  *     and reuses an existing founder+recipient group thread instead of duplicating it.
+ *   - Never writes to someone who refused or whose account is not active (refusals.mjs).
  *
  * Required env:
  *   SUPABASE_URL                e.g. https://ahbaeewecdeguxtxtvhr.supabase.co   (staging)
@@ -36,6 +37,8 @@
 
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
+
+import { refusalReason } from './refusals.mjs';
 
 // ---------------------------------------------------------------------------
 // Config
@@ -323,7 +326,7 @@ function refFromUrl(url) {
 async function resolveProfileByEmail(supabase, email) {
   const { data, error } = await supabase
     .from('profile')
-    .select('id, email, first_name, preferred_locale, account_status, is_demo')
+    .select('id, email, first_name, preferred_locale, account_status, email_status, is_demo')
     .ilike('email', email)
     .limit(1)
     .maybeSingle();
@@ -547,7 +550,7 @@ async function main() {
   }
   console.log(`Sender:   ${sender.first_name} <${sender.email}>\n`);
 
-  const summary = { created: 0, reused: 0, alreadySent: 0, notFound: 0, skippedNoName: 0, skippedNoPlayer: 0, errors: 0 };
+  const summary = { created: 0, reused: 0, alreadySent: 0, notFound: 0, skippedNoName: 0, skippedNoPlayer: 0, refused: 0, errors: 0 };
 
   for (const r of recipients) {
     try {
@@ -607,9 +610,19 @@ async function main() {
         continue;
       }
 
+      const refusal = await refusalReason(supabase, {
+        profile,
+        founderIds: [...new Set([...founderIds, sender.id])],
+        conversationId: convId,
+      });
+      if (refusal) {
+        console.log(`SKIP  ${r.email}  -> ${refusal}`);
+        summary.refused++;
+        continue;
+      }
+
       const previewFirst = content.split('\n')[0];
-      const status = profile.account_status && profile.account_status !== 'active' ? ` [account:${profile.account_status}]` : '';
-      console.log(`${opts.execute ? 'SEND' : 'PLAN'}  ${r.email}  seg=${r.segment} lang=${lang} conv=${convAction}${convId ? `(${convId})` : ''}${status}`);
+      console.log(`${opts.execute ? 'SEND' : 'PLAN'}  ${r.email}  seg=${r.segment} lang=${lang} conv=${convAction}${convId ? `(${convId})` : ''}`);
       if (!opts.direct) console.log(`      title: "${title}"`);
       console.log(`      "${previewFirst}"  (${content.length} chars, ${content.split('\n').length} lines)`);
 
@@ -640,6 +653,7 @@ async function main() {
   console.log(`   not found (skipped)   : ${summary.notFound}`);
   console.log(`   no name (skipped)     : ${summary.skippedNoName}`);
   console.log(`   no player (skipped)   : ${summary.skippedNoPlayer}`);
+  console.log(`   refused (skipped)     : ${summary.refused}`);
   console.log(`   errors                : ${summary.errors}`);
   if (!opts.execute) console.log('\n   DRY RUN: nothing was written. Re-run with --execute to send.');
   console.log('------------------------------------------------------------');
