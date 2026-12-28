@@ -172,6 +172,29 @@
     "verificationCodeSent": "Verification code sent successfully",
     "enterAllDigits": "Please enter all 6 digits",
     "authFailed": "Authentication failed. Please try again.",
+    "sessionExpired": "Your session has ended. Please sign in again.",
+    "pleaseWait": "Please wait",
+    "resendIn": "You can request a new code in {seconds} s.",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "signInFailed": "Sign-in failed. Please try again.",
+      "invalidCredentials": "Invalid email or password. Please try again.",
+      "invalidEmail": "This email address doesn't look right. Check it and try again.",
+      "emailNotConfirmed": "Please verify your email address before signing in.",
+      "userNotFound": "No account found with this email address.",
+      "tooManyAttempts": "Too many attempts. Wait a few minutes before trying again.",
+      "waitBeforeNewCode": "Please wait a moment before requesting a new code.",
+      "codeUnavailable": "Sign-in by email is unavailable right now. Please try again later.",
+      "cancelled": "Sign-in was cancelled.",
+      "inProgress": "A sign-in is already in progress.",
+      "playServices": "Google Play Services is required. Update it and try again.",
+      "googleUnavailable": "Google sign-in is not available right now. Please try again.",
+      "configuration": "Sign-in is not working right now. Please try again or contact support.",
+      "appleUnavailable": "Sign in with Apple is not available on this device.",
+      "appleFailed": "Sign in with Apple failed. Please try again.",
+      "connection": "Unable to connect. Check your internet connection.",
+      "timeout": "This is taking too long. Please try again."
+    },
     "welcomeTitle": "Welcome to Rallia",
     "welcomeSubtitle": "Play More, Plan Less.",
     "continueWithGoogle": "Continue with Google",
@@ -2314,6 +2337,13 @@
       "failedToSubmit": "Failed to submit report",
       "warningText": "Reports are taken seriously. Please only report genuine violations.",
       "selectReason": "Select a reason",
+      "reasons": {
+        "inappropriate_behavior": "Inappropriate behavior",
+        "harassment": "Harassment",
+        "spam": "Spam",
+        "cheating": "Cheating",
+        "other": "Other"
+      },
       "additionalDetails": "Additional details (optional)",
       "provideContext": "Provide more context about this report...",
       "addEvidence": "Add Evidence (Optional)",
@@ -3560,7 +3590,7 @@
     "checkedIn": "Checked in",
     "checkInSuccess": "You have successfully checked in!",
     "checkInFailed": "Check-in Failed",
-    "checkInTooFar": "You need to be within 100 meters of the game location to check in.",
+    "checkInTooFar": "You need to be within 500 meters of the game location to check in.",
     "checkInError": "Unable to check in. Please try again.",
     "checkInNoLocation": "This match doesn't have a precise location set. Ask the organizer to update the location so you can check in.",
     "checkInLocationError": "Unable to get your location. Please ensure location services are enabled.",
@@ -3694,6 +3724,8 @@
     "contestScoreCta": "Contest it",
     "contestScoreDone": "Contested. The organizer will settle it.",
     "contestScoreError": "Could not contest this score. Try again.",
+    "contestFriendlyScoreBody": "The score will show as unsettled for everyone in this game. Nobody rules on it for you, so sort it out with the other players. Do this only if the score is wrong.",
+    "contestFriendlyScoreDone": "Contested. The score now shows as unsettled.",
     "checkInLocationDenied": {
       "title": "Location is off",
       "body": "Check-in confirms you're at the court, so Rallia needs your location. Turn it on in Settings, then try again."
@@ -5667,8 +5699,7 @@
         "full": "Tournament full",
         "fullDescription": "All spots are taken.",
         "spotsLeft": "{n} spots left",
-        "spotsLeftTeams": "{n} team spots left",
-        "inviteLateDescription": "Registration has closed, but your invite link still gets you in until the bracket is set."
+        "spotsLeftTeams": "{n} team spots left"
       },
       "withdrawCta": {
         "title": "You're registered",

@@ -280,9 +280,10 @@ export function resolveCta(
       disabled: false,
     };
   }
-  if (viewerStatus === 'invited') {
+  // The invitation is the host's yes, so accepting one never needs approval.
+  if (viewerStatus === 'invited' && !isFull) {
     return {
-      label: isRequestMode ? tMatch('cta.askToJoin') : tMatch('cta.acceptInvitation'),
+      label: tMatch('cta.acceptInvitation'),
       variant: 'default',
       disabled: false,
     };

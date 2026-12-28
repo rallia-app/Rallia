@@ -83,7 +83,8 @@ function tournamentPhase(status: TournamentListItem['status']): EventPhase {
  *  join mode (open / approval / invite) decides how, which the card shows. */
 function leaguePhase(status: LeagueListItem['status']): EventPhase {
   if (status === 'active') return 'joinable';
-  if (status === 'paused') return 'startingSoon';
+  // Only its own members still see it: discovery lists active leagues.
+  if (status === 'paused') return 'running';
   return 'closed';
 }
 

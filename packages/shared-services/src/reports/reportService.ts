@@ -22,14 +22,14 @@ export type PlayerReportType =
   | 'unsportsmanlike'
   | 'other';
 
-// Labels for display in user-facing UI
-export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
-  inappropriate_behavior: 'Inappropriate Behavior',
-  harassment: 'Harassment',
-  spam: 'Spam',
-  cheating: 'Cheating',
-  other: 'Other',
-};
+// Translation keys for display in user-facing UI
+export const REPORT_REASON_LABELS = {
+  inappropriate_behavior: 'chat.report.reasons.inappropriate_behavior',
+  harassment: 'chat.report.reasons.harassment',
+  spam: 'chat.report.reasons.spam',
+  cheating: 'chat.report.reasons.cheating',
+  other: 'chat.report.reasons.other',
+} as const satisfies Record<ReportReason, string>;
 
 // Map user-facing reasons to database report_type_enum values
 const REASON_TO_REPORT_TYPE: Record<ReportReason, PlayerReportType> = {

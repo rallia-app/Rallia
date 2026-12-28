@@ -172,6 +172,29 @@
     "verificationCodeSent": "Code de vérification envoyé avec succès",
     "enterAllDigits": "Entre les 6 chiffres",
     "authFailed": "L'authentification a échoué. Réessaie.",
+    "sessionExpired": "Ta session a pris fin. Reconnecte-toi.",
+    "pleaseWait": "Un instant",
+    "resendIn": "Tu pourras demander un nouveau code dans {seconds} s.",
+    "errors": {
+      "generic": "Quelque chose n'a pas fonctionné. Réessaie.",
+      "signInFailed": "La connexion a échoué. Réessaie.",
+      "invalidCredentials": "Courriel ou mot de passe incorrect. Réessaie.",
+      "invalidEmail": "Cette adresse courriel ne semble pas valide. Vérifie-la et réessaie.",
+      "emailNotConfirmed": "Confirme ton adresse courriel avant de te connecter.",
+      "userNotFound": "Aucun compte trouvé avec cette adresse courriel.",
+      "tooManyAttempts": "Trop de tentatives. Attends quelques minutes avant de réessayer.",
+      "waitBeforeNewCode": "Attends un peu avant de demander un nouveau code.",
+      "codeUnavailable": "La connexion par courriel n'est pas disponible pour l'instant. Réessaie plus tard.",
+      "cancelled": "La connexion a été annulée.",
+      "inProgress": "Une connexion est déjà en cours.",
+      "playServices": "Les services Google Play sont requis. Mets-les à jour et réessaie.",
+      "googleUnavailable": "La connexion avec Google n'est pas disponible pour l'instant. Réessaie.",
+      "configuration": "La connexion ne fonctionne pas pour l'instant. Réessaie ou contacte le soutien.",
+      "appleUnavailable": "La connexion avec Apple n'est pas disponible sur cet appareil.",
+      "appleFailed": "La connexion avec Apple a échoué. Réessaie.",
+      "connection": "Connexion impossible. Vérifie ta connexion Internet.",
+      "timeout": "Ça prend trop de temps. Réessaie."
+    },
     "welcomeTitle": "Bienvenue sur Rallia",
     "welcomeSubtitle": "Ta prochaine partie t'attend.",
     "continueWithGoogle": "Continuer avec Google",
@@ -2335,6 +2358,13 @@
       "failedToSubmit": "Échec de la soumission du signalement",
       "warningText": "Les signalements sont pris au sérieux. Veuillez signaler uniquement les violations authentiques.",
       "selectReason": "Sélectionnez une raison",
+      "reasons": {
+        "inappropriate_behavior": "Comportement inapproprié",
+        "harassment": "Harcèlement",
+        "spam": "Pourriel",
+        "cheating": "Tricherie",
+        "other": "Autre"
+      },
       "additionalDetails": "Détails supplémentaires (optionnel)",
       "provideContext": "Fournissez plus de contexte sur ce signalement...",
       "addEvidence": "Ajouter des preuves (optionnel)",
@@ -3560,7 +3590,7 @@
     "checkedIn": "Présence confirmée",
     "checkInSuccess": "Votre présence a été confirmée!",
     "checkInFailed": "Échec de la confirmation",
-    "checkInTooFar": "Vous devez être à moins de 100 mètres du lieu de la partie pour confirmer votre présence.",
+    "checkInTooFar": "Tu dois être à moins de 500 mètres du lieu de la partie pour confirmer ta présence.",
     "checkInError": "Impossible de confirmer votre présence. Veuillez réessayer.",
     "checkInNoLocation": "Cette partie n'a pas d'emplacement précis. Demandez à l'organisateur de mettre à jour le lieu pour confirmer votre présence.",
     "checkInLocationError": "Impossible d'obtenir votre position. Veuillez vérifier que les services de localisation sont activés.",
@@ -3694,6 +3724,8 @@
     "contestScoreCta": "Contester",
     "contestScoreDone": "Contesté. L'organisateur va trancher.",
     "contestScoreError": "Impossible de contester ce score. Réessaie.",
+    "contestFriendlyScoreBody": "Le score s'affichera comme non résolu pour tout le monde dans cette partie. Personne d'autre ne tranche, alors parles-en avec les autres joueurs. À faire seulement si le score est faux.",
+    "contestFriendlyScoreDone": "Contesté. Le score s'affiche maintenant comme non résolu.",
     "checkInLocationDenied": {
       "title": "Localisation désactivée",
       "body": "Pour confirmer ta présence au terrain, Rallia a besoin de ta position. Active-la dans les paramètres, puis réessaie."
@@ -5667,8 +5699,7 @@
         "full": "Tournoi complet",
         "fullDescription": "Toutes les places sont prises.",
         "spotsLeft": "{n} places restantes",
-        "spotsLeftTeams": "{n} places d'équipe restantes",
-        "inviteLateDescription": "Les inscriptions sont fermées, mais ton lien d'invitation te laisse entrer tant que le tableau n'est pas fait."
+        "spotsLeftTeams": "{n} places d'équipe restantes"
       },
       "withdrawCta": {
         "title": "T'es inscrit",
