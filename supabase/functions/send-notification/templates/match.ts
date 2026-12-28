@@ -313,7 +313,7 @@ const CTA_BY_TYPE: Record<string, CtaSpec> = {
     idFrom: 'tournamentId',
   },
   tournament_action_required: {
-    buttonKey: 'match.button.completeRegistration',
+    buttonKey: 'match.button.viewTournament',
     to: 'tournament',
     idFrom: 'tournamentId',
   },
