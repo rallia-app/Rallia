@@ -80,9 +80,8 @@ export const NOTIFICATION_DEFAULTS = {
   // Morning digest email — opt-in by default; user can disable via the
   // unsubscribe link in the footer or the in-app notification preferences.
   morning_digest: { email: true, push: false, sms: false },
-  // Weekly availability refresh — push-only weekly nudge; quiet enough that
-  // email would be overkill but the push closes the loop on stale data.
-  availability_refresh_reminder: { email: false, push: true, sms: false },
+  // Check-in reminder: every 3 days while the check-in is overdue.
+  availability_refresh_reminder: { email: false, push: false, sms: false },
   // Stripe JIT reimbursement notifications — money matters, push always on,
   // email for the high-priority "set up payouts" prompt so it's not missed.
   payouts_setup_required: { email: true, push: true, sms: false },
@@ -133,3 +132,8 @@ export const NOTIFICATION_DEFAULTS = {
 
 /** Every notification kind that has a default. */
 export type NotificationKind = keyof typeof NOTIFICATION_DEFAULTS;
+
+/** Kinds that stay in the app's notification list, whatever the player's settings say. */
+export const BELL_ONLY_KINDS: readonly string[] = [
+  'availability_refresh_reminder',
+] satisfies NotificationKind[];

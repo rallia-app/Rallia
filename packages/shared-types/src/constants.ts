@@ -332,7 +332,7 @@ export const NOTIFICATION_TYPE_ICONS: Record<ExtendedNotificationTypeEnum, strin
   program_payment_received: 'checkmark-done-circle-outline',
   // Morning digest email
   morning_digest: 'mail-outline',
-  // Weekly availability refresh nudge
+  // Check-in reminder
   availability_refresh_reminder: 'time-outline',
   // Stripe JIT reimbursement notifications
   payouts_setup_required: 'card-outline',
@@ -459,7 +459,7 @@ export const NOTIFICATION_TYPE_COLORS: Record<ExtendedNotificationTypeEnum, stri
   program_payment_received: '#4CAF50', // Green
   // Morning digest email
   morning_digest: '#4DB8A8', // Teal — matches the email primary
-  // Weekly availability refresh nudge
+  // Check-in reminder
   availability_refresh_reminder: '#4DB8A8', // Teal — same family as morning digest
   // Stripe JIT reimbursement notifications
   payouts_setup_required: '#FF9800', // Orange — action required
@@ -582,7 +582,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<ExtendedNotificationTypeEnum, stri
   program_payment_received: 'Payment Received',
   // Morning digest email
   morning_digest: 'Morning Digest',
-  // Weekly availability refresh nudge
+  // Check-in reminder
   availability_refresh_reminder: 'Availability Refresh',
   // Stripe JIT reimbursement notifications
   payouts_setup_required: 'Payouts Setup Required',
@@ -714,7 +714,7 @@ export const NOTIFICATION_TYPE_CATEGORIES: Record<
   program_payment_received: 'organization',
   // Morning digest email — system category since it's a generated daily summary
   morning_digest: 'system',
-  // Weekly availability refresh — also a system-generated nudge
+  // Check-in reminder, also system-generated
   availability_refresh_reminder: 'system',
   admin_broadcast: 'system',
   // Stripe JIT reimbursement notifications — system category (money/admin)

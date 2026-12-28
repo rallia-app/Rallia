@@ -497,7 +497,7 @@ export function usePushNotifications(
       return;
     }
 
-    // Weekly check-in reminder — opens the wizard. It carries no target id, so
+    // Check-in reminder: opens the wizard. It carries no target id, so
     // it routes ahead of the id-keyed branches below.
     if (notificationType === 'availability_refresh_reminder') {
       navigateToWeeklyCheckInFromOutside('push');

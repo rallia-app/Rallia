@@ -1,4 +1,5 @@
 import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
   LEAGUE_NOTIFICATION_TYPES,
   NOTIFICATION_TYPE_CATEGORIES,
   SESSION_NOTIFICATION_TYPES,
@@ -20,5 +21,16 @@ describe('league and tournament notices', () => {
 
     const astray = kinds.filter(kind => groups.filter(g => g.includes(kind)).length !== 1);
     expect(astray).toEqual([]);
+  });
+});
+
+describe('the check-in reminder', () => {
+  // It repeats every 3 days while the check-in is overdue: no push, no e-mail.
+  it('stays in the app by default', () => {
+    expect(DEFAULT_NOTIFICATION_PREFERENCES.availability_refresh_reminder).toEqual({
+      email: false,
+      push: false,
+      sms: false,
+    });
   });
 });
