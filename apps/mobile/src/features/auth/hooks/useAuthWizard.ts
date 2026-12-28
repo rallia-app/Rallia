@@ -82,7 +82,7 @@ const isValidEmail = (email: string): boolean => {
 export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizardReturn {
   const { onVerificationError, onError, onSuccess, onWarning } = options;
   const { signInWithEmail, verifyOtp } = useAuth();
-  const { locale } = useTranslation();
+  const { t, locale } = useTranslation();
   const signInErrorMessage = useSignInErrorMessage();
 
   // State
@@ -166,10 +166,10 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       if (onError) {
         onError(message);
       } else {
-        Alert.alert('Error', message);
+        Alert.alert(t('common.error'), message);
       }
     },
-    [onError]
+    [onError, t]
   );
 
   /**
@@ -180,10 +180,10 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       if (onSuccess) {
         onSuccess(message);
       } else {
-        Alert.alert('Success', message);
+        Alert.alert(t('common.success'), message);
       }
     },
-    [onSuccess]
+    [onSuccess, t]
   );
 
   /**
@@ -194,10 +194,10 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       if (onWarning) {
         onWarning(message);
       } else {
-        Alert.alert('Please Wait', message);
+        Alert.alert(t('auth.pleaseWait'), message);
       }
     },
-    [onWarning]
+    [onWarning, t]
   );
 
   /**
@@ -208,10 +208,10 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       if (onVerificationError) {
         onVerificationError(message);
       } else {
-        Alert.alert('Error', message);
+        Alert.alert(t('common.error'), message);
       }
     },
-    [onVerificationError]
+    [onVerificationError, t]
   );
 
   // =============================================================================
@@ -276,7 +276,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
     if (!canResend) {
       warningHaptic();
       if (resendCooldown > 0) {
-        showWarning(`You can request a new code in ${resendCooldown} seconds.`);
+        showWarning(t('auth.resendIn', { seconds: resendCooldown }));
       }
       return;
     }
@@ -294,7 +294,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
         setCode(''); // Clear any code currently entered so user can type the new one
         setLastSubmittedEmail(email);
         startResendCooldown(); // Start cooldown after successful resend
-        showSuccess('Verification code sent!');
+        showSuccess(t('auth.verificationCodeSent'));
       } else {
         const friendlyError = signInErrorMessage(result.error);
         setErrorMessage(friendlyError);
@@ -321,6 +321,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
     showError,
     showSuccess,
     showWarning,
+    t,
   ]);
 
   /**
@@ -333,7 +334,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
   }> => {
     if (code.length !== 6) {
       warningHaptic();
-      showVerificationError('Please enter all 6 digits');
+      showVerificationError(t('auth.enterAllDigits'));
       return { success: false, needsOnboarding: false };
     }
 
@@ -365,7 +366,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
 
       if (!userId) {
         Logger.error('No user ID after OTP verification', new Error('Missing userId'));
-        const friendlyError = 'Authentication failed. Please try again.';
+        const friendlyError = t('auth.authFailed');
         setErrorMessage(friendlyError);
         showVerificationError(friendlyError);
         warningHaptic();
@@ -408,7 +409,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       setIsLoading(false);
       return { success: false, needsOnboarding: false };
     }
-  }, [code, email, locale, verifyOtp, showVerificationError, signInErrorMessage]);
+  }, [code, email, locale, verifyOtp, showVerificationError, signInErrorMessage, t]);
 
   return {
     // State

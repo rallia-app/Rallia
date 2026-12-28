@@ -7,7 +7,7 @@
  * rejects the whole query ("invalid input syntax for type uuid").
  */
 
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
 import { useFavoriteFacilities } from './useFavoriteFacilities';
@@ -42,6 +42,8 @@ function mockQuery(result: { data: unknown; error: unknown }) {
   const builder: Record<string, unknown> = {
     select: jest.fn(() => builder),
     eq: jest.fn(() => builder),
+    delete: jest.fn(() => builder),
+    update: jest.fn(() => builder),
     order: jest.fn(() => builder),
     then: (resolve: (value: unknown) => unknown) => Promise.resolve(result).then(resolve),
   };
@@ -134,5 +136,34 @@ describe('useFavoriteFacilities', () => {
 
     expect(supabase.from).toHaveBeenCalledWith('player_favorite_facility');
     expect(result.current.favorites).toEqual([]);
+  });
+
+  const favoriteRows = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `fav-${i}`,
+      facility_id: `fac-${i}`,
+      sport_id: SPORT_UUID,
+      display_order: i + 1,
+      facility: { id: `fac-${i}`, name: `Court ${i}` },
+    }));
+
+  it.each([
+    [3, true],
+    [2, false],
+  ])('with %s favorites, removing one is allowed: %s', async (count, allowed) => {
+    const builder = mockQuery({ data: favoriteRows(count), error: null });
+    const { result } = renderHook(() => useFavoriteFacilities(PLAYER_UUID, SPORT_UUID), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.favorites).toHaveLength(count));
+
+    expect(result.current.hasMinimum).toBe(true);
+    expect(result.current.canRemoveFavorite).toBe(allowed);
+    let removed: boolean | undefined;
+    await act(async () => {
+      removed = await result.current.removeFavorite('fac-0');
+    });
+    expect(removed).toBe(allowed);
+    expect(builder.delete).toHaveBeenCalledTimes(allowed ? 1 : 0);
   });
 });

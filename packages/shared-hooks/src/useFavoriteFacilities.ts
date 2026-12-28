@@ -6,11 +6,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase, Logger, isRealSportId } from '@rallia/shared-services';
 import type { FacilitySearchResult } from '@rallia/shared-types';
+import { MIN_FAVORITE_FACILITIES } from '@rallia/shared-utils';
 import { facilityKeys } from './useFacilitySearch';
 
 /** Minimum favorites a player must keep per sport. Exported so screens that
  *  expose an unfavorite affordance can render consistent messaging. */
-export const MIN_FAVORITE_FACILITIES = 3;
+export { MIN_FAVORITE_FACILITIES };
 
 export interface FavoriteFacility {
   id: string;

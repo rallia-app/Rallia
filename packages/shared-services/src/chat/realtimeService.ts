@@ -18,6 +18,8 @@ import type { Message } from './chatTypes';
  * Callback types for message events
  */
 export type MessageEventCallback = {
+  /** The channel is live: on the first connection, then after every reconnection. */
+  onSubscribed?: () => void;
   onInsert?: (message: Message) => void;
   onUpdate?: (message: Message) => void;
   onDelete?: (messageId: string) => void;
@@ -48,7 +50,7 @@ const channelCleanups = new WeakMap<RealtimeChannel, () => void>();
  * the viewer isn't a conversation participant: one fresh-token retry, then
  * leave the channel instead of retrying into the Realtime error logs.
  */
-function subscribePrivate(channel: RealtimeChannel): RealtimeChannel {
+function subscribePrivate(channel: RealtimeChannel, onSubscribed?: () => void): RealtimeChannel {
   let cancelled = false;
   let unauthorizedCount = 0;
   channelCleanups.set(channel, () => {
@@ -60,6 +62,7 @@ function subscribePrivate(channel: RealtimeChannel): RealtimeChannel {
     .then(() => {
       if (cancelled) return;
       channel.subscribe((status, err) => {
+        if (status === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED) onSubscribed?.();
         if (status !== REALTIME_SUBSCRIBE_STATES.CHANNEL_ERROR) return;
         const reason = err instanceof Error ? err.message : String(err ?? '');
         if (!reason.includes('You do not have permissions')) return;
@@ -110,8 +113,53 @@ function throttleWithTrailing(
   };
 }
 
+type MessagesTopic = {
+  channel: RealtimeChannel;
+  listeners: Set<MessageEventCallback>;
+  isLive: boolean;
+};
+
+// realtime-js hands out one channel per topic, and removing it cuts everyone
+// off. A chat and its community page can both listen to the same conversation.
+const messagesTopics = new Map<string, MessagesTopic>();
+
+function openMessagesTopic(conversationId: string): MessagesTopic {
+  const listeners = new Set<MessageEventCallback>();
+  const channel = supabase
+    .channel(`chat:${conversationId}`, { config: { private: true } })
+    // New messages
+    .on('broadcast', { event: 'INSERT' }, message => {
+      const msg = (message.payload as BroadcastBody<Message>)?.record;
+      if (msg) {
+        listeners.forEach(l => l.onInsert?.({ ...msg, status: msg.status || 'sent' }));
+      }
+    })
+    // Message edits
+    .on('broadcast', { event: 'UPDATE' }, message => {
+      const msg = (message.payload as BroadcastBody<Message>)?.record;
+      if (msg) {
+        listeners.forEach(l => l.onUpdate?.({ ...msg, status: msg.status || 'sent' }));
+      }
+    })
+    // Message deletions
+    .on('broadcast', { event: 'DELETE' }, message => {
+      const oldMsg = (message.payload as BroadcastBody<{ id: string }>)?.old_record;
+      if (oldMsg?.id) {
+        listeners.forEach(l => l.onDelete?.(oldMsg.id));
+      }
+    });
+
+  const topic: MessagesTopic = { channel, listeners, isLive: false };
+  subscribePrivate(channel, () => {
+    topic.isLive = true;
+    listeners.forEach(l => l.onSubscribed?.());
+  });
+  return topic;
+}
+
 /**
  * Subscribe to all message events in a conversation (INSERT, UPDATE, DELETE).
+ * Returns the function that ends this subscription.
  *
  * Uses a private Broadcast channel fed by a database trigger
  * (realtime.broadcast_changes -> topic 'chat:<conversationId>'), authorized by
@@ -120,39 +168,20 @@ function throttleWithTrailing(
  */
 export function subscribeToMessages(
   conversationId: string,
-  onMessageOrCallbacks: ((message: Message) => void) | MessageEventCallback
-): RealtimeChannel {
-  // Support both legacy single callback and new multi-callback format
-  const callbacks: MessageEventCallback =
-    typeof onMessageOrCallbacks === 'function'
-      ? { onInsert: onMessageOrCallbacks }
-      : onMessageOrCallbacks;
+  callbacks: MessageEventCallback
+): () => void {
+  const topic = messagesTopics.get(conversationId) ?? openMessagesTopic(conversationId);
+  messagesTopics.set(conversationId, topic);
 
-  const channel = supabase
-    .channel(`chat:${conversationId}`, { config: { private: true } })
-    // New messages
-    .on('broadcast', { event: 'INSERT' }, message => {
-      const msg = (message.payload as BroadcastBody<Message>)?.record;
-      if (msg) {
-        callbacks.onInsert?.({ ...msg, status: msg.status || 'sent' });
-      }
-    })
-    // Message edits
-    .on('broadcast', { event: 'UPDATE' }, message => {
-      const msg = (message.payload as BroadcastBody<Message>)?.record;
-      if (msg) {
-        callbacks.onUpdate?.({ ...msg, status: msg.status || 'sent' });
-      }
-    })
-    // Message deletions
-    .on('broadcast', { event: 'DELETE' }, message => {
-      const oldMsg = (message.payload as BroadcastBody<{ id: string }>)?.old_record;
-      if (oldMsg?.id) {
-        callbacks.onDelete?.(oldMsg.id);
-      }
-    });
+  const listener = { ...callbacks };
+  topic.listeners.add(listener);
+  if (topic.isLive) listener.onSubscribed?.();
 
-  return subscribePrivate(channel);
+  return () => {
+    if (!topic.listeners.delete(listener) || topic.listeners.size > 0) return;
+    messagesTopics.delete(conversationId);
+    unsubscribeFromChannel(topic.channel);
+  };
 }
 
 /**

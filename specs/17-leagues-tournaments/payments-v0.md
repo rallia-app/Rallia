@@ -95,7 +95,7 @@ Stripe docs are explicit: _"The `on_behalf_of` parameter is supported only for c
 
 "Refunded" always means the entry price, card and credit. Rallia's service fee stays.
 
-- **No draw:** a paid tournament with no draw 7 days after its start is cancelled and refunded (`lt_cancel_undrawn_tournaments`, hourly). A moved start counts from the new start. On/off and first day: `feature_switch.cancel_undrawn_tournaments`.
+- **No draw:** a paid tournament with no draw 7 days after its start is cancelled and refunded (`lt_cancel_undrawn_tournaments`, hourly). A moved start counts from the new start. On/off and first day: `feature_switch.cancel_undrawn_tournaments`. The reminder to make the draw (`lt_nudge_tournament_gates`, every 48 h) gives that date and says players are refunded; both read it from `private.lt_undrawn_cancel_at`.
 - **Nothing played:** closing a paid season with no game played cancels it, so everyone is refunded. `season_close_preview` gives the amount to show first.
 - **Coming back:** a player who left without any refund takes the place back without paying. After a refund, even a partial one, the full price is due.
 - **Cancelled after a partial refund:** the refund job gives back the rest, up to the whole entry, never more.

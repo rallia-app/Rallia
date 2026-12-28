@@ -198,7 +198,7 @@ export function ReportUserActionSheet({ payload }: SheetProps<'report-user'>) {
                     flex: 1,
                   }}
                 >
-                  {REPORT_REASON_LABELS[reason]}
+                  {t(REPORT_REASON_LABELS[reason])}
                 </Text>
                 {selectedReason === reason && (
                   <Ionicons name="checkmark-circle-outline" size={20} color={primary[500]} />

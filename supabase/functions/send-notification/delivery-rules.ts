@@ -1,4 +1,23 @@
+import { NOTIFICATION_DEFAULTS } from '../../../packages/shared-types/src/notificationDefaults.ts';
+
 import type { DeliveryChannel } from './types.ts';
+
+const CHANNELS: DeliveryChannel[] = ['email', 'push', 'sms'];
+
+/** The player's own choice for each channel, or the default the app shows them. */
+export function channelsByPreference(
+  notificationType: string,
+  explicitPrefs: Map<DeliveryChannel, boolean>
+): Set<DeliveryChannel> {
+  const defaults = (
+    NOTIFICATION_DEFAULTS as Record<string, Record<DeliveryChannel, boolean> | undefined>
+  )[notificationType];
+  if (!defaults) console.error(`No default channels for notification type ${notificationType}`);
+
+  return new Set(
+    CHANNELS.filter(channel => explicitPrefs.get(channel) ?? defaults?.[channel] ?? false)
+  );
+}
 
 /**
  * A suspended player hears about the suspension by e-mail, whatever their

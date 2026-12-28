@@ -3,7 +3,7 @@
  *
  * Manages the user's home/postal code location.
  * Stores in AsyncStorage for persistence before sign-up.
- * Provides sync to database after authentication.
+ * Also keeps a change that could not be sent to the server (see useHomeLocationSync).
  */
 
 import React, {
@@ -15,13 +15,14 @@ import React, {
   type ReactNode,
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { syncHomeLocation as syncHomeLocationToDb } from '@rallia/shared-services';
+import type { UnsentHomeLocation } from '@rallia/shared-hooks';
 
 // =============================================================================
 // CONSTANTS
 // =============================================================================
 
 const USER_HOME_LOCATION_KEY = '@rallia/user-home-location';
+const UNSENT_HOME_LOCATION_KEY = '@rallia/unsent-home-location';
 
 // =============================================================================
 // TYPES
@@ -51,8 +52,12 @@ interface UserLocationContextValue {
   clearHomeLocation: () => Promise<void>;
   /** Check if a home location has been set */
   hasHomeLocation: boolean;
-  /** Sync home location to database after authentication */
-  syncToDatabase: (playerId: string) => Promise<boolean>;
+  /** A change made without a connection, still to be sent to the server */
+  unsentLocation: UnsentHomeLocation | null;
+  /** Keep a change that could not reach the server */
+  keepUnsentLocation: (change: UnsentHomeLocation) => Promise<void>;
+  /** Forget the unsent change. With `sent`, only if it is still that one. */
+  clearUnsentLocation: (sent?: UnsentHomeLocation) => Promise<void>;
 }
 
 // =============================================================================
@@ -71,13 +76,20 @@ interface UserLocationProviderProps {
 
 export function UserLocationProvider({ children }: UserLocationProviderProps) {
   const [homeLocation, setHomeLocationState] = useState<UserHomeLocation | null>(null);
+  const [unsentLocation, setUnsentLocation] = useState<UnsentHomeLocation | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Load saved location on mount
   useEffect(() => {
     const loadLocation = async () => {
       try {
-        const storedLocation = await AsyncStorage.getItem(USER_HOME_LOCATION_KEY);
+        const [storedLocation, storedUnsent] = await Promise.all([
+          AsyncStorage.getItem(USER_HOME_LOCATION_KEY),
+          AsyncStorage.getItem(UNSENT_HOME_LOCATION_KEY),
+        ]);
+        if (storedUnsent) {
+          setUnsentLocation(JSON.parse(storedUnsent) as UnsentHomeLocation);
+        }
         if (storedLocation) {
           const parsed = JSON.parse(storedLocation) as UserHomeLocation;
           setHomeLocationState(parsed);
@@ -118,32 +130,18 @@ export function UserLocationProvider({ children }: UserLocationProviderProps) {
     }
   }, []);
 
-  /**
-   * Sync the current home location to the database.
-   * Called after user authentication to persist postal code location.
-   */
-  const syncToDatabase = useCallback(
-    async (playerId: string): Promise<boolean> => {
-      if (!homeLocation) {
-        return false;
-      }
+  const keepUnsentLocation = useCallback(async (change: UnsentHomeLocation): Promise<void> => {
+    await AsyncStorage.setItem(UNSENT_HOME_LOCATION_KEY, JSON.stringify(change));
+    setUnsentLocation(change);
+  }, []);
 
-      const result = await syncHomeLocationToDb(playerId, {
-        postalCode: homeLocation.postalCode,
-        country: homeLocation.country,
-        latitude: homeLocation.latitude,
-        longitude: homeLocation.longitude,
-      });
-
-      if (!result.success && !result.transient) {
-        // Transient failures (e.g. statement_timeout) are already logged at
-        // debug level by playerService; don't promote them to console errors.
-        console.error('[UserLocationContext] Failed to sync:', result.error);
-      }
-
-      return result.success;
+  const clearUnsentLocation = useCallback(
+    async (sent = unsentLocation): Promise<void> => {
+      if (!unsentLocation || sent !== unsentLocation) return;
+      await AsyncStorage.removeItem(UNSENT_HOME_LOCATION_KEY);
+      setUnsentLocation(null);
     },
-    [homeLocation]
+    [unsentLocation]
   );
 
   const value: UserLocationContextValue = {
@@ -152,7 +150,9 @@ export function UserLocationProvider({ children }: UserLocationProviderProps) {
     setHomeLocation,
     clearHomeLocation,
     hasHomeLocation: homeLocation !== null,
-    syncToDatabase,
+    unsentLocation,
+    keepUnsentLocation,
+    clearUnsentLocation,
   };
 
   return <UserLocationContext.Provider value={value}>{children}</UserLocationContext.Provider>;

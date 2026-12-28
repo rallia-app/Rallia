@@ -408,13 +408,21 @@ export interface MatchContestState {
   deadline?: string | null;
   /** The draw moved past this pairing, so there is nothing left to reopen. */
   advanced: boolean;
+  /** A tournament or league game. On a friendly game nobody rules on the score. */
+  organizerDecides: boolean;
 }
 
+const countEventRows = (table: 'tournament_matches' | 'session_matches', matchId: string) =>
+  supabase.from(table).select('id', { count: 'exact', head: true }).eq('match_id', matchId);
+
 export async function getMatchContestState(matchId: string): Promise<MatchContestState> {
-  const { data, error } = await supabase.rpc('match_contest_state', {
-    p_match_id: matchId,
-  });
-  if (error) throw new Error(error.message);
+  const [{ data, error }, tournament, session] = await Promise.all([
+    supabase.rpc('match_contest_state', { p_match_id: matchId }),
+    countEventRows('tournament_matches', matchId),
+    countEventRows('session_matches', matchId),
+  ]);
+  const failure = error ?? tournament.error ?? session.error;
+  if (failure) throw new Error(failure.message);
   const row = (data ?? {}) as Record<string, unknown>;
   return {
     hasResult: row.hasResult === true,
@@ -423,6 +431,7 @@ export async function getMatchContestState(matchId: string): Promise<MatchContes
     isDeclarer: row.isDeclarer === true,
     deadline: typeof row.deadline === 'string' ? row.deadline : null,
     advanced: row.advanced === true,
+    organizerDecides: (tournament.count ?? 0) + (session.count ?? 0) > 0,
   };
 }
 

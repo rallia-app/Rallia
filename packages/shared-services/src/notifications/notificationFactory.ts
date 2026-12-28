@@ -463,6 +463,7 @@ const DEFAULT_PRIORITIES: Record<ExtendedNotificationTypeEnum, NotificationPrior
   tournament_match_walkover: 'high',
   tournament_match_cancelled: 'normal',
   tournament_dispute_escalated: 'high',
+  session_score_contested: 'high',
   tournament_match_completed: 'normal',
   tournament_updated: 'normal',
   tournament_cancelled: 'urgent',
@@ -478,6 +479,7 @@ const DEFAULT_PRIORITIES: Record<ExtendedNotificationTypeEnum, NotificationPrior
   league_member_request: 'normal',
   league_member_approved: 'high',
   league_member_rejected: 'normal',
+  season_member_removed: 'high',
 };
 
 /**
@@ -592,6 +594,7 @@ const TITLE_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   tournament_match_walkover: 'Game settled by walkover',
   tournament_match_cancelled: 'Game cancelled',
   tournament_dispute_escalated: 'Dispute needs a ruling',
+  session_score_contested: 'Score contested',
   tournament_match_completed: 'Tournament result',
   tournament_updated: 'Tournament updated',
   tournament_cancelled: 'Tournament cancelled',
@@ -607,6 +610,7 @@ const TITLE_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   league_member_request: 'New join request',
   league_member_approved: "You're in",
   league_member_rejected: 'Request declined',
+  season_member_removed: "You're no longer in the season",
 };
 
 /**
@@ -750,6 +754,7 @@ const BODY_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   tournament_match_walkover: '{tournamentName}: your game was settled by walkover.',
   tournament_match_cancelled: '{tournamentName}: your game was cancelled, with nobody at fault.',
   tournament_dispute_escalated: '{tournamentName}: a disputed game awaits your ruling.',
+  session_score_contested: '{sessionName}: a contested score awaits your decision.',
   tournament_match_completed: '{tournamentName}: round {round} result recorded.',
   tournament_updated: '{tournamentName}: the dates or venue changed. Check the latest details.',
   tournament_cancelled: '{tournamentName} has been cancelled.',
@@ -766,6 +771,7 @@ const BODY_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   league_member_request: 'A player wants to join your league.',
   league_member_approved: 'Your league membership was approved.',
   league_member_rejected: "Your request to join the league wasn't accepted.",
+  season_member_removed: 'An organizer removed you from the season.',
 };
 
 /**
