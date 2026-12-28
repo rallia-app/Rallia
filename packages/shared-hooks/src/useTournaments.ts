@@ -18,6 +18,7 @@ import {
   getMyRegistration,
   getRegistrationReceiptUrl,
   getCancelRefundPreview,
+  getTournamentRemovalRefund,
   getMyEntryPayment,
   openTournamentRegistration,
   closeTournamentRegistration,
@@ -105,6 +106,7 @@ import {
   type EventEarnings,
   type PayoutAccountStatus,
   type CancelRefundPreview,
+  type TournamentRemovalRefund,
   type MyEntryPayment,
   type RegistrationPaymentIntent,
   type TournamentRefundResult,
@@ -1073,6 +1075,14 @@ export function useCancelRefundPreview(tournamentId: string | undefined, enabled
     enabled: !!tournamentId && enabled,
     staleTime: 0,
   });
+}
+
+/** What removing an entry would refund, asked right before the confirmation. */
+export function useTournamentRemovalRefund() {
+  const mutation = useMutation<TournamentRemovalRefund, Error, string>({
+    mutationFn: registrationId => getTournamentRemovalRefund(registrationId),
+  });
+  return { mutateAsync: mutation.mutateAsync, isPending: mutation.isPending };
 }
 
 /**

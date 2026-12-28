@@ -1088,6 +1088,31 @@ export async function getCancelRefundPreview(tournamentId: string): Promise<Canc
   };
 }
 
+export interface TournamentRemovalRefund {
+  /** What is left to give back, after any earlier refund. */
+  cardCents: number;
+  creditCents: number;
+  refundedCents: number;
+  currency: string | null;
+}
+
+/** What removing this entry from the tournament gives back, for its organizers. */
+export async function getTournamentRemovalRefund(
+  registrationId: string
+): Promise<TournamentRemovalRefund> {
+  const { data, error } = await supabase.rpc('tournament_removal_refund_preview', {
+    p_registration_id: registrationId,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    cardCents: Number(row?.card_cents ?? 0),
+    creditCents: Number(row?.credit_cents ?? 0),
+    refundedCents: Number(row?.refunded_cents ?? 0),
+    currency: row?.currency ?? null,
+  };
+}
+
 /**
  * Withdraw from a PAID tournament and issue the entry refund (per the
  * organizer's policy + cutoff; the service fee is never refunded) via the

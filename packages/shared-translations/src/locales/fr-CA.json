@@ -5965,7 +5965,6 @@
     "removeModal": {
       "title": "Retirer ce joueur ?",
       "message": "Retirer {name} du tournoi ? Cette personne ne pourra plus s'inscrire à ce tournoi.",
-      "messagePaid": "Retirer {name} du tournoi ? Ses frais d'inscription lui sont remis, et cette personne ne pourra plus s'inscrire à ce tournoi.",
       "confirm": "Retirer",
       "keepIt": "Annuler",
       "success": "Joueur retiré"
@@ -6307,6 +6306,8 @@
     "opponent": "ton adversaire"
   },
   "eventPayments": {
+    "removalFull": "Son inscription lui est remboursée au complet, soit {amount}. Les frais de service Rallia ne sont pas remboursés. Ça peut prendre quelques jours avant d'apparaître sur sa carte.",
+    "removalRest": "Son inscription a déjà été remboursée en partie ({refunded}). Le reste lui est remboursé, soit {amount}. Les frais de service Rallia ne sont pas remboursés. Ça peut prendre quelques jours avant d'apparaître sur sa carte.",
     "paidCard": "Tu as payé {amount}.",
     "paidCredit": "Tu as utilisé {credit} de crédit Rallia.",
     "paidCardAndCredit": "Tu as payé {amount} et utilisé {credit} de crédit Rallia.",

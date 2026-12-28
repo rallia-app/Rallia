@@ -28,7 +28,12 @@ import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
 import { executeEntryRefund, hourKey } from '../_shared/lt-entry-refund.ts';
-import { errorText, formatCents, raisePaymentAlert } from '../_shared/lt-payment-alerts.ts';
+import {
+  alertOverRefund,
+  errorText,
+  formatCents,
+  raisePaymentAlert,
+} from '../_shared/lt-payment-alerts.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -203,7 +208,7 @@ Deno.serve(async req => {
     // the refundable amount back with an explicit transfer reversal, then
     // refunds the player. Rallia's service fee is kept either way.
     try {
-      await executeEntryRefund(stripe, {
+      const { overCents } = await executeEntryRefund(stripe, {
         paymentId: plan.payment_id,
         paymentIntentId: pi,
         chargeId: plan.stripe_charge_id,
@@ -212,6 +217,7 @@ Deno.serve(async req => {
         // Hourly: Stripe repeats a refused answer for 24h on the same key.
         idempotencyPrefix: `lt-refund-${hourKey()}`,
       });
+      if (overCents > 0) await alertOverRefund(admin, plan.payment_id, overCents, plan.currency);
     } catch (e) {
       console.error('[lt-refund-registration] stripe refund failed, undoing withdrawal', e);
       const restored = await rollbackWithdrawal();

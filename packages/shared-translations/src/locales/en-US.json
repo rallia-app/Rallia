@@ -5965,7 +5965,6 @@
     "removeModal": {
       "title": "Remove this player?",
       "message": "Remove {name} from the tournament? They won't be able to register for this tournament again.",
-      "messagePaid": "Remove {name} from the tournament? Their entry fee goes back to them, and they won't be able to register for this tournament again.",
       "confirm": "Remove",
       "keepIt": "Cancel",
       "success": "Player removed"
@@ -6307,6 +6306,8 @@
     "opponent": "your opponent"
   },
   "eventPayments": {
+    "removalFull": "They get their full entry back, {amount}. The Rallia service fee isn't refunded. It can take a few days to land on their card.",
+    "removalRest": "Part of their entry was already refunded ({refunded}). They get the rest back, {amount}. The Rallia service fee isn't refunded. It can take a few days to land on their card.",
     "paidCard": "You paid {amount}.",
     "paidCredit": "You used {credit} of Rallia credit.",
     "paidCardAndCredit": "You paid {amount} and used {credit} of Rallia credit.",

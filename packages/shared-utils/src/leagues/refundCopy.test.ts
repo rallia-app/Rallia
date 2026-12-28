@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { seasonRefundLines } from './refundCopy';
+import { seasonRefundLines, tournamentRemovalLines } from './refundCopy';
 
 const locale = (name: string) =>
   JSON.parse(
@@ -37,6 +37,19 @@ describe('seasonRefundLines', () => {
     ]);
   });
 
+  it('shows only what is left after an earlier refund, for a season and a tournament', () => {
+    const amounts = { cardCents: 1000, creditCents: 200, refundedCents: 500 };
+    const lines = [
+      { key: 'eventPayments.removalRest', params: { amountCents: 1000, refundedCents: 500 } },
+      { key: 'leagueDetail.seasonRefund.playerCredit', params: { amountCents: 200 } },
+    ];
+    expect(seasonRefundLines(amounts)).toEqual(lines);
+    expect(tournamentRemovalLines(amounts)).toEqual(lines);
+    expect(tournamentRemovalLines({ cardCents: 1500, creditCents: 0, refundedCents: 0 })).toEqual([
+      { key: 'eventPayments.removalFull', params: { amountCents: 1500 } },
+    ]);
+  });
+
   it('says nothing when nobody paid', () => {
     expect(seasonRefundLines({ cardCents: 0, creditCents: 0, paidCount: 0 })).toEqual([]);
   });
@@ -46,11 +59,14 @@ describe('seasonRefundLines', () => {
     const lines = [
       ...seasonRefundLines({ cardCents: 1, creditCents: 1 }),
       ...seasonRefundLines({ cardCents: 1, creditCents: 1, paidCount: 1 }),
+      ...tournamentRemovalLines({ cardCents: 1, creditCents: 1 }),
+      ...tournamentRemovalLines({ cardCents: 1, creditCents: 1, refundedCents: 1 }),
     ];
     for (const { key, params } of lines) {
       const text = read(tree, key);
       expect(text).toEqual(expect.stringContaining('{amount}'));
       if (params.count !== undefined) expect(text).toEqual(expect.stringContaining('{count}'));
+      if (params.refundedCents) expect(text).toEqual(expect.stringContaining('{refunded}'));
     }
   });
 

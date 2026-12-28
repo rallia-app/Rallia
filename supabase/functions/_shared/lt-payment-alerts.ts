@@ -49,6 +49,24 @@ export async function raisePaymentAlert(admin: Admin, alert: PaymentAlert): Prom
   if (error) console.error('[lt-alert] could not record alert', alert.key, error);
 }
 
+/** Two refunds crossed: Stripe has no way to forbid it, so a person decides. */
+export async function alertOverRefund(
+  admin: Admin,
+  paymentId: string,
+  overCents: number,
+  currency: string
+): Promise<void> {
+  await raisePaymentAlert(admin, {
+    key: `over_refund:${paymentId}`,
+    kind: 'over_refund',
+    title: 'A player got back more than their entry',
+    detail:
+      `${formatCents(overCents, currency)} too much: a refund was made by hand in Stripe at the ` +
+      `same moment as ours. Payment ${paymentId}.`,
+    remind: false,
+  });
+}
+
 export function formatCents(cents: number, currency: string): string {
   return `${(cents / 100).toFixed(2)} ${currency.toUpperCase()}`;
 }

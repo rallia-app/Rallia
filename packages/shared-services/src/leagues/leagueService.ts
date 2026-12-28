@@ -1176,8 +1176,10 @@ export async function getSeasonClosePreview(seasonId: string): Promise<SeasonClo
 }
 
 export interface SeasonRemovalRefund {
+  /** What is left to give back, after any earlier refund. */
   cardCents: number;
   creditCents: number;
+  refundedCents: number;
   currency: string | null;
 }
 
@@ -1195,6 +1197,7 @@ export async function getSeasonRemovalRefund(
   return {
     cardCents: Number(row?.card_cents ?? 0),
     creditCents: Number(row?.credit_cents ?? 0),
+    refundedCents: Number(row?.refunded_cents ?? 0),
     currency: row?.currency ?? null,
   };
 }
