@@ -24,11 +24,8 @@ tournament_pool_standings_test.sql
 
 # Fail on their own checks: to be read one by one.
 chat_admin_rpcs_caller_guard_sweep_test.sql # passes on some runs
-club_booking_switch_test.sql # repaired by #655
-club_role_rights_test.sql # repaired by #655
 match_organizer_court_state_test.sql
 match_shared_network_participants_test.sql
-player_match_history_test.sql
 private_game_membership_test.sql
 rpc_caller_guards_sweep3_test.sql
 tournament_ranking_award_test.sql
