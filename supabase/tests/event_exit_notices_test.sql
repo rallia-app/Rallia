@@ -101,7 +101,7 @@ BEGIN
     SET LOCAL session_replication_role = DEFAULT;
     UPDATE tournament_registrations SET status = 'disqualified' WHERE id = v_r;
     v_n := pg_temp.notice(c.p[6], v_t, 'tournament_registration_removed');
-    ASSERT v_n.body ~ 'Refund: .*15[.,]00', format('paid entry: %s', v_n.body);
+    ASSERT v_n.body = 'Refund: $15.00 (service fee not included). An organizer removed you from [TEST-NOTICE].', format('paid entry: %s', v_n.body);
     ASSERT (SELECT q.entry_cents FROM lt_cancel_refund_candidates() q JOIN lt_registration_payment p ON p.id = q.payment_id
              WHERE p.tournament_registration_id = v_r) = 1500, 'and that refund is the one that will be made';
 
@@ -186,14 +186,14 @@ BEGIN
     ASSERT v_n.payload ->> 'leagueId' = v_l::text AND v_n.payload ->> 'seasonId' = v_free::text, 'the notice opens the league';
 
     v_n := pg_temp.notice(c.p[4], v_l, 'season_member_removed');
-    ASSERT v_n.title = 'Tu ne fais plus partie de la saison' AND v_n.body ~ 'Un organisateur t''a retiré de Printemps \(Ligue Test\)\. Remboursement : 15,00',
+    ASSERT v_n.title = 'Tu ne fais plus partie de la saison' AND v_n.body ~ '^Remboursement : 15,00.*\(sans les frais de service\)\. Un organisateur t''a retiré de Printemps \(Ligue Test\)\.$',
         format('paid by card, in French: %s / %s', v_n.title, v_n.body);
     SELECT q.entry_cents INTO v_owed FROM lt_cancel_refund_candidates() q JOIN lt_registration_payment p ON p.id = q.payment_id
      WHERE p.season_id = v_s AND p.payer_user_id = c.p[4];
     ASSERT v_owed = 1500, format('and that refund is the one that will be made, got %s', v_owed);
 
     v_n := pg_temp.notice(c.p[5], v_l, 'season_member_removed');
-    ASSERT v_n.body ~ 'Refund: .*10\.00, plus .*5\.00 in credit', format('card and credit: %s', v_n.body);
+    ASSERT v_n.body ~ '^Refund: .10\.00, plus .5\.00 in credit .*\. An organizer removed you', format('card and credit: %s', v_n.body);
     v_n := pg_temp.notice(c.p[6], v_l, 'season_member_removed');
     ASSERT v_n.body !~* 'refund', format('already paid out, nothing goes back: %s', v_n.body);
     v_n := pg_temp.notice(c.p[7], v_l, 'season_member_removed');

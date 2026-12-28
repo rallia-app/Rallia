@@ -68,12 +68,12 @@ BEGIN
             'season_member_removed',
             v_season.league_id,
             CASE WHEN v_fr THEN 'Tu ne fais plus partie de la saison' ELSE 'You''re no longer in the season' END,
-            CASE WHEN v_fr THEN 'Un organisateur t''a retiré de ' || v_name || '.'
-                 ELSE 'An organizer removed you from ' || v_name || '.' END
-            || CASE WHEN EXISTS (SELECT 1 FROM lt_registration_payment p
-                                  WHERE p.season_user_id = v_member.id
-                                    AND p.status = 'succeeded' AND p.stripe_payout_id IS NULL)
-                    THEN private.lt_cancel_refund_text(v_member.user_id, NULL, v_season.id) ELSE '' END,
+            CASE WHEN EXISTS (SELECT 1 FROM lt_registration_payment p
+                               WHERE p.season_user_id = v_member.id
+                                 AND p.status = 'succeeded' AND p.stripe_payout_id IS NULL)
+                 THEN private.lt_cancel_refund_text(v_member.user_id, NULL, v_season.id) ELSE '' END
+            || CASE WHEN v_fr THEN 'Un organisateur t''a retiré de ' || v_name || '.'
+                    ELSE 'An organizer removed you from ' || v_name || '.' END,
             jsonb_build_object('entityKind', 'league', 'leagueId', v_season.league_id, 'seasonId', v_season.id),
             'high');
     END IF;

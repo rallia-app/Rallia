@@ -90,17 +90,17 @@ BEGIN
            WHEN v_declined THEN 'Request declined'
            WHEN public.lt_user_is_fr(m) THEN 'Retiré du tournoi'
            ELSE 'Removed from tournament' END,
-      CASE WHEN v_declined AND public.lt_user_is_fr(m)
+      -- A mid-pool exit keeps the entry with the event, so no refund is announced.
+      CASE WHEN NEW.forfeited_at IS NULL
+           THEN private.lt_cancel_refund_text(m, NEW.tournament_id, NULL) ELSE '' END
+      || CASE WHEN v_declined AND public.lt_user_is_fr(m)
              THEN 'Ta demande d''inscription à ' || coalesce(v_t_name, 'ce tournoi') || ' n''a pas été retenue.'
            WHEN v_declined
              THEN 'Your request to join ' || coalesce(v_t_name, 'the tournament') || ' wasn''t accepted.'
            WHEN public.lt_user_is_fr(m)
              THEN 'Un organisateur t''a retiré de ' || coalesce(v_t_name, 'ce tournoi') || '.'
            ELSE 'An organizer removed you from ' || coalesce(v_t_name, 'the tournament') || '.'
-      END
-      -- A mid-pool exit keeps the entry with the event, so no refund is announced.
-      || CASE WHEN NEW.forfeited_at IS NULL
-              THEN private.lt_cancel_refund_text(m, NEW.tournament_id, NULL) ELSE '' END,
+      END,
       jsonb_build_object('tournamentId', NEW.tournament_id, 'tournamentName', v_t_name, 'declined', v_declined),
       'high'
     )
