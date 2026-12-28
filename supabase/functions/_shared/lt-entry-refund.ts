@@ -80,6 +80,19 @@ export async function executeEntryRefund(
     chargeRefundedCents: charge.amount_refunded,
   });
 
+  // Stripe refuses to refund a disputed charge. Stop before the reversal, or the
+  // organizer loses the entry while the player gets nothing.
+  if (charge.disputed && plan.refundCents > 0) {
+    const blocking = (await disputeStatuses(stripe, charge.id)).filter(
+      s => s === 'lost' || s === 'needs_response' || s === 'under_review'
+    );
+    if (blocking.length > 0) {
+      throw Object.assign(new Error(`card dispute ${blocking[0]}, the entry cannot be refunded`), {
+        code: 'charge_disputed',
+      });
+    }
+  }
+
   const metadata = {
     rallia_flow: 'lt_registration',
     paymentId: params.paymentId,
@@ -120,6 +133,12 @@ export async function retrieveCharge(
   if (!paymentIntentId) return null;
   const pi = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge'] });
   return typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
+}
+
+/** Status of every dispute on a charge, straight from Stripe. */
+export async function disputeStatuses(stripe: Stripe, chargeId: string): Promise<string[]> {
+  const { data } = await stripe.disputes.list({ charge: chargeId, limit: 100 });
+  return data.map(d => d.status);
 }
 
 /** Idempotency key part that changes every UTC hour. Only safe on a claimed row. */

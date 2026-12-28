@@ -29,6 +29,7 @@
  *          until the consent gate flips, see participation-consent.md)
  * Success: { clientSecret, paymentId, entryCents, serviceFeeCents,
  *            feeTaxCents, amountChargedCents, currency }
+ *          fullyCovered: true means there is nothing to charge.
  * Errors:  { error: ErrorCode }
  *
  * Env: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY
@@ -36,6 +37,15 @@
 
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+
+import {
+  finalizePaidIntent,
+  finalizePayment,
+  releaseUnpaidSlot,
+  resolveOpenPayment,
+  type OpenPayment,
+} from '../_shared/lt-open-payment.ts';
+import { reportRestrictedOrganizer } from '../_shared/lt-restricted-organizer.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -74,6 +84,7 @@ type ErrorCode =
   | 'enrollment_removed'
   | 'terms_acceptance_required'
   | 'organizer_not_ready'
+  | 'payment_processing'
   | 'registration_failed'
   | 'internal_error';
 
@@ -231,6 +242,36 @@ Deno.serve(async req => {
       return err('invalid_body');
     }
 
+    const admin = createClient(supabaseUrl, serviceRoleKey);
+    const stripe = new Stripe(stripeSecretKey, { apiVersion: '2023-10-16' });
+
+    // ------------------------------------- finish or drop the previous checkout
+    // The begin RPC supersedes a pending payment without asking Stripe, so a card
+    // that was just charged would be charged again.
+    let openQuery = admin
+      .from('lt_registration_payment')
+      .select(
+        tournamentId
+          ? 'id, stripe_payment_intent_id, tournament_registrations!inner(tournament_id)'
+          : 'id, stripe_payment_intent_id'
+      )
+      .eq('payer_user_id', user.id)
+      .eq('status', 'pending');
+    openQuery = tournamentId
+      ? openQuery.eq('tournament_registrations.tournament_id', tournamentId)
+      : openQuery.eq('season_id', seasonId);
+    const { data: open, error: openError } = await openQuery;
+    if (openError) throw openError;
+    for (const row of (open ?? []) as unknown as OpenPayment[]) {
+      const action = await resolveOpenPayment(stripe, row);
+      if (action === 'wait') return err('payment_processing', 409);
+      if (action === 'cancel_and_release') await releaseUnpaidSlot(admin, row.id);
+      else if (await finalizePaidIntent(admin, stripe, row)) {
+        return err(tournamentId ? 'already_registered' : 'already_enrolled');
+      }
+      // Paid but no place left: marked for refund, and the RPC below says why.
+    }
+
     // ------------------------------------- reserve slot + snapshot fee (as user)
     // SECURITY DEFINER RPC resolves auth.uid() from the forwarded JWT.
     const { data: rows, error: rpcError } = tournamentId
@@ -249,27 +290,32 @@ Deno.serve(async req => {
     const reg = (Array.isArray(rows) ? rows[0] : rows) as BeginRow | undefined;
     if (!reg) return err('registration_failed', 400);
 
-    const admin = createClient(supabaseUrl, serviceRoleKey);
+    // Back after leaving without a refund: the RPC already gave the place back.
+    if (reg.amount_charged_cents === 0 && reg.credit_applied_cents === 0) {
+      return json({
+        fullyCovered: true,
+        alreadyPaid: true,
+        clientSecret: null,
+        paymentId: reg.payment_id,
+        entryCents: 0,
+        entryTaxCents: 0,
+        serviceFeeCents: 0,
+        feeTaxCents: 0,
+        amountChargedCents: 0,
+        creditAppliedCents: 0,
+        currency: reg.currency,
+      });
+    }
 
     // Fully covered by account credit: nothing to charge, so no PaymentIntent
     // and no dependence on the organizer's Stripe onboarding. Finalize inline
     // in the webhook's exact order: ledger first (the paid-gate and credit
     // triggers key off it), then the slot flip with a status filter.
     if (reg.amount_charged_cents === 0 && reg.credit_applied_cents > 0) {
-      // Shared with the webhook: ledger first, then the slot, atomically.
-      const { data: fin, error: finErr } = await admin.rpc('lt_finalize_paid_registration', {
-        p_payment_id: reg.payment_id,
-      });
-      if (finErr) return err('internal_error', 500);
-      const f = (Array.isArray(fin) ? fin[0] : fin) as
-        | { seated: boolean; already_seated: boolean }
-        | undefined;
-      if (f && !f.seated && !f.already_seated) {
-        console.error(
-          '[lt-create-registration-payment] CREDIT SPENT BUT NOT SEATED: slot was not ' +
-            'payment_pending at finalize. payment_id=%s',
-          reg.payment_id
-        );
+      // Shared with the webhook: ledger first, then the slot, atomically. Refused
+      // only if the event closed in between, and the credit is back already.
+      if (!(await finalizePayment(admin, reg.payment_id))) {
+        return err(tournamentId ? 'tournament_reg_closed' : 'season_not_open');
       }
       return json({
         fullyCovered: true,
@@ -284,8 +330,6 @@ Deno.serve(async req => {
         currency: reg.currency,
       });
     }
-
-    const stripe = new Stripe(stripeSecretKey, { apiVersion: '2023-10-16' });
 
     // The mode isn't on the RPC row, but the ledger row the RPC just wrote
     // carries it, snapshotted. Read it back rather than re-deriving it from
@@ -329,23 +373,12 @@ Deno.serve(async req => {
     // deauthorized between opening registration and this charge.
     if (!reg.organizer_onboarded || !reg.organizer_stripe_account_id) {
       // Roll back the reservation we just made so the slot frees immediately.
-      await admin
-        .from('lt_registration_payment')
-        .update({ status: 'cancelled' })
-        .eq('id', reg.payment_id);
-      if (tournamentId) {
-        await admin
-          .from('tournament_registrations')
-          .update({ status: 'withdrawn', withdrawn_at: new Date().toISOString() })
-          .eq('id', reg.registration_id)
-          .eq('status', 'payment_pending');
-      } else {
-        await admin
-          .from('season_members')
-          .update({ status: 'withdrawn', withdrawn_at: new Date().toISOString() })
-          .eq('id', reg.season_user_id)
-          .eq('status', 'payment_pending');
-      }
+      await releaseUnpaidSlot(admin, reg.payment_id);
+      await reportRestrictedOrganizer(
+        admin,
+        reg.organizer_id,
+        stripeSecretKey.includes('_test_')
+      ).catch(e => console.error('[lt-create-registration-payment] report failed', e));
       return err('organizer_not_ready', 409);
     }
 
@@ -443,9 +476,18 @@ Deno.serve(async req => {
       metadata,
     };
 
-    const paymentIntent = await stripe.paymentIntents.create(params, {
-      idempotencyKey: `lt-reg-${reg.payment_id}`,
-    });
+    let paymentIntent: Stripe.PaymentIntent;
+    try {
+      paymentIntent = await stripe.paymentIntents.create(params, {
+        idempotencyKey: `lt-reg-${reg.payment_id}`,
+      });
+    } catch (e) {
+      // Refused, so nothing can be paid: do not hold the place for 15 minutes.
+      if ((e as { type?: string })?.type === 'StripeInvalidRequestError') {
+        await releaseUnpaidSlot(admin, reg.payment_id);
+      }
+      throw e;
+    }
 
     await admin
       .from('lt_registration_payment')

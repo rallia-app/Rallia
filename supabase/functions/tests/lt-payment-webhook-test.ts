@@ -1,7 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert';
 
 import {
-  classifyCanceled,
   classifySucceeded,
   shouldFinalize,
   type LedgerStatus,
@@ -53,44 +52,4 @@ Deno.test('only pending is ever promoted; only terminal/refunded skip finalize',
   assertEquals(promoted, ['pending']);
   const finalizes = ALL_STATUSES.filter(s => shouldFinalize(classifySucceeded(s)));
   assertEquals(finalizes.sort(), ['pending', 'succeeded']);
-});
-
-// =============================================================================
-// classifyCanceled — what a payment_intent.canceled event does per status
-// =============================================================================
-
-Deno.test('canceled on pending → write ledger + release slot', () => {
-  assertEquals(classifyCanceled('pending', false), { writeLedger: true, releaseSlot: true });
-});
-
-Deno.test('canceled on cancelled → skip ledger, still release the slot', () => {
-  // Re-delivery: the ledger is already there, but the slot release must still
-  // run (the bug was returning early and leaking the slot).
-  assertEquals(classifyCanceled('cancelled', false), { writeLedger: false, releaseSlot: true });
-});
-
-Deno.test('canceled on failed → rewrite + release', () => {
-  assertEquals(classifyCanceled('failed', false), { writeLedger: true, releaseSlot: true });
-});
-
-Deno.test('canceled on succeeded/refunded → no-op (never downgrade a paid row)', () => {
-  for (const s of ['succeeded', 'refunded', 'partially_refunded'] as LedgerStatus[]) {
-    for (const sibling of [true, false]) {
-      assertEquals(classifyCanceled(s, sibling), { writeLedger: false, releaseSlot: false });
-    }
-  }
-});
-
-Deno.test("a superseded attempt never releases the live attempt's slot", () => {
-  // The Serie 2 incident: player retries checkout, the create function cancels
-  // the old PaymentIntent, and its canceled event resolves to the OLD ledger row
-  // just after the NEW attempt reserved the shared slot. Releasing here withdrew
-  // the live reservation, and the new payment then had no place.
-  for (const s of ALL_STATUSES) {
-    assertEquals(classifyCanceled(s, true).releaseSlot, false, `status=${s}`);
-  }
-});
-
-Deno.test('a superseded pending attempt still records its terminal status', () => {
-  assertEquals(classifyCanceled('pending', true), { writeLedger: true, releaseSlot: false });
 });

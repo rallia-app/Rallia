@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { View } from 'react-native';
+import { lastDayOf } from '@rallia/shared-utils';
 import { Text } from '@rallia/shared-components';
 import type { Tournament } from '@rallia/shared-services';
 
@@ -85,7 +86,7 @@ export const DetailsTab: React.FC<DetailsTabProps> = ({
         (tournament.status === 'draft' || tournament.status === 'registration_open') && (
           <InfoRow
             label={t('tournamentDetail.labels.registrationCloses')}
-            value={formatDate(tournament.registration_closes_at)}
+            value={formatDate(lastDayOf(tournament.registration_closes_at).toISOString())}
             colors={colors}
           />
         )}

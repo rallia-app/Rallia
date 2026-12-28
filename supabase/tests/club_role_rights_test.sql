@@ -209,7 +209,7 @@ SELECT pg_temp.refused(r || ' books a court while club booking is closed', r,
   format('INSERT INTO booking (organization_id, court_id, player_id, booking_date, start_time, end_time, status) VALUES (''c1000000-0000-4000-8000-000000000001'', ''c3000000-0000-4000-8000-000000000001'', %L, ''2030-03-01'', ''08:00'', ''09:00'', ''confirmed'')', pg_temp.person('player')),
   'EXISTS (SELECT 1 FROM booking WHERE booking_date = ''2030-03-01'')')
 FROM unnest(ARRAY['owner','clubadmin','manager','staff','member','left_admin','left_owner','player','super','guest','server']) r;
-SELECT pg_temp.refused(r || ' opens club booking', r, 'UPDATE feature_switch SET enabled = true', '(SELECT bool_or(enabled) FROM feature_switch)')
+SELECT pg_temp.refused(r || ' opens club booking', r, 'UPDATE feature_switch SET enabled = true', '(SELECT enabled FROM feature_switch WHERE key = ''club_booking'')')
 FROM unnest(ARRAY['owner','clubadmin','manager','staff','super','server']) r;
 SELECT pg_temp.works('staff still see the bookings while club booking is closed', 'staff', pg_temp.reads('SELECT id FROM booking'), :'saw');
 SELECT pg_temp.works('staff cancel an existing booking while club booking is closed', 'staff',

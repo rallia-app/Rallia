@@ -24,7 +24,7 @@ import {
   type EventListColors,
   type EventTone,
 } from '@rallia/shared-components';
-import { formatPrice, tournamentRankingHeadline } from '@rallia/shared-utils';
+import { formatPrice, lastDayOf, tournamentRankingHeadline } from '@rallia/shared-utils';
 
 import { prizeAmountLabel } from '../prizeLabel';
 import { spacingPixels, radiusPixels, accent } from '@rallia/design-system';
@@ -96,7 +96,10 @@ export const TournamentCard: React.FC<{
 
   const registerBy =
     tournament.status === 'registration_open' && tournament.registration_closes_at
-      ? t('tournamentList.registerBy').replace('{date}', fmtDate(tournament.registration_closes_at))
+      ? t('tournamentList.registerBy').replace(
+          '{date}',
+          fmtDate(lastDayOf(tournament.registration_closes_at).toISOString())
+        )
       : null;
   const [mountedAt] = useState(() => Date.now());
   const registerByUrgent =

@@ -23,6 +23,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+import { connectReturnUrls } from '../_shared/connect-return.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -156,14 +157,10 @@ Deno.serve(async req => {
     // Onboarding never finished → resume it. account_onboarding is the correct
     // flow for an incomplete Express account (account_update is for accounts
     // that are already enabled but need to edit collected info).
-    const functionUrl = supabaseUrl.replace('/rest/v1', '') + '/functions/v1/player-stripe-manage';
-
     const accountLink = await stripe.accountLinks.create({
       account: acctRow.stripe_account_id,
       type: 'account_onboarding',
-      return_url:
-        Deno.env.get('STRIPE_CONNECT_RETURN_URL') ?? 'https://rallia.app/stripe-connect-return',
-      refresh_url: `${functionUrl}?refresh=1`,
+      ...connectReturnUrls(),
       // Match player-stripe-onboard: collect eventually_due too, so resuming an
       // incomplete account asks for identity verification in this pass rather than
       // bouncing the organizer back for another round.

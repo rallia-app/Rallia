@@ -16,8 +16,9 @@
  *
  *   requires_payment_method | requires_confirmation | requires_action | canceled
  *     - Cancel the intent AT STRIPE first, then cancel the ledger row and free
- *       the slot. Cancelling first is the whole point: once Stripe has voided
- *       the intent the player cannot be charged, so releasing the slot is safe.
+ *       the slot (an invited player gets the invitation back). Cancelling first
+ *       is the whole point: once Stripe has voided the intent the player cannot
+ *       be charged, so releasing the slot is safe.
  *       If Stripe refuses because the intent moved on, we re-read it and act on
  *       the new status rather than releasing anything.
  *
@@ -46,24 +47,16 @@ import Stripe from 'stripe';
 
 import { requireSecretApikey } from '../_shared/auth.ts';
 import { processLateRefunds } from '../_shared/lt-late-refund.ts';
-
+import { WAIT_EXTENSION_MINUTES } from '../_shared/lt-open-payment-logic.ts';
 import {
-  classifyIntent,
-  isNotCancellableError,
-  WAIT_EXTENSION_MINUTES,
-  type PiStatus,
-  type ReapAction,
-} from './reap-logic.ts';
+  finalizePaidIntent,
+  releaseUnpaidSlot,
+  resolveOpenPayment,
+  type OpenPayment,
+} from '../_shared/lt-open-payment.ts';
 
 // deno-lint-ignore no-explicit-any
 type Admin = SupabaseClient<any, any, any>;
-
-interface LedgerRow {
-  id: string;
-  tournament_registration_id: string | null;
-  season_user_id: string | null;
-  stripe_payment_intent_id: string | null;
-}
 
 // Cap per invocation so one pass can't run past the function timeout. The cron
 // fires every 5 minutes, so a backlog drains quickly.
@@ -82,7 +75,7 @@ Deno.serve(async req => {
 
   const { data: rows, error } = await admin
     .from('lt_registration_payment')
-    .select('id, tournament_registration_id, season_user_id, stripe_payment_intent_id')
+    .select('id, stripe_payment_intent_id')
     .eq('status', 'pending')
     .not('expires_at', 'is', null)
     .lt('expires_at', new Date().toISOString())
@@ -98,12 +91,12 @@ Deno.serve(async req => {
   let healed = 0;
   let failed = 0;
 
-  for (const row of (rows ?? []) as LedgerRow[]) {
+  for (const row of (rows ?? []) as OpenPayment[]) {
     try {
-      const action = await resolveAction(stripe, row);
+      const action = await resolveOpenPayment(stripe, row);
       switch (action) {
         case 'cancel_and_release':
-          await releaseSlot(admin, row);
+          await releaseUnpaidSlot(admin, row.id);
           released++;
           break;
         case 'wait':
@@ -111,7 +104,7 @@ Deno.serve(async req => {
           waiting++;
           break;
         case 'finalize':
-          await finalizeSlot(admin, stripe, row);
+          await finalizePaidIntent(admin, stripe, row);
           healed++;
           break;
       }
@@ -155,73 +148,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-/**
- * Decide what to do with one expired row, cancelling the intent at Stripe when
- * that is the verdict. Returns the action actually taken.
- */
-async function resolveAction(stripe: Stripe, row: LedgerRow): Promise<ReapAction> {
-  if (!row.stripe_payment_intent_id) return 'cancel_and_release';
-
-  const pi = await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id);
-  const action = classifyIntent(pi.status);
-  if (action !== 'cancel_and_release') return action;
-
-  // Already dead at Stripe: nothing to cancel, just free the slot.
-  if (pi.status === 'canceled') return 'cancel_and_release';
-
-  try {
-    await stripe.paymentIntents.cancel(row.stripe_payment_intent_id);
-    return 'cancel_and_release';
-  } catch (e) {
-    if (!isNotCancellableError(e)) throw e;
-    // The intent moved between our retrieve and our cancel — this is exactly the
-    // race that used to charge people for released slots. Re-read and obey the
-    // new status instead of releasing the slot anyway.
-    const fresh = await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id);
-    const recheck = classifyIntent(fresh.status);
-    if (recheck === 'cancel_and_release' && fresh.status !== 'canceled') {
-      // Still nominally cancellable but Stripe won't cancel it. Don't guess.
-      console.error(
-        '[lt-reap] intent %s refused cancel in state %s; leaving reservation intact',
-        row.stripe_payment_intent_id,
-        fresh.status
-      );
-      return 'wait';
-    }
-    return recheck;
-  }
-}
-
-async function releaseSlot(admin: Admin, row: LedgerRow): Promise<void> {
-  const { error } = await admin
-    .from('lt_registration_payment')
-    .update({ status: 'cancelled', updated_at: new Date().toISOString() })
-    .eq('id', row.id)
-    .eq('status', 'pending');
-  if (error) throw error;
-
-  await revertReservation(admin, row);
-}
-
-async function revertReservation(admin: Admin, row: LedgerRow): Promise<void> {
-  if (row.tournament_registration_id) {
-    const { error } = await admin
-      .from('tournament_registrations')
-      .update({ status: 'withdrawn', withdrawn_at: new Date().toISOString() })
-      .eq('id', row.tournament_registration_id)
-      .eq('status', 'payment_pending');
-    if (error) throw error;
-  } else if (row.season_user_id) {
-    const { error } = await admin
-      .from('season_members')
-      .update({ status: 'withdrawn', withdrawn_at: new Date().toISOString() })
-      .eq('id', row.season_user_id)
-      .eq('status', 'payment_pending');
-    if (error) throw error;
-  }
-}
-
-async function extendReservation(admin: Admin, row: LedgerRow): Promise<void> {
+async function extendReservation(admin: Admin, row: OpenPayment): Promise<void> {
   const next = new Date(Date.now() + WAIT_EXTENSION_MINUTES * 60_000).toISOString();
   const { error } = await admin
     .from('lt_registration_payment')
@@ -229,32 +156,4 @@ async function extendReservation(admin: Admin, row: LedgerRow): Promise<void> {
     .eq('id', row.id)
     .eq('status', 'pending');
   if (error) throw error;
-}
-
-/**
- * The webhook never arrived: same finalize RPC as the webhook, so a payment with
- * no place left is marked for refund here too.
- */
-async function finalizeSlot(admin: Admin, stripe: Stripe, row: LedgerRow): Promise<void> {
-  const pi = await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id!, {
-    expand: ['latest_charge'],
-  });
-  const charge = typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
-  const chargeId = typeof pi.latest_charge === 'string' ? pi.latest_charge : (charge?.id ?? null);
-
-  const { error } = await admin
-    .from('lt_registration_payment')
-    .update({
-      stripe_charge_id: chargeId,
-      stripe_receipt_url: charge?.receipt_url ?? null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', row.id)
-    .eq('status', 'pending');
-  if (error) throw error;
-
-  const { error: finError } = await admin.rpc('lt_finalize_paid_registration', {
-    p_payment_id: row.id,
-  });
-  if (finError) throw finError;
 }

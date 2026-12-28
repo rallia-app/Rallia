@@ -18,6 +18,7 @@ export * from './uploads';
 export * from './ratings';
 export * from './devMocks';
 export * from './utm';
+export * from './events';
 export * from './fees';
 export * from './payments';
 export * from './ids';
