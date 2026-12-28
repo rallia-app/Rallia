@@ -159,6 +159,8 @@ function useLeagueDetailInvalidator() {
     // and capacity edits promote).
     qc.invalidateQueries({ queryKey: leagueKeys.waitlist(leagueId) });
     qc.invalidateQueries({ queryKey: [...leagueKeys.all, 'myWaitlistStatus', leagueId] });
+    // A departure takes them out of the standings.
+    qc.invalidateQueries({ queryKey: [...leagueKeys.all, 'rankings'] });
   };
 }
 

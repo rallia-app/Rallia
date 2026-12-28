@@ -402,8 +402,8 @@
       },
       "match_player_joined": {
         "title": "{playerName} joined your game",
-        "body": "{playerName} is in for {sportName} on {matchDate}. {spotsLeft} to go.",
-        "body_full": "{playerName} took the last spot. Your {sportName} game on {matchDate} is full."
+        "body": "{playerName} is in for {sportName} on {matchDate}{startTime}. {spotsLeft} to go.",
+        "body_full": "{playerName} took the last spot. Your {sportName} game on {matchDate}{startTime} is full."
       },
       "match_cancelled": {
         "title": "Your {sportName} game was cancelled",
@@ -5729,6 +5729,8 @@
       "registerCta": {
         "full": "Tournament full",
         "fullDescription": "All spots are taken.",
+        "removed": "You can't register",
+        "removedDescription": "The organizer removed you from this tournament or declined your request.",
         "spotsLeft": "{n} spots left",
         "spotsLeftTeams": "{n} team spots left"
       },
@@ -5760,6 +5762,7 @@
         "organize": "Organize your game",
         "organizeError": "Couldn't open the game chat. Please try again.",
         "waiting": "Waiting for your next opponent",
+        "contested": "Score contested. The organizer will settle it.",
         "eliminated": "You've been eliminated. Good run!",
         "champion": "You won the tournament!"
       },
@@ -8449,7 +8452,10 @@
       "map": "Map",
       "broadcasts": "Broadcasts",
       "referralContests": "Referral Contests",
-      "facilityReports": "Facility Reports"
+      "facilityReports": "Facility Reports",
+      "changeLanguage": "Change language",
+      "collapse": "Collapse",
+      "expand": "Expand sidebar"
     },
     "emails": {
       "titleMeta": "Emails - Admin - Rallia",
@@ -9569,6 +9575,13 @@
             "self_declared": "Self-Declared",
             "certified": "Certified",
             "disputed": "Disputed"
+          },
+          "sources": {
+            "self_reported": "Self-reported",
+            "api_verified": "API verified",
+            "peer_verified": "Peer verified",
+            "admin_verified": "Admin verified",
+            "reference_verified": "Reference verified"
           },
           "certificationMethods": {
             "admin": "Admin",

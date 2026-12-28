@@ -122,6 +122,68 @@ BEGIN
         format('cancelling refunds what the dialog showed: %s', v_pv);
 END $$;
 
+-- ------------------------------------------------------------ cancel just after a removal
+DO $$
+DECLARE c ctx%ROWTYPE; v_s uuid; v_stay uuid; v_gone uuid; v_out uuid; v_pv record; v_se seasons;
+BEGIN
+    SELECT * INTO c FROM ctx;
+    PERFORM pg_temp.act_as(NULL);
+    v_s := pg_temp.new_season('none');
+    v_gone := pg_temp.entry(v_s, c.p[2], 'enrolled');
+    v_stay := pg_temp.entry(v_s, c.p[3], 'enrolled');
+    PERFORM pg_temp.act_as(c.p[1]);
+    PERFORM season_remove_member(id, version) FROM season_members WHERE season_id = v_s AND user_id = c.p[2];
+    SELECT * INTO v_pv FROM season_close_preview(v_s);
+    ASSERT v_pv.will_refund AND v_pv.paid_count = 1 AND v_pv.card_cents = 1500, format('only who is still in: %s', v_pv);
+    PERFORM season_cancel(v_s, NULL, 1);
+    ASSERT pg_temp.owed(v_gone) = 1500 AND pg_temp.owed(v_stay) = 1500, 'both still get their money';
+
+    -- Entry already paid out to the organizer: a removal gives nothing back, cancelling does.
+    PERFORM pg_temp.act_as(NULL);
+    v_s := pg_temp.new_season('none');
+    v_out := pg_temp.entry(v_s, c.p[2], 'disqualified');
+    UPDATE lt_registration_payment SET stripe_payout_id = 'po_small', released_at = now() WHERE id = v_out;
+    PERFORM pg_temp.act_as(c.p[1]);
+    SELECT * INTO v_pv FROM season_close_preview(v_s);
+    ASSERT v_pv.paid_count = 1 AND v_pv.card_cents = 1500, format('refunded by the cancellation only: %s', v_pv);
+
+    -- Only removed players had paid: the season just closes, their refund goes on.
+    PERFORM pg_temp.act_as(NULL);
+    v_s := pg_temp.new_season('none');
+    v_gone := pg_temp.entry(v_s, c.p[2], 'enrolled');
+    PERFORM pg_temp.act_as(c.p[1]);
+    PERFORM season_remove_member(id, version) FROM season_members WHERE season_id = v_s AND user_id = c.p[2];
+    SELECT * INTO v_pv FROM season_close_preview(v_s);
+    ASSERT NOT v_pv.will_refund AND v_pv.paid_count = 0 AND v_pv.card_cents = 0, format('nobody else to refund: %s', v_pv);
+    v_se := season_close(v_s, 1);
+    ASSERT v_se.status = 'closed' AND pg_temp.owed(v_gone) = 1500, 'closed, and the removed player is still refunded';
+END $$;
+
+DO $$
+DECLARE c ctx%ROWTYPE; v_t uuid; v_stay uuid; v_gone uuid; v_pv record;
+BEGIN
+    SELECT * INTO c FROM ctx;
+    PERFORM pg_temp.act_as(NULL);
+    SET LOCAL session_replication_role = replica;
+    INSERT INTO tournaments (name, sport_id, organizer_id, status, entry_format, registration_mode, visibility,
+        max_participants, start_date, end_date, registration_opens_at, registration_closes_at, entry_fee_cents, currency, refund_policy_kind)
+    VALUES ('[TEST-REFUND]', c.sport, c.p[1], 'registration_open', 'singles', 'open', 'private', 4, now() + interval '9 days',
+        now() + interval '10 days', now() - interval '1 day', now() + interval '8 days', 1500, 'CAD', 'none')
+    RETURNING id INTO v_t;
+    SET LOCAL session_replication_role = DEFAULT;
+    v_gone := pg_temp.entry(v_t, c.p[2], 'registered');
+    v_stay := pg_temp.entry(v_t, c.p[3], 'registered');
+    PERFORM pg_temp.act_as(c.p[1]);
+    PERFORM tournament_remove_registration(id, version) FROM tournament_registrations WHERE tournament_id = v_t AND user_id = c.p[2];
+    SELECT * INTO v_pv FROM lt_cancel_refund_preview(v_t);
+    ASSERT v_pv.paid_count = 1 AND v_pv.card_cents = 1500, format('tournament, only who is still in: %s', v_pv);
+
+    -- Out mid-pool: nothing back for the removal, the cancellation refunds them.
+    UPDATE tournament_registrations SET forfeited_at = now() WHERE tournament_id = v_t AND user_id = c.p[2];
+    SELECT * INTO v_pv FROM lt_cancel_refund_preview(v_t);
+    ASSERT v_pv.paid_count = 2 AND v_pv.card_cents = 3000, format('tournament, out mid-pool: %s', v_pv);
+END $$;
+
 -- ------------------------------------------------------------ credit, lost dispute, paid out, free, left
 DO $$
 DECLARE c ctx%ROWTYPE; v_s uuid; v_pay uuid; v_pv record;

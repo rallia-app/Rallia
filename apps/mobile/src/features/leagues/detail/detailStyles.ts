@@ -14,6 +14,7 @@ export const styles = StyleSheet.create({
     borderRadius: radiusPixels.lg,
     padding: spacingPixels[3],
     minHeight: 72,
+    marginBottom: spacingPixels[4],
     textAlignVertical: 'top',
   },
   root: { flex: 1 },

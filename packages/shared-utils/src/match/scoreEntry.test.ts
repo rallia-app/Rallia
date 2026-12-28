@@ -6,6 +6,7 @@ import {
   canAddSet,
   hasClinched,
   serializeSets,
+  parseSets,
   validSetsOf,
   isScoreOutOfRange,
   type SetScore,
@@ -172,5 +173,22 @@ describe('the points/games split', () => {
   it('still reads the legacy fused labels, which survive in the enum', () => {
     expect(setTargetFor('pickleball_to_15')).toBe(15);
     expect(setRulesFor('pickleball_to_11')).toEqual({ maxSets: 3, setsToWin: 2 });
+  });
+});
+
+describe('parseSets', () => {
+  it('reads back what serializeSets wrote, player 1 on the left', () => {
+    const sets = [set(6, 4), set(3, 6), set(10, 8)];
+    expect(parseSets(serializeSets(sets))).toEqual(sets);
+  });
+
+  it('ignores a tie-break in parentheses', () => {
+    expect(parseSets('7-6(7-4), 6-3')).toEqual([set(7, 6), set(6, 3)]);
+  });
+
+  it('starts with one empty set when there is no score', () => {
+    for (const score of [null, undefined, '', 'W/O']) {
+      expect(parseSets(score)).toEqual([set(null, null)]);
+    }
   });
 });

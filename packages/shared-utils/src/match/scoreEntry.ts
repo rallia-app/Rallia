@@ -93,6 +93,17 @@ export function serializeSets(sets: SetScore[]): string {
     .join(' ');
 }
 
+/** Inverse of serializeSets, to edit a stored score. One empty set when there is none. */
+export function parseSets(score: string | null | undefined): SetScore[] {
+  // A tie-break in parentheses is not a set.
+  const plain = (score ?? '').replace(/\([^)]*\)/g, '');
+  const sets = [...plain.matchAll(/(\d{1,2})\s*[-–:]\s*(\d{1,2})/g)].map(m => ({
+    player1Score: Number(m[1]),
+    player2Score: Number(m[2]),
+  }));
+  return sets.length > 0 ? sets : [{ player1Score: null, player2Score: null }];
+}
+
 /**
  * Fallback target for the legacy fused labels. Rows written before the axes
  * were split carry the target in the format instead of points_per_game.

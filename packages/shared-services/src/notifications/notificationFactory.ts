@@ -1051,6 +1051,7 @@ export async function createNotifications(
 
 /** Optional enrichment fields for match notifications */
 export interface MatchNotificationExtras {
+  startTime?: string;
   locationAddress?: string;
   latitude?: number;
   longitude?: number;
