@@ -1135,6 +1135,7 @@ export function useCreateRegistrationPayment(
  * The webhook already finalized the registration on payment; this reverses it.
  */
 export function useRefundRegistration(options: MutationOptions<TournamentRefundResult> = {}) {
+  const qc = useQueryClient();
   const invalidate = useTournamentDetailInvalidator();
   const mutation = useMutation<
     TournamentRefundResult,
@@ -1145,6 +1146,8 @@ export function useRefundRegistration(options: MutationOptions<TournamentRefundR
       refundTournamentRegistration(registrationId, versionWas),
     onSuccess: (r, vars) => {
       invalidate(vars.tournamentId);
+      // Leaving without a refund makes the way back free.
+      void qc.invalidateQueries({ queryKey: tournamentKeys.feeQuote(vars.tournamentId) });
       options.onSuccess?.(r);
     },
     onError: e => options.onError?.(e),

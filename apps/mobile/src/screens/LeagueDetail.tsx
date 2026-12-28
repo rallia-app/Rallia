@@ -74,6 +74,7 @@ import {
   leagueKeys,
   useOpenSeason,
   useCloseSeason,
+  useSeasonClosePreview,
   useCancelSeason,
   useSeasonSessions,
   useSeasonRankings,
@@ -755,13 +756,16 @@ export const LeagueDetail: React.FC = () => {
     isPaidSeason
   );
   // One price everywhere on the page: after credit, as the payment sheet charges it.
-  const seasonPriceLabel = seasonFeeQuote
-    ? formatPrice(
-        Math.max(seasonFeeQuote.totalCents - (seasonFeeQuote.creditApplicableCents ?? 0), 0),
-        seasonFeeQuote.currency,
-        { locale, trimZeroCents: true }
-      )
-    : null;
+  // Left without a refund earlier: the entry is still paid.
+  const isSeasonAlreadyPaid = isPaidSeason && seasonFeeQuote?.entryCents === 0;
+  const seasonPriceLabel =
+    seasonFeeQuote && !isSeasonAlreadyPaid
+      ? formatPrice(
+          Math.max(seasonFeeQuote.totalCents - (seasonFeeQuote.creditApplicableCents ?? 0), 0),
+          seasonFeeQuote.currency,
+          { locale, trimZeroCents: true }
+        )
+      : null;
   // A free season holds every active member, without a row until they answer or leave.
   const isFreeSeasonMember =
     !isPaidSeason &&
@@ -857,8 +861,9 @@ export const LeagueDetail: React.FC = () => {
         ]
           .filter(Boolean)
           .join('\n');
+    const alreadyPaid = quote.entryCents === 0;
     const lines = [
-      breakdown,
+      alreadyPaid ? t('eventPayments.alreadyPaid') : breakdown,
       seasonRefundPolicyLine(quote, t, locale),
       chargesServiceFee ? t('leagueDetail.paid.confirmFeeNonRefundable') : null,
       t('leagueDetail.paid.liabilityNotice'),
@@ -867,7 +872,10 @@ export const LeagueDetail: React.FC = () => {
     const confirmed = await new Promise<boolean>(resolve => {
       Alert.alert(t('leagueDetail.paid.confirmTitle'), lines.join('\n\n'), [
         { text: t('common.cancel'), style: 'cancel', onPress: () => resolve(false) },
-        { text: t('leagueDetail.paid.pay'), onPress: () => resolve(true) },
+        {
+          text: t(alreadyPaid ? 'eventPayments.takeSpotBack' : 'leagueDetail.paid.pay'),
+          onPress: () => resolve(true),
+        },
       ]);
     });
     if (!confirmed) return;
@@ -894,7 +902,9 @@ export const LeagueDetail: React.FC = () => {
 
       successHaptic();
       setIsConfirmingSeasonPayment(true);
-      toast.success(t('tournamentDetail.payments.successToast'));
+      toast.success(
+        t(alreadyPaid ? 'eventPayments.spotBack' : 'tournamentDetail.payments.successToast')
+      );
 
       // The webhook flips payment_pending -> enrolled asynchronously, and it is
       // routinely slower than the payment sheet takes to close. Poll until the
@@ -1114,7 +1124,13 @@ export const LeagueDetail: React.FC = () => {
   const { mutate: closeSeasonMut, isPending: isClosingSeason } = useCloseSeason(leagueId, {
     onSuccess: season => {
       successHaptic();
-      toast.success(t('leagueDetail.seasonClosed'));
+      toast.success(
+        t(
+          season.status === 'cancelled'
+            ? 'leagueDetail.seasonClosedRefunded'
+            : 'leagueDetail.seasonClosed'
+        )
+      );
       Analytics.seasonClosedAnalytics({ leagueId, seasonId: season.id });
       invalidateAll();
     },
@@ -1126,26 +1142,62 @@ export const LeagueDetail: React.FC = () => {
 
   // Closing freezes the final standings and cannot be undone, so it asks first,
   // the way cancelling a season and closing the league already do.
+  const { mutateAsync: loadClosePreview, isPending: isLoadingClosePreview } =
+    useSeasonClosePreview();
   const handleCloseSeasonPress = useCallback(
-    (seasonId: string, versionWas: number, name: string) => {
-      if (isClosingSeason) return;
-      Alert.alert(
-        t('leagueDetail.confirm.closeSeasonTitle', { name }),
-        t('leagueDetail.confirm.closeSeasonMessage'),
-        [
-          { text: t('leagueDetail.confirm.cancel'), style: 'cancel' },
-          {
-            text: t('leagueDetail.confirm.closeSeasonConfirm'),
-            style: 'destructive',
-            onPress: () => {
-              warningHaptic();
-              closeSeasonMut({ seasonId, versionWas });
-            },
+    async (seasonId: string, versionWas: number, name: string) => {
+      if (isClosingSeason || isLoadingClosePreview) return;
+      let message = t('leagueDetail.confirm.closeSeasonMessage');
+      let confirm = t('leagueDetail.confirm.closeSeasonConfirm');
+      if ((seasons.find(s => s.id === seasonId)?.entry_fee_cents ?? 0) > 0) {
+        const preview = await loadClosePreview(seasonId).catch(() => null);
+        if (!preview) {
+          warningHaptic();
+          toast.error(t('eventPayments.amountsUnavailable'));
+          return;
+        }
+        if (preview.willRefund) {
+          const money = (cents: number) =>
+            formatPrice(cents, preview.currency ?? 'CAD', { locale });
+          message = [
+            t('leagueDetail.confirm.closeSeasonNothingPlayed'),
+            t('tournamentDetail.cancelModal.paidRefundWarning', {
+              count: String(preview.paidCount),
+              amount: money(preview.cardCents),
+            }),
+            preview.creditCents > 0
+              ? t('tournamentDetail.cancelModal.paidRefundCredit', {
+                  amount: money(preview.creditCents),
+                })
+              : null,
+          ]
+            .filter(Boolean)
+            .join('\n\n');
+          confirm = t('leagueDetail.confirm.closeSeasonRefundConfirm');
+        }
+      }
+      Alert.alert(t('leagueDetail.confirm.closeSeasonTitle', { name }), message, [
+        { text: t('leagueDetail.confirm.cancel'), style: 'cancel' },
+        {
+          text: confirm,
+          style: 'destructive',
+          onPress: () => {
+            warningHaptic();
+            closeSeasonMut({ seasonId, versionWas });
           },
-        ]
-      );
+        },
+      ]);
     },
-    [closeSeasonMut, isClosingSeason, t]
+    [
+      closeSeasonMut,
+      isClosingSeason,
+      isLoadingClosePreview,
+      loadClosePreview,
+      locale,
+      seasons,
+      t,
+      toast,
+    ]
   );
 
   const { cancelSeasonAsync, isCancellingSeason } = useCancelSeason({
@@ -2001,9 +2053,11 @@ export const LeagueDetail: React.FC = () => {
           ? isConfirmingSeasonPayment
             ? t('eventPayments.confirming')
             : t('leagueDetail.roster.enrolling')
-          : seasonPriceLabel
-            ? t('leagueDetail.paid.enrollFor', { amount: seasonPriceLabel })
-            : t('leagueDetail.roster.enroll'),
+          : isSeasonAlreadyPaid
+            ? t('eventPayments.takeSpotBack')
+            : seasonPriceLabel
+              ? t('leagueDetail.paid.enrollFor', { amount: seasonPriceLabel })
+              : t('leagueDetail.roster.enroll'),
         icon: 'person-add-outline',
         onPress: () => {
           lightHaptic();
@@ -2012,7 +2066,11 @@ export const LeagueDetail: React.FC = () => {
           else enrollSeasonMut();
         },
         disabled: busy,
-        hint: isPaidSeason ? seasonRefundPolicyLine(seasonFeeQuote, t, locale) : null,
+        hint: isSeasonAlreadyPaid
+          ? t('eventPayments.alreadyPaid')
+          : isPaidSeason
+            ? seasonRefundPolicyLine(seasonFeeQuote, t, locale)
+            : null,
         note: seasonCreditNote,
         testID: 'cta-enroll-season',
       };

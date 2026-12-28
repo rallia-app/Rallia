@@ -220,7 +220,7 @@ END $$;
 
 -- ---------------------------------------------------------------- league season
 DO $$
-DECLARE w who%ROWTYPE; v_l uuid; v_s seasons; v_m uuid; v_pay uuid;
+DECLARE v_se uuid; w who%ROWTYPE; v_l uuid; v_s seasons; v_m uuid; v_pay uuid;
 BEGIN
     SELECT * INTO w FROM who;
     INSERT INTO leagues (name, sport_id, organizer_id, status, join_mode, visibility)
@@ -240,6 +240,13 @@ BEGIN
     ASSERT NOT pg_temp.payable(v_pay), 'open season: nothing is paid';
     INSERT INTO admin (id, role) VALUES (w.staff, 'super_admin');
     PERFORM pg_temp.act_as(w.staff);
+    -- One game played, or closing refunds everyone (lt_event_money_rules_test).
+    SET LOCAL session_replication_role = replica;
+    INSERT INTO sessions (season_id, name, scheduled_at, timezone, status)
+    VALUES (v_s.id, 'w', now() - interval '2 days', 'America/Toronto', 'completed') RETURNING id INTO v_se;
+    INSERT INTO session_matches (session_id, team_a_user_ids, team_b_user_ids, status, winner_team)
+    VALUES (v_se, ARRAY[w.players[1]], ARRAY[w.org], 'completed', 'a');
+    SET LOCAL session_replication_role = DEFAULT;
     PERFORM season_close(v_s.id, v_s.version);
     DELETE FROM admin WHERE id = w.staff;
     ASSERT (SELECT closed_at FROM seasons WHERE id = v_s.id) = now(), 'closing records the time';

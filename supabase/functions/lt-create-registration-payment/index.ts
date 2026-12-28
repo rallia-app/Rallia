@@ -29,6 +29,7 @@
  *          until the consent gate flips, see participation-consent.md)
  * Success: { clientSecret, paymentId, entryCents, serviceFeeCents,
  *            feeTaxCents, amountChargedCents, currency }
+ *          fullyCovered: true means there is nothing to charge.
  * Errors:  { error: ErrorCode }
  *
  * Env: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY
@@ -288,6 +289,23 @@ Deno.serve(async req => {
     }
     const reg = (Array.isArray(rows) ? rows[0] : rows) as BeginRow | undefined;
     if (!reg) return err('registration_failed', 400);
+
+    // Back after leaving without a refund: the RPC already gave the place back.
+    if (reg.amount_charged_cents === 0 && reg.credit_applied_cents === 0) {
+      return json({
+        fullyCovered: true,
+        alreadyPaid: true,
+        clientSecret: null,
+        paymentId: reg.payment_id,
+        entryCents: 0,
+        entryTaxCents: 0,
+        serviceFeeCents: 0,
+        feeTaxCents: 0,
+        amountChargedCents: 0,
+        creditAppliedCents: 0,
+        currency: reg.currency,
+      });
+    }
 
     // Fully covered by account credit: nothing to charge, so no PaymentIntent
     // and no dependence on the organizer's Stripe onboarding. Finalize inline

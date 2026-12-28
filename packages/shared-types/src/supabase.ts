@@ -13962,6 +13962,13 @@ export type Database = {
           paid_count: number
         }[]
       }
+      lt_cancel_undrawn_tournaments: { Args: never; Returns: number }
+      lt_card_back_cents: {
+        Args: {
+          p: Database["public"]["Tables"]["lt_registration_payment"]["Row"]
+        }
+        Returns: number
+      }
       lt_champion_base: { Args: never; Returns: number }
       lt_claim_payment: {
         Args: { p_action: string; p_payment_id: string }
@@ -13970,6 +13977,12 @@ export type Database = {
       lt_close_due_session_confirmations: { Args: never; Returns: number }
       lt_close_due_tournament_registrations: { Args: never; Returns: number }
       lt_contest_window: { Args: { p_match_id: string }; Returns: string }
+      lt_credit_back_cents: {
+        Args: {
+          p: Database["public"]["Tables"]["lt_registration_payment"]["Row"]
+        }
+        Returns: number
+      }
       lt_draw_multiplier: { Args: { p_n: number }; Returns: number }
       lt_effective_match_deadline: {
         Args: {
@@ -15171,6 +15184,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      season_close_preview: {
+        Args: { p_season_id: string }
+        Returns: {
+          card_cents: number
+          credit_cents: number
+          currency: string
+          paid_count: number
+          will_refund: boolean
+        }[]
       }
       season_create: {
         Args: {

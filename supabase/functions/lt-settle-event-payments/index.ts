@@ -299,7 +299,7 @@ async function refundCancelled(admin: Admin, stripe: Stripe): Promise<number> {
           updated_at: now,
         })
         .eq('id', row.payment_id)
-        .eq('status', 'succeeded');
+        .in('status', ['succeeded', 'partially_refunded']);
       if (error) throw error;
       refunded += 1;
     } catch (e) {

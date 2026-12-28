@@ -9,6 +9,7 @@ import {
   approveLeagueMember,
   cancelLeagueSession,
   closeSeason,
+  getSeasonClosePreview,
   inviteLeagueMembers,
   revokeLeagueInvite,
   leaveLeague,
@@ -77,6 +78,7 @@ import {
   type LeagueMember,
   type LeagueMemberWithProfile,
   type LeagueUpdatePatch,
+  type SeasonClosePreview,
   type SeasonFeeQuote,
   type SeasonUpdatePatch,
   type RegistrationPaymentIntent,
@@ -882,6 +884,14 @@ export function useRecordSessionScore(
   });
 }
 
+/** What closing would do to the money, asked right before the confirmation. */
+export function useSeasonClosePreview() {
+  const mutation = useMutation<SeasonClosePreview, Error, string>({
+    mutationFn: seasonId => getSeasonClosePreview(seasonId),
+  });
+  return { mutateAsync: mutation.mutateAsync, isPending: mutation.isPending };
+}
+
 export function useCloseSeason(leagueId: string, options: MutationOptions<Season> = {}) {
   const invalidate = useLeagueDetailInvalidator();
   const qc = useQueryClient();
@@ -1144,6 +1154,8 @@ export function useRefundSeasonEnrollment(options: MutationOptions<TournamentRef
       qc.invalidateQueries({ queryKey: leagueKeys.seasons(vars.leagueId) });
       qc.invalidateQueries({ queryKey: leagueKeys.seasonMembers(vars.seasonId) });
       qc.invalidateQueries({ queryKey: [...leagueKeys.all, 'mySeasonMembership', vars.seasonId] });
+      // Leaving without a refund makes the way back free.
+      qc.invalidateQueries({ queryKey: leagueKeys.seasonFeeQuote(vars.seasonId) });
       options.onSuccess?.(r);
     },
     onError: e => options.onError?.(e),

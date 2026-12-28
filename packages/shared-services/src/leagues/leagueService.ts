@@ -1155,6 +1155,29 @@ export async function recordSessionScore(input: {
   return data as SessionMatch;
 }
 
+export interface SeasonClosePreview {
+  /** Nothing was played: closing cancels the season and refunds everyone. */
+  willRefund: boolean;
+  paidCount: number;
+  cardCents: number;
+  creditCents: number;
+  currency: string | null;
+}
+
+export async function getSeasonClosePreview(seasonId: string): Promise<SeasonClosePreview> {
+  const { data, error } = await supabase.rpc('season_close_preview', { p_season_id: seasonId });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    willRefund: row?.will_refund ?? false,
+    paidCount: row?.paid_count ?? 0,
+    cardCents: Number(row?.card_cents ?? 0),
+    creditCents: Number(row?.credit_cents ?? 0),
+    currency: row?.currency ?? null,
+  };
+}
+
+/** Comes back as 'cancelled' when nothing was played in a paid season. */
 export async function closeSeason(seasonId: string, versionWas: number): Promise<Season> {
   const { data, error } = await supabase.rpc('season_close', {
     p_season_id: seasonId,

@@ -650,7 +650,14 @@ export const TournamentDetail: React.FC = () => {
           }
           successHaptic();
           setIsConfirmingPayment(true);
-          toast.success(t('tournamentDetail.payments.successToast'), inviteNudgeAction());
+          toast.success(
+            t(
+              quote.entryCents === 0
+                ? 'eventPayments.spotBack'
+                : 'tournamentDetail.payments.successToast'
+            ),
+            inviteNudgeAction()
+          );
           // The webhook flips payment_pending → registered asynchronously, and it
           // is routinely slower than the payment sheet takes to close. Poll until
           // the registration actually flips rather than guessing a delay: a fixed
@@ -771,8 +778,10 @@ export const TournamentDetail: React.FC = () => {
             .filter(Boolean)
             .join('\n');
       const totalLabel = money(payableCents);
+      // Left without a refund earlier: the entry is still paid.
+      const alreadyPaid = quote.entryCents === 0;
       const disclosureLines = [
-        breakdown,
+        alreadyPaid ? t('eventPayments.alreadyPaid') : breakdown,
         refundPolicyLine(quote, tournament?.registration_closes_at ?? null, t, locale),
         quote.refundPolicyKind !== 'none' ? t('tournamentDetail.payments.refundWhileOpen') : null,
         chargesServiceFee ? t('tournamentDetail.payments.confirmFeeNonRefundable') : null,
@@ -789,6 +798,7 @@ export const TournamentDetail: React.FC = () => {
         payload: {
           disclosureLines,
           totalLabel,
+          confirmLabel: alreadyPaid ? t('eventPayments.takeSpotBack') : undefined,
           terms: participationTerms ?? null,
           onConfirm: termsVersion => {
             void runPayment(termsVersion);
@@ -2435,8 +2445,9 @@ export const TournamentDetail: React.FC = () => {
   // Paid-registration display: total to charge + a one-line refund summary.
   // Post-credit, matching the confirmation sheet: the CTA and the sheet must
   // never disagree one tap apart.
+  const isEntryAlreadyPaid = isPaidTournament && feeQuote?.entryCents === 0;
   const feeTotalLabel =
-    isPaidTournament && feeQuote
+    isPaidTournament && feeQuote && !isEntryAlreadyPaid
       ? formatPrice(
           Math.max(feeQuote.totalCents - (feeQuote.creditApplicableCents ?? 0), 0),
           feeQuote.currency,
@@ -2451,9 +2462,11 @@ export const TournamentDetail: React.FC = () => {
           formatPrice(feeQuote.creditApplicableCents, feeQuote.currency, { locale })
         )
       : null;
-  const refundSummary = isPaidTournament
-    ? refundPolicyLine(feeQuote, tournament.registration_closes_at, t, locale)
-    : null;
+  const refundSummary = isEntryAlreadyPaid
+    ? t('eventPayments.alreadyPaid')
+    : isPaidTournament
+      ? refundPolicyLine(feeQuote, tournament.registration_closes_at, t, locale)
+      : null;
   const registerBusy =
     registerPending || createRegistrationPayment.isPending || isConfirmingPayment;
   const registerBusyLabel = isConfirmingPayment

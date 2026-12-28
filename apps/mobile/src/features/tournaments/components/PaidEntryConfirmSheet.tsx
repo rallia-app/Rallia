@@ -35,6 +35,7 @@ export function PaidEntryConfirmSheet({ payload }: SheetProps<'paid-entry-confir
 
   const lines = payload?.disclosureLines ?? [];
   const totalLabel = payload?.totalLabel;
+  const confirmLabel = payload?.confirmLabel;
   const terms = payload?.terms;
   const onConfirm = payload?.onConfirm;
 
@@ -105,9 +106,10 @@ export function PaidEntryConfirmSheet({ payload }: SheetProps<'paid-entry-confir
           onPress={handleConfirm}
           testID="paid-entry-confirm-pay"
         >
-          {totalLabel
-            ? `${t('tournamentDetail.payments.confirmPay')} · ${totalLabel}`
-            : t('tournamentDetail.payments.confirmPay')}
+          {confirmLabel ??
+            (totalLabel
+              ? `${t('tournamentDetail.payments.confirmPay')} · ${totalLabel}`
+              : t('tournamentDetail.payments.confirmPay'))}
         </Button>
         <Button variant="ghost" onPress={handleCancel}>
           {t('common.cancel')}

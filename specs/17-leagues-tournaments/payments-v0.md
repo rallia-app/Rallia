@@ -90,3 +90,12 @@ Stripe docs are explicit: _"The `on_behalf_of` parameter is supported only for c
 - Build against **local** Stripe test keys; exercise: onboard (card_payments active) → paid registration (funds in connected balance, fee on platform) → complete event → post-event payout fires → refund before payout (entry back, fee retained) → organizer cancel (all players refunded).
 - Deploy edge functions to **staging** only after the above passes; re-run the flow with a staging test organizer.
 - **Do not** change prod behavior until Stripe confirms §5 and the staging run is clean.
+
+## Event money rules (decided 2026-12-27)
+
+"Refunded" always means the entry price, card and credit. Rallia's service fee stays.
+
+- **No draw:** a paid tournament with no draw 7 days after its start is cancelled and refunded (`lt_cancel_undrawn_tournaments`, hourly). A moved start counts from the new start. On/off and first day: `feature_switch.cancel_undrawn_tournaments`.
+- **Nothing played:** closing a paid season with no game played cancels it, so everyone is refunded. `season_close_preview` gives the amount to show first.
+- **Coming back:** a player who left without any refund takes the place back without paying. After a refund, even a partial one, the full price is due.
+- **Cancelled after a partial refund:** the refund job gives back the rest, up to the whole entry, never more.
