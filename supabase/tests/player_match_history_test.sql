@@ -12,7 +12,7 @@ BEGIN;
 -- Suppress match insert side-effect triggers (chat/push/etc.) during fixturing.
 SET LOCAL session_replication_role = replica;
 
--- Deterministic fixture ids so the RLS-bypass block can reference the private match.
+-- Deterministic fixture ids so every block can reference the same matches.
 -- m1 (private, singles, competitive, verified, p1 wins, 2 sets)   -> newest, included
 -- m2 (public, doubles, casual, verified, p1 loses, 3 sets)        -> included
 -- m3 (singles, verified but DISPUTED)                             -> excluded
@@ -45,7 +45,7 @@ BEGIN
 
   -- M1: private singles, competitive, verified, p1 (team 1) wins 2-0, two sets.
   INSERT INTO match (id, sport_id, match_date, start_time, end_time, created_by, player_expectation, format, visibility)
-    VALUES (m1, v_sport, DATE '2026-06-10', TIME '10:00', TIME '11:00', p1, 'competitive', 'singles', 'private');
+    VALUES (m1, v_sport, DATE '2036-06-10', TIME '10:00', TIME '11:00', p1, 'competitive', 'singles', 'private');
   INSERT INTO match_participant (match_id, player_id, team_number, is_host, status)
     VALUES (m1, p1, 1, true, 'joined'), (m1, p2, 2, false, 'joined');
   INSERT INTO match_result (match_id, winning_team, team1_score, team2_score, is_verified, disputed)
@@ -55,7 +55,7 @@ BEGIN
 
   -- M2: public doubles, casual, verified, p1 (team 1) loses, three sets.
   INSERT INTO match (id, sport_id, match_date, start_time, end_time, created_by, player_expectation, format, visibility)
-    VALUES (m2, v_sport, DATE '2026-06-05', TIME '18:00', TIME '19:30', p1, 'casual', 'doubles', 'public');
+    VALUES (m2, v_sport, DATE '2036-06-05', TIME '18:00', TIME '19:30', p1, 'casual', 'doubles', 'public');
   INSERT INTO match_participant (match_id, player_id, team_number, is_host, status) VALUES
     (m2, p1, 1, true, 'joined'), (m2, p3, 1, false, 'joined'),
     (m2, p4, 2, false, 'joined'), (m2, p5, 2, false, 'joined');
@@ -66,7 +66,7 @@ BEGIN
 
   -- M3: verified but DISPUTED -> excluded.
   INSERT INTO match (id, sport_id, match_date, start_time, end_time, created_by, player_expectation, format)
-    VALUES (m3, v_sport, DATE '2026-06-08', TIME '09:00', TIME '10:00', p1, 'competitive', 'singles');
+    VALUES (m3, v_sport, DATE '2036-06-08', TIME '09:00', TIME '10:00', p1, 'competitive', 'singles');
   INSERT INTO match_participant (match_id, player_id, team_number, is_host, status)
     VALUES (m3, p1, 1, true, 'joined'), (m3, p2, 2, false, 'joined');
   INSERT INTO match_result (match_id, winning_team, team1_score, team2_score, is_verified, disputed)
@@ -74,7 +74,7 @@ BEGIN
 
   -- M4: NOT verified -> excluded.
   INSERT INTO match (id, sport_id, match_date, start_time, end_time, created_by, player_expectation, format)
-    VALUES (m4, v_sport, DATE '2026-06-07', TIME '09:00', TIME '10:00', p1, 'competitive', 'singles');
+    VALUES (m4, v_sport, DATE '2036-06-07', TIME '09:00', TIME '10:00', p1, 'competitive', 'singles');
   INSERT INTO match_participant (match_id, player_id, team_number, is_host, status)
     VALUES (m4, p1, 1, true, 'joined'), (m4, p2, 2, false, 'joined');
   INSERT INTO match_result (match_id, winning_team, team1_score, team2_score, is_verified, disputed)
@@ -82,7 +82,7 @@ BEGIN
 
   -- M5: verified but CANCELLED -> excluded.
   INSERT INTO match (id, sport_id, match_date, start_time, end_time, created_by, player_expectation, format, cancelled_at)
-    VALUES (m5, v_sport, DATE '2026-06-06', TIME '09:00', TIME '10:00', p1, 'competitive', 'singles', NOW());
+    VALUES (m5, v_sport, DATE '2036-06-06', TIME '09:00', TIME '10:00', p1, 'competitive', 'singles', NOW());
   INSERT INTO match_participant (match_id, player_id, team_number, is_host, status)
     VALUES (m5, p1, 1, true, 'joined'), (m5, p2, 2, false, 'joined');
   INSERT INTO match_result (match_id, winning_team, team1_score, team2_score, is_verified, disputed)
@@ -90,11 +90,14 @@ BEGIN
 
   -- M6: pickleball, verified -> included only when no sport filter.
   INSERT INTO match (id, sport_id, match_date, start_time, end_time, created_by, player_expectation, format)
-    VALUES (m6, v_pickle, DATE '2026-06-09', TIME '09:00', TIME '10:00', p1, 'competitive', 'singles');
+    VALUES (m6, v_pickle, DATE '2036-06-09', TIME '09:00', TIME '10:00', p1, 'competitive', 'singles');
   INSERT INTO match_participant (match_id, player_id, team_number, is_host, status)
     VALUES (m6, p1, 1, true, 'joined'), (m6, p2, 2, false, 'joined');
   INSERT INTO match_result (match_id, winning_team, team1_score, team2_score, is_verified, disputed)
     VALUES (m6, 1, 2, 0, true, false);
+
+  -- A to F run as p1, who played every fixture game.
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', p1::text)::text, true);
 
   -- A. tennis filter returns exactly the two qualifying tennis games.
   SELECT count(*) INTO v_count
@@ -132,29 +135,30 @@ BEGIN
 
   -- F. ordering newest-first + LIMIT/OFFSET pagination (within tennis filter).
   ASSERT (SELECT match_id FROM get_player_match_history(p1, v_sport, 1, 0)) = m1,
-    'newest-first page should be M1 (2026-06-10)';
+    'newest-first page should be M1 (2036-06-10)';
   ASSERT (SELECT match_id FROM get_player_match_history(p1, v_sport, 1, 1)) = m2,
-    'offset 1 should be M2 (2026-06-05)';
+    'offset 1 should be M2 (2036-06-05)';
 
   RAISE NOTICE 'PASS 1: filters, hydration, win/loss, ordering, pagination';
 
   -- ----------------------------------------------------------------------
-  -- G. SECURITY DEFINER bypass: a non-participant authenticated viewer can
-  --    read p1's PRIVATE game (m1) via the RPC, even though plain RLS hides it.
+  -- G. Someone who did not play gets the public game, and nothing of the private
+  --    one (m1). past_private_games_test covers the rule in full.
   -- ----------------------------------------------------------------------
   SET LOCAL session_replication_role = origin;  -- normal RLS semantics for this check
   PERFORM set_config('request.jwt.claims',
                      json_build_object('sub', gen_random_uuid()::text)::text, true);
   SET LOCAL ROLE authenticated;
 
-  ASSERT (SELECT count(*) FROM match WHERE id = m1) = 0,
-    'plain RLS should hide the private match from a non-participant';
   SELECT count(*) INTO v_count
     FROM get_player_match_history(p1, v_sport, 50, 0) WHERE match_id = m1;
-  ASSERT v_count = 1, 'SECURITY DEFINER RPC should still return the private game';
+  ASSERT v_count = 0, 'a private game must not be returned to someone who did not play it';
+  SELECT count(*) INTO v_count
+    FROM get_player_match_history(p1, v_sport, 50, 0) WHERE match_id = m2;
+  ASSERT v_count = 1, 'a public game must be returned to any signed-in player';
 
   RESET ROLE;
-  RAISE NOTICE 'PASS 2: SECURITY DEFINER returns private-match rows to non-participants';
+  RAISE NOTICE 'PASS 2: private games stay with the people who played them';
 END $$;
 
 ROLLBACK;
