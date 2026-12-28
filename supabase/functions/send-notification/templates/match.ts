@@ -4,6 +4,7 @@
  * Used by both the email handler (send-notification) and the email-preview function.
  */
 
+import { CALENDAR_TYPES, type GameTimes } from '../game-times.ts';
 import type { NotificationRecord } from '../types.ts';
 import {
   wrapInLayout,
@@ -100,41 +101,23 @@ function generateStaticMapHtml(latitude: number, longitude: number, locale: stri
 /**
  * Generate calendar buttons HTML (Google Calendar + .ics download)
  */
-function generateCalendarButtons(payload: Record<string, unknown>, locale: string): string {
-  const matchDate = payload.matchDate as string | undefined;
-  const startTime = payload.startTime as string | undefined;
+function generateCalendarButtons(
+  payload: Record<string, unknown>,
+  { start, end }: GameTimes,
+  locale: string
+): string {
   const sportName = payload.sportName as string | undefined;
   const locationName = payload.locationName as string | undefined;
-  const matchDurationMinutes = payload.matchDurationMinutes as number | undefined;
-
-  if (!matchDate) return '';
-
-  // Build start/end ISO dates
-  const startIso = startTime
-    ? `${matchDate}T${startTime.length === 5 ? startTime + ':00' : startTime}`
-    : `${matchDate}T00:00:00`;
-  const durationMs = (matchDurationMinutes || 60) * 60 * 1000;
-  const startDate = new Date(startIso);
-  const endDate = new Date(startDate.getTime() + durationMs);
-
-  if (isNaN(startDate.getTime())) return '';
 
   const title = sportName ? `${sportName} game on Rallia` : 'Game on Rallia';
   const location = locationName || '';
 
   // Google Calendar URL
-  const gcalStart = startDate
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d{3}/, '');
-  const gcalEnd = endDate
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d{3}/, '');
-  const gcalUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${gcalStart}/${gcalEnd}&location=${encodeURIComponent(location)}&details=${encodeURIComponent('Created with Rallia')}`;
+  const utcStamp = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const gcalUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${utcStamp(start)}/${utcStamp(end)}&location=${encodeURIComponent(location)}&details=${encodeURIComponent('Created with Rallia')}`;
 
   // .ics download URL
-  const icsUrl = `${SUPABASE_URL}/functions/v1/calendar-event?title=${encodeURIComponent(title)}&start=${encodeURIComponent(startDate.toISOString())}&end=${encodeURIComponent(endDate.toISOString())}&location=${encodeURIComponent(location)}&description=${encodeURIComponent('Created with Rallia')}`;
+  const icsUrl = `${SUPABASE_URL}/functions/v1/calendar-event?title=${encodeURIComponent(title)}&start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}&location=${encodeURIComponent(location)}&description=${encodeURIComponent('Created with Rallia')}`;
 
   return `
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
@@ -454,7 +437,8 @@ export function generateEmailHtml(
   notification: NotificationRecord,
   locale: string,
   siteUrl?: string,
-  unsubscribeUrl?: string
+  unsubscribeUrl?: string,
+  gameTimes?: GameTimes | null
 ): string {
   const { title, body, type, payload } = notification;
   const T = EMAIL_TOKENS;
@@ -476,17 +460,11 @@ export function generateEmailHtml(
   const statusBadge = generateStatusBadge(type, locale);
   const titleWithBadge = statusBadge ? `${escapeHtml(title)} ${statusBadge}` : escapeHtml(title);
 
-  // Calendar buttons for calendar-eligible notifications
-  const calendarEligibleTypes = [
-    'match_invitation',
-    'match_join_accepted',
-    'match_starting_soon',
-    'match_check_in_available',
-    'reminder',
-  ];
-  const calendarHtml = calendarEligibleTypes.includes(type)
-    ? generateCalendarButtons(payload, locale)
-    : '';
+  // Without the game's real hours, no button is better than a wrong one.
+  const calendarHtml =
+    gameTimes && CALENDAR_TYPES.has(type)
+      ? generateCalendarButtons(payload, gameTimes, locale)
+      : '';
 
   const content = `
                 <h2 style="margin: 0; padding: 0 0 16px 0; font-family: Poppins, Arial, Helvetica, sans-serif; font-size: 24px; font-weight: bold; color: ${T.primary600}; letter-spacing: -0.025em; line-height: 1.2;">
