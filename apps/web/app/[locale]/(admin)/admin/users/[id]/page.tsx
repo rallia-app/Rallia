@@ -1,6 +1,13 @@
 import { AdminUserActions } from '@/components/admin-user-actions';
 import { AdminUserFeedbackSection } from '@/components/admin-user-feedback-section';
 import { AdminUserProfileHeader } from '@/components/admin-user-profile-header';
+import {
+  AdminUserLoadError,
+  AdminUserMatchFeedbackSection,
+  AdminUserRatingReferences,
+  type ReceivedMatchFeedback,
+  type ReceivedRatingReference,
+} from '@/components/admin-user-received-feedback';
 import { AdminRatingCeiling, type RatingCeilingEntry } from '@/components/admin-rating-ceiling';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -164,18 +171,9 @@ export default async function UserDetailPage({
     auto_flag_media_kind: string | null;
     rating_score: { label: string } | null;
   }> = [];
-  let ratingReferences: Array<{
-    id: string;
-    status: string;
-    rating_supported: boolean;
-    message: string | null;
-    response_message: string | null;
-    responded_at: string | null;
-    expires_at: string;
-    created_at: string;
-    rating_score: { label: string } | null;
-    referee: { first_name: string; last_name: string | null } | null;
-  }> = [];
+  // Null when the request failed, so the block can say so instead of looking empty.
+  let ratingReferences: ReceivedRatingReference[] | null = null;
+  let ratingLoadFailed = false;
   let reportsAbout: Array<{
     id: string;
     report_type: string;
@@ -187,15 +185,7 @@ export default async function UserDetailPage({
     created_at: string;
     reporter: { first_name: string; last_name: string | null } | null;
   }> = [];
-  let matchFeedbackReceived: Array<{
-    id: string;
-    showed_up: boolean;
-    was_late: boolean | null;
-    star_rating: number | null;
-    comments: string | null;
-    created_at: string;
-    reviewer: { first_name: string; last_name: string | null } | null;
-  }> = [];
+  let matchFeedbackReceived: ReceivedMatchFeedback[] | null = null;
   let matchStats = {
     total: 0,
     played: 0,
@@ -246,6 +236,7 @@ export default async function UserDetailPage({
       matchStatsRes,
       ratingHistoryRes,
       ceilingDaysRes,
+      referencesRes,
     ] = await Promise.all([
       adminDb
         .from('player_sport')
@@ -299,7 +290,7 @@ export default async function UserDetailPage({
       adminDb
         .from('match_feedback')
         .select(
-          'id, showed_up, was_late, star_rating, comments, created_at, reviewer:reviewer_id(first_name, last_name)'
+          'id, showed_up, was_late, star_rating, comments, created_at, reviewer:player!match_feedback_reviewer_id_fkey(profile!player_id_fkey(first_name, last_name))'
         )
         .eq('opponent_id', id)
         .order('created_at', { ascending: false })
@@ -320,7 +311,30 @@ export default async function UserDetailPage({
         .eq('player_id', id)
         .is('admin_cleared_at', null),
       adminDb.rpc('lt_prize_rating_ceiling_days'),
+      // References other players gave on this player's levels
+      adminDb
+        .from('rating_reference_request')
+        .select(
+          `
+          id, status, rating_supported, response_message, created_at,
+          rating_score(label),
+          referee:player!rating_reference_request_referee_id_fkey(profile!player_id_fkey(first_name, last_name))
+        `
+        )
+        .eq('requester_id', id)
+        .order('created_at', { ascending: false }),
     ]);
+
+    if (matchFeedbackRes.error) {
+      console.error('Error fetching feedback received:', matchFeedbackRes.error);
+    }
+    if (referencesRes.error) {
+      console.error('Error fetching rating references:', referencesRes.error);
+    }
+    if (ratingRes.error) {
+      console.error('Error fetching ratings:', ratingRes.error);
+      ratingLoadFailed = true;
+    }
 
     playerSports = (sportsRes.data ?? []) as typeof playerSports;
     // Show the player's ACTIVE rating for their primary sport
@@ -365,39 +379,25 @@ export default async function UserDetailPage({
     bans = (bansRes.data ?? []) as typeof bans;
     feedback = (feedbackRes.data ?? []) as typeof feedback;
     reportsAbout = (reportsAboutRes.data ?? []) as unknown as typeof reportsAbout;
-    matchFeedbackReceived = (matchFeedbackRes.data ??
-      []) as unknown as typeof matchFeedbackReceived;
+    matchFeedbackReceived = matchFeedbackRes.data;
+    ratingReferences = referencesRes.data;
 
     // Second batch: queries that depend on rating data
     if (ratingRaw) {
       const ratingId = ratingRaw.id;
-      const [proofsRes, referencesRes] = await Promise.all([
-        adminDb
-          .from('rating_proof')
-          .select(
-            `
+      const proofsRes = await adminDb
+        .from('rating_proof')
+        .select(
+          `
             id, proof_type, title, description, external_url, status, is_active,
             review_notes, reviewed_at, created_at,
             auto_flag_status, auto_flag_reason, auto_flag_confidence, auto_flag_media_kind,
             rating_score(label)
           `
-          )
-          .eq('player_rating_score_id', ratingId)
-          .order('created_at', { ascending: false }),
-        adminDb
-          .from('rating_reference_request')
-          .select(
-            `
-            id, status, rating_supported, message, response_message, responded_at, expires_at, created_at,
-            rating_score(label),
-            referee:referee_id(first_name, last_name)
-          `
-          )
-          .eq('requester_id', id)
-          .order('created_at', { ascending: false }),
-      ]);
+        )
+        .eq('player_rating_score_id', ratingId)
+        .order('created_at', { ascending: false });
       ratingProofs = (proofsRes.data ?? []) as unknown as typeof ratingProofs;
-      ratingReferences = (referencesRes.data ?? []) as unknown as typeof ratingReferences;
     }
 
     // Compute match stats
@@ -1022,69 +1022,29 @@ export default async function UserDetailPage({
               </>
             )}
 
-            {/* Rating References */}
-            {ratingReferences.length > 0 && (
-              <>
-                <Separator />
-                <div>
-                  <p className="text-sm font-semibold m-0 mb-3">{t('rating.references')}</p>
-                  <div className="space-y-3">
-                    {ratingReferences.map(ref => (
-                      <div key={ref.id} className="border rounded-lg p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1 flex-wrap">
-                              <Badge
-                                variant={
-                                  ref.status === 'completed'
-                                    ? ref.rating_supported
-                                      ? 'default'
-                                      : 'destructive'
-                                    : 'secondary'
-                                }
-                                className="text-xs"
-                              >
-                                {t(`rating.refStatuses.${ref.status}`)}
-                              </Badge>
-                              {ref.status === 'completed' && (
-                                <Badge
-                                  variant={ref.rating_supported ? 'default' : 'destructive'}
-                                  className="text-xs"
-                                >
-                                  {ref.rating_supported
-                                    ? t('rating.supported')
-                                    : t('rating.notSupported')}
-                                </Badge>
-                              )}
-                              {ref.rating_score && (
-                                <Badge variant="outline" className="text-xs">
-                                  {ref.rating_score.label}
-                                </Badge>
-                              )}
-                            </div>
-                            {ref.referee && (
-                              <p className="text-sm m-0 mt-1">
-                                {[ref.referee.first_name, ref.referee.last_name]
-                                  .filter(Boolean)
-                                  .join(' ')}
-                              </p>
-                            )}
-                            {ref.response_message && (
-                              <p className="text-sm text-muted-foreground m-0 mt-1">
-                                {ref.response_message}
-                              </p>
-                            )}
-                          </div>
-                          <span className="text-xs text-muted-foreground whitespace-nowrap">
-                            {formatDate(ref.created_at)}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
+            <Separator />
+            <AdminUserRatingReferences references={ratingReferences} formatDate={formatDate} />
+          </CardContent>
+        </Card>
+      )}
+
+      {/* No level to show: the references block still says where things stand */}
+      {isPlayer && !playerRatingData && (
+        <Card className="overflow-hidden">
+          <CardHeader className="bg-muted/30 border-b">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Star className="h-5 w-5" />
+              {t('sections.rating')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6 space-y-6">
+            {ratingLoadFailed ? (
+              <AdminUserLoadError />
+            ) : (
+              <p className="text-muted-foreground text-center py-4 m-0">{t('rating.noRating')}</p>
             )}
+            <Separator />
+            <AdminUserRatingReferences references={ratingReferences} formatDate={formatDate} />
           </CardContent>
         </Card>
       )}
@@ -1123,63 +1083,8 @@ export default async function UserDetailPage({
       )}
 
       {/* Match Feedback Received Section */}
-      {isPlayer && matchFeedbackReceived.length > 0 && (
-        <Card className="overflow-hidden">
-          <CardHeader className="bg-muted/30 border-b">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">{t('sections.matchFeedback')}</CardTitle>
-              <Badge variant="secondary">{matchFeedbackReceived.length}</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <div className="space-y-3">
-              {matchFeedbackReceived.map(mf => (
-                <div key={mf.id} className="border rounded-lg p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <Badge
-                          variant={mf.showed_up ? 'default' : 'destructive'}
-                          className="text-xs"
-                        >
-                          {mf.showed_up ? t('matchFeedback.showedUp') : t('matchFeedback.noShow')}
-                        </Badge>
-                        {mf.showed_up && mf.was_late != null && (
-                          <Badge
-                            variant={mf.was_late ? 'secondary' : 'outline'}
-                            className="text-xs"
-                          >
-                            {mf.was_late ? t('matchFeedback.late') : t('matchFeedback.onTime')}
-                          </Badge>
-                        )}
-                        {mf.star_rating != null && (
-                          <span className="text-sm flex items-center gap-1">
-                            <Star className="h-3 w-3 fill-current text-yellow-500" />
-                            {mf.star_rating}/5
-                          </span>
-                        )}
-                      </div>
-                      {mf.comments && (
-                        <p className="text-sm text-muted-foreground m-0 mt-1">{mf.comments}</p>
-                      )}
-                      {mf.reviewer && (
-                        <p className="text-xs text-muted-foreground m-0 mt-1">
-                          —{' '}
-                          {[mf.reviewer.first_name, mf.reviewer.last_name]
-                            .filter(Boolean)
-                            .join(' ')}
-                        </p>
-                      )}
-                    </div>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">
-                      {formatDate(mf.created_at)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+      {isPlayer && (
+        <AdminUserMatchFeedbackSection entries={matchFeedbackReceived} formatDate={formatDate} />
       )}
 
       {/* Reports About Player Section */}

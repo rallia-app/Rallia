@@ -197,7 +197,7 @@ export function useSocialAuth(): UseSocialAuthReturn {
     }
 
     if (!GoogleSignin) {
-      setErrorMessage('Google Sign-In not initialized');
+      setErrorMessage(t('auth.errors.googleUnavailable'));
       return { success: false, needsOnboarding: false };
     }
 
@@ -282,10 +282,10 @@ export function useSocialAuth(): UseSocialAuthReturn {
             Logger.debug('Google sign-in cancelled by user');
             return { success: false, needsOnboarding: false };
           case statusCodes.IN_PROGRESS:
-            setErrorMessage('A sign-in is already in progress.');
+            setErrorMessage(t('auth.errors.inProgress'));
             break;
           case statusCodes.PLAY_SERVICES_NOT_AVAILABLE: {
-            setErrorMessage('Google Play Services is required. Please update it and try again.');
+            setErrorMessage(t('auth.errors.playServices'));
             break;
           }
           default: {

@@ -24,7 +24,7 @@ interface MessageInputProps {
 
 function MessageInputComponent({
   onSend,
-  placeholder = 'Type your message',
+  placeholder,
   disabled = false,
   replyToMessage,
   onCancelReply,
@@ -49,9 +49,8 @@ function MessageInputComponent({
   const canSend = message.trim().length > 0 && !disabled;
 
   // Get reply preview sender name
-  const replySenderName = replyToMessage?.sender?.profile
-    ? `${replyToMessage.sender.profile.first_name || 'Unknown'}`
-    : 'Unknown';
+  const replySenderName =
+    replyToMessage?.sender?.profile?.first_name || t('playerProfile.unknownPlayer');
 
   return (
     <View
@@ -97,7 +96,7 @@ function MessageInputComponent({
             ]}
             value={message}
             onChangeText={setMessage}
-            placeholder={placeholder}
+            placeholder={placeholder ?? t('chat.typeMessage')}
             placeholderTextColor={colors.textMuted}
             multiline
             maxLength={2000}

@@ -21,6 +21,8 @@ import {
   demoteMember,
 } from '@rallia/shared-services';
 
+import { useTranslation } from '#/hooks/useTranslation';
+
 interface NetworkInfo {
   id: string;
   name: string;
@@ -113,6 +115,7 @@ export function useGroupMemberManagement({
   onRefetchNetworkInfo,
   onLeaveGroup,
 }: UseGroupMemberManagementProps): UseGroupMemberManagementReturn {
+  const { t } = useTranslation();
   const [isUpdating, setIsUpdating] = useState(false);
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -185,9 +188,9 @@ export function useGroupMemberManagement({
   const handleLeaveGroupAction = useCallback(() => {
     closeMemberOptionsModal();
     setConfirmationConfig({
-      title: 'Leave Group',
-      message: 'Are you sure you want to leave this group?',
-      confirmLabel: 'Leave',
+      title: t('chat.groupInfo.leave'),
+      message: t('chat.groupInfo.leaveMessage'),
+      confirmLabel: t('chat.groupInfo.leaveConfirm'),
       destructive: true,
       onConfirm: async () => {
         setIsUpdating(true);
@@ -222,6 +225,7 @@ export function useGroupMemberManagement({
     onLeaveGroup,
     closeMemberOptionsModal,
     closeConfirmationModal,
+    t,
   ]);
 
   // Remove member action
@@ -233,9 +237,9 @@ export function useGroupMemberManagement({
 
     closeMemberOptionsModal();
     setConfirmationConfig({
-      title: 'Remove Member',
-      message: `Are you sure you want to remove ${memberName} from this group?`,
-      confirmLabel: 'Remove',
+      title: t('chat.groupInfo.remove'),
+      message: t('chat.groupInfo.removeMessage', { name: memberName }),
+      confirmLabel: t('chat.groupInfo.removeConfirm'),
       destructive: true,
       onConfirm: async () => {
         setIsUpdating(true);
@@ -270,6 +274,7 @@ export function useGroupMemberManagement({
     onRefetch,
     closeMemberOptionsModal,
     closeConfirmationModal,
+    t,
   ]);
 
   // Promote member action
@@ -281,9 +286,9 @@ export function useGroupMemberManagement({
 
     closeMemberOptionsModal();
     setConfirmationConfig({
-      title: 'Promote to Admin',
-      message: `Are you sure you want to make ${memberName} an admin?`,
-      confirmLabel: 'Promote',
+      title: t('chat.groupInfo.promote'),
+      message: t('chat.groupInfo.promoteMessage', { name: memberName }),
+      confirmLabel: t('chat.groupInfo.promoteConfirm'),
       destructive: false,
       onConfirm: async () => {
         setIsUpdating(true);
@@ -308,6 +313,7 @@ export function useGroupMemberManagement({
     onRefetchNetworkInfo,
     closeMemberOptionsModal,
     closeConfirmationModal,
+    t,
   ]);
 
   // Demote member action
@@ -319,9 +325,9 @@ export function useGroupMemberManagement({
 
     closeMemberOptionsModal();
     setConfirmationConfig({
-      title: 'Demote to Member',
-      message: `Are you sure you want to remove admin privileges from ${memberName}?`,
-      confirmLabel: 'Demote',
+      title: t('chat.groupInfo.demote'),
+      message: t('chat.groupInfo.demoteMessage', { name: memberName }),
+      confirmLabel: t('chat.groupInfo.demoteConfirm'),
       destructive: true,
       onConfirm: async () => {
         setIsUpdating(true);
@@ -346,6 +352,7 @@ export function useGroupMemberManagement({
     onRefetchNetworkInfo,
     closeMemberOptionsModal,
     closeConfirmationModal,
+    t,
   ]);
 
   // Build options for the selected member
@@ -363,7 +370,7 @@ export function useGroupMemberManagement({
     // Always show view profile option
     options.push({
       id: 'view-profile',
-      label: 'View Profile',
+      label: t('chat.groupInfo.viewProfile'),
       icon: 'person-outline',
       onPress: handleViewProfile,
     });
@@ -374,7 +381,7 @@ export function useGroupMemberManagement({
       // Self - show leave option
       options.push({
         id: 'leave',
-        label: 'Leave Group',
+        label: t('chat.groupInfo.leave'),
         icon: 'exit-outline',
         onPress: handleLeaveGroupAction,
         destructive: true,
@@ -386,7 +393,7 @@ export function useGroupMemberManagement({
         if (selectedMember.isAdmin) {
           options.push({
             id: 'demote',
-            label: 'Demote to Member',
+            label: t('chat.groupInfo.demote'),
             icon: 'arrow-down-circle-outline',
             onPress: handleDemoteMemberAction,
             destructive: true,
@@ -394,13 +401,13 @@ export function useGroupMemberManagement({
         } else {
           options.push({
             id: 'promote',
-            label: 'Promote to Admin',
+            label: t('chat.groupInfo.promote'),
             icon: 'arrow-up-circle-outline',
             onPress: handlePromoteMemberAction,
           });
           options.push({
             id: 'remove',
-            label: 'Remove from Group',
+            label: t('chat.groupInfo.remove'),
             icon: 'person-remove-outline',
             onPress: handleRemoveMemberAction,
             destructive: true,
@@ -411,7 +418,7 @@ export function useGroupMemberManagement({
         if (!selectedMember.isAdmin) {
           options.push({
             id: 'remove',
-            label: 'Remove from Group',
+            label: t('chat.groupInfo.remove'),
             icon: 'person-remove-outline',
             onPress: handleRemoveMemberAction,
             destructive: true,
@@ -431,6 +438,7 @@ export function useGroupMemberManagement({
     handleRemoveMemberAction,
     handlePromoteMemberAction,
     handleDemoteMemberAction,
+    t,
   ]);
 
   return {

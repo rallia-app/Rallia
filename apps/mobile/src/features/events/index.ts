@@ -9,6 +9,7 @@ export type { EventListSection } from './components/EventListScaffold';
 
 export { EventCreationWizard } from './components/EventCreationWizard';
 export type { EventCreationWizardProps } from './components/EventCreationWizard';
+export { ContestableScores } from './components/ContestableScores';
 export { EventFormatPicker } from './components/EventFormatPicker';
 
 export {

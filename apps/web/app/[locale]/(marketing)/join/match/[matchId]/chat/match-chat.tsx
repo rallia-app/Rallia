@@ -83,10 +83,12 @@ export function MatchChat({ matchId }: { matchId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, playerId]);
 
+  const markConversationRead = () => {
+    if (conversationId && playerId) markRead.mutate({ conversationId, playerId });
+  };
   useChatRealtime(conversationId, playerId ?? undefined, {
-    onNewMessage: () => {
-      if (conversationId && playerId) markRead.mutate({ conversationId, playerId });
-    },
+    onNewMessage: markConversationRead,
+    onMissedMessages: markConversationRead,
   });
 
   // --- chat rules agreement (UI/safety gate, parity with mobile) ----------

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { getNetworkInvitePreview } from '@rallia/shared-services';
 import { QRCodeSVG } from 'qrcode.react';
 
 import { IOSCodeHandoff } from '@/components/ios-code-handoff';
@@ -18,14 +19,7 @@ type Props = {
 };
 
 async function getGroupDetails(inviteCode: string) {
-  const supabase = createServiceRoleClient();
-  const { data } = await supabase
-    .from('network')
-    .select('name, description')
-    .eq('invite_code', inviteCode.toUpperCase())
-    .eq('network_type', 'group')
-    .single();
-  return data;
+  return getNetworkInvitePreview(createServiceRoleClient(), 'player_group', inviteCode);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -80,11 +74,7 @@ export default async function GroupJoinPage({ params, searchParams }: Props) {
 
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold">{heading}</h1>
-        {group.description ? (
-          <p className="text-muted-foreground">{group.description}</p>
-        ) : (
-          <p className="text-muted-foreground">{t('description')}</p>
-        )}
+        <p className="text-muted-foreground">{t('description')}</p>
       </div>
 
       {platform === 'ios' ? (

@@ -72,6 +72,8 @@ export type RootStackParamList = {
     inviteToken?: string;
     /** Organizer handoff from the creation success screen: open the invite sheet on arrival. */
     openInviteSheet?: boolean;
+    /** Pairing an organizer was asked to decide: open its result sheet on arrival. */
+    decideMatchId?: string;
   }; // Tournament detail view
   TournamentBracketSetup: { tournamentId: string }; // Organizer seeding + bracket preview before publish
   LeagueDetail: { leagueId: string; leagueName?: string; inviteToken?: string }; // League detail view (token = arrived via share link)
@@ -80,6 +82,8 @@ export type RootStackParamList = {
     leagueId: string;
     sessionName?: string;
     inviteToken?: string;
+    /** Pairing an organizer was asked to decide: open its score sheet on arrival. */
+    decideMatchId?: string;
   }; // League session detail + confirm CTA (token = arrived via share link)
   FacilityDetail: FacilityDetailScreenParams; // Facility detail (root-level for external navigation)
   GroupChatInfo: { conversationId: string }; // Group chat info/settings view

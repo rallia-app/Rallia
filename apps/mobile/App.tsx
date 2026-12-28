@@ -158,9 +158,17 @@ import {
   useUpdateLastSeen,
   ProfileCompletenessProvider,
   tournamentKeys,
+  useHomeLocationSync,
+  usePostalCodeGeocode,
 } from '@rallia/shared-hooks';
 import { useBadgeCountSync } from '@rallia/shared-hooks/src/useBadgeCountSync';
-import { ErrorBoundary, ToastProvider, NetworkProvider, useToast } from '@rallia/shared-components';
+import {
+  ErrorBoundary,
+  ToastProvider,
+  NetworkProvider,
+  useNetworkStatus,
+  useToast,
+} from '@rallia/shared-components';
 import type { ErrorBoundaryTranslations } from '@rallia/shared-components';
 import { getLocales } from 'expo-localization';
 import * as Application from 'expo-application';
@@ -661,45 +669,28 @@ function ProfileCompletenessBridge({ children }: PropsWithChildren) {
 }
 
 /**
- * HomeLocationSync - Syncs the AsyncStorage home location to the player row
- * after sign-in, only when the DB and local values diverge. Skipping the
- * UPDATE when nothing changed avoids contending with usePushNotifications
- * (which also UPDATEs the same player row on sign-in) and the statement
- * timeout that contention occasionally triggers.
- *
- * Must be inside UserLocationProvider AND PlayerProvider.
+ * Follows the server's home location, and sends the phone's own when the server
+ * has none or missed a change. Must be inside UserLocationProvider AND PlayerProvider.
  */
 function HomeLocationSync({ userId }: { userId: string | undefined }) {
-  const { homeLocation, hasHomeLocation, syncToDatabase } = useUserHomeLocation();
-  const { player, loading: playerLoading } = usePlayer();
-  const [hasSynced, setHasSynced] = useState(false);
+  const { homeLocation, isLoading, setHomeLocation, unsentLocation, clearUnsentLocation } =
+    useUserHomeLocation();
+  const { player, refetch: refetchPlayer } = usePlayer();
+  const { isOffline } = useNetworkStatus();
+  const { geocode: locate } = usePostalCodeGeocode();
 
-  useEffect(() => {
-    if (!userId || !hasHomeLocation || hasSynced || playerLoading || !player || !homeLocation) {
-      return;
-    }
-
-    // Skip the UPDATE when the DB already matches AsyncStorage. The sync runs
-    // unconditionally on every sign-in by design (defensive — covers cases
-    // where the user changed postal code on another device), but in the
-    // common case nothing has drifted and the write is wasted lock contention.
-    const matches =
-      player.latitude === homeLocation.latitude &&
-      player.longitude === homeLocation.longitude &&
-      player.postal_code === homeLocation.postalCode &&
-      player.country === homeLocation.country;
-
-    if (matches) {
-      setHasSynced(true);
-      return;
-    }
-
-    syncToDatabase(userId).then(success => {
-      if (success) {
-        setHasSynced(true);
-      }
-    });
-  }, [userId, hasHomeLocation, hasSynced, playerLoading, player, homeLocation, syncToDatabase]);
+  useHomeLocationSync({
+    userId,
+    player,
+    refetchPlayer,
+    isReady: !isLoading,
+    homeLocation,
+    unsentLocation,
+    isOffline,
+    locate,
+    saveOnPhone: setHomeLocation,
+    markAsSent: clearUnsentLocation,
+  });
 
   return null;
 }
@@ -713,17 +704,17 @@ function SessionExpiryHandler() {
   const { sessionExpired, clearSessionExpired } = useAuth();
   const { isSplashComplete } = useOverlay();
   const toast = useToast();
+  const { t } = useTranslation();
   const hasShownToastRef = useRef(false);
 
   useEffect(() => {
     // Only show toast once after splash is complete and session has expired
     if (sessionExpired && isSplashComplete && !hasShownToastRef.current) {
-      hasShownToastRef.current = true;
-
       // Show toast after a brief delay to ensure UI is ready
       const timer = setTimeout(() => {
+        hasShownToastRef.current = true;
         Logger.info('Session expired - showing notification to user');
-        toast.warning('Your session has expired. Please sign in again.');
+        toast.warning(t('auth.sessionExpired'));
         clearSessionExpired();
       }, 500);
 
@@ -734,7 +725,7 @@ function SessionExpiryHandler() {
     if (!sessionExpired) {
       hasShownToastRef.current = false;
     }
-  }, [sessionExpired, isSplashComplete, clearSessionExpired, toast]);
+  }, [sessionExpired, isSplashComplete, clearSessionExpired, toast, t]);
 
   return null;
 }

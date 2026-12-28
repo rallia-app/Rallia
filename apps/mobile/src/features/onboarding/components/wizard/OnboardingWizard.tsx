@@ -740,7 +740,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           // Silently persist the home location captured in pre-onboarding to the
           // player row so downstream features (suggestions, favorites distance)
           // have lat/long even though we no longer show a Location step.
-          if (homeLocation) {
+          // Never over an address already on the player row: it may be more recent.
+          if (homeLocation && !formData.postalCode) {
             const userId = await DatabaseService.Auth.getCurrentUserId();
             if (userId) {
               const syncResult = await syncHomeLocationToPlayer(userId, {

@@ -162,37 +162,6 @@ export function seasonRefundPolicyLine(
     : t('leagueDetail.paid.refundPartial').replace('{pct}', pct);
 }
 
-/** Mirrors season_request_refund's policy math for the confirm copy. The server
- *  recomputes the authoritative amount; this only sets expectations. */
-export function estimateSeasonRefundCents(
-  quote:
-    | {
-        entryCents: number;
-        refundPolicyKind: string;
-        refundPartialBps: number | null;
-        refundCutoffAt: string | null;
-      }
-    | null
-    | undefined
-): number {
-  if (!quote) return 0;
-  if (quote.refundPolicyKind === 'none') return 0;
-  if (quote.refundCutoffAt && new Date(quote.refundCutoffAt) < new Date()) return 0;
-  if (quote.refundPolicyKind === 'full') return quote.entryCents;
-  return Math.round((quote.entryCents * (quote.refundPartialBps ?? 0)) / 10000);
-}
-
-/** Why a zero estimate is zero: a no-refund policy reads differently from a
- *  refund window the player missed, so the confirm copy distinguishes them. */
-export function seasonRefundZeroReason(
-  quote: { refundPolicyKind: string; refundCutoffAt: string | null } | null | undefined
-): 'policy' | 'cutoff' | null {
-  if (!quote) return null;
-  if (quote.refundPolicyKind === 'none') return 'policy';
-  if (quote.refundCutoffAt && new Date(quote.refundCutoffAt) < new Date()) return 'cutoff';
-  return null;
-}
-
 /**
  * Season + session lifecycle RPC codes (season_open/close/enroll/withdraw,
  * session_publish), ordered most-specific first. PAYOUTS_SETUP_REQUIRED is

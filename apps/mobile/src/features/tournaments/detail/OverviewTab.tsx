@@ -12,6 +12,7 @@ import { getHumanName, lastDayOf } from '@rallia/shared-utils';
 import type { PlayerSearchResult, Tournament, TournamentMatch } from '@rallia/shared-services';
 
 import type { TranslationKey } from '../../../hooks';
+import { ContestableScores } from '../../events/components/ContestableScores';
 import { ChampionCard } from '../components/ChampionCard';
 import { roundLabel } from './BracketSection';
 import {
@@ -65,6 +66,7 @@ export interface MyPoolPhase {
 
 interface OverviewTabProps {
   tournament: Tournament;
+  opponentOf: (tournamentMatchId: string) => string;
   colors: ScreenColors;
   t: (key: TranslationKey) => string;
   locale: string;
@@ -137,6 +139,7 @@ interface OverviewTabProps {
 
 export const OverviewTab: React.FC<OverviewTabProps> = ({
   tournament,
+  opponentOf,
   colors,
   t,
   locale,
@@ -190,6 +193,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   refundSummary,
 }) => (
   <View style={styles.tabContent}>
+    <ContestableScores
+      kind="tournament"
+      eventId={tournament.id}
+      opponentOf={opponentOf}
+      style={styles.section}
+    />
+
     {/* Cancelled-state notice (shown immediately under hero) */}
     {wasCancelled && (
       <View
