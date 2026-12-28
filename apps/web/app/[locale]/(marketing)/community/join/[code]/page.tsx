@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { getNetworkInvitePreview } from '@rallia/shared-services';
 import { QRCodeSVG } from 'qrcode.react';
 
 import { IOSCodeHandoff } from '@/components/ios-code-handoff';
@@ -19,14 +20,7 @@ type Props = {
 };
 
 async function getCommunityDetails(inviteCode: string) {
-  const supabase = createServiceRoleClient();
-  const { data } = await supabase
-    .from('network')
-    .select('name, description')
-    .eq('invite_code', inviteCode.toUpperCase())
-    .eq('network_type', 'community')
-    .single();
-  return data;
+  return getNetworkInvitePreview(createServiceRoleClient(), 'community', inviteCode);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -89,11 +83,7 @@ export default async function CommunityJoinPage({ params, searchParams }: Props)
 
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold">{heading}</h1>
-        {community.description ? (
-          <p className="text-muted-foreground">{community.description}</p>
-        ) : (
-          <p className="text-muted-foreground">{t('description')}</p>
-        )}
+        <p className="text-muted-foreground">{t('description')}</p>
       </div>
 
       {platform === 'ios' ? (
@@ -113,6 +103,12 @@ export default async function CommunityJoinPage({ params, searchParams }: Props)
             <CardContent className="flex flex-col items-center gap-4 p-0">
               <QRCodeSVG value={inviteUrl} size={200} level="M" />
               <p className="text-sm text-muted-foreground text-center">{t('scanQr')}</p>
+              <p className="text-sm text-muted-foreground text-center">
+                {t('iosCommunityCodeLabel')}{' '}
+                <span className="font-mono font-semibold text-foreground">
+                  {code.toUpperCase()}
+                </span>
+              </p>
             </CardContent>
           </Card>
 

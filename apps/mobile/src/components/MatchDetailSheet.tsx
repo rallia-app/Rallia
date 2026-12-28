@@ -1299,14 +1299,19 @@ export const MatchDetailSheet: React.FC = () => {
   // A declared score is final the moment it is entered, so this window is the
   // only counterweight the other side has. Contesting stops the resolution
   // ladder on a tournament pairing and hands it to the organizer: a contested
-  // result is never decided by the machine.
+  // result is never decided by the machine. A friendly score just stays unsettled.
   const { state: contestState } = useMatchContestState(selectedMatch?.id);
   const contestMutation = useContestMatchResult();
+
+  const organizerDecides = contestState?.organizerDecides ?? false;
 
   const handleContestScore = useCallback(() => {
     if (!selectedMatch?.id) return;
     mediumHaptic();
-    Alert.alert(t('matchDetail.contestScoreTitle'), t('matchDetail.contestScoreBody'), [
+    const body = organizerDecides
+      ? t('matchDetail.contestScoreBody')
+      : t('matchDetail.contestFriendlyScoreBody');
+    Alert.alert(t('matchDetail.contestScoreTitle'), body, [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('matchDetail.contestScoreCta'),
@@ -1315,7 +1320,11 @@ export const MatchDetailSheet: React.FC = () => {
           try {
             await contestMutation.mutateAsync({ matchId: selectedMatch.id });
             successHaptic();
-            toast.success(t('matchDetail.contestScoreDone'));
+            toast.success(
+              organizerDecides
+                ? t('matchDetail.contestScoreDone')
+                : t('matchDetail.contestFriendlyScoreDone')
+            );
             const refreshed = await getMatchWithDetails(selectedMatch.id);
             if (refreshed) updateSelectedMatch(refreshed as MatchDetailData);
           } catch {
@@ -1325,7 +1334,7 @@ export const MatchDetailSheet: React.FC = () => {
         },
       },
     ]);
-  }, [selectedMatch, contestMutation, toast, t, updateSelectedMatch]);
+  }, [selectedMatch, organizerDecides, contestMutation, toast, t, updateSelectedMatch]);
 
   // Handle proposing a different score (rebuttal) - opens score sheet in rebuttal mode
   const handleProposeRebuttal = useCallback(async () => {
@@ -2782,9 +2791,6 @@ export const MatchDetailSheet: React.FC = () => {
       if (isFull) {
         primaryLabel = t('matchActions.joinWaitlist');
         primaryIcon = 'list-outline';
-      } else if (match.join_mode === 'request') {
-        primaryLabel = t('matchDetail.requestToJoin');
-        primaryIcon = 'hand-left-outline';
       } else {
         primaryLabel = t('match.cta.acceptInvitation');
         primaryIcon = 'checkmark-circle-outline';

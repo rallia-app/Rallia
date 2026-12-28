@@ -2515,17 +2515,6 @@ export const TournamentDetail: React.FC = () => {
     ? t('eventPayments.confirming')
     : t('tournamentDetail.actions.registering');
 
-  // Late entry by share link: registration closed but the bracket isn't
-  // published, so a still-active invite link still gets a visitor in.
-  const canLateEnterViaInvite =
-    !isOrganizer &&
-    tournament.status === 'registration_closed' &&
-    !tournament.bracket_locked_at &&
-    !!params.inviteToken &&
-    !isPaidTournament &&
-    !myActiveRegistration &&
-    spotsLeft > 0;
-
   const spotsLeftLabel =
     spotsLeft > 0
       ? t(
@@ -2645,18 +2634,6 @@ export const TournamentDetail: React.FC = () => {
           hint: registerHint || null,
           note: creditAppliedNote,
           testID: 'cta-register',
-        };
-      }
-      if (canLateEnterViaInvite) {
-        return {
-          label: registerBusy
-            ? t('tournamentDetail.actions.registering')
-            : t('tournamentDetail.actions.register'),
-          icon: 'person-add-outline',
-          onPress: onRegister,
-          disabled: registerBusy,
-          hint: t('tournamentDetail.dashboard.registerCta.inviteLateDescription'),
-          testID: 'cta-register-invite-late',
         };
       }
     }
@@ -2859,12 +2836,12 @@ export const TournamentDetail: React.FC = () => {
   // paid entry (lt-settle-event-payments). The deadline lines are here rather
   // than only in the funnel because this is the screen someone reads BEFORE
   // registering, and losing a game you never played is the thing most worth
-  // knowing in advance.
+  // knowing in advance. They only hold where the app decides at the deadline.
   const goodToKnowLines = [
     t('tournamentDetail.goodToKnow.courts'),
     t('tournamentDetail.goodToKnow.scheduling'),
-    t('tournamentDetail.goodToKnow.availabilityRule'),
-    t('tournamentDetail.goodToKnow.deadlineRule'),
+    funnelEnabled ? t('tournamentDetail.goodToKnow.availabilityRule') : null,
+    funnelEnabled ? t('tournamentDetail.goodToKnow.deadlineRule') : null,
     isPaidTournament ? t('tournamentDetail.goodToKnow.cancelRefund') : null,
   ].filter((l): l is string => !!l);
 

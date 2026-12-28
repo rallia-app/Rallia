@@ -713,17 +713,17 @@ function SessionExpiryHandler() {
   const { sessionExpired, clearSessionExpired } = useAuth();
   const { isSplashComplete } = useOverlay();
   const toast = useToast();
+  const { t } = useTranslation();
   const hasShownToastRef = useRef(false);
 
   useEffect(() => {
     // Only show toast once after splash is complete and session has expired
     if (sessionExpired && isSplashComplete && !hasShownToastRef.current) {
-      hasShownToastRef.current = true;
-
       // Show toast after a brief delay to ensure UI is ready
       const timer = setTimeout(() => {
+        hasShownToastRef.current = true;
         Logger.info('Session expired - showing notification to user');
-        toast.warning('Your session has expired. Please sign in again.');
+        toast.warning(t('auth.sessionExpired'));
         clearSessionExpired();
       }, 500);
 
@@ -734,7 +734,7 @@ function SessionExpiryHandler() {
     if (!sessionExpired) {
       hasShownToastRef.current = false;
     }
-  }, [sessionExpired, isSplashComplete, clearSessionExpired, toast]);
+  }, [sessionExpired, isSplashComplete, clearSessionExpired, toast, t]);
 
   return null;
 }

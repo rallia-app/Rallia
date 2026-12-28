@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { getNetworkInvitePreview } from '@rallia/shared-services';
 import { CalendarDays, MapPin } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { getTournamentLogoUrl } from '@rallia/shared-utils';
@@ -52,25 +53,11 @@ async function getInviter(code: string) {
 }
 
 async function getGroupDetails(inviteCode: string) {
-  const supabase = createServiceRoleClient();
-  const { data } = await supabase
-    .from('network')
-    .select('name, description')
-    .eq('invite_code', inviteCode.toUpperCase())
-    .eq('network_type', 'group')
-    .single();
-  return data;
+  return getNetworkInvitePreview(createServiceRoleClient(), 'player_group', inviteCode);
 }
 
 async function getCommunityDetails(inviteCode: string) {
-  const supabase = createServiceRoleClient();
-  const { data } = await supabase
-    .from('network')
-    .select('name, description')
-    .eq('invite_code', inviteCode.toUpperCase())
-    .eq('network_type', 'community')
-    .single();
-  return data;
+  return getNetworkInvitePreview(createServiceRoleClient(), 'community', inviteCode);
 }
 
 interface TournamentDetails {
@@ -448,13 +435,11 @@ export default async function InvitePage({ params, searchParams }: Props) {
     const group = await getGroupDetails(targetId);
     if (group) {
       contextHeading = t('groupInviteHeading', { group: group.name });
-      contextDescription = group.description || null;
     }
   } else if (invitationType === 'community' && targetId) {
     const community = await getCommunityDetails(targetId);
     if (community) {
       contextHeading = t('communityInviteHeading', { community: community.name });
-      contextDescription = community.description || null;
     }
   }
 
