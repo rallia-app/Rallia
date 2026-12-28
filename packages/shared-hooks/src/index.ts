@@ -92,6 +92,7 @@ export * from './useProfileCompleteness';
 export * from './useOnboardingGaps';
 export * from './onboardingGapItems';
 export * from './useCoverageCheck';
+export * from './homeLocationSync';
 export * from './useMarket';
 
 // Platform-specific exports - Metro resolves .native.ts for React Native builds

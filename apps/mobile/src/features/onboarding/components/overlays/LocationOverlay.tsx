@@ -2,8 +2,8 @@ import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ActionSheet, { SheetManager, SheetProps, ScrollView } from 'react-native-actions-sheet';
-import { Text, useToast } from '@rallia/shared-components';
-import { supabase, Logger, checkPostalCodeCoverage } from '@rallia/shared-services';
+import { Text, useNetworkStatus, useToast } from '@rallia/shared-components';
+import { Logger, checkPostalCodeCoverage, syncHomeLocation } from '@rallia/shared-services';
 import { spacingPixels, radiusPixels, darkTheme, lightTheme } from '@rallia/design-system';
 import { usePlacesAutocomplete, usePostalCodeGeocode } from '@rallia/shared-hooks';
 import {
@@ -15,7 +15,7 @@ import {
 } from '@rallia/shared-utils';
 import type { PlacePrediction } from '@rallia/shared-types';
 
-import { useThemeStyles, usePlayer, useTranslation } from '#/hooks';
+import { useAuth, useThemeStyles, usePlayer, useTranslation } from '#/hooks';
 import { useUserHomeLocation } from '#/context/UserLocationContext';
 import { SearchBar } from '#/components/SearchBar';
 
@@ -27,7 +27,9 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
   const { t } = useTranslation();
   const toast = useToast();
   const { refetch: refetchPlayer } = usePlayer();
-  const { setHomeLocation } = useUserHomeLocation();
+  const { session } = useAuth();
+  const { isOffline } = useNetworkStatus();
+  const { setHomeLocation, keepUnsentLocation, clearUnsentLocation } = useUserHomeLocation();
   const { geocode, isLoading: isGeocoding } = usePostalCodeGeocode();
 
   // Local state
@@ -103,6 +105,11 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
       setLongitude(location.longitude);
     } else {
       setPostalCode(normalized.normalized);
+      if (isOffline) {
+        // Located once the connection is back, rather than keeping the old place.
+        setLatitude(null);
+        setLongitude(null);
+      }
     }
 
     setPostalCodeError(null);
@@ -203,11 +210,8 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
     setIsSaving(true);
 
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
+      const userId = session?.user?.id;
+      if (!userId) {
         setIsSaving(false);
         toast.error(t('onboarding.validation.playerNotFound'));
         return;
@@ -216,8 +220,8 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
       let finalLat = latitude;
       let finalLng = longitude;
 
-      // If no address selected, geocode postal code for fresh coordinates
-      if (!hasSelectedAddress && postalCode) {
+      // Without coordinates of its own, the address is placed by its postal code
+      if ((!hasSelectedAddress || finalLat == null) && postalCode) {
         const location = await geocode(postalCode);
         if (location) {
           finalLat = location.latitude;
@@ -225,37 +229,51 @@ export function LocationActionSheet({ payload }: SheetProps<'player-location'>) 
         }
       }
 
-      const { error: updateError } = await supabase
-        .from('player')
-        .update({
-          address: address || null,
-          city: city || null,
-          province: province || null,
-          postal_code: postalCode || null,
-          latitude: finalLat,
-          longitude: finalLng,
-        })
-        .eq('id', user.id);
+      const change = {
+        postalCode,
+        country: detectPostalCodeCountry(postalCode) ?? 'CA',
+        address: address || null,
+        city: city || null,
+        province: province || null,
+      };
+      const coordinates =
+        finalLat != null && finalLng != null ? { latitude: finalLat, longitude: finalLng } : null;
 
-      if (updateError) {
-        Logger.error('Failed to update location', updateError, { userId: user.id });
+      const result =
+        isOffline || !coordinates
+          ? { success: false, offline: isOffline }
+          : await syncHomeLocation(userId, { ...change, ...coordinates });
+
+      if (!result.success && !result.offline) {
+        Logger.error('Failed to update location', new Error(result.error), { userId });
         setIsSaving(false);
         toast.error(t('onboarding.validation.failedToUpdateProfile'));
         return;
       }
 
-      // Sync to local device storage
-      if (postalCode && finalLat != null && finalLng != null) {
+      if (coordinates) {
         await setHomeLocation({
           postalCode,
-          country: detectPostalCodeCountry(postalCode) ?? 'CA',
+          country: change.country,
           formattedAddress: address || postalCode,
-          latitude: finalLat,
-          longitude: finalLng,
+          ...coordinates,
         });
       }
 
+      if (result.offline) {
+        await keepUnsentLocation({
+          ...change,
+          playerId: userId,
+          latitude: coordinates?.latitude ?? null,
+          longitude: coordinates?.longitude ?? null,
+        });
+        toast.info(t('onboarding.successMessages.locationSavedOffline'));
+        SheetManager.hide('player-location');
+        return;
+      }
+
       await refetchPlayer();
+      await clearUnsentLocation();
       toast.success(t('onboarding.successMessages.locationUpdated'));
       onSave?.();
 
