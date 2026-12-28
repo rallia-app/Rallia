@@ -133,7 +133,7 @@ END $$;
 
 -- A player has no direct way to the table.
 DO $$
-DECLARE c ctx%ROWTYPE; v_s uuid; v_m uuid; v_refused boolean := false;
+DECLARE c ctx%ROWTYPE; v_s uuid; v_m uuid; v_n int := 0;
 BEGIN
     SELECT * INTO c FROM ctx;
     v_s := pg_temp.new_season();
@@ -142,10 +142,11 @@ BEGIN
     BEGIN
         SET LOCAL ROLE authenticated;
         UPDATE season_members SET status = 'disqualified' WHERE id = v_m;
-    EXCEPTION WHEN insufficient_privilege THEN v_refused := true;
+        GET DIAGNOSTICS v_n = ROW_COUNT;
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
     RESET ROLE;
-    ASSERT v_refused AND pg_temp.state(v_m) = 'pending', 'no direct write for players';
+    ASSERT v_n = 0 AND pg_temp.state(v_m) = 'pending', 'no direct write for players';
 END $$;
 
 -- ------------------------------------------------------------ 4 and 5. a payment in progress
