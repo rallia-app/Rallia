@@ -9297,6 +9297,7 @@
       "detail": {
         "title": "Détails de l'utilisateur",
         "backToUsers": "Retour aux utilisateurs",
+        "loadError": "Impossible de charger cette section. Recharge la page pour réessayer.",
         "noUser": "Utilisateur introuvable",
         "error": "Échec du chargement de l'utilisateur",
         "sections": {
@@ -9529,7 +9530,8 @@
             "completed": "Complétée",
             "declined": "Déclinée",
             "expired": "Expirée",
-            "cancelled": "Annulée"
+            "cancelled": "Annulée",
+            "dismissed": "Passée"
           },
           "supported": "Supporté",
           "notSupported": "Non supporté"
