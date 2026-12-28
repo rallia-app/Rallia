@@ -25,6 +25,7 @@ export * from './useCreateMatch';
 export * from './useCoPlayerUpcomingGames';
 export * from './useTournaments';
 export * from './useLeagues';
+export * from './useScoreContest';
 export * from './useEvents';
 export * from './useUpdateMatch';
 export * from './useMatches';

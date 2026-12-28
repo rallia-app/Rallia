@@ -111,9 +111,12 @@ export function navigateToChatConversationFromOutside(conversationId: string, ti
  * Navigate to TournamentDetail from outside the NavigationContainer.
  * Used for tournament push notification tap handling.
  */
-export function navigateToTournamentDetailFromOutside(tournamentId: string) {
+export function navigateToTournamentDetailFromOutside(
+  tournamentId: string,
+  decideMatchId?: string
+) {
   if (navigationRef.isReady()) {
-    navigationRef.navigate('TournamentDetail', { tournamentId });
+    navigationRef.navigate('TournamentDetail', { tournamentId, decideMatchId });
   }
 }
 
@@ -133,9 +136,13 @@ export function navigateToLeagueDetailFromOutside(leagueId: string) {
  * Used for session push notification tap handling (published, confirm
  * reminder). SessionDetail needs both the session and its league.
  */
-export function navigateToSessionDetailFromOutside(sessionId: string, leagueId: string) {
+export function navigateToSessionDetailFromOutside(
+  sessionId: string,
+  leagueId: string,
+  decideMatchId?: string
+) {
   if (navigationRef.isReady()) {
-    navigationRef.navigate('SessionDetail', { sessionId, leagueId });
+    navigationRef.navigate('SessionDetail', { sessionId, leagueId, decideMatchId });
   }
 }
 

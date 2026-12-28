@@ -15,7 +15,7 @@ import { createClient } from '@supabase/supabase-js';
 import { requireSecretApikey } from '../_shared/auth.ts';
 import { captureEvent } from '../_shared/posthog.ts';
 
-import { channelsForAccount } from './delivery-rules.ts';
+import { channelsByPreference, channelsForAccount } from './delivery-rules.ts';
 import { sendEmail, sendOrgEmail } from './handlers/email.ts';
 import { sendPush } from './handlers/push.ts';
 import { sendSms, isValidPhoneNumber } from './handlers/sms.ts';
@@ -30,7 +30,7 @@ import type {
   DeliveryResult,
   OrganizationInfo,
 } from './types.ts';
-import { DEFAULT_PREFERENCES, isOrgNotification } from './types.ts';
+import { isOrgNotification } from './types.ts';
 
 // Initialize Supabase client with service role for full access
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -107,34 +107,6 @@ async function getUserPreferences(
   }
 
   return prefMap;
-}
-
-/**
- * Determine which channels are enabled for this notification
- */
-function getEnabledChannels(
-  explicitPrefs: Map<DeliveryChannel, boolean>,
-  notificationType: string
-): Set<DeliveryChannel> {
-  const enabled = new Set<DeliveryChannel>();
-  const channels: DeliveryChannel[] = ['email', 'push', 'sms'];
-  const defaults = DEFAULT_PREFERENCES[notificationType as keyof typeof DEFAULT_PREFERENCES] ?? {};
-
-  for (const channel of channels) {
-    // Explicit preference takes precedence
-    if (explicitPrefs.has(channel)) {
-      if (explicitPrefs.get(channel)) {
-        enabled.add(channel);
-      }
-    } else {
-      // Fall back to default
-      if (defaults[channel]) {
-        enabled.add(channel);
-      }
-    }
-  }
-
-  return enabled;
 }
 
 /**
@@ -409,11 +381,11 @@ async function handleNotification(notification: NotificationRecord): Promise<voi
 
     // Get org-level preferences
     const orgPrefs = await getOrgPreferences(organizationId, notificationType);
-    enabledChannels = getEnabledChannels(orgPrefs, notificationType);
+    enabledChannels = channelsByPreference(notificationType, orgPrefs);
   } else {
     // Standard user preferences
     userPrefs = await getUserPreferences(userId, notificationType);
-    enabledChannels = getEnabledChannels(userPrefs, notificationType);
+    enabledChannels = channelsByPreference(notificationType, userPrefs);
   }
 
   console.log(`Enabled channels:`, Array.from(enabledChannels));

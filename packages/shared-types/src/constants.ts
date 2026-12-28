@@ -28,6 +28,7 @@ import type {
   MatchDurationEnum,
   MatchTypeEnum,
 } from './database';
+import { NOTIFICATION_DEFAULTS } from './notificationDefaults';
 
 // ============================================
 // PLAY STYLE
@@ -361,6 +362,7 @@ export const NOTIFICATION_TYPE_ICONS: Record<ExtendedNotificationTypeEnum, strin
   tournament_match_walkover: 'flag-outline',
   tournament_match_cancelled: 'remove-circle-outline',
   tournament_dispute_escalated: 'alert-circle-outline',
+  session_score_contested: 'alert-circle-outline',
   tournament_updated: 'create-outline',
   tournament_cancelled: 'close-circle-outline',
   tournament_completed: 'trophy-outline',
@@ -486,6 +488,7 @@ export const NOTIFICATION_TYPE_COLORS: Record<ExtendedNotificationTypeEnum, stri
   tournament_match_walkover: '#E8863A', // Orange
   tournament_match_cancelled: '#8A8F98', // Neutral: nobody is at fault
   tournament_dispute_escalated: '#D9534F', // Red
+  session_score_contested: '#D9534F', // Red
   tournament_updated: '#FF9800', // Orange — details changed
   tournament_cancelled: '#F44336', // Red
   tournament_completed: '#4CAF50', // Green — celebration
@@ -609,6 +612,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<ExtendedNotificationTypeEnum, stri
   tournament_match_walkover: 'Walkover',
   tournament_match_cancelled: 'Game Cancelled',
   tournament_dispute_escalated: 'Dispute',
+  session_score_contested: 'Contested Score',
   tournament_updated: 'Tournament Updated',
   tournament_cancelled: 'Tournament Cancelled',
   tournament_completed: 'Tournament Complete',
@@ -740,6 +744,7 @@ export const NOTIFICATION_TYPE_CATEGORIES: Record<
   tournament_match_walkover: 'leagues',
   tournament_match_cancelled: 'leagues',
   tournament_dispute_escalated: 'leagues',
+  session_score_contested: 'leagues',
   tournament_updated: 'leagues',
   tournament_cancelled: 'leagues',
   tournament_completed: 'leagues',
@@ -796,138 +801,13 @@ export const NOTIFICATION_PRIORITY_LABELS: Record<NotificationPriorityEnum, stri
 };
 
 /**
- * Default notification preferences matrix
- * Used when user has no explicit preference set
- * Key: notification type, Value: { channel: enabled }
+ * Default channels, used when the player has no explicit preference. Typed over
+ * the database enum, so a kind missing from the shared list does not compile.
  */
 export const DEFAULT_NOTIFICATION_PREFERENCES: Record<
   ExtendedNotificationTypeEnum,
   Record<DeliveryChannelEnum, boolean>
-> = {
-  // Match types - email and push on, sms off by default
-  match_invitation: { email: true, push: true, sms: false },
-  match_join_request: { email: true, push: true, sms: false },
-  match_join_accepted: { email: true, push: true, sms: false },
-  match_join_rejected: { email: true, push: true, sms: false },
-  match_player_joined: { email: false, push: true, sms: false }, // Push only for player joins
-  match_cancelled: { email: true, push: true, sms: true }, // SMS for cancellations
-  match_updated: { email: false, push: true, sms: false },
-  match_starting_soon: { email: false, push: true, sms: true }, // SMS for reminders
-  match_check_in_available: { email: true, push: true, sms: false },
-  match_new_available: { email: false, push: true, sms: false },
-  match_spot_opened: { email: false, push: true, sms: false },
-  court_booking_nudge: { email: false, push: true, sms: false },
-  recurring_court_opened: { email: false, push: true, sms: false },
-  match_last_minute_spots: { email: false, push: true, sms: false },
-  match_unfilled_recovery: { email: false, push: true, sms: false },
-  play_rhythm_nudge: { email: false, push: true, sms: false },
-  nearby_match_available: { email: false, push: true, sms: false },
-  player_kicked: { email: true, push: true, sms: false },
-  player_left: { email: false, push: true, sms: false }, // Push only for player leaves
-  match_completed: { email: true, push: true, sms: false },
-  // Social types - push only by default
-  chat: { email: false, push: true, sms: false },
-  new_message: { email: false, push: true, sms: false },
-  friend_request: { email: true, push: true, sms: false },
-  rating_verified: { email: true, push: true, sms: false },
-  account_suspended: { email: true, push: false, sms: false },
-  // Community types
-  community_join_request: { email: true, push: true, sms: false },
-  community_join_accepted: { email: true, push: true, sms: false },
-  community_join_rejected: { email: true, push: true, sms: false },
-  network_deleted: { email: true, push: true, sms: false },
-  // Reference request types
-  reference_request_received: { email: true, push: true, sms: false },
-  reference_request_accepted: { email: true, push: true, sms: false },
-  reference_request_declined: { email: true, push: true, sms: false },
-  reference_request_dismissed: { email: false, push: true, sms: false },
-  // System types - email only by default
-  reminder: { email: false, push: true, sms: false },
-  payment: { email: true, push: true, sms: false },
-  support: { email: true, push: false, sms: false },
-  system: { email: true, push: false, sms: false },
-  // Feedback types - both email and push for feedback reminders
-  feedback_request: { email: true, push: true, sms: false },
-  feedback_reminder: { email: true, push: true, sms: false },
-  score_confirmation: { email: true, push: true, sms: false },
-  // Organization staff notifications - email only by default
-  booking_created: { email: true, push: false, sms: false },
-  booking_cancelled_by_player: { email: true, push: false, sms: false },
-  booking_modified: { email: true, push: false, sms: false },
-  new_member_joined: { email: true, push: false, sms: false },
-  member_left: { email: true, push: false, sms: false },
-  member_role_changed: { email: true, push: false, sms: false },
-  payment_received: { email: true, push: false, sms: false },
-  payment_failed: { email: true, push: false, sms: true }, // SMS for payment failures
-  refund_processed: { email: true, push: false, sms: false },
-  daily_summary: { email: false, push: false, sms: false }, // Opt-in
-  weekly_report: { email: true, push: false, sms: false },
-  // Organization member notifications - email only by default
-  booking_confirmed: { email: true, push: false, sms: false },
-  booking_reminder: { email: true, push: false, sms: true }, // SMS for reminders
-  booking_cancelled_by_org: { email: true, push: false, sms: true }, // SMS for cancellations
-  membership_approved: { email: true, push: false, sms: false },
-  org_announcement: { email: true, push: false, sms: false },
-  admin_broadcast: { email: true, push: false, sms: false }, // broadcasts are email-only
-  // Program notifications
-  program_registration_confirmed: { email: true, push: true, sms: false },
-  program_registration_cancelled: { email: true, push: true, sms: true }, // SMS for cancellations
-  program_session_reminder: { email: false, push: true, sms: true }, // SMS for reminders
-  program_session_cancelled: { email: true, push: true, sms: true }, // SMS for cancellations
-  program_waitlist_promoted: { email: true, push: true, sms: false },
-  program_payment_due: { email: true, push: true, sms: false },
-  program_payment_received: { email: true, push: false, sms: false },
-  // Morning digest email — opt-in by default; user can disable via the
-  // unsubscribe link in the footer or the in-app notification preferences.
-  morning_digest: { email: true, push: false, sms: false },
-  // Weekly availability refresh — push-only weekly nudge; quiet enough that
-  // email would be overkill but the push closes the loop on stale data.
-  availability_refresh_reminder: { email: false, push: true, sms: false },
-  // Stripe JIT reimbursement notifications — money matters, push always on,
-  // email for the high-priority "set up payouts" prompt so it's not missed.
-  payouts_setup_required: { email: true, push: true, sms: false },
-  payouts_released: { email: false, push: true, sms: false },
-  payouts_expired_refunded: { email: true, push: true, sms: false },
-  reimbursement_received: { email: false, push: true, sms: false },
-  reimbursement_all_received: { email: false, push: true, sms: false },
-  // Match time suggestion — push always on; email matches the high-signal
-  // match_invitation / match_join_request defaults so it lands beside them.
-  match_time_suggested: { email: true, push: true, sms: false },
-  match_time_suggestion_accepted: { email: true, push: true, sms: false },
-  match_time_suggestion_declined: { email: false, push: true, sms: false },
-  tournament_partner_registered: { email: false, push: true, sms: false },
-  tournament_partner_withdrew: { email: false, push: true, sms: false },
-  // Tournament lifecycle — mirror the edge function DEFAULT_PREFERENCES
-  tournament_registration_received: { email: false, push: true, sms: false },
-  tournament_invitation: { email: true, push: true, sms: false },
-  tournament_registration_approved: { email: false, push: true, sms: false },
-  tournament_registration_removed: { email: false, push: true, sms: false },
-  tournament_bracket_published: { email: false, push: true, sms: false },
-  tournament_registration_open: { email: false, push: true, sms: false },
-  tournament_registration_closing_soon: { email: false, push: true, sms: false },
-  tournament_match_completed: { email: false, push: true, sms: false },
-  tournament_match_ready: { email: false, push: true, sms: false },
-  tournament_deadline_changed: { email: false, push: true, sms: false },
-  tournament_round_deadline_soon: { email: false, push: true, sms: false },
-  tournament_deadline_extended: { email: false, push: true, sms: false },
-  tournament_match_walkover: { email: false, push: true, sms: false },
-  tournament_match_cancelled: { email: false, push: true, sms: false },
-  tournament_dispute_escalated: { email: false, push: true, sms: false },
-  tournament_updated: { email: false, push: true, sms: false },
-  tournament_cancelled: { email: true, push: true, sms: false },
-  tournament_completed: { email: false, push: true, sms: false },
-  tournament_pool_eliminated: { email: false, push: true, sms: false },
-  tournament_action_required: { email: true, push: true, sms: false },
-  session_published: { email: true, push: true, sms: false },
-  session_confirm_reminder: { email: false, push: true, sms: false },
-  season_closed: { email: true, push: true, sms: false },
-  session_cancelled: { email: true, push: true, sms: false },
-  season_cancelled: { email: true, push: true, sms: false },
-  league_invitation: { email: true, push: true, sms: false },
-  league_member_request: { email: false, push: true, sms: false },
-  league_member_approved: { email: true, push: true, sms: false },
-  league_member_rejected: { email: false, push: true, sms: false },
-};
+> = NOTIFICATION_DEFAULTS;
 
 // ============================================
 // NOTIFICATION ROUTING GROUPS
@@ -1011,6 +891,8 @@ export const TOURNAMENT_NOTIFICATION_TYPES: readonly ExtendedNotificationTypeEnu
   'tournament_updated',
   'tournament_cancelled',
   'tournament_completed',
+  'tournament_pool_eliminated',
+  'tournament_action_required',
 ];
 
 /** League notifications — league id arrives as payload.leagueId or target_id. */
@@ -1028,6 +910,7 @@ export const SESSION_NOTIFICATION_TYPES: readonly ExtendedNotificationTypeEnum[]
   'session_published',
   'session_confirm_reminder',
   'session_cancelled',
+  'session_score_contested',
 ];
 
 // ============================================

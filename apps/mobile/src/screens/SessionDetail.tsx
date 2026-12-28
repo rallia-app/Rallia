@@ -71,6 +71,7 @@ import type { Enums } from '@rallia/shared-types';
 
 import { SheetDateField } from '#/components/SheetDateField';
 import { ConfirmationModal } from '#/components/ConfirmationModal';
+import { ContestableScores } from '#/features/events/components/ContestableScores';
 
 import { useTranslation, useScrollBottomInset, type TranslationKey } from '../hooks';
 import { formatSessionWhen } from '../features/leagues/detail/components';
@@ -106,7 +107,7 @@ export const SessionDetail: React.FC = () => {
   const userId = authSession?.user?.id;
   const route = useRoute<Route>();
   const navigation = useNavigation<NavigationProp>();
-  const { sessionId, leagueId, inviteToken } = route.params;
+  const { sessionId, leagueId, inviteToken, decideMatchId } = route.params;
   const isDark = theme === 'dark';
   const tc = isDark ? darkTheme : lightTheme;
 
@@ -139,8 +140,11 @@ export const SessionDetail: React.FC = () => {
   const { data: myMembership } = useMyLeagueMembership(leagueId, userId);
   const { data: matches = [], refetch: refetchMatches } = useSessionMatches(sessionId);
 
-  const isOrganizer = league ? isLeagueOrganizer(league, userId) : false;
   const isActiveMember = myMembership?.status === 'active';
+  // Same rule as is_league_organizer on the server.
+  const isOrganizer =
+    (league ? isLeagueOrganizer(league, userId) : false) ||
+    (isActiveMember && myMembership?.role === 'co_organizer');
   const seasonId = sess?.season_id ?? '';
   const hasSheet = matches.length > 0;
 
@@ -443,6 +447,11 @@ export const SessionDetail: React.FC = () => {
       m.status === 'completed' || m.status === 'retired' || m.status === 'walkover',
     []
   );
+  // Contested: played and scored, but only the organizer can settle it.
+  const isPlayed = useCallback(
+    (m: SessionMatch) => isScored(m) || m.status === 'disputed',
+    [isScored]
+  );
 
   const isParticipantOf = useCallback(
     (m: SessionMatch) => !!userId && [...m.team_a_user_ids, ...m.team_b_user_ids].includes(userId),
@@ -491,8 +500,8 @@ export const SessionDetail: React.FC = () => {
   // gets a confirmation the way a tournament final does.
   const isSessionDecider = useCallback(
     (m: SessionMatch) =>
-      !isScored(m) && matches.every(x => x.id === m.id || isScored(x) || x.status === 'cancelled'),
-    [matches, isScored]
+      !isPlayed(m) && matches.every(x => x.id === m.id || isPlayed(x) || x.status === 'cancelled'),
+    [matches, isPlayed]
   );
 
   // The lock survives a regenerate: lt_run_session_sheet preserves locked rows
@@ -525,16 +534,13 @@ export const SessionDetail: React.FC = () => {
 
   // Organizer/admin records an authoritative result directly (override path).
   const canOverride = useCallback(
-    (m: SessionMatch) => sessionScoreable && isOrganizer && !isScored(m),
-    [sessionScoreable, isOrganizer, isScored]
+    (m: SessionMatch) => sessionScoreable && isOrganizer && !isPlayed(m),
+    [sessionScoreable, isOrganizer, isPlayed]
   );
 
   // Same rule the row's swap icon uses, named once so the tappable sides and
   // the icon cannot drift apart.
-  const canSwapOn = useCallback(
-    (m: SessionMatch) => canOverride(m) && !isScored(m) && !m.match_id,
-    [canOverride, isScored]
-  );
+  const canSwapOn = useCallback((m: SessionMatch) => canOverride(m) && !m.match_id, [canOverride]);
 
   // A participant with an open pairing can organize the game with their
   // opponent in the pairing chat, before or after a game has been agreed on.
@@ -543,10 +549,10 @@ export const SessionDetail: React.FC = () => {
       sessionScoreable &&
       !isOrganizer &&
       isParticipantOf(m) &&
-      !isScored(m) &&
+      !isPlayed(m) &&
       !m.is_drill &&
       !m.is_three_player,
-    [sessionScoreable, isOrganizer, isParticipantOf, isScored]
+    [sessionScoreable, isOrganizer, isParticipantOf, isPlayed]
   );
 
   // A participant settles their pairing by linking a played, verified casual
@@ -569,7 +575,7 @@ export const SessionDetail: React.FC = () => {
           isPickleball: isPickleballLeague,
           matchFormat: sess?.match_format,
           pointsPerGame: sess?.points_per_game,
-          isEdit: isScored(m),
+          isEdit: isPlayed(m),
           isDecider: isSessionDecider(m),
           mode: isOrganizer ? 'organizer' : 'participant',
           onSuccess: () => {
@@ -586,13 +592,47 @@ export const SessionDetail: React.FC = () => {
       nameOf,
       isPickleballLeague,
       sess?.match_format,
-      isScored,
+      isPlayed,
       isSessionDecider,
       isOrganizer,
       toast,
       t,
       invalidate,
     ]
+  );
+
+  // A notice asked the organizer to decide a contested score: open its sheet.
+  // Read it again first, it may have been decided in the meantime.
+  const [matchToDecide, setMatchToDecide] = useState<SessionMatch | null>(null);
+  useEffect(() => {
+    if (!decideMatchId || !isOrganizer) return;
+    let isMounted = true;
+    void refetchMatches().then(({ data }) => {
+      if (!isMounted) return;
+      navigation.setParams({ decideMatchId: undefined });
+      const match = data?.find(m => m.id === decideMatchId);
+      if (match?.status === 'disputed') setMatchToDecide(match);
+      else if (match) toast.info(t('eventScores.alreadyDecided'));
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [decideMatchId, isOrganizer, refetchMatches, navigation, toast, t]);
+
+  useEffect(() => {
+    if (!matchToDecide || !canEditScore || presence.length === 0) return;
+    setMatchToDecide(null);
+    openScoreEntry(matchToDecide);
+  }, [matchToDecide, canEditScore, presence.length, openScoreEntry]);
+
+  const opponentOf = useCallback(
+    (sessionMatchId: string) => {
+      const m = matches.find(x => x.id === sessionMatchId);
+      if (!m) return t('eventScores.opponent');
+      const onTeamA = !!userId && m.team_a_user_ids.includes(userId);
+      return teamLabel(onTeamA ? m.team_b_user_ids : m.team_a_user_ids);
+    },
+    [matches, userId, teamLabel, t]
   );
 
   const openLinkMatch = useCallback(
@@ -815,6 +855,8 @@ export const SessionDetail: React.FC = () => {
             </View>
           ) : null}
         </View>
+
+        <ContestableScores kind="session" eventId={sessionId} opponentOf={opponentOf} />
 
         {/* Member confirm CTA */}
         {canConfirm && (
@@ -1073,7 +1115,7 @@ export const SessionDetail: React.FC = () => {
                           </Text>
                         </TouchableOpacity>
                         <Text size="sm" color={colors.textMuted}>
-                          {isScored(m)
+                          {isPlayed(m)
                             ? m.score || t('sessionDetail.score.played')
                             : t('sessionDetail.sheet.vs')}
                         </Text>
@@ -1108,6 +1150,11 @@ export const SessionDetail: React.FC = () => {
                           </Text>
                         </TouchableOpacity>
                       </View>
+                      {m.status === 'disputed' ? (
+                        <Text size="xs" color={colors.danger}>
+                          {t('sessionDetail.sheet.disputed')}
+                        </Text>
+                      ) : null}
                     </View>
                     {canOverride(m) ? (
                       <View style={styles.matchActions}>
@@ -1161,12 +1208,12 @@ export const SessionDetail: React.FC = () => {
                           </TouchableOpacity>
                         ) : null}
                       </View>
-                    ) : isScored(m) && canEditScore ? (
+                    ) : isPlayed(m) && canEditScore ? (
                       // A recorded score stays editable by the organizer for the
                       // direct-override path; an attached match is edited through the
                       // match flow. The lock toggle protects it from a regenerate.
                       <View style={styles.matchActions}>
-                        {!m.match_id ? (
+                        {!m.match_id || m.status === 'disputed' ? (
                           <TouchableOpacity
                             onPress={() => openScoreEntry(m)}
                             style={styles.lockButton}
