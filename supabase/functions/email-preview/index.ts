@@ -16,6 +16,7 @@ import { renderWelcomeEmail } from '../send-email/templates/welcome.ts';
 import { renderMorningDigestEmail } from '../send-morning-digest/template.ts';
 import { renderBroadcastEmail } from '../send-broadcast/template.ts';
 import { renderFeedbackEmail } from '../send-feedback-notification/template.ts';
+import { gameTimes } from '../send-notification/game-times.ts';
 import type { NotificationRecord, OrganizationInfo } from '../send-notification/types.ts';
 import type {
   InvitationEmailPayload,
@@ -787,7 +788,6 @@ const MOCK_MATCH_PAYLOAD: Record<string, unknown> = {
   sportName: 'Tennis',
   matchDate: MATCH_DATE,
   startTime: '14:00',
-  matchDurationMinutes: 60,
   locationName: 'Parc La Fontaine',
   locationAddress: '3933 Av du Parc La Fontaine, Montreal, QC H2L 3M6',
   latitude: 45.5017,
@@ -795,6 +795,15 @@ const MOCK_MATCH_PAYLOAD: Record<string, unknown> = {
   playerName: 'Alex Johnson',
   playerAvatarUrl: 'https://i.pravatar.cc/64?u=test',
 };
+
+const MOCK_GAME_TIMES = gameTimes({
+  match_date: MATCH_DATE,
+  start_time: '14:00:00',
+  end_time: '15:30:00',
+  duration: '90',
+  custom_duration_minutes: null,
+  timezone: 'America/Toronto',
+});
 
 const MOCK_ORG: OrganizationInfo = {
   id: 'org-123',
@@ -1060,7 +1069,9 @@ const TEMPLATES: TemplateEntry[] = [
           overrides?.body ?? 'Alex Johnson invited you to play Tennis tomorrow.'
         ),
         locale,
-        PREVIEW_SITE_URL
+        PREVIEW_SITE_URL,
+        undefined,
+        MOCK_GAME_TIMES
       ),
   },
   {
@@ -1075,7 +1086,9 @@ const TEMPLATES: TemplateEntry[] = [
           overrides?.body ?? 'Your request to join the Tennis match has been accepted.'
         ),
         locale,
-        PREVIEW_SITE_URL
+        PREVIEW_SITE_URL,
+        undefined,
+        MOCK_GAME_TIMES
       ),
   },
   {
@@ -1123,7 +1136,9 @@ const TEMPLATES: TemplateEntry[] = [
             "Your Tennis match at Parc La Fontaine starts soon. Don't forget your gear!"
         ),
         locale,
-        PREVIEW_SITE_URL
+        PREVIEW_SITE_URL,
+        undefined,
+        MOCK_GAME_TIMES
       ),
   },
   {
@@ -1138,7 +1153,9 @@ const TEMPLATES: TemplateEntry[] = [
           overrides?.body ?? 'You have a Tennis match tomorrow at 2:00 PM.'
         ),
         locale,
-        PREVIEW_SITE_URL
+        PREVIEW_SITE_URL,
+        undefined,
+        MOCK_GAME_TIMES
       ),
   },
   {
@@ -1213,7 +1230,9 @@ const TEMPLATES: TemplateEntry[] = [
           overrides?.body ?? 'You can now check in for your Tennis match at Parc La Fontaine.'
         ),
         locale,
-        PREVIEW_SITE_URL
+        PREVIEW_SITE_URL,
+        undefined,
+        MOCK_GAME_TIMES
       ),
   },
   {
