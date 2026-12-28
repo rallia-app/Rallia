@@ -159,6 +159,9 @@ BEGIN
     SELECT count(*) INTO v_n FROM notification
      WHERE type = 'tournament_match_ready' AND target_id = v_tid;
     ASSERT v_n = 2, format('expected 2 match-ready notifications, got %s', v_n);
+    ASSERT (SELECT bool_and(priority = 'high') FROM notification
+             WHERE type = 'tournament_match_ready' AND target_id = v_tid),
+        'match-ready notifications must be high priority';
 
     SELECT count(*) INTO v_n FROM notification
      WHERE type = 'new_message' AND target_id = v_conv;

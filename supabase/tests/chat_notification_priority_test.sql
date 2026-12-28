@@ -64,4 +64,34 @@ BEGIN
   RAISE NOTICE 'PASS: chat notices are high priority, for the same players as before';
 END $$;
 
+-- A request to join a community: high for its moderators, nobody else is told,
+-- and the answer keeps its normal priority.
+DO $$
+DECLARE v_p uuid[]; v_net uuid; v_member uuid; v_row notification;
+BEGIN
+  SELECT array_agg(id) INTO v_p FROM (
+    SELECT p.id FROM player p JOIN profile pr ON pr.id = p.id
+     WHERE NOT pr.is_demo AND NOT public.is_admin(p.id)
+     ORDER BY p.id LIMIT 3) t;
+  INSERT INTO network (name, network_type_id, created_by, is_private)
+  SELECT 'Priority test', id, v_p[1], false FROM network_type WHERE name = 'community' RETURNING id INTO v_net;
+  INSERT INTO network_member (network_id, player_id, status, role)
+  VALUES (v_net, v_p[1], 'active', 'moderator'), (v_net, v_p[2], 'active', 'member')
+  ON CONFLICT (network_id, player_id) DO UPDATE SET status = EXCLUDED.status, role = EXCLUDED.role;
+  DELETE FROM notification WHERE target_id = v_net;
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_p[3], 'role', 'authenticated')::text, true);
+  v_member := request_to_join_community(v_net);
+  ASSERT (SELECT count(*) FROM notification WHERE target_id = v_net) = 1, 'only the moderator is told';
+  SELECT * INTO v_row FROM notification WHERE target_id = v_net;
+  ASSERT v_row.user_id = v_p[1] AND v_row.type = 'community_join_request', 'the moderator gets the request';
+  ASSERT v_row.priority = 'high', format('expected a high priority request, got %s', v_row.priority);
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_p[1], 'role', 'authenticated')::text, true);
+  PERFORM approve_community_member(v_net, v_member);
+  ASSERT (SELECT priority FROM notification WHERE target_id = v_net AND type = 'community_join_accepted') = 'normal',
+    'the answer keeps its normal priority';
+  RAISE NOTICE 'PASS: a community request is high priority, its answer is not';
+END $$;
+
 ROLLBACK;

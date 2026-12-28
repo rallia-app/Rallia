@@ -119,6 +119,9 @@ BEGIN
      WHERE type = 'session_confirm_reminder'
        AND user_id IN (v_p[34], v_p[35]);
     ASSERT v_notified = 2, format('both silent members must be notified, got %s', v_notified);
+    ASSERT (SELECT bool_and(priority = 'high') FROM notification
+             WHERE type = 'session_confirm_reminder' AND target_id = v_sid),
+        'the nudge must be high priority';
 
     SELECT count(*) INTO v_notified
       FROM notification
@@ -172,6 +175,31 @@ BEGIN
         format('a fully answered session must say so, got %s', v_err);
 
     RAISE NOTICE 'PASS: only the organizer nudges, and only when someone is silent';
+END $$;
+
+-- --------------------------------------------------------------------------
+-- 3. the automatic reminder: same people, once, at high priority
+-- --------------------------------------------------------------------------
+DO $$
+DECLARE
+    v_org uuid; v_p uuid[]; v_sid uuid; v_got uuid[];
+BEGIN
+    SELECT o_org, o_p, o_sid INTO v_org, v_p, v_sid
+      FROM pg_temp.mk_session('Remind — automatic', 3);
+    UPDATE sessions SET confirmation_deadline_at = now() + interval '12 hours' WHERE id = v_sid;
+
+    PERFORM lt_send_session_confirm_reminders();
+    PERFORM lt_send_session_confirm_reminders();
+
+    SELECT array_agg(user_id ORDER BY user_id) INTO v_got FROM notification
+     WHERE type = 'session_confirm_reminder' AND target_id = v_sid;
+    ASSERT v_got = (SELECT array_agg(u ORDER BY u) FROM unnest(ARRAY[v_p[34], v_p[35], v_org]) u),
+        'exactly the unanswered members must be reminded, once';
+    ASSERT (SELECT bool_and(priority = 'high') FROM notification
+             WHERE type = 'session_confirm_reminder' AND target_id = v_sid),
+        'the automatic reminder must be high priority';
+
+    RAISE NOTICE 'PASS: the automatic reminder is high priority and goes out once';
 END $$;
 
 ROLLBACK;
