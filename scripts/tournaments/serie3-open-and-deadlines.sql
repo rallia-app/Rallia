@@ -112,6 +112,16 @@ DECLARE
     v_org    uuid;
     v_opened integer;
 BEGIN
+    -- La série est jouée : cette étape ne sert plus qu'aux répétitions.
+    -- Staging ou local seulement, prouvé par l'adresse que les crons de cette base appellent. Sans preuve, refus.
+    IF NOT EXISTS (
+        SELECT 1 FROM vault.decrypted_secrets
+         WHERE name = 'supabase_functions_url'
+           AND decrypted_secret ~ '^(https://ahbaeewecdeguxtxtvhr\.supabase\.co|http://(host\.docker\.internal|127\.0\.0\.1|localhost)(:[0-9]+)?)/?$'
+    ) THEN
+        RAISE EXCEPTION 'REFUSED: this script only runs on staging or on a local database. The vault secret supabase_functions_url does not prove that this is one.';
+    END IF;
+
     SELECT DISTINCT organizer_id INTO v_org
       FROM public.tournaments
      WHERE name LIKE 'Série 3 Montréal · Tennis ·%';

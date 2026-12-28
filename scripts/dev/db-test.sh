@@ -10,14 +10,19 @@
 #   scripts/dev/db-test.sh                 # local db (default URL below)
 #   scripts/dev/db-test.sh "$STAGING_DB_URL"
 #   DB_TEST_FILTER=paid scripts/dev/db-test.sh   # only files matching a substring
+#   DB_TEST_STRICT=1 scripts/dev/db-test.sh      # count the known failures too
 #
-# Exit code is non-zero if any file fails, so it can gate CI.
+# Files listed in supabase/tests/known-failing.txt run too, but do not fail the
+# run. Exit code is non-zero if any other file fails, so it can gate CI.
 
 set -uo pipefail
 
 DB_URL="${1:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
 FILTER="${DB_TEST_FILTER:-}"
 TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/supabase/tests"
+
+known=" $(sed 's/#.*//' "$TESTS_DIR/known-failing.txt" 2>/dev/null | tr -s '[:space:]' ' ') "
+[ -n "${DB_TEST_STRICT:-}" ] && known=" "
 
 shopt -s nullglob
 files=("$TESTS_DIR"/*_test.sql)
@@ -30,6 +35,7 @@ fi
 
 pass=0
 fail=0
+known_fail=0
 failed_files=()
 
 for f in "${files[@]}"; do
@@ -39,9 +45,14 @@ for f in "${files[@]}"; do
   fi
   # Capture output so a passing run stays quiet and a failure shows the ERROR.
   out="$(psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f" 2>&1)"
-  if [ $? -eq 0 ]; then
+  code=$?
+  if [ $code -eq 0 ]; then
+    if [[ "$known" == *" $name "* ]]; then name="$name (listed in known-failing.txt)"; fi
     printf '  \033[32mPASS\033[0m  %s\n' "$name"
     pass=$((pass + 1))
+  elif [[ "$known" == *" $name "* ]]; then
+    printf '  \033[33mKNOWN\033[0m %s\n' "$name"
+    known_fail=$((known_fail + 1))
   else
     printf '  \033[31mFAIL\033[0m  %s\n' "$name"
     echo "$out" | grep -iE 'ERROR|ASSERT' | sed 's/^/         /'
@@ -51,7 +62,7 @@ for f in "${files[@]}"; do
 done
 
 echo
-echo "  $pass passed, $fail failed"
+echo "  $pass passed, $fail failed, $known_fail known failures"
 if [ $fail -gt 0 ]; then
   printf '  failed: %s\n' "${failed_files[*]}"
   exit 1

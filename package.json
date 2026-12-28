@@ -66,7 +66,7 @@
     "db:fresh": "npm run db:reset && python3 ../rallia-facilities/src/main.py --supabase --geocode --google-places && npm run db:seed",
     "// db:fresh": "Reset DB, import facilities from rallia-facilities, then seed test data",
     "db:test": "bash scripts/dev/db-test.sh",
-    "// db:test": "Run every supabase/tests/*_test.sql against local Postgres; non-zero exit on any failure (CI-gating). Filter with DB_TEST_FILTER=<substr>",
+    "// db:test": "Run every supabase/tests/*_test.sql against local Postgres; non-zero exit on any failure not listed in supabase/tests/known-failing.txt. Filter with DB_TEST_FILTER=<substr>",
     "db:test:leagues": "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/leagues_flow_test.sql",
     "// db:test:leagues": "Run V6 league RPC integration tests against local Postgres",
     "db:test:player-history": "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/player_match_history_test.sql",

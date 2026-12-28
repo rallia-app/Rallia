@@ -13,7 +13,15 @@
 DO $$
 DECLARE v_ids uuid[]; v_tm uuid[]; v_conv uuid[]; v_reg uuid[];
 BEGIN
-    IF current_setting('rallia.env', true) = 'prod' THEN RAISE EXCEPTION 'never in prod'; END IF;
+    -- Staging ou local seulement, prouvé par l'adresse que les crons de cette base appellent. Sans preuve, refus.
+    IF NOT EXISTS (
+        SELECT 1 FROM vault.decrypted_secrets
+         WHERE name = 'supabase_functions_url'
+           AND decrypted_secret ~ '^(https://ahbaeewecdeguxtxtvhr\.supabase\.co|http://(host\.docker\.internal|127\.0\.0\.1|localhost)(:[0-9]+)?)/?$'
+    ) THEN
+        RAISE EXCEPTION 'REFUSED: this script only runs on staging or on a local database. The vault secret supabase_functions_url does not prove that this is one.';
+    END IF;
+
     SELECT array_agg(id) INTO v_ids FROM tournaments WHERE name LIKE 'Série 3 Montréal · Tennis ·%';
     SELECT array_agg(id) INTO v_tm FROM tournament_matches WHERE tournament_id = ANY (v_ids);
     SELECT array_agg(id) INTO v_reg FROM tournament_registrations WHERE tournament_id = ANY (v_ids);

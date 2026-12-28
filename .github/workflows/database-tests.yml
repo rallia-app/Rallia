@@ -1,0 +1,44 @@
+name: Database Tests
+
+# Payments, tournament rules and access rights, tested on a throwaway database.
+# Not required by the ruleset on main: a failure shows on the pull request but does not block it.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'scripts/tournaments/**'
+      - 'scripts/dev/db-test.sh'
+      - 'scripts/dev/test-tournament-script-guards.sh'
+      - '.github/workflows/database-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-tests:
+    name: Database Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Start a database with every migration
+        run: npx --yes supabase@2.122.1 db start
+
+      - name: Load the sample data
+        run: psql "$DB_URL" -q -v ON_ERROR_STOP=1 -v seed_env=local -f supabase/seed.sql > seed.log 2>&1 || { tail -50 seed.log; exit 1; }
+
+      - name: Run the database tests
+        run: bash scripts/dev/db-test.sh "$DB_URL"
+
+      - name: Check that the tournament scripts refuse production
+        run: bash scripts/dev/test-tournament-script-guards.sh "$DB_URL"

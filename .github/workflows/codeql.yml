@@ -26,7 +26,16 @@ jobs:
         with:
           languages: ${{ matrix.language }}
 
+      # Results go to the repository's Security tab. That needs a public repository or GitHub Code Security:
+      # without either, this fails, and the alert below says so.
       - name: Perform CodeQL Analysis
-        # Non-blocking: SARIF upload needs code scanning (GHAS), unavailable on this private repo.
-        continue-on-error: true
         uses: github/codeql-action/analyze@v4
+
+      # Only a count leaves the Security tab: on a public repository anybody can read these logs.
+      - name: Tell the team if something needs reading
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SCAN: ${{ job.status }}
+        run: .github/scripts/scan-alert.sh

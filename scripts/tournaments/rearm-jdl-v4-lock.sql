@@ -10,6 +10,18 @@
 --   npm run db:rearm:jdl-retest
 BEGIN;
 
+-- Staging or local only, proven by the address this database's own cron jobs call. No proof, no run.
+DO $guard$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM vault.decrypted_secrets
+         WHERE name = 'supabase_functions_url'
+           AND decrypted_secret ~ '^(https://ahbaeewecdeguxtxtvhr\.supabase\.co|http://(host\.docker\.internal|127\.0\.0\.1|localhost)(:[0-9]+)?)/?$'
+    ) THEN
+        RAISE EXCEPTION 'REFUSED: this script only runs on staging or on a local database. The vault secret supabase_functions_url does not prove that this is one.';
+    END IF;
+END $guard$;
+
 -- Same clock as L'entente: the pool deadline lapsed the night of 2026-09-14
 -- and the ladder settled the whole pool at 04:00 UTC. A week out, and the
 -- settled pairings back on the board.

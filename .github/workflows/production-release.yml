@@ -1,0 +1,132 @@
+name: Production Release
+
+# Everything GitHub ships from main, in one order: tests, then the database and server functions, then
+# the app update. A step that fails stops the ones after it.
+# To resume: "Re-run failed jobs" on the run restarts at the step that failed and carries on from there.
+# The website is not here: Vercel deploys it on its own as soon as main moves.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rollout_percentage:
+        description: "App update: canary rollout percentage (1-99). Leave at 100 to ship to everyone."
+        required: false
+        default: "100"
+        type: string
+
+permissions:
+  contents: read
+
+# One release at a time, never cut short: stopping in the middle could leave the database half updated.
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tested: ${{ steps.plan.outputs.tested }}
+      database: ${{ steps.plan.outputs.database }}
+      app: ${{ steps.plan.outputs.app }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Check that this commit may ship
+        run: .github/scripts/check-release-commit.sh
+
+      - name: Decide what to ship
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/release-plan.sh
+
+  # Normally skipped: the pull request into main already ran the tests on this exact code.
+  tests:
+    name: Tests
+    needs: plan
+    if: ${{ needs.plan.outputs.tested != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --fund=false
+
+      - name: Run lint, type-check, and tests
+        run: npx turbo run lint type-check test --continue
+
+      - name: Name the tested code
+        id: tested
+        run: echo "name=$(.github/scripts/tested-code.sh name)" | tee tested-code >> "$GITHUB_OUTPUT"
+
+      - name: Remember that this code passed
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: ${{ steps.tested.outputs.name }}
+          path: tested-code
+          overwrite: true
+
+  database:
+    name: Database
+    needs: [plan, tests]
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success'
+      && (needs.plan.outputs.tested == 'true' || needs.tests.result == 'success')
+      && needs.plan.outputs.database != 'false' }}
+    uses: ./.github/workflows/production-sync.yml
+    secrets: inherit
+
+  app:
+    name: App
+    needs: [plan, tests, database]
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success'
+      && (needs.plan.outputs.tested == 'true' || needs.tests.result == 'success')
+      && (needs.plan.outputs.database == 'false' || needs.database.result == 'success')
+      && needs.plan.outputs.app != 'false' }}
+    uses: ./.github/workflows/ota-update-production.yml
+    with:
+      rollout_percentage: ${{ inputs.rollout_percentage || '100' }}
+    secrets: inherit
+
+  alert:
+    name: Alert
+    needs: [plan, tests, database, app]
+    if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Notify Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          PLAN: ${{ needs.plan.result }}
+          TESTS: ${{ needs.tests.result }}
+          DATABASE: ${{ needs.database.result }}
+          APP: ${{ needs.app.result }}
+        run: .github/scripts/release-alert.sh "$PLAN" "$TESTS" "$DATABASE" "$APP"
