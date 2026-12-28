@@ -16,6 +16,7 @@ import { requireSecretApikey } from '../_shared/auth.ts';
 import { captureEvent } from '../_shared/posthog.ts';
 
 import { channelsForAccount } from './delivery-rules.ts';
+import { CALENDAR_TYPES, gameTimes, type GameTimes } from './game-times.ts';
 import { sendEmail, sendOrgEmail } from './handlers/email.ts';
 import { sendPush } from './handlers/push.ts';
 import { sendSms, isValidPhoneNumber } from './handlers/sms.ts';
@@ -187,6 +188,21 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
   };
 }
 
+/** The hours of the game a notice is about, read from the game itself. */
+async function getGameTimes(notification: NotificationRecord): Promise<GameTimes | null> {
+  if (!CALENDAR_TYPES.has(notification.type)) return null;
+  const matchId = (notification.payload?.matchId as string | undefined) ?? notification.target_id;
+  if (!matchId) return null;
+
+  const { data, error } = await supabase
+    .from('match')
+    .select('match_date, start_time, end_time, duration, custom_duration_minutes, timezone')
+    .eq('id', matchId)
+    .maybeSingle();
+  if (error) console.error('Failed to fetch the game for its calendar link:', error);
+  return data ? gameTimes(data) : null;
+}
+
 /**
  * Log a delivery attempt to the database
  */
@@ -350,6 +366,7 @@ async function sendViaChannel(
       // chat email can't silence join requests too.
       return sendEmail(notification, contact.email, contact.preferred_locale, {
         unsubscribeType: emailFallback ? notification.type : undefined,
+        gameTimes: await getGameTimes(notification),
       });
 
     case 'push': {

@@ -6,6 +6,7 @@
 import { Resend } from 'resend';
 import { SignJWT } from 'https://esm.sh/jose@5';
 
+import type { GameTimes } from '../game-times.ts';
 import type { NotificationRecord, DeliveryResult, OrganizationInfo } from '../types.ts';
 import { renderOrgEmail } from '../templates/organization.ts';
 import { generateEmailHtml, generateEmailSubject } from '../templates/match.ts';
@@ -56,7 +57,7 @@ export async function sendEmail(
   notification: NotificationRecord,
   recipientEmail: string,
   locale: string = 'en-US',
-  options: { unsubscribeType?: string } = {}
+  options: { unsubscribeType?: string; gameTimes?: GameTimes | null } = {}
 ): Promise<DeliveryResult> {
   if (!RESEND_API_KEY) {
     return {
@@ -80,7 +81,13 @@ export async function sendEmail(
       notification.type === 'account_suspended'
         ? undefined
         : ((await buildUnsubscribeUrl(notification.user_id, options.unsubscribeType)) ?? undefined);
-    const htmlContent = generateEmailHtml(notification, locale, SITE_URL, unsubscribeUrl);
+    const htmlContent = generateEmailHtml(
+      notification,
+      locale,
+      SITE_URL,
+      unsubscribeUrl,
+      options.gameTimes
+    );
     const subject = generateEmailSubject(notification);
 
     const resend = new Resend(RESEND_API_KEY);
