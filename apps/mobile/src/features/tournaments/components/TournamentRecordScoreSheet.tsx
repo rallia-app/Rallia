@@ -41,6 +41,7 @@ import {
   successHaptic,
   warningHaptic,
   deriveWinningSideFromSets,
+  parseSets,
   serializeSets,
   validSetsOf,
   firstSetFailingFormat,
@@ -148,7 +149,7 @@ export function TournamentRecordScoreActionSheet({
     [theme, isDark]
   );
 
-  const [sets, setSets] = useState<SetScore[]>([{ player1Score: null, player2Score: null }]);
+  const [sets, setSets] = useState<SetScore[]>(() => parseSets(payload?.contestedScore));
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<TournamentMatchOutcome>('completed');
   // Only meaningful for the outcomes that have a winner but no score to derive

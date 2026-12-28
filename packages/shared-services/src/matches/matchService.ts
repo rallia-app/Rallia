@@ -1505,24 +1505,6 @@ export async function joinMatch(matchId: string, playerId: string): Promise<Join
           ? undefined
           : (facilityName ?? matchDetails?.location_name);
 
-      // Format match date
-      let formattedDate: string | undefined;
-      if (matchDetails?.match_date && matchDetails?.start_time) {
-        try {
-          const matchDateTime = new Date(`${matchDetails.match_date}T${matchDetails.start_time}`);
-          formattedDate = matchDateTime.toLocaleDateString('en-US', {
-            weekday: 'short',
-            month: 'short',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-          });
-        } catch {
-          // Fallback to raw date if parsing fails
-          formattedDate = matchDetails.match_date;
-        }
-      }
-
       // Calculate spots left after this player joined
       const spotsLeft = availableSpots - 1;
 
@@ -1541,10 +1523,11 @@ export async function joinMatch(matchId: string, playerId: string): Promise<Join
           matchId,
           playerName,
           sportName,
-          formattedDate,
+          matchDetails?.match_date ?? undefined,
           locationName,
           spotsLeft,
           {
+            startTime: matchDetails?.start_time ?? undefined,
             playerAvatarUrl,
             locationAddress: matchDetails?.location_address ?? undefined,
             latitude: matchDetails?.custom_latitude ?? undefined,

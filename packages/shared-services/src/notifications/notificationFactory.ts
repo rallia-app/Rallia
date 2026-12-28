@@ -372,9 +372,9 @@ const DEFAULT_PRIORITIES: Record<ExtendedNotificationTypeEnum, NotificationPrior
   nearby_match_available: 'normal',
   player_kicked: 'high',
   player_left: 'high',
+  match_updated: 'high',
 
   // Normal - standard notifications
-  match_updated: 'normal',
   match_check_in_available: 'high',
   new_message: 'normal',
   chat: 'normal',
@@ -1051,6 +1051,7 @@ export async function createNotifications(
 
 /** Optional enrichment fields for match notifications */
 export interface MatchNotificationExtras {
+  startTime?: string;
   locationAddress?: string;
   latitude?: number;
   longitude?: number;
