@@ -18109,6 +18109,7 @@ export type Database = {
         | "reference_request_dismissed"
         | "account_suspended"
         | "session_score_contested"
+        | "season_member_removed"
       odd_cardinality_mode: "bye" | "three_player" | "drill"
       opponent_level_assessment_enum: "below" | "at" | "above"
       organization_nature_enum: "public" | "private"
@@ -18817,6 +18818,7 @@ export const Constants = {
         "reference_request_dismissed",
         "account_suspended",
         "session_score_contested",
+        "season_member_removed",
       ],
       odd_cardinality_mode: ["bye", "three_player", "drill"],
       opponent_level_assessment_enum: ["below", "at", "above"],

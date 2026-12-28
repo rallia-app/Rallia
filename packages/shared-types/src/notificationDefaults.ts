@@ -127,7 +127,8 @@ export const NOTIFICATION_DEFAULTS = {
   league_invitation: { email: true, push: true, sms: false },
   league_member_request: { email: false, push: true, sms: false },
   league_member_approved: { email: true, push: true, sms: false },
-  league_member_rejected: { email: false, push: true, sms: false },
+  league_member_rejected: { email: true, push: true, sms: false },
+  season_member_removed: { email: true, push: true, sms: false },
 } satisfies Record<string, { email: boolean; push: boolean; sms: boolean }>;
 
 /** Every notification kind that has a default. */

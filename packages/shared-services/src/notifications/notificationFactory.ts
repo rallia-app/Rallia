@@ -479,6 +479,7 @@ const DEFAULT_PRIORITIES: Record<ExtendedNotificationTypeEnum, NotificationPrior
   league_member_request: 'normal',
   league_member_approved: 'high',
   league_member_rejected: 'normal',
+  season_member_removed: 'high',
 };
 
 /**
@@ -609,6 +610,7 @@ const TITLE_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   league_member_request: 'New join request',
   league_member_approved: "You're in",
   league_member_rejected: 'Request declined',
+  season_member_removed: "You're no longer in the season",
 };
 
 /**
@@ -769,6 +771,7 @@ const BODY_TEMPLATES: Record<ExtendedNotificationTypeEnum, string> = {
   league_member_request: 'A player wants to join your league.',
   league_member_approved: 'Your league membership was approved.',
   league_member_rejected: "Your request to join the league wasn't accepted.",
+  season_member_removed: 'An organizer removed you from the season.',
 };
 
 /**

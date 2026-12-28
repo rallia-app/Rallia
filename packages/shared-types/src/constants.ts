@@ -377,6 +377,7 @@ export const NOTIFICATION_TYPE_ICONS: Record<ExtendedNotificationTypeEnum, strin
   league_member_request: 'person-add-outline',
   league_member_approved: 'checkmark-circle-outline',
   league_member_rejected: 'close-circle-outline',
+  season_member_removed: 'person-remove-outline',
 };
 
 /**
@@ -503,6 +504,7 @@ export const NOTIFICATION_TYPE_COLORS: Record<ExtendedNotificationTypeEnum, stri
   league_member_request: '#FF9800', // Amber — action needed
   league_member_approved: '#4CAF50', // Green — accepted
   league_member_rejected: '#9E9E9E', // Grey — closed without joining
+  season_member_removed: '#9E9E9E', // Grey
 };
 
 /**
@@ -627,6 +629,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<ExtendedNotificationTypeEnum, stri
   league_member_request: 'New Join Request',
   league_member_approved: 'Membership Approved',
   league_member_rejected: 'Request Declined',
+  season_member_removed: 'Removed From Season',
 };
 
 /**
@@ -759,6 +762,7 @@ export const NOTIFICATION_TYPE_CATEGORIES: Record<
   league_member_request: 'leagues',
   league_member_approved: 'leagues',
   league_member_rejected: 'leagues',
+  season_member_removed: 'leagues',
 };
 
 /**
@@ -901,6 +905,7 @@ export const LEAGUE_NOTIFICATION_TYPES: readonly ExtendedNotificationTypeEnum[] 
   'league_member_request',
   'league_member_approved',
   'league_member_rejected',
+  'season_member_removed',
   'season_closed',
   'season_cancelled',
 ];

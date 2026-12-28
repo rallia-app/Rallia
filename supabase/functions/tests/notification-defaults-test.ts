@@ -31,10 +31,11 @@ Deno.test('cancellations, removals and decisions leave the bell', () => {
     'tournament_match_walkover',
     'tournament_dispute_escalated',
     'session_score_contested',
+    'league_member_rejected',
+    'season_member_removed',
   ]) {
     assertEquals(byDefault(type), ['email', 'push'], type);
   }
-  assertEquals(byDefault('league_member_rejected'), ['push']);
   assertEquals(byDefault('availability_refresh_reminder'), ['push']);
 });
 

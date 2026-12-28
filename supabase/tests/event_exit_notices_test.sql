@@ -6,6 +6,7 @@
 --   2. A removal names the refund, and only when there is one.
 --   3. A cancelled season sends each player one notice, not one per week.
 --   4. A cancelled week still reaches everyone who had not declined.
+--   5. A player removed from a season is told once, with the refund really made.
 --
 --   psql postgresql://postgres:postgres@127.0.0.1:54322/postgres \
 --        -v ON_ERROR_STOP=1 -f supabase/tests/event_exit_notices_test.sql
@@ -144,6 +145,80 @@ BEGIN
     SELECT count(*) INTO v_n FROM notification WHERE user_id = c.p[5] AND type = 'session_cancelled'
        AND target_id IN (SELECT id FROM sessions WHERE season_id = v_s AND id <> v_week);
     ASSERT v_n = 3, format('a guest gets no season notice, so still hears about each week, got %s', v_n);
+END $$;
+
+-- ------------------------------------------------------------ 5. removed from a season
+DO $$
+DECLARE c ctx%ROWTYPE; v_l uuid; v_s uuid; v_free uuid; v_n notification; v_owed int; v_id uuid; v_v int;
+BEGIN
+    SELECT * INTO c FROM ctx;
+    UPDATE profile SET preferred_locale = 'fr-CA' WHERE id = c.p[4];
+    SET LOCAL session_replication_role = replica;
+    INSERT INTO leagues (name, sport_id, organizer_id, status, join_mode, visibility)
+    VALUES ('Ligue Test', c.sport, c.p[1], 'active', 'open', 'private') RETURNING id INTO v_l;
+    INSERT INTO league_members (league_id, user_id, role, status)
+    SELECT v_l, u, (CASE WHEN u = c.p[1] THEN 'organizer' ELSE 'member' END)::league_role, 'active' FROM unnest(c.p) u;
+    INSERT INTO seasons (league_id, name, status, start_date, end_date, entry_fee_cents, currency)
+    VALUES (v_l, 'Printemps', 'open', current_date, current_date + 60, 1500, 'CAD') RETURNING id INTO v_s;
+    INSERT INTO seasons (league_id, name, status, start_date, end_date, entry_fee_cents)
+    VALUES (v_l, 'Gratuite', 'draft', current_date, current_date + 60, 0) RETURNING id INTO v_free;
+    INSERT INTO season_members (season_id, user_id, status)
+    SELECT CASE WHEN u IN (c.p[1], c.p[3]) THEN v_free ELSE v_s END, u, 'enrolled' FROM unnest(c.p) u;
+    -- p1 and p3 are in the free season. p4 pays by card, p5 partly in credit, p6 was paid out
+    -- to the organizer already, p7 is in a bank dispute.
+    INSERT INTO lt_registration_payment (season_user_id, season_id, payer_user_id, organizer_id, entry_cents, credit_applied_cents,
+        service_fee_cents, fee_tax_cents, fee_payer, amount_charged_cents, organizer_amount_cents, payout_timing, status,
+        stripe_payout_id, dispute_status, stripe_payment_intent_id)
+    SELECT sm.id, v_s, sm.user_id, c.p[1], 1500, CASE WHEN sm.user_id = c.p[5] THEN 500 ELSE 0 END,
+           75, 11, 'player_pays', CASE WHEN sm.user_id = c.p[5] THEN 1086 ELSE 1586 END, 1500, 'hold_until_event_end', 'succeeded',
+           CASE WHEN sm.user_id = c.p[6] THEN 'po_notice' END, CASE WHEN sm.user_id = c.p[7] THEN 'open' END, 'pi_notice_' || sm.id
+      FROM season_members sm WHERE sm.season_id = v_s AND sm.user_id = ANY (c.p[4:7]);
+    SET LOCAL session_replication_role = DEFAULT;
+
+    PERFORM pg_temp.act_as(c.p[1]);
+    FOREACH v_id IN ARRAY ARRAY(SELECT id FROM season_members WHERE season_id IN (v_s, v_free) AND user_id <> c.p[2]) LOOP
+        PERFORM season_remove_member(v_id, (SELECT version FROM season_members WHERE id = v_id));
+    END LOOP;
+
+    v_n := pg_temp.notice(c.p[3], v_l, 'season_member_removed');
+    ASSERT v_n.title = 'You''re no longer in the season' AND v_n.body = 'An organizer removed you from Gratuite (Ligue Test).',
+        format('free entry: %s / %s', v_n.title, v_n.body);
+    ASSERT v_n.payload ->> 'leagueId' = v_l::text AND v_n.payload ->> 'seasonId' = v_free::text, 'the notice opens the league';
+
+    v_n := pg_temp.notice(c.p[4], v_l, 'season_member_removed');
+    ASSERT v_n.title = 'Tu ne fais plus partie de la saison' AND v_n.body ~ 'Un organisateur t''a retiré de Printemps \(Ligue Test\)\. Remboursement : 15,00',
+        format('paid by card, in French: %s / %s', v_n.title, v_n.body);
+    SELECT q.entry_cents INTO v_owed FROM lt_cancel_refund_candidates() q JOIN lt_registration_payment p ON p.id = q.payment_id
+     WHERE p.season_id = v_s AND p.payer_user_id = c.p[4];
+    ASSERT v_owed = 1500, format('and that refund is the one that will be made, got %s', v_owed);
+
+    v_n := pg_temp.notice(c.p[5], v_l, 'season_member_removed');
+    ASSERT v_n.body ~ 'Refund: .*10\.00, plus .*5\.00 in credit', format('card and credit: %s', v_n.body);
+    v_n := pg_temp.notice(c.p[6], v_l, 'season_member_removed');
+    ASSERT v_n.body !~* 'refund', format('already paid out, nothing goes back: %s', v_n.body);
+    v_n := pg_temp.notice(c.p[7], v_l, 'season_member_removed');
+    ASSERT v_n.body !~* 'refund', format('the bank decides, nothing is promised: %s', v_n.body);
+
+    ASSERT NOT EXISTS (SELECT 1 FROM notification WHERE type = 'season_member_removed' AND user_id = c.p[1] AND target_id = v_l),
+        'an organizer who takes their own name off is not told about it';
+
+    -- Out of the league afterwards: they already know about the season.
+    SELECT id, version INTO v_id, v_v FROM league_members WHERE league_id = v_l AND user_id = c.p[4];
+    PERFORM league_remove_member(v_id, v_v);
+    ASSERT (SELECT count(*) FROM notification WHERE user_id = c.p[4] AND target_id = v_l) = 1, 'one notice in all';
+
+    -- Out of the league with a paid season still running: one notice, about the league.
+    UPDATE profile SET preferred_locale = 'en-US' WHERE id = c.p[2];
+    SET LOCAL session_replication_role = replica;
+    INSERT INTO lt_registration_payment (season_user_id, season_id, payer_user_id, organizer_id, entry_cents, service_fee_cents,
+        fee_tax_cents, fee_payer, amount_charged_cents, organizer_amount_cents, payout_timing, status, stripe_payment_intent_id)
+    SELECT id, v_s, user_id, c.p[1], 1500, 75, 11, 'player_pays', 1586, 1500, 'hold_until_event_end', 'succeeded', 'pi_notice_' || id
+      FROM season_members WHERE season_id = v_s AND user_id = c.p[2];
+    SET LOCAL session_replication_role = DEFAULT;
+    SELECT id, version INTO v_id, v_v FROM league_members WHERE league_id = v_l AND user_id = c.p[2];
+    PERFORM league_remove_member(v_id, v_v);
+    PERFORM pg_temp.notice(c.p[2], v_l, 'league_member_rejected');
+    ASSERT (SELECT count(*) FROM notification WHERE user_id = c.p[2] AND target_id = v_l) = 1, 'not a second one about the season';
 END $$;
 
 ROLLBACK;
