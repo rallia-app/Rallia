@@ -112,7 +112,9 @@ BEGIN
   UPDATE conversation_participant SET is_archived = true
    WHERE conversation_id = pg_temp.f('pickle_community') AND player_id = v_p[1];
   PERFORM pg_temp.expect('an archived chat does not', '2 3 3');
-  PERFORM public.mark_messages_as_read(pg_temp.f('news'), v_p[1]);
+  -- Not mark_messages_as_read: its now() is frozen before these messages.
+  UPDATE conversation_participant SET last_read_at = clock_timestamp()
+   WHERE conversation_id = pg_temp.f('news') AND player_id = v_p[1];
   PERFORM pg_temp.expect('nor a chat I read', '1 2 2');
   INSERT INTO player_block (player_id, blocked_player_id) VALUES (v_p[1], v_p[2]);
   PERFORM pg_temp.expect('nor messages of someone I blocked', '0 0 0');
