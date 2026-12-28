@@ -17,8 +17,9 @@
  *      pre-onboarding), `enableMetaTrackingPostATT()` flips advertiser
  *      tracking + ID collection to true so subsequent events carry the
  *      IDFA and are usable for ads optimization.
- *   3. Slice 2 will wire `logMetaEvent` calls into analytics.ts alongside
- *      existing PostHog `capture` calls.
+ *   3. On iOS, events and user identifiers reach the SDK only while ATT is
+ *      granted. The SDK flags alone don't stop them: with tracking off it still
+ *      sends both, to a host iOS doesn't block.
  *
  * iOS 17+ note: Meta SDK 17.x reads ATT status directly from Apple's API
  * and the setter for `isAdvertiserTrackingEnabled` is marked deprecated.
@@ -51,6 +52,31 @@ const IS_PLACEHOLDER = FB_APP_ID === '' || FB_APP_ID === 'PLACEHOLDER_FB_APP_ID'
 export const isMetaSdkConfigured = !IS_PLACEHOLDER;
 
 let _initialized = false;
+
+// Android has no ATT.
+let _trackingAllowed = Platform.OS !== 'ios';
+let _userId: string | null = null;
+let _userData: FBSDKUserData | null = null;
+
+function applyTrackingChoice(allowed: boolean): void {
+  _trackingAllowed = allowed;
+  if (!isMetaSdkConfigured) return;
+  try {
+    Settings.setAdvertiserTrackingEnabled(allowed);
+    Settings.setAdvertiserIDCollectionEnabled(allowed);
+    Settings.setAutoLogAppEventsEnabled(allowed);
+    if (allowed) {
+      if (_userId) AppEventsLogger.setUserID(_userId);
+      if (_userData) AppEventsLogger.setUserData(_userData);
+    } else {
+      // The SDK keeps both on disk between launches.
+      AppEventsLogger.setUserID(null);
+      AppEventsLogger.setUserData({});
+    }
+  } catch (err) {
+    Logger.error('Meta SDK tracking config threw', err as Error);
+  }
+}
 
 /**
  * Initialize the Meta SDK at app launch. Advertiser tracking stays OFF
@@ -116,16 +142,7 @@ export async function requestATTAndConfigureMeta(): Promise<'granted' | 'denied'
   try {
     const { status } = await requestTrackingPermissionsAsync();
     const granted = status === 'granted';
-
-    if (isMetaSdkConfigured) {
-      try {
-        Settings.setAdvertiserTrackingEnabled(granted);
-        Settings.setAdvertiserIDCollectionEnabled(granted);
-        Settings.setAutoLogAppEventsEnabled(granted);
-      } catch (err) {
-        Logger.error('Meta SDK post-ATT tracking config threw', err as Error);
-      }
-    }
+    applyTrackingChoice(granted);
     return granted ? 'granted' : 'denied';
   } catch (err) {
     Logger.error('ATT prompt threw', err as Error);
@@ -134,19 +151,15 @@ export async function requestATTAndConfigureMeta(): Promise<'granted' | 'denied'
 }
 
 /**
- * Re-sync Meta SDK tracking state from a previously-granted ATT status.
- * Use case: app launches and ATT is already `granted` from a prior session —
- * we want the SDK to start with tracking ON without showing the prompt again.
+ * Apply the ATT answer from a prior session at launch, without showing the
+ * prompt again: tracking back on if granted, everything stopped otherwise.
  */
 export async function syncMetaTrackingFromExistingATT(): Promise<void> {
   if (Platform.OS !== 'ios') return;
   if (!isMetaSdkConfigured) return;
   try {
     const { status } = await getTrackingPermissionsAsync();
-    if (status !== 'granted') return;
-    Settings.setAdvertiserTrackingEnabled(true);
-    Settings.setAdvertiserIDCollectionEnabled(true);
-    Settings.setAutoLogAppEventsEnabled(true);
+    applyTrackingChoice(status === 'granted');
   } catch (err) {
     Logger.error('Meta SDK ATT-sync threw', err as Error);
   }
@@ -174,7 +187,7 @@ export type MetaEventParams = FBSDKParams;
 
 /**
  * Fire a Meta App Event. Safe to call regardless of init state — no-ops if
- * the SDK isn't configured.
+ * the SDK isn't configured or the user hasn't allowed tracking.
  *
  * When `valueToSum` is provided, it must be a number (e.g. revenue) — Meta
  * uses it for VO/AEO optimization and AEM conversion-value modeling.
@@ -184,7 +197,7 @@ export function logMetaEvent(
   params?: MetaEventParams,
   valueToSum?: number
 ): void {
-  if (!isMetaSdkConfigured) return;
+  if (!isMetaSdkConfigured || !_trackingAllowed) return;
   try {
     // The native logEvent has overloads: (name), (name, sum), (name, params),
     // (name, sum, params). The SDK's TS signature flattens these into a
@@ -210,7 +223,8 @@ export function logMetaEvent(
  * Improves EMQ (Event Match Quality) for ATT-opted-in users.
  */
 export function setMetaUserId(userId: string | null): void {
-  if (!isMetaSdkConfigured) return;
+  _userId = userId;
+  if (!isMetaSdkConfigured || (userId && !_trackingAllowed)) return;
   try {
     if (userId) {
       AppEventsLogger.setUserID(userId);
@@ -248,6 +262,8 @@ export function setMetaUserData(data: MetaUserData): void {
       ...(data.lastName ? { lastName: data.lastName } : {}),
     };
     if (Object.keys(payload).length === 0) return;
+    _userData = payload;
+    if (!_trackingAllowed) return;
     AppEventsLogger.setUserData(payload);
   } catch (err) {
     Logger.error('Meta setUserData threw', err as Error);
@@ -255,6 +271,8 @@ export function setMetaUserData(data: MetaUserData): void {
 }
 
 export function clearMetaUser(): void {
+  _userId = null;
+  _userData = null;
   if (!isMetaSdkConfigured) return;
   try {
     // The SDK has setUserID(null) for clearing the user ID. There's no
@@ -283,6 +301,10 @@ export function clearMetaUser(): void {
 export async function fetchDeferredAppLink(): Promise<string | null> {
   if (!isMetaSdkConfigured) return null;
   try {
+    if (Platform.OS === 'ios') {
+      const { status } = await getTrackingPermissionsAsync();
+      if (status === 'denied') return null;
+    }
     // The SDK returns the deferred deep link URL directly (or null when
     // there's no pending deferred link, which is the common case for users
     // who installed organically or who launched after the first cold start).

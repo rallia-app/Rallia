@@ -11,6 +11,11 @@ plus both founders, Mathis and Jean) and posts the cohort-appropriate message, s
 - **Idempotent.** It reuses an existing founders+recipient group thread, and skips anyone who
   already has a message from this campaign (tagged via `message.metadata.campaign`).
 
+- **Refusals are respected**, in the preview and in the real run (`refusals.mjs`, also used by
+  `send-reply.mjs`). Skipped: accounts that are not active, a block in either direction with a
+  founder, message notifications or Rallia announcements turned off, an e-mail
+  marked as spam, a muted thread. There is no flag to override it.
+
 ## Env
 
 Uses the service_role key (bypasses RLS), so run it server-side only, never in the app.
@@ -101,6 +106,8 @@ re-enable anything. Two segments, matched to how broadly each person muted:
 
 - `nearby_muted` — muted a handful of types including nearby games. Asks about nearby games.
 - `all_muted` — swept most types off. Asks about notification volume overall.
+
+Anyone who turned off message notifications is now skipped, which covers much of `all_muted`.
 
 ```
 node scripts/outreach/send-interview-outreach.mjs \

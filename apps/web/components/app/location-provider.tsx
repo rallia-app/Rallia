@@ -169,8 +169,8 @@ export function UserLocationProvider({ children, initialHomeLocation }: UserLoca
     void requestPreciseLocation();
   }, [hydrated, permissionState, deviceCoords, requestPreciseLocation]);
 
-  // The IP fallback is a third-party hop with rate limits: fetch it once, lazily, and
-  // only when there is genuinely nothing better to offer.
+  // The IP fallback is only a rough position: fetch it once, lazily, and only when
+  // there is genuinely nothing better to offer.
   const needsIpFallback = hydrated && !deviceCoords && !initialHomeLocation && !ipFetchDone;
   useEffect(() => {
     if (!needsIpFallback) return;
