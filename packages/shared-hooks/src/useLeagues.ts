@@ -10,6 +10,7 @@ import {
   cancelLeagueSession,
   closeSeason,
   getSeasonClosePreview,
+  getSeasonRemovalRefund,
   inviteLeagueMembers,
   revokeLeagueInvite,
   leaveLeague,
@@ -79,6 +80,7 @@ import {
   type LeagueMemberWithProfile,
   type LeagueUpdatePatch,
   type SeasonClosePreview,
+  type SeasonRemovalRefund,
   type SeasonFeeQuote,
   type SeasonUpdatePatch,
   type RegistrationPaymentIntent,
@@ -888,6 +890,14 @@ export function useRecordSessionScore(
 export function useSeasonClosePreview() {
   const mutation = useMutation<SeasonClosePreview, Error, string>({
     mutationFn: seasonId => getSeasonClosePreview(seasonId),
+  });
+  return { mutateAsync: mutation.mutateAsync, isPending: mutation.isPending };
+}
+
+/** What removing a player would refund, asked right before the confirmation. */
+export function useSeasonRemovalRefund() {
+  const mutation = useMutation<SeasonRemovalRefund, Error, { seasonId: string; userId: string }>({
+    mutationFn: ({ seasonId, userId }) => getSeasonRemovalRefund(seasonId, userId),
   });
   return { mutateAsync: mutation.mutateAsync, isPending: mutation.isPending };
 }

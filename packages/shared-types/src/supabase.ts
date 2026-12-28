@@ -15335,6 +15335,14 @@ export type Database = {
           user_id: string
         }[]
       }
+      season_removal_refund_preview: {
+        Args: { p_season_id: string; p_user_id: string }
+        Returns: {
+          card_cents: number
+          credit_cents: number
+          currency: string
+        }[]
+      }
       season_remove_member: {
         Args: { p_season_member_id: string; p_version_was: number }
         Returns: {

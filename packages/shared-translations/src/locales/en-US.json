@@ -4530,7 +4530,8 @@
       "suspendTitle": "Suspend {name}?",
       "suspendMessage": "{name} stays in the league but can't join sessions until you reinstate them.",
       "suspendConfirm": "Suspend",
-      "leavePaidSeason": "You're also leaving the season you paid for."
+      "leavePaidSeason": "You're also leaving the season you paid for.",
+      "removeMessagePaid": "{name} will lose access to this league and to its current season, and won't be able to join that season again."
     },
     "acceptInvite": "Accept invitation",
     "accepting": "Accepting...",
@@ -4559,14 +4560,12 @@
       "cancelConfirm": "Cancel season",
       "cancelConfirmTitle": "Cancel {name}?",
       "cancelConfirmBody": "This ends the season for everyone and can't be undone.",
-      "cancelConfirmBodyPaid": "This refunds every enrolled player per the season's refund policy and can't be undone. The Rallia service fee isn't refunded.",
       "errors": {
         "notCancellable": "This season can't be cancelled anymore.",
         "stale": "Something changed. Refresh and try again.",
         "cancelFailed": "Couldn't cancel the season. Please try again."
       },
-      "cancelReasonPlaceholder": "Reason (optional), members will see it",
-      "cancelAmounts": "{count} paid enrollment(s), {amount} in total."
+      "cancelReasonPlaceholder": "Reason (optional), members will see it"
     },
     "joinErrors": {
       "ratingRequired": "You need a rating in this sport to join this league.",
@@ -4925,10 +4924,7 @@
       "leaveConfirmBody": "You'll drop off the season roster. You can join again while the season is open.",
       "removeAccessibility": "Remove {name}",
       "removeConfirmTitle": "Remove {name}?",
-      "removeConfirmFree": "They'll be removed from the season roster.",
-      "removeConfirmRefund": "They'll be removed and refunded {amount} per the season's policy (the Rallia service fee isn't refunded). It can take a few days to land on their card.",
-      "removeConfirmNoRefund": "They'll be removed. This season has a no-refund policy, so no money goes back.",
-      "removeConfirmCutoffPassed": "They'll be removed. The refund deadline has passed, so no money goes back.",
+      "removeConfirmFree": "They'll be removed from this season and won't be able to join it again.",
       "keepMember": "Keep",
       "removeConfirm": "Remove",
       "removed": "Removed from the season",
@@ -4938,7 +4934,8 @@
         "stale": "Something changed. Refresh and try again.",
         "generic": "Couldn't remove the member. Please try again."
       },
-      "removedByOrganizer": "The organizer removed you from this season, so you can't join it again."
+      "removedByOrganizer": "The organizer removed you from this season, so you can't join it again.",
+      "removeConfirmNothingPaid": "There's no payment to refund."
     },
     "createSeason": {
       "title": "Create a season",
@@ -5050,7 +5047,13 @@
         "generic": "Couldn't prepare the invite link. Please try again."
       }
     },
-    "queuedInLineFirst": "1st in line for a spot"
+    "queuedInLineFirst": "1st in line for a spot",
+    "seasonRefund": {
+      "player": "They get their full entry back, {amount}, whatever the season's refund policy says. The Rallia service fee isn't refunded. It can take a few days to land on their card.",
+      "playerCredit": "{amount} in Rallia credit goes back to them.",
+      "everyone": "Every paid player gets their full entry back, whatever the season's refund policy says: {count} paid registration(s), {amount} in total. The Rallia service fee isn't refunded.",
+      "everyoneCredit": "{amount} in Rallia credit goes back to players."
+    }
   },
   "payoutSetup": {
     "keptTypeTitle": "Your payout account already exists",
