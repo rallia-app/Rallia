@@ -9366,6 +9366,7 @@
       "detail": {
         "title": "User Details",
         "backToUsers": "Back to Users",
+        "loadError": "Couldn't load this section. Reload the page to try again.",
         "noUser": "User not found",
         "error": "Failed to load user",
         "sections": {
@@ -9374,7 +9375,7 @@
           "sportProfiles": "Sport Profiles",
           "matchActivity": "Match Activity",
           "rating": "Rating & Certification",
-          "matchFeedback": "Match Feedback Received",
+          "matchFeedback": "Game Feedback Received",
           "reports": "Reports About Player",
           "feedback": "Feedback",
           "banHistory": "Suspension history",
@@ -9422,7 +9423,7 @@
           "noMatches": "No match history"
         },
         "matchFeedback": {
-          "empty": "No match feedback received",
+          "empty": "No game feedback received",
           "showedUp": "Showed up",
           "noShow": "No-show",
           "late": "Late",
@@ -9598,7 +9599,8 @@
             "completed": "Completed",
             "declined": "Declined",
             "expired": "Expired",
-            "cancelled": "Cancelled"
+            "cancelled": "Cancelled",
+            "dismissed": "Passed on"
           },
           "supported": "Supported",
           "notSupported": "Not Supported"
