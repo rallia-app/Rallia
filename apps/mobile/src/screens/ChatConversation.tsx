@@ -227,6 +227,11 @@ export default function ChatConversationScreen() {
         markAsReadMutation.mutate({ conversationId, playerId });
       }
     },
+    onMissedMessages: () => {
+      if (playerId && conversationId) {
+        markAsReadMutation.mutate({ conversationId, playerId });
+      }
+    },
   });
 
   // Real-time subscription for reactions
@@ -412,7 +417,7 @@ export default function ChatConversationScreen() {
       conversation.conversation_type === 'tournament'
     ) {
       const count = networkInfo?.member_count || conversation.participants?.length || 0;
-      const participants = `${count} participant${count !== 1 ? 's' : ''}`;
+      const participants = t('chat.participants', { count });
       // The pool number stays out of the shared title (it is one string for
       // every reader), so the room names itself here, per locale.
       if (conversation.tournament_pool_number != null) {

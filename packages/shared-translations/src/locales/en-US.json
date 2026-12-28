@@ -1920,7 +1920,8 @@
       "preferencesUpdated": "Preferences updated successfully",
       "availabilityUpdated": "Availability updated successfully",
       "ratingUpdated": "Rating updated successfully",
-      "locationUpdated": "Location updated successfully"
+      "locationUpdated": "Location updated successfully",
+      "locationSavedOffline": "Saved on your phone. Your profile will update when you're back online."
     },
     "success": {
       "title": "Welcome to Rallia!",
@@ -2286,8 +2287,8 @@
     "typeMessage": "Type your message",
     "today": "Today",
     "yesterday": "Yesterday",
-    "participants": "{count} participant",
-    "participants_plural": "{count} participants",
+    "participants": "{count} participants",
+    "participants_one": "{count} participant",
     "agreement": {
       "welcome": "Welcome to Rallia Chat",
       "description": "Please be respectful and follow our community guidelines in all conversations.",
@@ -2429,6 +2430,26 @@
       "addGroupDescription": "Add group description",
       "addMembers": "Add members",
       "inviteViaLinkOrQR": "Invite via link or QR code"
+    },
+    "groupInfo": {
+      "title": "Group info",
+      "notFound": "Conversation not found",
+      "viewProfile": "View profile",
+      "leave": "Leave group",
+      "leaveMessage": "Are you sure you want to leave this group?",
+      "leaveConfirm": "Leave",
+      "remove": "Remove from group",
+      "removeMessage": "Are you sure you want to remove {name} from this group?",
+      "removeConfirm": "Remove",
+      "promote": "Make admin",
+      "promoteMessage": "Are you sure you want to make {name} an admin?",
+      "promoteConfirm": "Make admin",
+      "demote": "Remove as admin",
+      "demoteMessage": "{name} will stay in the group but will no longer be an admin.",
+      "demoteConfirm": "Remove as admin",
+      "photoAccess": "Allow access to your photos to change the group image.",
+      "nameUpdateFailed": "The group name wasn't changed. Please try again.",
+      "imageUpdateFailed": "The group image wasn't changed. Please try again."
     },
     "messageActions": {
       "addReaction": "Add Reaction",

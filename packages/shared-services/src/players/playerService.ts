@@ -3,7 +3,7 @@
  * Handles player search and related operations.
  */
 
-import type { DayEnum } from '@rallia/shared-types';
+import type { DayEnum, Player } from '@rallia/shared-types';
 import { supabase } from '../supabase';
 
 // =============================================================================
@@ -359,40 +359,38 @@ export async function searchPlayersForSport(params: SearchPlayersParams): Promis
 // =============================================================================
 
 /**
- * Sync home location to the player table.
- * Called after user authentication to persist postal code location.
+ * Save the player's home location on their player row.
  *
  * @param playerId - The player's user ID
- * @param location - The home location data from pre-onboarding
- * @returns Success status
+ * @param location - Postal code location, with the street address when known
+ * @returns Success status. `offline` means the server was never reached.
  */
 export async function syncHomeLocation(
   playerId: string,
-  location: HomeLocation
-): Promise<{ success: boolean; error?: string; transient?: boolean }> {
+  location: HomeLocation & Partial<Pick<Player, 'address' | 'city' | 'province'>>
+): Promise<{ success: boolean; error?: string; transient?: boolean; offline?: boolean }> {
+  const { postalCode, country, latitude, longitude, ...address } = location;
   try {
-    const { error } = await supabase
+    const { error, status } = await supabase
       .from('player')
-      .update({
-        postal_code: location.postalCode,
-        country: location.country,
-        latitude: location.latitude,
-        longitude: location.longitude,
-      })
+      .update({ postal_code: postalCode, country, latitude, longitude, ...address })
       .eq('id', playerId);
 
     if (error) {
-      // 57014 = statement_timeout. The sync is redundant most of the time
-      // (caller now compares values before calling), so a transient timeout
-      // shouldn't surface as a scary console error. The next sign-in will
-      // retry if anything actually drifted.
-      const isStatementTimeout = error.code === '57014';
-      if (isStatementTimeout) {
-        console.debug('[PlayerService] Home location sync timed out (will retry next sign-in)');
+      const isOffline = status === 0;
+      // 57014 = statement_timeout: retried at the next app start.
+      const isTransient = isOffline || error.code === '57014';
+      if (isTransient) {
+        console.debug('[PlayerService] Home location not saved (will retry):', error.message);
       } else {
         console.error('[PlayerService] Failed to sync home location:', error);
       }
-      return { success: false, error: error.message, transient: isStatementTimeout };
+      return {
+        success: false,
+        error: error.message,
+        transient: isTransient,
+        offline: isOffline,
+      };
     }
 
     return { success: true };

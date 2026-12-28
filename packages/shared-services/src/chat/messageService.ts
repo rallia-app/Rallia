@@ -46,11 +46,10 @@ export async function getMessages(
   conversationId: string,
   options: {
     limit?: number;
-    offset?: number;
-    before?: string; // Get messages before this timestamp
+    before?: Pick<Message, 'created_at' | 'id'> | null; // Only messages older than this one
   } = {}
 ): Promise<MessageWithSender[]> {
-  const { limit = 50, offset = 0, before } = options;
+  const { limit = 50, before } = options;
 
   let query = supabase
     .from('message')
@@ -84,10 +83,13 @@ export async function getMessages(
     .eq('conversation_id', conversationId)
     .is('deleted_at', null) // Don't fetch soft-deleted messages
     .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('id', { ascending: false })
+    .limit(limit);
 
   if (before) {
-    query = query.lt('created_at', before);
+    query = query
+      .lte('created_at', before.created_at)
+      .or(`created_at.lt."${before.created_at}",id.lt.${before.id}`);
   }
 
   const { data, error } = await query;

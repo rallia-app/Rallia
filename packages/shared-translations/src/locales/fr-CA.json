@@ -1920,7 +1920,8 @@
       "preferencesUpdated": "Préférences mises à jour avec succès",
       "availabilityUpdated": "Disponibilités mises à jour avec succès",
       "ratingUpdated": "Classement mis à jour avec succès",
-      "locationUpdated": "Localisation mise à jour avec succès"
+      "locationUpdated": "Localisation mise à jour avec succès",
+      "locationSavedOffline": "C'est noté sur ton téléphone. Ton profil se mettra à jour dès que tu seras en ligne."
     },
     "success": {
       "title": "Bienvenue sur Rallia!",
@@ -2283,11 +2284,11 @@
       "title": "Aucune conversation trouvée",
       "description": "Aucune conversation ne correspond au filtre sélectionné"
     },
-    "typeMessage": "Tapez votre message",
+    "typeMessage": "Écris ton message",
     "today": "Aujourd'hui",
     "yesterday": "Hier",
-    "participants": "{count} participant",
-    "participants_plural": "{count} participants",
+    "participants": "{count} participants",
+    "participants_one": "{count} participant",
     "agreement": {
       "welcome": "Bienvenue sur Rallia Chat",
       "description": "Veuillez être respectueux et suivre nos règles communautaires dans toutes les conversations.",
@@ -2429,6 +2430,26 @@
       "addGroupDescription": "Ajouter une description de groupe",
       "addMembers": "Ajouter des membres",
       "inviteViaLinkOrQR": "Inviter par lien ou code QR"
+    },
+    "groupInfo": {
+      "title": "Infos du groupe",
+      "notFound": "Conversation introuvable",
+      "viewProfile": "Voir le profil",
+      "leave": "Quitter le groupe",
+      "leaveMessage": "Veux-tu vraiment quitter ce groupe?",
+      "leaveConfirm": "Quitter",
+      "remove": "Retirer du groupe",
+      "removeMessage": "Veux-tu vraiment retirer {name} de ce groupe?",
+      "removeConfirm": "Retirer",
+      "promote": "Nommer admin",
+      "promoteMessage": "Veux-tu vraiment nommer {name} admin?",
+      "promoteConfirm": "Nommer admin",
+      "demote": "Retirer le rôle d'admin",
+      "demoteMessage": "{name} restera dans le groupe, mais ne sera plus admin.",
+      "demoteConfirm": "Retirer le rôle",
+      "photoAccess": "Autorise l'accès à tes photos pour changer l'image du groupe.",
+      "nameUpdateFailed": "Le nom du groupe n'a pas été changé. Réessaie.",
+      "imageUpdateFailed": "L'image du groupe n'a pas été changée. Réessaie."
     },
     "messageActions": {
       "addReaction": "Ajouter une réaction",
