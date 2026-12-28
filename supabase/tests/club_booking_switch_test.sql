@@ -41,7 +41,7 @@ VALUES ('c7000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-0000000
 UPDATE feature_switch SET enabled = false WHERE key = 'club_booking';
 
 -- The switch itself -----------------------------------------------------------
-SELECT pg_temp.refused(r || ' opens the switch', r, 'UPDATE feature_switch SET enabled = true', '(SELECT bool_or(enabled) FROM feature_switch)')
+SELECT pg_temp.refused(r || ' opens the switch', r, 'UPDATE feature_switch SET enabled = true', '(SELECT enabled FROM feature_switch WHERE key = ''club_booking'')')
 FROM unnest(ARRAY['guest','player','club_owner','server']) r;
 SELECT pg_temp.refused(r || ' reads the switch', r, 'CREATE TEMP TABLE seen AS SELECT * FROM feature_switch', 'to_regclass(''pg_temp.seen'') IS NOT NULL')
 FROM unnest(ARRAY['guest','player']) r;
