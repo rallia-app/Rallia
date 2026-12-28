@@ -4519,9 +4519,12 @@
       "closeSeasonTitle": "Fermer {name}?",
       "closeSeasonMessage": "Le classement devient final quand la saison ferme, pis tu ne pourras pas la rouvrir.",
       "closeSeasonConfirm": "Fermer la saison",
+      "closeSeasonNothingPlayed": "Aucune partie n'a été jouée. Fermer la saison va donc l'annuler et rembourser tout le monde.",
+      "closeSeasonRefundConfirm": "Fermer et rembourser",
       "suspendTitle": "Suspendre {name}?",
       "suspendMessage": "{name} reste dans la ligue mais ne peut pas rejoindre de session tant que tu ne l'as pas réactivée.",
-      "suspendConfirm": "Suspendre"
+      "suspendConfirm": "Suspendre",
+      "leavePaidSeason": "Tu quittes aussi la saison que tu as payée."
     },
     "acceptInvite": "Accepter l'invitation",
     "accepting": "Acceptation...",
@@ -4541,6 +4544,7 @@
     "seasonCreated": "Saison créée",
     "seasonOpened": "La saison est maintenant ouverte",
     "seasonClosed": "Saison fermée. Le classement final est prêt",
+    "seasonClosedRefunded": "Saison annulée. Les remboursements s'en viennent",
     "seasonCancelled": "Saison annulée",
     "seasonLifecycle": {
       "cancel": "Annuler la saison",
@@ -4752,9 +4756,9 @@
       "liabilityNotice": "C'est l'organisateur qui gère cette saison, pas Rallia. Rallia s'occupe juste du paiement.",
       "refundNone": "Aucun remboursement une fois que t'es inscrit.",
       "refundFull": "Remboursement complet de l'inscription si tu te retires.",
-      "refundFullUntil": "Remboursement complet de l'inscription si tu te retires avant le {date}.",
+      "refundFullUntil": "Remboursement complet de l'inscription si tu te retires au plus tard le {date}.",
       "refundPartial": "{pct} % de l'inscription est remboursé si tu te retires.",
-      "refundPartialUntil": "{pct} % de l'inscription est remboursé si tu te retires avant le {date}.",
+      "refundPartialUntil": "{pct} % de l'inscription est remboursé si tu te retires au plus tard le {date}.",
       "withdrawConfirmTitle": "Quitter cette saison?",
       "withdrawConfirmPaid": "Tu as payé {amount}.",
       "withdrawConfirmRefund": "Tu vas ravoir {amount}.",
@@ -4927,7 +4931,8 @@
         "notRemovable": "Ce membre ne peut plus être retiré.",
         "stale": "Quelque chose a changé. Rafraîchis et réessaie.",
         "generic": "Impossible de retirer le membre. Réessaie."
-      }
+      },
+      "removedByOrganizer": "L'organisateur t'a retiré de cette saison. Tu ne peux plus t'y inscrire."
     },
     "createSeason": {
       "title": "Créer une saison",
@@ -4982,9 +4987,9 @@
         "refundNoneTitle": "Aucun remboursement",
         "refundNoneDescription": "L'inscription n'est pas remboursable.",
         "refundPctInvalid": "Entre un pourcentage de remboursement entre 1 et 99.",
-        "refundCutoffLabel": "Date limite de remboursement",
+        "refundCutoffLabel": "Dernier jour pour un remboursement",
         "refundCutoffPlaceholder": "Choisis une date",
-        "refundCutoffHint": "Aucun remboursement après cette date. Par défaut, la date de début de la saison.",
+        "refundCutoffHint": "Les joueurs peuvent se retirer et être remboursés jusqu'à la fin de cette journée. Par défaut, le jour du début de la saison.",
         "payoutNote": "Les paiements sont gardés en sécurité, puis versés dans ton compte bancaire une fois la saison fermée.",
         "lockedNote": "Les frais et la politique de remboursement se verrouillent dès l'ouverture de la saison."
       }
@@ -5003,7 +5008,9 @@
       "feesLine": "Frais de service retenus par Rallia : {amount}",
       "refundedLine": "Remboursé : {amount}",
       "pendingLine": "Paiement en cours : {count}",
+      "disputeLostLine": "Perdu dans une contestation bancaire, non versé : {amount}",
       "netLine": "Ton montant : {amount}",
+      "heldLine": "Dont {amount} en attente de la fin d'une contestation bancaire",
       "releasedLine": "Déjà versé sur ton compte Stripe : {count} paiement(s)",
       "none": "Aucun paiement reçu pour le moment.",
       "close": "Fermer"
@@ -5038,6 +5045,11 @@
       }
     },
     "queuedInLineFirst": "1re en file pour une place"
+  },
+  "payoutSetup": {
+    "keptTypeTitle": "Ton compte de versement existe déjà",
+    "keptIndividual": "Il a été envoyé à Stripe au nom d'un particulier, et Stripe ne permet pas de changer ça. Pour être payé au nom d'une entreprise, écris-nous.",
+    "keptCompany": "Il a été envoyé à Stripe au nom d'une entreprise, et Stripe ne permet pas de changer ça. Pour être payé en tant que particulier, écris-nous."
   },
   "sessionDetail": {
     "membersOnlyBounce": "Cette séance est réservée aux membres. Rejoins la ligue pour la voir.",
@@ -5561,7 +5573,8 @@
       "consentTermsLink": "conditions générales de participation",
       "consentMiddle": " et la ",
       "consentWaiverLink": "décharge de responsabilité",
-      "consentSuffix": "."
+      "consentSuffix": ".",
+      "refundWhileOpen": "Tu peux te retirer seulement pendant que les inscriptions sont ouvertes. L'organisateur peut les fermer plus tôt."
     },
     "loading": "Chargement du tournoi...",
     "notFound": "Tournoi introuvable",
@@ -5872,7 +5885,9 @@
       "errorGeneric": "Impossible d'annuler le tournoi. Réessaie.",
       "errorNotCancellable": "Ce tournoi ne peut pas être annulé dans son état actuel.",
       "errorLockConflict": "Quelqu'un a modifié le tournoi. Actualise et réessaie.",
-      "paidRefundWarning": "{count} inscription(s) payée(s) seront remboursées, {amount} au total. Les frais de service Rallia ne sont pas remboursés."
+      "paidRefundWarning": "{count} inscription(s) payée(s) seront remboursées, {amount} au total. Les frais de service Rallia ne sont pas remboursés.",
+      "paidRefundCredit": "{amount} de crédit Rallia est aussi remis aux joueurs.",
+      "paidRefundUnknown": "Toutes les inscriptions payées seront remboursées. Les frais de service Rallia ne sont pas remboursés."
     },
     "archiveModal": {
       "title": "Archiver ce tournoi ?",
@@ -6108,7 +6123,9 @@
       "feesLine": "Frais de service retenus par Rallia : {amount}",
       "refundedLine": "Remboursé : {amount}",
       "pendingLine": "Paiement en cours : {count}",
+      "disputeLostLine": "Perdu dans une contestation bancaire, non versé : {amount}",
       "netLine": "Ton montant : {amount}",
+      "heldLine": "Dont {amount} en attente de la fin d'une contestation bancaire",
       "releasedLine": "Déjà versé sur ton compte Stripe : {count} paiement(s)",
       "none": "Aucun paiement reçu pour le moment.",
       "close": "Fermer"
@@ -6212,7 +6229,35 @@
     "selfReport": {
       "title": "Entrer ton résultat",
       "subtitle": "Entre le score final convenu avec ton adversaire. Il compte tout de suite et fait avancer le tableau. L'organisateur peut corriger au besoin."
+    },
+    "withdrawConfirm": {
+      "titlePending": "Retirer ta demande?",
+      "body": "Tu vas perdre ta place. Tu pourras te réinscrire tant que les inscriptions sont ouvertes et qu'il reste de la place.",
+      "bodyTeam": "Toute ton équipe va perdre sa place. Vous pourrez vous réinscrire tant que les inscriptions sont ouvertes et qu'il reste de la place.",
+      "bodyPending": "Tu pourras te réinscrire tant que les inscriptions sont ouvertes et qu'il reste de la place."
     }
+  },
+  "eventPayments": {
+    "paidCard": "Tu as payé {amount}.",
+    "paidCredit": "Tu as utilisé {credit} de crédit Rallia.",
+    "paidCardAndCredit": "Tu as payé {amount} et utilisé {credit} de crédit Rallia.",
+    "backToCard": "{amount} retourne sur ta carte.",
+    "backToCredit": "{amount} revient dans ton crédit Rallia.",
+    "feesKept": "Les frais de service et leur TPS/TVQ ({amount}) ne sont pas remboursés.",
+    "refundedCard": "C'est fait. {amount} retourne sur ta carte.",
+    "refundedCredit": "C'est fait. {credit} est de retour dans ton crédit Rallia.",
+    "refundedCardAndCredit": "C'est fait. {amount} retourne sur ta carte et {credit} est de retour dans ton crédit Rallia.",
+    "amountsUnavailable": "Impossible de charger les montants. Vérifie ta connexion et réessaie.",
+    "confirming": "Confirmation du paiement...",
+    "confirmingSlow": "On a reçu ton paiement. Ta place sera confirmée d'ici quelques minutes, pas besoin de payer à nouveau.",
+    "arrivedTooLate": "Ton paiement est arrivé trop tard pour garder une place. Il te sera remboursé au complet.",
+    "alreadyPaid": "Ton inscription est déjà payée. Tu ne paies rien de plus.",
+    "takeSpotBack": "Reprendre ma place",
+    "spotBack": "Tu as retrouvé ta place. Rien de plus à payer.",
+    "partnerPaidTitle": "La personne qui a payé doit retirer l'équipe",
+    "partnerPaidBody": "{name} a payé pour l'équipe. C'est donc à cette personne de la retirer et de recevoir le remboursement.",
+    "yourPartner": "Ton ou ta partenaire",
+    "receipt": "Voir le reçu"
   },
   "tournamentCreation": {
     "title": "Créer un tournoi",
@@ -6254,11 +6299,13 @@
       "refundNoneTitle": "Aucun remboursement",
       "refundNoneDescription": "Le prix d'inscription n'est pas remboursable.",
       "refundPctLabel": "Pourcentage remboursé",
-      "refundCutoffLabel": "Date limite de remboursement",
+      "refundCutoffLabel": "Dernier jour pour un remboursement",
       "refundCutoffPlaceholder": "Choisis une date",
-      "refundCutoffHint": "Aucun remboursement après cette date. Par défaut, la date de début.",
+      "refundCutoffHint": "Les joueurs peuvent se retirer et être remboursés jusqu'à la fin de cette journée, tant que les inscriptions sont ouvertes. Par défaut, le dernier jour des inscriptions.",
       "prizeMoneyLabel": "Bourse",
-      "prizeMoneyHint": "Optionnel. Affichée sur le tournoi pour que les joueurs sachent ce qu'il y a à gagner."
+      "prizeMoneyHint": "Optionnel. Affichée sur le tournoi pour que les joueurs sachent ce qu'il y a à gagner.",
+      "previewEntryTaxAdded": "TPS + TVQ ajoutées à l'inscription",
+      "previewEntryTaxIncluded": "TPS + TVQ incluses dans l'inscription"
     },
     "step1Title": "Infos de base",
     "step1Description": "Nomme ton tournoi, fixe les dates et ajoute une affiche",
@@ -6361,7 +6408,8 @@
       "poolRoundSemis": "en demi-finales",
       "poolRoundQuarters": "en quarts de finale",
       "poolRoundOf16": "au tableau de 16",
-      "poolRoundOf32": "au tableau de 32"
+      "poolRoundOf32": "au tableau de 32",
+      "registrationCloses": "Les inscriptions ferment au plus tard le {date}."
     },
     "validation": {
       "nameRequired": "Le nom du tournoi est requis",
@@ -6370,7 +6418,8 @@
       "datesRequired": "Les dates de début et de fin sont requises",
       "endBeforeStart": "La date de fin doit être après ou égale à la date de début",
       "startInPast": "La date de début doit être dans le futur",
-      "refundPctRange": "Entre un pourcentage de remboursement entre 1 et 100"
+      "refundPctRange": "Entre un pourcentage de remboursement entre 1 et 100",
+      "entryFeeMin": "Les frais d'inscription doivent être d'au moins {amount}, ou 0 pour un événement gratuit."
     },
     "errors": {
       "sportMismatch": "Tu n'as pas ce sport actif sur ton profil",
@@ -12764,6 +12813,7 @@
     "singles": "Simple",
     "doubles": "Double",
     "free": "Gratuit",
+    "plusTaxes": "{amount} + taxes",
     "full": "Complet",
     "spotsLeft": "{count, plural, =1 {1 place restante} other {# places restantes}}",
     "viewTournament": "Voir le tournoi",

@@ -219,6 +219,8 @@ declare module 'react-native-actions-sheet' {
         /** Price breakdown, refund policy, liability notice — one per line. */
         disclosureLines: string[];
         totalLabel?: string | null;
+        /** Replaces "Pay · total" when there is nothing to pay. */
+        confirmLabel?: string;
         /** Absent = no published terms; the sheet then skips the consent tick. */
         terms?: { version: number; urlFr: string; urlEn: string } | null;
         /** Receives the accepted version, or undefined when none was shown. */

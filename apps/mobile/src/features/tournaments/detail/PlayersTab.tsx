@@ -6,6 +6,7 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { lastDayOf } from '@rallia/shared-utils';
 import { Text } from '@rallia/shared-components';
 import type { PlayerSearchResult, Tournament } from '@rallia/shared-services';
 
@@ -128,7 +129,7 @@ export const PlayersTab: React.FC<PlayersTabProps> = ({
         maxParticipants={tournament.max_participants}
         deadlineLabel={
           tournament.registration_closes_at && tournament.status === 'registration_open'
-            ? formatDate(tournament.registration_closes_at)
+            ? formatDate(lastDayOf(tournament.registration_closes_at).toISOString())
             : null
         }
         colors={colors}

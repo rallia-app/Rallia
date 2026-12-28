@@ -8,7 +8,7 @@ import React from 'react';
 import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, Button, Text } from '@rallia/shared-components';
-import { getHumanName } from '@rallia/shared-utils';
+import { getHumanName, lastDayOf } from '@rallia/shared-utils';
 import type { PlayerSearchResult, Tournament, TournamentMatch } from '@rallia/shared-services';
 
 import type { TranslationKey } from '../../../hooks';
@@ -241,7 +241,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
       ) : tournament.status === 'registration_open' && tournament.registration_closes_at ? (
         <StatSegment
-          value={new Date(tournament.registration_closes_at).toLocaleDateString(locale, {
+          value={lastDayOf(tournament.registration_closes_at).toLocaleDateString(locale, {
             month: 'short',
             day: 'numeric',
           })}

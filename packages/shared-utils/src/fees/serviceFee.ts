@@ -35,6 +35,9 @@ export interface ServiceFeeParams {
   capCents: number;
 }
 
+/** Stripe refuses a smaller card payment, so nobody could enter. */
+export const MIN_ENTRY_FEE_CENTS = 50;
+
 /** Platform-wide default when no organizer/event override is set. */
 export const DEFAULT_SERVICE_FEE_PARAMS: ServiceFeeParams = {
   pctBps: 500,

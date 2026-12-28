@@ -581,6 +581,14 @@ export function usePushNotifications(
       }
     }
 
+    // Payout setup: open the event it concerns.
+    if (notificationType === 'payouts_setup_required') {
+      const tournamentId = data.tournamentId as string | undefined;
+      const leagueId = data.leagueId as string | undefined;
+      if (tournamentId) navigateToTournamentDetailFromOutside(tournamentId);
+      else if (leagueId) navigateToLeagueDetailFromOutside(leagueId);
+    }
+
     // Handle tournament notifications — deep-link to the tournament detail screen.
     if (notificationType) {
       const isTournamentNotification = TOURNAMENT_NOTIFICATION_TYPES.includes(
