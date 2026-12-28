@@ -4524,7 +4524,8 @@
       "suspendTitle": "Suspendre {name}?",
       "suspendMessage": "{name} reste dans la ligue mais ne peut pas rejoindre de session tant que tu ne l'as pas réactivée.",
       "suspendConfirm": "Suspendre",
-      "leavePaidSeason": "Tu quittes aussi la saison que tu as payée."
+      "leavePaidSeason": "Tu quittes aussi la saison que tu as payée.",
+      "removeMessagePaid": "{name} va perdre l'accès à la ligue et à la saison en cours, et ne pourra plus s'inscrire à cette saison."
     },
     "acceptInvite": "Accepter l'invitation",
     "accepting": "Acceptation...",
@@ -4553,14 +4554,12 @@
       "cancelConfirm": "Annuler la saison",
       "cancelConfirmTitle": "Annuler {name} ?",
       "cancelConfirmBody": "Ça met fin à la saison pour tout le monde et c'est irréversible.",
-      "cancelConfirmBodyPaid": "Ça rembourse chaque joueur inscrit selon la politique de la saison et c'est irréversible. Les frais de service Rallia ne sont pas remboursés.",
       "errors": {
         "notCancellable": "Cette saison ne peut plus être annulée.",
         "stale": "Quelque chose a changé. Rafraîchis et réessaie.",
         "cancelFailed": "Impossible d'annuler la saison. Réessaie."
       },
-      "cancelReasonPlaceholder": "Motif (optionnel), les membres le verront",
-      "cancelAmounts": "{count} inscription(s) payée(s), {amount} au total."
+      "cancelReasonPlaceholder": "Motif (optionnel), les membres le verront"
     },
     "joinErrors": {
       "ratingRequired": "Ça te prend une cote dans ce sport pour rejoindre cette ligue.",
@@ -4919,10 +4918,7 @@
       "leaveConfirmBody": "Tu seras retiré de la liste des joueurs. Tu pourras revenir tant que la saison est ouverte.",
       "removeAccessibility": "Retirer {name}",
       "removeConfirmTitle": "Retirer {name} ?",
-      "removeConfirmFree": "La personne sera retirée de la liste des joueurs.",
-      "removeConfirmRefund": "La personne sera retirée et remboursée de {amount} selon la politique de la saison (les frais de service Rallia ne sont pas remboursés). Ça peut prendre quelques jours avant d'apparaître sur sa carte.",
-      "removeConfirmNoRefund": "La personne sera retirée. Cette saison ne prévoit aucun remboursement, donc aucun montant n'est remis.",
-      "removeConfirmCutoffPassed": "La personne sera retirée. La date limite de remboursement est passée, donc aucun montant n'est remis.",
+      "removeConfirmFree": "Cette personne sera retirée de la saison et ne pourra plus s'y inscrire.",
       "keepMember": "Garder",
       "removeConfirm": "Retirer",
       "removed": "Retiré de la saison",
@@ -4932,7 +4928,8 @@
         "stale": "Quelque chose a changé. Rafraîchis et réessaie.",
         "generic": "Impossible de retirer le membre. Réessaie."
       },
-      "removedByOrganizer": "L'organisateur t'a retiré de cette saison. Tu ne peux plus t'y inscrire."
+      "removedByOrganizer": "L'organisateur t'a retiré de cette saison. Tu ne peux plus t'y inscrire.",
+      "removeConfirmNothingPaid": "Il n'y a aucun paiement à rembourser."
     },
     "createSeason": {
       "title": "Créer une saison",
@@ -5044,7 +5041,13 @@
         "generic": "Impossible de préparer le lien d'invitation. Réessaie."
       }
     },
-    "queuedInLineFirst": "1re en file pour une place"
+    "queuedInLineFirst": "1re en file pour une place",
+    "seasonRefund": {
+      "player": "Son inscription lui est remboursée au complet, soit {amount}, peu importe la politique de remboursement de la saison. Les frais de service Rallia ne sont pas remboursés. Ça peut prendre quelques jours avant d'apparaître sur sa carte.",
+      "playerCredit": "{amount} de crédit Rallia lui est remis.",
+      "everyone": "Chaque joueur qui a payé est remboursé au complet, peu importe la politique de remboursement de la saison : {count} inscription(s) payée(s), {amount} au total. Les frais de service Rallia ne sont pas remboursés.",
+      "everyoneCredit": "{amount} de crédit Rallia est remis aux joueurs."
+    }
   },
   "payoutSetup": {
     "keptTypeTitle": "Ton compte de versement existe déjà",

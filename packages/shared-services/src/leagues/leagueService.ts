@@ -1177,6 +1177,30 @@ export async function getSeasonClosePreview(seasonId: string): Promise<SeasonClo
   };
 }
 
+export interface SeasonRemovalRefund {
+  cardCents: number;
+  creditCents: number;
+  currency: string | null;
+}
+
+/** What removing this player from the season gives back to them. */
+export async function getSeasonRemovalRefund(
+  seasonId: string,
+  userId: string
+): Promise<SeasonRemovalRefund> {
+  const { data, error } = await supabase.rpc('season_removal_refund_preview', {
+    p_season_id: seasonId,
+    p_user_id: userId,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    cardCents: Number(row?.card_cents ?? 0),
+    creditCents: Number(row?.credit_cents ?? 0),
+    currency: row?.currency ?? null,
+  };
+}
+
 /** Comes back as 'cancelled' when nothing was played in a paid season. */
 export async function closeSeason(seasonId: string, versionWas: number): Promise<Season> {
   const { data, error } = await supabase.rpc('season_close', {

@@ -43,6 +43,8 @@ import {
   formatPrice,
   getProfilePictureUrl,
   awaitWebhookSettle,
+  seasonRefundLines,
+  type SeasonRefundAmounts,
 } from '@rallia/shared-utils';
 import {
   useTheme,
@@ -67,7 +69,6 @@ import {
   useResumeLeague,
   useCloseLeague,
   useSeasonFeeQuote,
-  useEventEarnings,
   useMyEntryPayment,
   useCreateSeasonEnrollmentPayment,
   useRefundSeasonEnrollment,
@@ -75,6 +76,7 @@ import {
   useOpenSeason,
   useCloseSeason,
   useSeasonClosePreview,
+  useSeasonRemovalRefund,
   useCancelSeason,
   useSeasonSessions,
   useSeasonRankings,
@@ -136,12 +138,10 @@ import {
   StatSegment,
   SuspendedMembersSection,
   VISIBILITY_KEY,
-  estimateSeasonRefundCents,
   formatRatingRange,
   memberToPlayer,
   readRules,
   seasonRefundPolicyLine,
-  seasonRefundZeroReason,
   formatSessionWhen,
 } from '../features/leagues/detail/components';
 import type {
@@ -772,12 +772,6 @@ export const LeagueDetail: React.FC = () => {
     myMembership?.status === 'active' &&
     mySeasonMembership !== undefined &&
     (mySeasonMembership === null || mySeasonMembership.status === 'pending');
-  // What the open season has collected — the organizer's only in-app money view
-  // (the Stripe dashboard is account-wide and can't be tied back to one season).
-  const { data: seasonEarnings } = useEventEarnings(
-    { seasonId: openSeasonId },
-    isOrganizer && isPaidSeason
-  );
   // Stripe-hosted receipts for the viewer's own paid seasons, closed ones and
   // withdrawals included: the refund shows up on that same receipt.
   const seasonIds = useMemo(() => seasons.map(s => s.id), [seasons]);
@@ -1045,9 +1039,8 @@ export const LeagueDetail: React.FC = () => {
 
   // Organizer removes a roster member. Removal marks the member disqualified;
   // on a paid season that queues an automatic refund through the settle cron
-  // (the same path a cancellation uses), so the confirmation tells the player
-  // their entry comes back per the season's policy. Mirrors how tournaments
-  // treat an organizer removal.
+  // (the same path a cancellation uses) of the whole entry, so the confirmation
+  // shows that amount. Mirrors how tournaments treat an organizer removal.
   const { mutate: removeSeasonMemberMut, isPending: isRemovingSeasonMember } =
     useRemoveSeasonMember(openSeasonId ?? '', {
       onSuccess: () => {
@@ -1068,35 +1061,60 @@ export const LeagueDetail: React.FC = () => {
       },
     });
 
+  const refundText = useCallback(
+    (amounts: SeasonRefundAmounts & { currency: string | null }) =>
+      seasonRefundLines(amounts).map(({ key, params }) =>
+        t(key as TranslationKey, {
+          count: String(params.count ?? 0),
+          amount: formatPrice(params.amountCents, amounts.currency ?? 'CAD', { locale }),
+        })
+      ),
+    [locale, t]
+  );
+
+  const { mutateAsync: loadRemovalRefund, isPending: isLoadingRemovalRefund } =
+    useSeasonRemovalRefund();
+  /** The refund lines for this player, or null when the amounts could not be read. */
+  const removalRefundText = useCallback(
+    async (seasonId: string, playerId: string) => {
+      const refund = await loadRemovalRefund({ seasonId, userId: playerId }).catch(() => null);
+      if (refund) return refundText(refund);
+      warningHaptic();
+      toast.error(t('eventPayments.amountsUnavailable'));
+      return null;
+    },
+    [loadRemovalRefund, refundText, t, toast]
+  );
+
   const handleRemoveSeasonMember = useCallback(
-    (member: SeasonMemberWithProfile) => {
-      if (isRemovingSeasonMember) return;
+    async (member: SeasonMemberWithProfile) => {
+      if (isRemovingSeasonMember || isLoadingRemovalRefund) return;
       const name = getHumanName(member.profile, t('leagueDetail.unknownMember'));
       const doRemove = () => {
         warningHaptic();
         removeSeasonMemberMut({ seasonMemberId: member.id, versionWas: member.version });
       };
-      const body = isPaidSeason
-        ? estimateSeasonRefundCents(seasonFeeQuote) > 0
-          ? t('leagueDetail.roster.removeConfirmRefund', {
-              amount: formatPrice(
-                estimateSeasonRefundCents(seasonFeeQuote),
-                seasonFeeQuote?.currency ?? 'CAD',
-                {
-                  locale,
-                }
-              ),
-            })
-          : seasonRefundZeroReason(seasonFeeQuote) === 'cutoff'
-            ? t('leagueDetail.roster.removeConfirmCutoffPassed')
-            : t('leagueDetail.roster.removeConfirmNoRefund')
-        : t('leagueDetail.roster.removeConfirmFree');
-      Alert.alert(t('leagueDetail.roster.removeConfirmTitle', { name }), body, [
+      const body = [t('leagueDetail.roster.removeConfirmFree')];
+      if (isPaidSeason) {
+        const refund = await removalRefundText(member.season_id, member.user_id);
+        if (!refund) return;
+        body.push(
+          ...(refund.length ? refund : [t('leagueDetail.roster.removeConfirmNothingPaid')])
+        );
+      }
+      Alert.alert(t('leagueDetail.roster.removeConfirmTitle', { name }), body.join('\n\n'), [
         { text: t('leagueDetail.roster.keepMember'), style: 'cancel' },
         { text: t('leagueDetail.roster.removeConfirm'), style: 'destructive', onPress: doRemove },
       ]);
     },
-    [isPaidSeason, isRemovingSeasonMember, locale, removeSeasonMemberMut, seasonFeeQuote, t]
+    [
+      isLoadingRemovalRefund,
+      isPaidSeason,
+      isRemovingSeasonMember,
+      removalRefundText,
+      removeSeasonMemberMut,
+      t,
+    ]
   );
 
   // Every season that ever had standings, newest first: a closed season keeps
@@ -1221,7 +1239,7 @@ export const LeagueDetail: React.FC = () => {
   // Cancel is the abort path, distinct from close: it flips the season to
   // 'cancelled', which is the only status that feeds paid enrolments into the
   // refund cron (lt_cancel_refund_candidates). A paid open season is where the
-  // money warning matters — cancel refunds everyone per policy, close pays the
+  // money warning matters: cancel refunds everyone in full, close pays the
   // organizer instead. Draft seasons have no enrolments so the copy is plainer.
   // season_cancel has always accepted a reason and stored it in
   // cancelled_reason; the UI sent null, so the cancellation notice reaching
@@ -1229,14 +1247,36 @@ export const LeagueDetail: React.FC = () => {
   const [cancelSeasonTarget, setCancelSeasonTarget] = useState<Season | null>(null);
   const [cancelSeasonReason, setCancelSeasonReason] = useState('');
 
+  const [cancelSeasonRefund, setCancelSeasonRefund] = useState<string[]>([]);
+
   const handleCancelSeason = useCallback(
-    (season: Season) => {
-      if (isCancellingSeason) return;
+    async (season: Season) => {
+      if (isCancellingSeason || isLoadingClosePreview) return;
       warningHaptic();
+      let refund: string[] = [];
+      if ((season.entry_fee_cents ?? 0) > 0 && season.status === 'open') {
+        const preview = await loadClosePreview(season.id).catch(() => null);
+        if (!preview) {
+          toast.error(t('eventPayments.amountsUnavailable'));
+          return;
+        }
+        refund = refundText(preview);
+      }
+      setCancelSeasonRefund(refund);
       setCancelSeasonReason('');
       setCancelSeasonTarget(season);
     },
-    [isCancellingSeason, setCancelSeasonReason, setCancelSeasonTarget]
+    [
+      isCancellingSeason,
+      isLoadingClosePreview,
+      loadClosePreview,
+      refundText,
+      setCancelSeasonReason,
+      setCancelSeasonRefund,
+      setCancelSeasonTarget,
+      t,
+      toast,
+    ]
   );
 
   const { mutate: publishSessionMut, isPending: isPublishingSession } = usePublishSession(
@@ -1483,25 +1523,39 @@ export const LeagueDetail: React.FC = () => {
   }, [isLeaving, leaveLeagueMut, t, toast, league?.name, invalidateAll]);
 
   const handleRemoveMemberPress = useCallback(
-    (memberId: string, version: number, name: string) => {
-      if (isRemovingMember) return;
-      Alert.alert(
-        t('leagueDetail.confirm.removeTitle', { name }),
-        t('leagueDetail.confirm.removeMessage', { name }),
-        [
-          { text: t('leagueDetail.confirm.cancel'), style: 'cancel' },
-          {
-            text: t('leagueDetail.confirm.removeConfirm'),
-            style: 'destructive',
-            onPress: () => {
-              warningHaptic();
-              removeMemberMut({ memberId, versionWas: version });
-            },
+    async (memberId: string, version: number, name: string) => {
+      if (isRemovingMember || isLoadingRemovalRefund) return;
+      let message = t('leagueDetail.confirm.removeMessage', { name });
+      const playerId = members.find(m => m.id === memberId)?.user_id;
+      if (isPaidSeason && openSeasonId && playerId) {
+        const refund = await removalRefundText(openSeasonId, playerId);
+        if (!refund) return;
+        if (refund.length > 0) {
+          message = [t('leagueDetail.confirm.removeMessagePaid', { name }), ...refund].join('\n\n');
+        }
+      }
+      Alert.alert(t('leagueDetail.confirm.removeTitle', { name }), message, [
+        { text: t('leagueDetail.confirm.cancel'), style: 'cancel' },
+        {
+          text: t('leagueDetail.confirm.removeConfirm'),
+          style: 'destructive',
+          onPress: () => {
+            warningHaptic();
+            removeMemberMut({ memberId, versionWas: version });
           },
-        ]
-      );
+        },
+      ]);
     },
-    [isRemovingMember, removeMemberMut, t]
+    [
+      isLoadingRemovalRefund,
+      isPaidSeason,
+      isRemovingMember,
+      members,
+      openSeasonId,
+      removalRefundText,
+      removeMemberMut,
+      t,
+    ]
   );
 
   const handleSuspendMemberPress = useCallback(
@@ -2466,28 +2520,9 @@ export const LeagueDetail: React.FC = () => {
         title={t('leagueDetail.seasonLifecycle.cancelConfirmTitle', {
           name: cancelSeasonTarget?.name ?? '',
         })}
-        message={
-          cancelSeasonTarget &&
-          (cancelSeasonTarget.entry_fee_cents ?? 0) > 0 &&
-          cancelSeasonTarget.status === 'open'
-            ? cancelSeasonTarget.id === openSeasonId && (seasonEarnings?.paidCount ?? 0) > 0
-              ? `${t('leagueDetail.seasonLifecycle.cancelConfirmBodyPaid')}\n\n${t(
-                  'leagueDetail.seasonLifecycle.cancelAmounts'
-                )
-                  .replace('{count}', String(seasonEarnings?.paidCount ?? 0))
-                  .replace(
-                    '{amount}',
-                    formatPrice(
-                      seasonEarnings?.entryCents ?? 0,
-                      seasonEarnings?.currency ?? 'CAD',
-                      {
-                        locale,
-                      }
-                    )
-                  )}`
-              : t('leagueDetail.seasonLifecycle.cancelConfirmBodyPaid')
-            : t('leagueDetail.seasonLifecycle.cancelConfirmBody')
-        }
+        message={[t('leagueDetail.seasonLifecycle.cancelConfirmBody'), ...cancelSeasonRefund].join(
+          '\n\n'
+        )}
         confirmLabel={t('leagueDetail.seasonLifecycle.cancelConfirm')}
         cancelLabel={t('leagueDetail.seasonLifecycle.keepSeason')}
         confirmTestID="confirm-cancel-season"
