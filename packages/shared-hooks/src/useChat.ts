@@ -95,8 +95,8 @@ export const chatKeys = {
   // Filtered + paginated conversations (extends playerConversations for partial-key invalidation)
   filteredConversations: (playerId: string, params?: Record<string, unknown>) =>
     [...chatKeys.playerConversations(playerId), params] as const,
-  unreadConversationsCount: (playerId: string) =>
-    [...chatKeys.all, 'unreadConversationsCount', playerId] as const,
+  unreadConversationsCount: (playerId: string, sportId?: string) =>
+    [...chatKeys.all, 'unreadConversationsCount', playerId, ...(sportId ? [sportId] : [])] as const,
   // New enhanced keys
   onlineStatus: (playerIds: string[]) =>
     [...chatKeys.all, 'onlineStatus', playerIds.join(',')] as const,
@@ -209,13 +209,17 @@ export function useFilteredConversations(options: UseFilteredConversationsOption
 }
 
 /**
- * Get count of conversations with unread messages (for Unread chip badge)
+ * Count the unread conversations the inbox lists for a sport (chat tab badge)
  */
-export function useUnreadConversationsCount(playerId: string | undefined) {
+export function useUnreadConversationsCount(
+  playerId: string | undefined,
+  sportId?: string,
+  enabled = true
+) {
   return useQuery({
-    queryKey: chatKeys.unreadConversationsCount(playerId || ''),
-    queryFn: () => getUnreadConversationsCount(playerId!),
-    enabled: !!playerId,
+    queryKey: chatKeys.unreadConversationsCount(playerId || '', sportId),
+    queryFn: () => getUnreadConversationsCount(playerId!, sportId),
+    enabled: enabled && !!playerId,
     staleTime: 10 * 1000, // 10 seconds
   });
 }
@@ -486,6 +490,13 @@ function findCachedConversation(
   return undefined;
 }
 
+// The sport of a list or count key: both carry it right after the player id, alone or in the params.
+function sportOfKey(queryKey: QueryKey): string | undefined {
+  const scope = queryKey[chatKeys.playerConversations('').length];
+  if (typeof scope === 'string') return scope;
+  return (scope as { sportId?: string } | undefined)?.sportId;
+}
+
 const MARK_MESSAGES_AS_READ_KEY = [...chatKeys.all, 'markMessagesAsRead'] as const;
 
 /**
@@ -511,9 +522,11 @@ export function useMarkMessagesAsRead() {
       const previousLists = queryClient.getQueriesData<ConversationListCache>({
         queryKey: listKey,
       });
-      const previousCounts = [totalKey, convsKey].flatMap(queryKey =>
-        queryClient.getQueriesData<number>({ queryKey, exact: true })
-      );
+      const previousTotals = queryClient.getQueriesData<number>({
+        queryKey: totalKey,
+        exact: true,
+      });
+      const previousConvs = queryClient.getQueriesData<number>({ queryKey: convsKey });
       const cached = findCachedConversation(previousLists, variables.conversationId);
 
       patchConversationCaches(queryClient, variables.playerId, conv =>
@@ -528,12 +541,25 @@ export function useMarkMessagesAsRead() {
         queryClient.setQueriesData<number>({ queryKey: totalKey, exact: true }, old =>
           old === undefined ? old : Math.max(0, old - unread)
         );
-        queryClient.setQueriesData<number>({ queryKey: convsKey, exact: true }, old =>
-          old === undefined ? old : Math.max(0, old - 1)
-        );
       }
+      // One count per sport: only those whose own list holds the conversation go down.
+      previousConvs.forEach(([queryKey, count]) => {
+        const sportId = sportOfKey(queryKey);
+        const listed = findCachedConversation(
+          previousLists.filter(([key]) => sportOfKey(key) === sportId),
+          variables.conversationId
+        );
+        if (count === undefined || !listed || listed.is_archived || listed.unread_count === 0) {
+          return;
+        }
+        queryClient.setQueryData<number>(queryKey, Math.max(0, count - 1));
+      });
 
-      const previous: Array<[QueryKey, unknown]> = [...previousLists, ...previousCounts];
+      const previous: Array<[QueryKey, unknown]> = [
+        ...previousLists,
+        ...previousTotals,
+        ...previousConvs,
+      ];
       return { previous };
     },
     onError: (_err, _variables, context) => {

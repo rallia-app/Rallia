@@ -21,6 +21,7 @@ import { markMessagesAsRead } from '@rallia/shared-services';
 
 const PLAYER = '11111111-1111-4111-8111-111111111111';
 const SPORT = '22222222-2222-4222-8222-222222222222';
+const OTHER_SPORT = '33333333-3333-4333-8333-333333333333';
 const CONV_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const CONV_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
@@ -142,6 +143,58 @@ describe('useMarkMessagesAsRead', () => {
       await pending.promise;
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  });
+
+  it('only lowers the badge of the sports whose list holds the conversation', async () => {
+    const first = deferred();
+    const second = deferred();
+    (markMessagesAsRead as jest.Mock)
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise);
+    const { queryClient, result } = setup();
+    // CONV_A belongs to SPORT, CONV_B (a direct chat) shows under both sports.
+    queryClient.setQueryData<InfiniteData<Page>>(
+      chatKeys.filteredConversations(PLAYER, { ...FILTER_PARAMS, sportId: OTHER_SPORT }),
+      {
+        pages: [{ conversations: [rows()[1]], nextOffset: null, hasMore: false }],
+        pageParams: [0],
+      }
+    );
+    queryClient.setQueryData(chatKeys.unreadConversationsCount(PLAYER, SPORT), 2);
+    queryClient.setQueryData(chatKeys.unreadConversationsCount(PLAYER, OTHER_SPORT), 1);
+    const badges = () =>
+      [SPORT, OTHER_SPORT].map(sport =>
+        queryClient.getQueryData<number>(chatKeys.unreadConversationsCount(PLAYER, sport))
+      );
+
+    act(() => {
+      result.current.mutate({ conversationId: CONV_A, playerId: PLAYER });
+    });
+    await waitFor(() => expect(badges()).toEqual([1, 1]));
+
+    act(() => {
+      result.current.mutate({ conversationId: CONV_B, playerId: PLAYER });
+    });
+    await waitFor(() => expect(badges()).toEqual([0, 0]));
+
+    await act(async () => {
+      first.resolve();
+      await first.promise;
+    });
+    await act(async () => {
+      second.resolve();
+      await second.promise;
+    });
+    // The refetch after reading reaches every sport's badge.
+    await waitFor(() =>
+      expect(
+        [SPORT, OTHER_SPORT].map(
+          sport =>
+            queryClient.getQueryState(chatKeys.unreadConversationsCount(PLAYER, sport))
+              ?.isInvalidated
+        )
+      ).toEqual([true, true])
+    );
   });
 
   it('leaves the badge counts alone for an archived conversation (they exclude archived)', async () => {
