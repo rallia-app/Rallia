@@ -16,6 +16,7 @@ import {
   getNetworkByConversationId,
 } from '@rallia/shared-services';
 
+import { useTranslation } from '#/hooks/useTranslation';
 import { uploadImage } from '#/services/imageUpload';
 import { pickImageWithCropper } from '#/utils/imagePicker';
 
@@ -60,6 +61,7 @@ export function useGroupEditActions({
   onNetworkInfoUpdate,
 }: UseGroupEditActionsProps): UseGroupEditActionsReturn {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState('');
@@ -84,11 +86,11 @@ export function useGroupEditActions({
       setIsEditingName(false);
     } catch (error) {
       console.error('Error updating group name:', error);
-      Alert.alert('Error', 'Failed to update group name');
+      Alert.alert(t('alerts.error'), t('chat.groupInfo.nameUpdateFailed'));
     } finally {
       setIsUpdating(false);
     }
-  }, [conversationId, editedName, conversationTitle, onRefetch]);
+  }, [conversationId, editedName, conversationTitle, onRefetch, t]);
 
   const handleCancelEditName = useCallback(() => {
     setIsEditingName(false);
@@ -104,7 +106,7 @@ export function useGroupEditActions({
       });
 
       if (error) {
-        Alert.alert('Permission Required', 'Please allow access to your photos.');
+        Alert.alert(t('common.permissionRequired'), t('chat.groupInfo.photoAccess'));
         return;
       }
 
@@ -134,7 +136,7 @@ export function useGroupEditActions({
           }
         } catch (err) {
           console.error('Error updating group image:', err);
-          Alert.alert('Error', 'Failed to update group image');
+          Alert.alert(t('alerts.error'), t('chat.groupInfo.imageUpdateFailed'));
         } finally {
           setIsUpdating(false);
         }
@@ -142,7 +144,7 @@ export function useGroupEditActions({
     } catch (err) {
       console.error('Error picking image:', err);
     }
-  }, [conversationId, onRefetch, networkInfo, playerId, queryClient, onNetworkInfoUpdate]);
+  }, [conversationId, onRefetch, networkInfo, playerId, queryClient, onNetworkInfoUpdate, t]);
 
   return {
     // Name editing state

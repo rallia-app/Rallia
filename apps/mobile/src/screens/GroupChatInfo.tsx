@@ -189,7 +189,7 @@ export default function GroupChatInfoScreen() {
       const profile = item.player?.profile;
       const displayName = profile
         ? `${profile.first_name}${profile.last_name ? ` ${profile.last_name}` : ''}`
-        : 'Unknown User';
+        : t('playerProfile.unknownPlayer');
 
       handleMemberPress({
         playerId: item.player_id,
@@ -198,7 +198,7 @@ export default function GroupChatInfoScreen() {
         isAdmin: isParticipantAdmin(item.player_id),
       });
     },
-    [handleMemberPress, isParticipantAdmin]
+    [handleMemberPress, isParticipantAdmin, t]
   );
 
   // Render member item
@@ -209,7 +209,7 @@ export default function GroupChatInfoScreen() {
       const isCurrentUser = item.player_id === playerId;
       const displayName = profile
         ? `${profile.first_name}${profile.last_name ? ` ${profile.last_name}` : ''}`
-        : 'Unknown User';
+        : t('playerProfile.unknownPlayer');
 
       return (
         <TouchableOpacity
@@ -232,11 +232,13 @@ export default function GroupChatInfoScreen() {
           <View style={styles.memberInfo}>
             <Text style={[styles.memberName, { color: colors.text }]}>
               {displayName}
-              {isCurrentUser && <Text style={{ color: primary[500] }}> (You)</Text>}
+              {isCurrentUser && (
+                <Text style={{ color: primary[500] }}> {t('leaderboard.youSuffix')}</Text>
+              )}
             </Text>
             {isMemberAdmin && (
               <View style={[styles.adminBadge, { backgroundColor: primary[500] }]}>
-                <Text style={styles.adminBadgeText}>Admin</Text>
+                <Text style={styles.adminBadgeText}>{t('chat.groupChat.admin')}</Text>
               </View>
             )}
           </View>
@@ -246,7 +248,7 @@ export default function GroupChatInfoScreen() {
         </TouchableOpacity>
       );
     },
-    [colors, playerId, isParticipantAdmin, handleMemberItemPress]
+    [colors, playerId, isParticipantAdmin, handleMemberItemPress, t]
   );
 
   if (isLoading) {
@@ -329,7 +331,7 @@ export default function GroupChatInfoScreen() {
         edges={['top', 'bottom']}
       >
         <View style={styles.loadingContainer}>
-          <Text style={{ color: colors.text }}>Conversation not found</Text>
+          <Text style={{ color: colors.text }}>{t('chat.groupInfo.notFound')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -345,7 +347,9 @@ export default function GroupChatInfoScreen() {
         <TouchableOpacity style={styles.backButton} onPress={handleBack}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>Group Info</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>
+          {t('chat.groupInfo.title')}
+        </Text>
         <View style={styles.headerRight} />
       </View>
 
@@ -477,7 +481,7 @@ export default function GroupChatInfoScreen() {
               </View>
               <View style={styles.sectionContent}>
                 <Text style={[styles.sectionLabel, { color: status.error.DEFAULT }]}>
-                  Leave group
+                  {t('chat.groupInfo.leave')}
                 </Text>
               </View>
             </TouchableOpacity>
