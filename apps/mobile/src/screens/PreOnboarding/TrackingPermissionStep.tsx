@@ -45,11 +45,24 @@ interface TrackingPermissionStepProps {
 
 export function TrackingPermissionStep({
   onContinue,
-  isActive: _isActive = true,
+  isActive = true,
 }: TrackingPermissionStepProps) {
   const { colors, isDark } = useThemeStyles();
   const { t } = useTranslation();
   const [isRequesting, setIsRequesting] = useState(false);
+  const [isAlreadyAnswered, setIsAlreadyAnswered] = useState(false);
+
+  const hasContinuedRef = useRef(false);
+
+  const continueOnce = useCallback(
+    (granted: boolean, skipped: boolean) => {
+      if (hasContinuedRef.current) return;
+      hasContinuedRef.current = true;
+      Analytics.trackingPermissionResult({ granted, skipped, source: 'pre_onboarding' });
+      onContinue(granted);
+    },
+    [onContinue]
+  );
 
   // Apple's ATT prompt is one-shot per install. If the user already answered
   // (granted/denied) on a previous run — common after a reinstall scenario
@@ -58,21 +71,15 @@ export function TrackingPermissionStep({
   // in that case is confusing UX (the "Allow Tracking" button does nothing
   // visible). So we auto-onContinue when status is already determined, and
   // only render the pre-prompt UI when status is 'undetermined'.
-  const hasAutoContinuedRef = useRef(false);
+  // All steps mount at once: continuing while hidden would end the whole intro.
   useEffect(() => {
-    if (hasAutoContinuedRef.current) return;
+    if (!isActive || hasContinuedRef.current) return;
     let cancelled = false;
     getTrackingPermissionsAsync()
       .then(({ status }) => {
-        if (cancelled || hasAutoContinuedRef.current) return;
-        if (status === 'undetermined') return; // show pre-prompt as usual
-        hasAutoContinuedRef.current = true;
-        Analytics.trackingPermissionResult({
-          granted: status === 'granted',
-          skipped: true, // didn't show our pre-prompt; system already answered
-          source: 'pre_onboarding',
-        });
-        onContinue(status === 'granted');
+        if (cancelled || status === 'undetermined') return; // show pre-prompt as usual
+        setIsAlreadyAnswered(true);
+        continueOnce(status === 'granted', true);
       })
       .catch(() => {
         // Non-iOS or API unavailable — fall through to render the pre-prompt;
@@ -81,7 +88,7 @@ export function TrackingPermissionStep({
     return () => {
       cancelled = true;
     };
-  }, [onContinue]);
+  }, [isActive, continueOnce]);
 
   const handleAllowTracking = useCallback(async () => {
     if (isRequesting) return;
@@ -89,25 +96,17 @@ export function TrackingPermissionStep({
     mediumHaptic();
     try {
       const result = await requestATTAndConfigureMeta();
-      const granted = result === 'granted';
-      Analytics.trackingPermissionResult({
-        granted,
-        skipped: false,
-        source: 'pre_onboarding',
-      });
-      onContinue(granted);
+      continueOnce(result === 'granted', false);
     } catch (error) {
       console.error('Failed to request ATT:', error);
-      Analytics.trackingPermissionResult({
-        granted: false,
-        skipped: false,
-        source: 'pre_onboarding',
-      });
-      onContinue(false);
+      continueOnce(false, false);
     } finally {
       setIsRequesting(false);
     }
-  }, [isRequesting, onContinue]);
+  }, [isRequesting, continueOnce]);
+
+  // Nothing to explain while the app moves on: iOS won't ask.
+  if (isAlreadyAnswered) return <View style={styles.container} />;
 
   return (
     <View style={styles.container}>

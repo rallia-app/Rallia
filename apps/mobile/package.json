@@ -19,6 +19,7 @@
     "analyze": "npm run export:production && node analyze-bundle.js",
     "lint": "NODE_OPTIONS=--max-old-space-size=5120 eslint",
     "type-check": "tsc --noEmit",
+    "test": "jest",
     "clean": "rm -rf node_modules .expo dist"
   },
   "dependencies": {
