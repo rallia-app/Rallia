@@ -14,6 +14,7 @@ import {
 } from './availableCourts';
 import { Logger } from '../logger';
 import { filterGamesByBlock } from './filterGamesByBlock';
+import { GAME_CHANGE_COLUMNS, getGameChanges } from './gameChanges';
 import { PUBLIC_PROFILE_COLUMNS } from '../players/publicProfile';
 import {
   notifyMatchJoinRequest,
@@ -839,10 +840,10 @@ export async function updateMatch(
     // Note: Warnings are returned but not blocking - caller can check them first
   }
 
-  // Fetch original match details BEFORE applying updates (for notification with original date)
+  // Read before the update: what changed is a comparison with this row
   const { data: originalMatch } = await supabase
     .from('match')
-    .select('sport:sport_id (name), match_date, start_time')
+    .select(`sport:sport_id (name), ${GAME_CHANGE_COLUMNS}`)
     .eq('id', matchId)
     .single();
 
@@ -946,34 +947,18 @@ export async function updateMatch(
   // ========================================
   // NOTIFY PARTICIPANTS OF CHANGES
   // ========================================
-  // Get list of fields that were updated (for notification content)
   const updatedFields = Object.keys(updates).filter(
     key => updates[key as keyof typeof updates] !== undefined
   );
 
-  // Fields that warrant participant notification
-  const notifiableFields = [
-    'matchDate',
-    'startTime',
-    'endTime',
-    'duration',
-    'customDurationMinutes',
-    'timezone',
-    'locationType',
-    'facilityId',
-    'courtId',
-    'locationName',
-    'locationAddress',
-    'isCourtFree',
-    'estimatedCost',
-    'costSplitType',
-    'format',
-    'playerExpectation',
-  ];
+  // The edit form sends every field, so compare values. If the old row could not
+  // be read, tell the players rather than let them miss a new time.
+  const scheduleFields = ['matchDate', 'startTime', 'endTime', 'facilityId', 'locationName'];
+  const changes: string[] = originalMatch
+    ? getGameChanges(originalMatch, data as Match)
+    : updatedFields.filter(field => scheduleFields.includes(field));
 
-  const hasNotifiableChanges = updatedFields.some(field => notifiableFields.includes(field));
-
-  if (hasNotifiableChanges) {
+  if (changes.length > 0) {
     // Fetch all joined participants (excluding the match creator who made the update)
     const { data: participantsData } = await supabase
       .from('match_participant')
@@ -988,7 +973,7 @@ export async function updateMatch(
 
       if (participantIds.length > 0) {
         // Send notifications (fire and forget - don't block on notification)
-        notifyMatchUpdated(participantIds, matchId, updatedFields, {
+        notifyMatchUpdated(participantIds, matchId, changes, {
           sportName: (originalMatch?.sport as { name?: string } | null)?.name,
           matchDate: originalMatch?.match_date,
           startTime: originalMatch?.start_time,
@@ -1025,8 +1010,8 @@ export async function updateMatch(
   // resolved state. The match-updated push above already informs every
   // joined player (including suggesters) of the new window.
   // ========================================
-  const timeAffectingFields = ['matchDate', 'startTime', 'endTime', 'duration', 'timezone'];
-  const hasTimeChanges = updatedFields.some(field => timeAffectingFields.includes(field));
+  const timeChanges = ['matchDate', 'startTime', 'endTime'];
+  const hasTimeChanges = changes.some(change => timeChanges.includes(change));
   if (hasTimeChanges) {
     supabase
       .from('match_time_suggestion')
