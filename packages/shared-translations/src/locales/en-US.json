@@ -4359,6 +4359,7 @@
         "dateTime": "date/time",
         "location": "location",
         "format": "format",
+        "playerExpectation": "game type",
         "cost": "cost",
         "gender": "gender preference",
         "rating": "minimum rating"

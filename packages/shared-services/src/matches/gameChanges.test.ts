@@ -46,7 +46,7 @@ jest.mock('../supabase', () => {
   return { supabase: { from } };
 });
 
-import { updateMatch, type CreateMatchInput } from './matchService';
+import { previewGameChanges, updateMatch, type CreateMatchInput } from './matchService';
 
 const FACILITY = {
   id: 'm',
@@ -64,8 +64,14 @@ const FACILITY = {
   location_address: null,
   custom_latitude: null,
   custom_longitude: null,
+  is_court_free: true,
+  estimated_cost: null,
+  cost_split_type: 'split_equal',
+  format: 'singles',
+  player_expectation: 'both',
   notes: null,
 };
+const PAID = { ...FACILITY, is_court_free: false, estimated_cost: 20 };
 const CUSTOM = {
   ...FACILITY,
   location_type: 'custom',
@@ -88,8 +94,11 @@ const FORM: Partial<CreateMatchInput> = {
   facilityId: 'f1',
   courtId: 'c1',
   format: 'singles',
+  playerExpectation: 'both',
   isCourtFree: true,
+  costSplitType: 'equal',
 };
+const PAID_FORM: Partial<CreateMatchInput> = { ...FORM, isCourtFree: false, estimatedCost: 20 };
 const CUSTOM_FORM: Partial<CreateMatchInput> = {
   ...FORM,
   locationType: 'custom',
@@ -105,7 +114,16 @@ async function save(row: Row, updates: Partial<CreateMatchInput>) {
   db.row = { ...row };
   await updateMatch('m', updates, { skipValidation: true });
   await new Promise(resolve => setTimeout(resolve, 0));
-  return mockNotify.mock.calls.map(call => ({ to: call[0], changes: call[2] }));
+  const sent = mockNotify.mock.calls.map(call => ({ to: call[0], changes: call[2] }));
+  // The confirmation dialog must announce exactly what is sent
+  if (!db.readFails) {
+    const preview = previewGameChanges(
+      row as unknown as Parameters<typeof previewGameChanges>[0],
+      updates
+    );
+    expect(preview).toEqual(sent[0]?.changes ?? []);
+  }
+  return sent;
 }
 
 beforeEach(() => {
@@ -114,25 +132,50 @@ beforeEach(() => {
   db.superseded = 0;
 });
 
-describe('saving a game without changing its date, time or place', () => {
+describe('saving a game without changing anything that matters to the players', () => {
   it.each<[string, Row, Partial<CreateMatchInput>]>([
     ['the same values again', FACILITY, FORM],
     ['times with seconds', FACILITY, { ...FORM, startTime: '14:00:00', endTime: '15:30:00' }],
     ['only a note', FACILITY, { ...FORM, notes: 'Je serai au terrain 3' }],
     ['the note alone', FACILITY, { notes: 'x' }],
     [
-      'cost, format, level and visibility',
+      'level, gender, visibility, join mode, court status and note',
       FACILITY,
       {
         ...FORM,
-        isCourtFree: false,
-        estimatedCost: 20,
-        costSplitType: 'creator_pays',
-        format: 'doubles',
-        playerExpectation: 'competitive',
         minRatingScoreId: 'r',
+        preferredOpponentGender: 'female',
         visibility: 'private',
+        visibleInGroups: false,
+        visibleInCommunities: false,
+        joinMode: 'request',
+        courtStatus: 'to_book',
+        notes: 'x',
       },
+    ],
+    ['the same price and split', PAID, PAID_FORM],
+    ['the same price as text', { ...PAID, estimated_cost: '20.00' }, PAID_FORM],
+    [
+      'an empty price, now 0',
+      { ...PAID, estimated_cost: null },
+      { ...PAID_FORM, estimatedCost: 0 },
+    ],
+    [
+      'a price of 0, now empty',
+      { ...PAID, estimated_cost: 0 },
+      { ...PAID_FORM, estimatedCost: undefined },
+    ],
+    ['a price on a free court', FACILITY, { ...FORM, estimatedCost: 20 }],
+    [
+      'an old price on a free court',
+      { ...FACILITY, estimated_cost: 20 },
+      { ...FORM, estimatedCost: 0 },
+    ],
+    ['a split on a free court', FACILITY, { ...FORM, costSplitType: 'creator_pays' }],
+    [
+      'defaults that were never stored',
+      { ...FACILITY, is_court_free: null, cost_split_type: null, format: null },
+      FORM,
     ],
     ['another name for the same time zone', FACILITY, { ...FORM, timezone: 'America/Montreal' }],
     [
@@ -184,7 +227,7 @@ describe('saving a game without changing its date, time or place', () => {
   });
 });
 
-describe('changing the date, time or place of a game', () => {
+describe('changing something that matters to the players', () => {
   it.each<[string, Row, Partial<CreateMatchInput>, string[]]>([
     ['date', FACILITY, { ...FORM, matchDate: '2027-01-12' }, ['matchDate']],
     ['start', FACILITY, { ...FORM, startTime: '15:00', endTime: '16:30' }, ['startTime']],
@@ -199,6 +242,58 @@ describe('changing the date, time or place of a game', () => {
     ['custom name', CUSTOM, { ...CUSTOM_FORM, locationName: 'Parc Jarry' }, ['location']],
     ['custom address', CUSTOM, { ...CUSTOM_FORM, locationAddress: '1 rue B' }, ['location']],
     ['custom point on the map', CUSTOM, { ...CUSTOM_FORM, customLatitude: 45.54 }, ['location']],
+    ['price', PAID, { ...PAID_FORM, estimatedCost: 24.5 }, ['cost']],
+    ['free to paid', FACILITY, PAID_FORM, ['cost']],
+    ['paid to free', PAID, { ...FORM, estimatedCost: undefined }, ['cost']],
+    ['split', PAID, { ...PAID_FORM, costSplitType: 'creator_pays' }, ['cost']],
+    ['singles to doubles', FACILITY, { ...FORM, format: 'doubles' }, ['format']],
+    ['doubles to singles', { ...FACILITY, format: 'doubles' }, FORM, ['format']],
+    [
+      'type of game',
+      FACILITY,
+      { ...FORM, playerExpectation: 'competitive' },
+      ['playerExpectation'],
+    ],
+    [
+      'practice to competitive',
+      { ...FACILITY, player_expectation: 'casual' },
+      { ...FORM, playerExpectation: 'competitive' },
+      ['playerExpectation'],
+    ],
+    [
+      'a paid booking on the same court',
+      FACILITY,
+      {
+        courtStatus: 'booked',
+        facilityId: 'f1',
+        courtId: 'c1',
+        isCourtFree: false,
+        estimatedCost: 20,
+      },
+      ['cost'],
+    ],
+    [
+      'cost, format and type together',
+      FACILITY,
+      { ...PAID_FORM, format: 'doubles', playerExpectation: 'casual' },
+      ['cost', 'format', 'playerExpectation'],
+    ],
+    [
+      'everything at once',
+      FACILITY,
+      {
+        ...PAID_FORM,
+        matchDate: '2027-01-12',
+        startTime: '18:00',
+        endTime: '19:00',
+        duration: '60',
+        facilityId: 'f2',
+        format: 'doubles',
+        playerExpectation: 'competitive',
+        minRatingScoreId: 'r',
+      },
+      ['matchDate', 'startTime', 'endTime', 'location', 'cost', 'format', 'playerExpectation'],
+    ],
     [
       'several at once',
       FACILITY,
@@ -215,7 +310,9 @@ describe('changing the date, time or place of a game', () => {
     ],
   ])('sends one notice, to the other players: %s', async (_name, row, updates, changes) => {
     expect(await save(row, updates)).toEqual([{ to: ['guest'], changes }]);
-    expect(db.superseded).toBe(changes.every(change => change === 'location') ? 0 : 1);
+    // A proposed time stays open unless the date or time changed
+    const newTime = ['matchDate', 'startTime', 'endTime'].some(field => changes.includes(field));
+    expect(db.superseded).toBe(newTime ? 1 : 0);
   });
 
   it('still tells the players when the previous values could not be read', async () => {
