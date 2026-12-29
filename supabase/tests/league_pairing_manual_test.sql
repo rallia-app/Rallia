@@ -64,7 +64,7 @@ BEGIN
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
     v_league := public.league_create(
-        p_name => 'Manual pairing', p_sport_id => v_sport, p_join_mode => 'open');
+        p_name => 'Manual pairing', p_sport_id => v_sport, p_join_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     FOR v_i IN 2..4 LOOP

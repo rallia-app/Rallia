@@ -47,7 +47,7 @@ BEGIN
     PERFORM pg_temp.staff_on(v_org);
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-HS] Hard stop', (SELECT id FROM sport WHERE name = 'tennis'), 4::smallint,
-        now() + interval '1 day', now() + interval '20 days');
+        now() + interval '1 day', now() + interval '20 days', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;

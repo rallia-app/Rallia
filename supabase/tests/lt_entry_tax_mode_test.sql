@@ -216,7 +216,7 @@ BEGIN
     PERFORM tournament_open_registration(v_tid, v_t.version);
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     ASSERT v_b.entry_cents = 5000,     'included lists 5000, got ' || v_b.entry_cents;
     ASSERT v_b.entry_tax_cents = 651,  'included snapshots 651, got ' || v_b.entry_tax_cents;
     ASSERT v_b.amount_charged_cents = 5287,
@@ -237,7 +237,7 @@ BEGIN
     PERFORM tournament_open_registration(v_tid, v_t.version);
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     ASSERT v_b.entry_tax_cents = 749,          'added snapshots 749, got ' || v_b.entry_tax_cents;
     ASSERT v_b.amount_charged_cents = 6036,    'added charges 6036, got ' || v_b.amount_charged_cents;
     ASSERT v_b.organizer_amount_cents = 5749,  'added settles 5749, got ' || v_b.organizer_amount_cents;
@@ -266,7 +266,7 @@ BEGIN
     PERFORM tournament_open_registration(v_tid, v_t.version);
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     UPDATE lt_registration_payment
        SET status = 'succeeded', stripe_payment_intent_id = 'pi_test', stripe_charge_id = 'ch_test'
      WHERE id = v_b.payment_id;
@@ -313,7 +313,7 @@ BEGIN
 
     -- 10 $ credit on 15 $: pays 5 $, and the tax is the 65c inside those 5 $.
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     ASSERT v_b.credit_applied_cents = 1000,  'partial credit 1000, got ' || v_b.credit_applied_cents;
     ASSERT v_b.amount_charged_cents = 500,   'pays 500, got ' || v_b.amount_charged_cents;
     ASSERT v_b.entry_tax_cents = 65,         'tax inside 500 is 65, got ' || v_b.entry_tax_cents;
@@ -322,13 +322,13 @@ BEGIN
 
     -- Fully covered: nothing paid, nothing taxed.
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[3]::text)::text, true);
-    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     ASSERT v_b.amount_charged_cents = 0,     'fully covered pays 0, got ' || v_b.amount_charged_cents;
     ASSERT v_b.entry_tax_cents = 0,          'fully covered owes no tax, got ' || v_b.entry_tax_cents;
 
     -- No credit: the figure is exactly the mode's own.
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[4]::text)::text, true);
-    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_b FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     ASSERT v_b.credit_applied_cents = 0,     'no credit, got ' || v_b.credit_applied_cents;
     ASSERT v_b.amount_charged_cents = 1500,  'pays 1500, got ' || v_b.amount_charged_cents;
     ASSERT v_b.entry_tax_cents = 195,        'no credit keeps 195, got ' || v_b.entry_tax_cents;

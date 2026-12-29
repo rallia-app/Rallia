@@ -251,7 +251,7 @@ BEGIN
     PERFORM tournament_open_registration(v_tid, v_t.version);
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
 
     -- Returned breakdown.
     ASSERT v_res.amount_charged_cents = 5287,   'charge should be 5287, got ' || v_res.amount_charged_cents;
@@ -297,7 +297,7 @@ BEGIN
     PERFORM tournament_open_registration(v_tid, v_t.version);  -- free event needs no payouts
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'TOURNAMENT_NOT_PAID'); END;
     ASSERT v_ok, 'begin on a free event should raise TOURNAMENT_NOT_PAID';
 
@@ -306,7 +306,7 @@ BEGIN
       FROM pg_temp.mk_paid_draft('Paid Begin — draft');
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'TOURNAMENT_REG_CLOSED'); END;
     ASSERT v_ok, 'begin before open should raise TOURNAMENT_REG_CLOSED';
 
@@ -319,7 +319,7 @@ BEGIN
     PERFORM tournament_open_registration(v_tid, v_t.version);
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'PAID_REG_MODE_UNSUPPORTED'); END;
     ASSERT v_ok, 'paid + approval mode should raise PAID_REG_MODE_UNSUPPORTED';
 
@@ -331,10 +331,10 @@ BEGIN
     SELECT * INTO v_t FROM tournaments WHERE id = v_tid;
     PERFORM tournament_open_registration(v_tid, v_t.version);
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     PERFORM pg_temp.mark_paid(v_res.registration_id);  -- webhook confirms it
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'ALREADY_REGISTERED'); END;
     ASSERT v_ok, 'a confirmed registrant beginning again should raise ALREADY_REGISTERED';
 
@@ -349,11 +349,11 @@ BEGIN
     PERFORM tournament_open_registration(v_tid, v_t.version);
     FOR i IN 2..5 LOOP  -- four distinct players each reserve a slot
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[i]::text)::text, true);
-        PERFORM tournament_begin_paid_registration(v_tid);
+        PERFORM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     END LOOP;
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[6]::text)::text, true);
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'TOURNAMENT_FULL'); END;
     ASSERT v_ok, 'pending payments should hold slots and cause TOURNAMENT_FULL';
 
@@ -376,7 +376,7 @@ BEGIN
     SELECT * INTO v_t FROM tournaments WHERE id = v_tid;
     PERFORM tournament_open_registration(v_tid, v_t.version);
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     PERFORM pg_temp.mark_paid(v_res.registration_id);
     SELECT * INTO v_reg FROM tournament_registrations WHERE id = v_res.registration_id;
 
@@ -402,7 +402,7 @@ BEGIN
     SELECT * INTO v_t FROM tournaments WHERE id = v_tid;
     PERFORM tournament_open_registration(v_tid, v_t.version);
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     PERFORM pg_temp.mark_paid(v_res.registration_id);
     SELECT * INTO v_reg FROM tournament_registrations WHERE id = v_res.registration_id;
 
@@ -426,7 +426,7 @@ BEGIN
     SELECT * INTO v_t FROM tournaments WHERE id = v_tid;
     PERFORM tournament_open_registration(v_tid, v_t.version);
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     PERFORM pg_temp.mark_paid(v_res.registration_id);
     SELECT * INTO v_reg FROM tournament_registrations WHERE id = v_res.registration_id;
     SELECT * INTO v_refund FROM tournament_request_refund(v_reg.id, v_reg.version);
@@ -440,7 +440,7 @@ BEGIN
     SELECT * INTO v_t FROM tournaments WHERE id = v_tid;
     PERFORM tournament_open_registration(v_tid, v_t.version);
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     PERFORM pg_temp.mark_paid(v_res.registration_id);
     SELECT * INTO v_reg FROM tournament_registrations WHERE id = v_res.registration_id;
     SELECT * INTO v_refund FROM tournament_request_refund(v_reg.id, v_reg.version);
@@ -462,7 +462,7 @@ BEGIN
     SELECT * INTO v_t FROM tournaments WHERE id = v_tid;
     PERFORM tournament_open_registration(v_tid, v_t.version);
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid);
+    SELECT * INTO v_res FROM tournament_begin_paid_registration(v_tid, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     PERFORM pg_temp.mark_paid(v_res.registration_id);
     SELECT * INTO v_reg FROM tournament_registrations WHERE id = v_res.registration_id;
 

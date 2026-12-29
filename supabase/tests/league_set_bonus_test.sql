@@ -60,7 +60,7 @@ BEGIN
     PERFORM pg_temp.staff_on(p_org);
     v_league := public.league_create(
         p_name => p_name, p_sport_id => v_sport,
-        p_join_mode => 'open', p_rules_override => p_rules);
+        p_join_mode => 'open', p_rules_override => p_rules, p_visibility => 'public');
     PERFORM pg_temp.staff_off(p_org);
 
     PERFORM pg_temp.as_user(p_opponent);
@@ -157,7 +157,7 @@ BEGIN
     BEGIN
         PERFORM public.league_create(
             p_name => 'Formula negative', p_sport_id => v_sport,
-            p_join_mode => 'open', p_rules_override => '{"pointPerSetWon": -2}'::jsonb);
+            p_join_mode => 'open', p_rules_override => '{"pointPerSetWon": -2}'::jsonb, p_visibility => 'public');
         PERFORM pg_temp.staff_off(v_players[7]);
         RAISE EXCEPTION 'a negative set bonus must be refused';
     EXCEPTION WHEN OTHERS THEN
@@ -186,7 +186,7 @@ BEGIN
     PERFORM pg_temp.as_user(v_players[8]);
     PERFORM pg_temp.staff_on(v_players[8]);
     v_league := public.league_create(
-        p_name => 'Formula forward', p_sport_id => v_sport, p_join_mode => 'open');
+        p_name => 'Formula forward', p_sport_id => v_sport, p_join_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_players[8]);
 
     v_season := public.season_create(v_league.id, 'S', current_date, current_date + 30);

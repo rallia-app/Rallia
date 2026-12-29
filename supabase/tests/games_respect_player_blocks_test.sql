@@ -262,9 +262,12 @@ BEGIN
   v_r := pg_temp.try('b', format('INSERT INTO match_participant (match_id, player_id, status) VALUES (%L, %L, ''joined'')',
                                  pg_temp.f('game_b'), pg_temp.f('a')));
   ASSERT v_r = v_no, 'host seats the other player: ' || v_r;
+  -- Even with an agreed time, as when a tournament books it.
+  PERFORM set_config('rallia.agreed_option', 'on', true);
   v_r := pg_temp.try('b', format('SELECT create_casual_match(%L, now() + interval ''3 days'', ARRAY[%L]::uuid[])',
                                  pg_temp.f('sport'), pg_temp.f('a')));
   ASSERT v_r = v_no, 'create_casual_match with the other player: ' || v_r;
+  PERFORM set_config('rallia.agreed_option', '', true);
 
   -- The service role (web join) goes through the same door.
   BEGIN
@@ -340,7 +343,7 @@ BEGIN
   INSERT INTO admin (id, role) VALUES (v_org, 'support');
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_org)::text, true);
   SELECT * INTO v_t FROM tournament_create('[TEST-BLOCK] cup', pg_temp.f('sport'), 4::smallint,
-                                           now() + interval '1 day', now() + interval '20 days');
+                                           now() + interval '1 day', now() + interval '20 days', p_visibility => 'public');
   DELETE FROM admin WHERE id = v_org;
   PERFORM tournament_open_registration(v_t.id, v_t.version);
   FOR i IN 1..4 LOOP
@@ -363,6 +366,8 @@ BEGIN
   v_conv := get_or_create_tournament_round_chat(v_tm.id);
 
   INSERT INTO message (conversation_id, sender_id, content, metadata) VALUES (v_conv, pg_temp.f('opp'), 'x', '{}') RETURNING id INTO v_msg;
+  -- The votes are not what this file is about.
+  PERFORM set_config('rallia.agreed_option', 'on', true);
   v_g1 := create_casual_match(pg_temp.f('sport'), now() + interval '3 days', ARRAY[v_p[1]], p_source_message_id => v_msg);
   ASSERT EXISTS (SELECT 1 FROM match_participant WHERE match_id = v_g1 AND player_id = v_p[1] AND status = 'joined'), 'official game lost its player';
   ASSERT EXISTS (SELECT 1 FROM tournament_matches WHERE id = v_tm.id AND match_id = v_g1), 'fixture: game not linked';
@@ -385,13 +390,14 @@ BEGIN
     PERFORM create_casual_match(pg_temp.f('sport'), now() + interval '5 days', ARRAY[v_p[1]], p_source_message_id => v_msg);
     ASSERT false, 'official chat used to seat an outsider';
   EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM = 'MATCH_UNAVAILABLE', SQLERRM; END;
+  PERFORM set_config('rallia.agreed_option', '', true);
 
   -- League session games.
   v_game := pg_temp.game(v_p[1], '21:00', 'doubles');
   v_r := pg_temp.enter('b', v_game, 'joined'); ASSERT v_r = 'MATCH_UNAVAILABLE', 'before the league link: ' || v_r;
   INSERT INTO admin (id, role) VALUES (v_org, 'support');
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_org)::text, true);
-  SELECT * INTO v_l FROM league_create('[TEST-BLOCK] league', pg_temp.f('sport'));
+  SELECT * INTO v_l FROM league_create('[TEST-BLOCK] league', pg_temp.f('sport'), p_visibility => 'public');
   SELECT * INTO v_sea FROM season_create(v_l.id, 'S1', current_date, current_date + 60);
   SELECT * INTO v_sea FROM season_open(v_sea.id, v_sea.version);
   SELECT * INTO v_sess FROM session_create(v_sea.id, 'N1', now() + interval '3 days');

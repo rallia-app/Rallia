@@ -56,7 +56,7 @@ BEGIN
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
     v_league := public.league_create(
-        p_name => 'Sheet draft', p_sport_id => v_sport, p_join_mode => 'open');
+        p_name => 'Sheet draft', p_sport_id => v_sport, p_join_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     PERFORM pg_temp.as_user(v_member);
@@ -173,7 +173,7 @@ BEGIN
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
     v_league := public.league_create(
-        p_name => 'Sheet empty', p_sport_id => v_sport, p_join_mode => 'open');
+        p_name => 'Sheet empty', p_sport_id => v_sport, p_join_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     v_season := public.season_create(v_league.id, 'S', current_date, current_date + 30);

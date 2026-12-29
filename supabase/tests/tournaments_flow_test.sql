@@ -174,8 +174,7 @@ BEGIN
         p_name => 'Lock Test', p_sport_id => v_sport,
         p_max_participants => 4::smallint,
         p_start_date => now() + interval '7 days',
-        p_end_date   => now() + interval '8 days'
-    );
+        p_end_date   => now() + interval '8 days', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     BEGIN
@@ -210,8 +209,7 @@ BEGIN
         p_max_participants => 8::smallint,
         p_start_date => now() + interval '7 days',
         p_end_date   => now() + interval '8 days',
-        p_entry_format => 'doubles'
-    );
+        p_entry_format => 'doubles', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     ASSERT v_t.entry_format = 'doubles', 'expected doubles entry_format';
 
@@ -246,8 +244,7 @@ BEGIN
         p_max_participants => 4::smallint,
         p_start_date => now() + interval '7 days',
         p_end_date   => now() + interval '8 days',
-        p_registration_mode => 'open'
-    );
+        p_registration_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     PERFORM tournament_open_registration(v_t.id, v_t.version);
 

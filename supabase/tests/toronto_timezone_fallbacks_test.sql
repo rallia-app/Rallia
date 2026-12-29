@@ -113,7 +113,7 @@ BEGIN
   SELECT public.create_casual_match(
     p_sport_id      => fx.sport_id,
     p_slot_start    => date_trunc('day', now()) + interval '3 days' + interval '17 hours',
-    p_player_ids    => ARRAY[fx.host, fx.rival],
+    p_player_ids    => ARRAY[fx.host],
     p_location_name => 'Golden Gate Park courts'
   ) INTO v_match FROM _fx fx;
 

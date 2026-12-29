@@ -35,7 +35,7 @@ BEGIN
     SET LOCAL session_replication_role = replica;
     INSERT INTO tournaments (name, sport_id, organizer_id, status, entry_format, registration_mode, visibility,
         max_participants, start_date, end_date, registration_opens_at, registration_closes_at, entry_fee_cents, currency, refund_policy_kind)
-    VALUES ('[TEST-REST]', c.sport, c.p[1], p_status::tournament_status, 'singles', 'open', 'private', 4, p_start,
+    VALUES ('[TEST-REST]', c.sport, c.p[1], p_status::tournament_status, 'singles', 'open', 'public', 4, p_start,
         p_start + interval '1 day', p_start - interval '9 days', p_start - interval '1 day', 1500, 'CAD', p_policy::refund_policy_kind_enum)
     RETURNING id INTO v;
     SET LOCAL session_replication_role = DEFAULT;
@@ -213,8 +213,8 @@ BEGIN
         v_ev := pg_temp.event(v_season);
         v_old := pg_temp.entry(v_ev, c.p[2], 'withdrawn', 'partially_refunded', 500);
         PERFORM pg_temp.act_as(c.p[2]);
-        IF v_season THEN SELECT * INTO v FROM season_begin_paid_enrollment(v_ev);
-        ELSE SELECT * INTO v FROM tournament_begin_paid_registration(v_ev); END IF;
+        IF v_season THEN SELECT * INTO v FROM season_begin_paid_enrollment(v_ev, (SELECT max(version) FROM lt_participation_terms));
+        ELSE SELECT * INTO v FROM tournament_begin_paid_registration(v_ev, NULL, (SELECT max(version) FROM lt_participation_terms)); END IF;
         ASSERT v.payment_id <> v_old AND v.amount_charged_cents > 1500, format('full price again: %s', v);
         PERFORM pg_temp.act_as(NULL);
         PERFORM lt_finalize_paid_registration(v.payment_id);

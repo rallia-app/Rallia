@@ -73,7 +73,7 @@ BEGIN
   ASSERT get_player_distance(v_p[4], 45.6, -73.6) IS NULL, 'no position means no distance';
 
   -- Admin.
-  INSERT INTO admin (id, role) VALUES (v_p[4], 'support');
+  INSERT INTO admin (id, role) VALUES (v_p[4], 'super_admin');
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_p[4], 'role', 'authenticated')::text, true);
   SET LOCAL ROLE authenticated;
   ASSERT (SELECT count(*) FROM admin_profiles() WHERE id = ANY (v_p) AND email IS NOT NULL) = 4, 'admins list profiles';

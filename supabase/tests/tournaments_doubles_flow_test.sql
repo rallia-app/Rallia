@@ -247,8 +247,7 @@ BEGIN
         p_max_participants => 4::smallint,
         p_start_date => now() + interval '7 days',
         p_end_date   => now() + interval '8 days',
-        p_registration_mode => 'open'
-    );
+        p_registration_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_players[1]);
     PERFORM tournament_open_registration(v_t.id, v_t.version);
 
@@ -453,14 +452,14 @@ BEGIN
     FOR i IN 0..2 LOOP
         PERFORM set_config('request.jwt.claims',
             json_build_object('sub', v_players[3 + i * 2]::text)::text, true);
-        PERFORM tournament_register(v_tid, v_players[4 + i * 2]);
+        PERFORM tournament_join_via_invite(v_link.token, v_players[4 + i * 2]);
     END LOOP;
 
     -- A 5th team is one too many: capacity counts entries, not players.
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[9]::text)::text, true);
     v_ok := false;
     BEGIN
-        PERFORM tournament_register(v_tid, v_players[10]);
+        PERFORM tournament_join_via_invite(v_link.token, v_players[10]);
     EXCEPTION WHEN OTHERS THEN
         v_ok := (SQLERRM = 'TOURNAMENT_FULL');
     END;
@@ -480,6 +479,7 @@ DECLARE
     v_org      uuid;
     v_outsider uuid;
     v_t        tournaments;
+    v_link     tournament_invite_links;
     v_seen     integer;
 BEGIN
     SELECT id INTO v_sport FROM sport WHERE name = 'tennis';
@@ -504,10 +504,11 @@ BEGIN
     );
     PERFORM pg_temp.staff_off(v_org);
     PERFORM tournament_open_registration(v_t.id, v_t.version);
+    SELECT * INTO v_link FROM tournament_invite_get_or_create(v_t.id);
 
     -- Captain (player 2) registers with partner (player 3).
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
-    PERFORM tournament_register(v_t.id, v_players[3]);
+    PERFORM tournament_join_via_invite(v_link.token, v_players[3]);
 
     PERFORM set_config('role', 'authenticated', true);
 

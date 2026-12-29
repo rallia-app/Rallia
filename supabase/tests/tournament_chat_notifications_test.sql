@@ -155,8 +155,7 @@ BEGIN
         p_max_participants => 8::smallint,
         p_start_date => now() + interval '7 days',
         p_end_date   => now() + interval '8 days',
-        p_entry_format => 'doubles'
-    );
+        p_entry_format => 'doubles', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     v_tid := v_t.id; v_ver := v_t.version;
     SELECT id INTO v_conv FROM conversation WHERE tournament_id = v_tid;
@@ -216,8 +215,7 @@ BEGIN
         p_max_participants => 8::smallint,
         p_start_date => now() + interval '7 days',
         p_end_date   => now() + interval '8 days',
-        p_registration_mode => 'approval'
-    );
+        p_registration_mode => 'approval', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     v_tid := v_t.id; v_ver := v_t.version;
     SELECT id INTO v_conv FROM conversation WHERE tournament_id = v_tid;
@@ -309,8 +307,7 @@ BEGIN
         p_max_participants => 8::smallint,
         p_start_date => now() + interval '7 days',
         p_end_date   => now() + interval '8 days',
-        p_registration_mode => 'open'
-    );
+        p_registration_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     v_tid := v_t.id; v_ver := v_t.version;
     SELECT * INTO v_t FROM tournament_open_registration(v_tid, v_ver);
@@ -434,8 +431,7 @@ BEGIN
         p_name => 'Rainout Cup', p_sport_id => v_sport,
         p_max_participants => 4::smallint,
         p_start_date => now() + interval '7 days',
-        p_end_date   => now() + interval '8 days'
-    );
+        p_end_date   => now() + interval '8 days', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     v_tid := v_t.id; v_ver := v_t.version;
     SELECT * INTO v_t FROM tournament_open_registration(v_tid, v_ver);

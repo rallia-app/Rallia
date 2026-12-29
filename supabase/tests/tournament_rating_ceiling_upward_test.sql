@@ -117,9 +117,9 @@ BEGIN
     SELECT id INTO v_org     FROM t_players WHERE idx = 3;
     SELECT id INTO v_dropper FROM t_players WHERE idx = 1;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating, prize_money_cents)
-    VALUES ('Ceiling Upward Avancé', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'Ceiling Upward Avancé', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'open', 4.0, 100000)
     RETURNING id INTO v_tid;
 
@@ -144,9 +144,9 @@ BEGIN
     SELECT id INTO v_org     FROM t_players WHERE idx = 3;
     SELECT id INTO v_dropper FROM t_players WHERE idx = 1;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating, max_rating, prize_money_cents)
-    VALUES ('Ceiling Upward Inter', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'Ceiling Upward Inter', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'open', 3.0, 3.5, 100000)
     RETURNING id INTO v_tid;
 
@@ -177,9 +177,9 @@ BEGIN
     SELECT id INTO v_stable FROM t_players WHERE idx = 2;
     SELECT id INTO v_aged   FROM t_players WHERE idx = 6;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating)
-    VALUES ('Ceiling Upward Floor', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'Ceiling Upward Floor', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'open', 4.0)
     RETURNING id INTO v_tid;
 
@@ -219,9 +219,9 @@ BEGIN
     SELECT id INTO v_org     FROM t_players WHERE idx = 3;
     SELECT id INTO v_cleared FROM t_players WHERE idx = 7;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating)
-    VALUES ('Ceiling Upward Cleared', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'Ceiling Upward Cleared', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'open', 4.0)
     RETURNING id INTO v_tid;
 
@@ -253,9 +253,9 @@ BEGIN
     SELECT id INTO v_dropper FROM t_players WHERE idx = 1;
     SELECT id INTO v_stable  FROM t_players WHERE idx = 2;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating, entry_format)
-    VALUES ('Ceiling Upward Doubles', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'Ceiling Upward Doubles', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'open', 4.0, 'doubles')
     RETURNING id INTO v_tid;
 
@@ -289,9 +289,9 @@ BEGIN
     SELECT id INTO v_org     FROM t_players WHERE idx = 3;
     SELECT id INTO v_unrated FROM t_players WHERE idx = 5;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating)
-    VALUES ('Ceiling Upward Unrated', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'Ceiling Upward Unrated', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'open', 4.0)
     RETURNING id INTO v_tid;
 

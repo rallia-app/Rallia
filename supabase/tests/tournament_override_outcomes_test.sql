@@ -79,7 +79,7 @@ BEGIN
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-OUTCOME] Explicit outcomes', pg_temp.tennis_sport(), 8::smallint,
         now() + interval '7 days', now() + interval '21 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_organizer);
 
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;
@@ -126,9 +126,9 @@ BEGIN
     -- 2. a walkover row is overridable: an automated call can be undone
     -- ---------------------------------------------------------------------
     v_row := public.tournament_override_score(
-        v_pool.id, v_pool.player2_registration_id, '6-4 6-2', 'completed');
+        v_pool.id, v_pool.player2_registration_id, '4-6 2-6', 'completed');
     ASSERT v_row.status = 'completed', 'undo: status is ' || v_row.status;
-    ASSERT v_row.score = '6-4 6-2', 'undo: score is ' || coalesce(v_row.score, '<null>');
+    ASSERT v_row.score = '4-6 2-6', 'undo: score is ' || coalesce(v_row.score, '<null>');
     ASSERT v_row.winner_registration_id = v_pool.player2_registration_id,
         'undo: winner did not change';
 

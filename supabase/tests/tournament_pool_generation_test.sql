@@ -98,7 +98,7 @@ BEGIN
         format($sql$SELECT public.tournament_create(
             'PK bad config', %L::uuid, 16::smallint,
             now() + interval '7 days', now() + interval '21 days',
-            p_pool_size => 4::smallint)$sql$, pg_temp.tennis_sport()),
+            p_pool_size => 4::smallint, p_visibility => 'public')$sql$, pg_temp.tennis_sport()),
         'INVALID_POOL_CONFIG');
 
     -- Non-power-of-two sizes stay invalid for single elimination.
@@ -114,7 +114,7 @@ BEGIN
         format($sql$SELECT public.tournament_create(
             'PK bad size', %L::uuid, 64::smallint,
             now() + interval '7 days', now() + interval '21 days',
-            p_bracket_type => 'pool_knockout')$sql$, pg_temp.tennis_sport()),
+            p_bracket_type => 'pool_knockout', p_visibility => 'public')$sql$, pg_temp.tennis_sport()),
         'INVALID_FIELD_SIZE');
 
     -- Valid create: pool config defaults to 4 / 2 when omitted.
@@ -248,7 +248,7 @@ BEGIN
     SELECT * INTO v_small FROM public.tournament_create(
         '[TEST-PK] Poules 8 trop petit', pg_temp.tennis_sport(), 8::smallint,
         now() + interval '7 days', now() + interval '21 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
     SELECT version INTO v_ver FROM tournaments WHERE id = v_small.id;
     PERFORM public.tournament_open_registration(v_small.id, v_ver);
     FOR i IN 1..5 LOOP
@@ -268,7 +268,7 @@ BEGIN
     -- the pool path.
     SELECT * INTO v_se FROM public.tournament_create(
         '[TEST-PK] Regression simple', pg_temp.tennis_sport(), 8::smallint,
-        now() + interval '7 days', now() + interval '21 days');
+        now() + interval '7 days', now() + interval '21 days', p_visibility => 'public');
     IF v_se.pool_size IS NOT NULL OR v_se.qualifiers_per_pool IS NOT NULL THEN
         RAISE EXCEPTION 'single elim picked up pool config';
     END IF;

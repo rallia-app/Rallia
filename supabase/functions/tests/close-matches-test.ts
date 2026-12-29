@@ -3,6 +3,7 @@ import {
   isMutualCancellation,
   withPrivateOutcomes,
   getNoShowPlayerIds,
+  ignoreFalseNoShows,
   aggregateFeedback,
   getStarRatingEventType,
   determineReputationEventTypes,
@@ -23,6 +24,7 @@ function makeParticipant(
     player_id: overrides.player_id,
     match_outcome: overrides.match_outcome ?? null,
     feedback_completed: overrides.feedback_completed ?? false,
+    checked_in_at: overrides.checked_in_at ?? null,
   };
 }
 
@@ -38,6 +40,39 @@ function makeFeedback(
     star_rating: overrides.star_rating ?? null,
   };
 }
+
+// =============================================================================
+// ignoreFalseNoShows
+// =============================================================================
+
+Deno.test('ignoreFalseNoShows - a checked-in player is never counted absent', () => {
+  const participants = [
+    makeParticipant({ player_id: 'a', checked_in_at: '2026-07-01T18:00:00Z' }),
+    makeParticipant({ player_id: 'b' }),
+  ];
+  const feedback = ignoreFalseNoShows(
+    [
+      makeFeedback({ reviewer_id: 'b', opponent_id: 'a', showed_up: false }),
+      makeFeedback({ reviewer_id: 'a', opponent_id: 'b', showed_up: false }),
+    ],
+    participants
+  );
+  const noShows = getNoShowPlayerIds(feedback, participants);
+  assertEquals([...noShows], ['b']);
+  assertEquals(determineReputationEventTypes(aggregateFeedback('a', feedback, noShows)), []);
+  assertEquals(determineReputationEventTypes(aggregateFeedback('b', feedback, noShows)), [
+    'match_no_show',
+  ]);
+});
+
+Deno.test('ignoreFalseNoShows - keeps the other feedback about a checked-in player', () => {
+  const participants = [makeParticipant({ player_id: 'a', checked_in_at: '2026-07-01T18:00:00Z' })];
+  const feedback = ignoreFalseNoShows(
+    [makeFeedback({ reviewer_id: 'b', opponent_id: 'a', was_late: true, star_rating: 2 })],
+    participants
+  );
+  assertEquals(feedback.length, 1);
+});
 
 // =============================================================================
 // withPrivateOutcomes

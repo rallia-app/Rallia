@@ -84,6 +84,14 @@ RETURNS void LANGUAGE sql AS $$ SELECT pg_temp.run_check(false, p_name, p_as, p_
 CREATE FUNCTION pg_temp.works(p_name text, p_as text, p_sql text, p_state text, p_setup text DEFAULT NULL)
 RETURNS void LANGUAGE sql AS $$ SELECT pg_temp.run_check(true, p_name, p_as, p_sql, p_state, p_setup) $$;
 
+-- What a person gets back from a read: exactly p_rows rows, 0 meaning nothing at all.
+CREATE FUNCTION pg_temp.reads(p_name text, p_as text, p_query text, p_rows int, p_setup text DEFAULT NULL)
+RETURNS void LANGUAGE sql AS $$
+  SELECT pg_temp.run_check(p_rows > 0, p_name, p_as,
+    format('SELECT set_config(''test.rows'', (SELECT count(*) FROM (%s) q)::text, true)', p_query),
+    CASE WHEN p_rows > 0 THEN format('current_setting(''test.rows'', true) = %L', p_rows::text)
+         ELSE 'COALESCE(NULLIF(current_setting(''test.rows'', true), ''''), ''0'')::int > 0' END, p_setup) $$;
+
 CREATE FUNCTION pg_temp.finish() RETURNS void LANGUAGE plpgsql AS $$
 DECLARE r record; v_bad int; v_all int;
 BEGIN
