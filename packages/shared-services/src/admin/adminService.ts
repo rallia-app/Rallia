@@ -5,7 +5,7 @@
  * and moderation capabilities.
  */
 
-import type { Player, Profile } from '@rallia/shared-types';
+import type { Database } from '@rallia/shared-types';
 
 import { supabase } from '../supabase';
 import type { SuspensionReason } from '../suspension';
@@ -124,49 +124,16 @@ export interface AdminMatchSummary {
   participant_count: number;
 }
 
-/** Editable profile fields */
-export interface EditableProfileFields {
-  first_name?: string;
-  last_name?: string;
-  display_name?: string;
-  email?: string;
-  phone?: string;
-  bio?: string;
-  city?: string;
-  country?: string;
-  gender?: string;
-  birth_date?: string;
-}
+type AdminPlayer = Database['public']['Functions']['admin_players']['Returns'][number];
 
-/** Admin audit log entry */
-export interface AdminAuditLogEntry {
-  id: string;
-  admin_id: string;
-  action_type: string;
-  entity_type: string;
-  entity_id: string | null;
-  old_data: Record<string, unknown> | null;
-  new_data: Record<string, unknown> | null;
-  metadata: Record<string, unknown>;
-  created_at: string;
-}
-
-type AdminProfilePlayer = Pick<Player, 'id' | 'gender' | 'city' | 'country'>;
-
-type AdminProfileRow = Pick<
-  Profile,
-  | 'id'
-  | 'email'
-  | 'first_name'
-  | 'last_name'
-  | 'display_name'
-  | 'profile_picture_url'
-  | 'phone'
-  | 'birth_date'
-  | 'updated_at'
-  | 'last_active_at'
-  | 'onboarding_completed'
-> & { created_at: string; player: AdminProfilePlayer | AdminProfilePlayer[] | null };
+/** One line of a player export */
+export type ExportedPlayer = Pick<
+  AdminUserInfo,
+  'id' | 'email' | 'first_name' | 'last_name' | 'created_at'
+> & {
+  last_active_at: string | null;
+  status: 'active' | 'inactive' | 'banned';
+};
 
 // =============================================================================
 // SERVICE FUNCTIONS
@@ -185,55 +152,20 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
   } = params;
 
   try {
-    // Build the query for profiles with player data
-    // Note: gender, city, country are in player table, not profile
-    let query = supabase.rpc('admin_profiles', undefined, { count: 'exact' }).select(
-      `
-        id,
-        email,
-        first_name,
-        last_name,
-        display_name,
-        profile_picture_url,
-        phone,
-        birth_date,
-        created_at,
-        updated_at,
-        last_active_at,
-        onboarding_completed,
-        player:player!player_id_fkey(id, gender, city, country)
-      `
-    );
-    query = query.eq('is_demo', false);
-
-    // Apply search filter
-    if (filters.searchQuery && filters.searchQuery.trim()) {
-      const searchTerm = `%${filters.searchQuery.trim()}%`;
-      query = query.or(
-        `first_name.ilike.${searchTerm},last_name.ilike.${searchTerm},display_name.ilike.${searchTerm},email.ilike.${searchTerm}`
-      );
-    }
-
-    // Apply date range filter
-    if (filters.dateRangeStart) {
-      query = query.gte('created_at', filters.dateRangeStart);
-    }
-    if (filters.dateRangeEnd) {
-      query = query.lte('created_at', filters.dateRangeEnd);
-    }
-
-    // Apply sorting
-    query = query.order(sortBy, { ascending: sortOrder === 'asc' });
-
-    // Apply pagination
-    query = query.range(offset, offset + limit - 1);
-
-    const { data, error, count } = await query;
-    const profiles = (data ?? []) as unknown as AdminProfileRow[];
+    const { data, error } = await supabase.rpc('admin_players', {
+      p_search: filters.searchQuery?.trim() || undefined,
+      p_joined_from: filters.dateRangeStart,
+      p_joined_to: filters.dateRangeEnd,
+      p_sort: sortBy,
+      p_ascending: sortOrder === 'asc',
+      p_limit: limit,
+      p_offset: offset,
+    });
 
     if (error) {
       throw new Error(`Failed to fetch users: ${error.message}`);
     }
+    const profiles = data as AdminPlayer[];
 
     // Get additional data for each user (sport count, match count, active ban)
     const users: AdminUserInfo[] = await Promise.all(
@@ -258,9 +190,6 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
           ? new Date(profile.last_active_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) // Active in last 30 days
           : false;
 
-        // Extract player data (gender is in player table)
-        const playerData = Array.isArray(profile.player) ? profile.player[0] : profile.player;
-
         return {
           id: profile.id,
           email: profile.email,
@@ -268,10 +197,10 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
           last_name: profile.last_name,
           display_name: profile.display_name,
           profile_picture_url: profile.profile_picture_url,
-          city: playerData?.city || null,
-          country: playerData?.country || null,
+          city: profile.city,
+          country: profile.country,
           phone_number: profile.phone,
-          gender: playerData?.gender || null,
+          gender: profile.gender,
           date_of_birth: profile.birth_date,
           created_at: profile.created_at,
           updated_at: profile.updated_at,
@@ -296,7 +225,7 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
       });
     }
 
-    const totalCount = count || 0;
+    const totalCount = profiles[0]?.total_count ?? 0;
     const hasMore = offset + limit < totalCount;
 
     return {
@@ -312,41 +241,35 @@ export async function fetchAdminUsers(params: FetchAdminUsersParams): Promise<Ad
 }
 
 /**
+ * The rows of a player export. The server refuses anyone but a super admin, and
+ * records the export in the activity log before giving the rows.
+ */
+export async function exportPlayers(
+  playerIds: string[],
+  format: 'csv' | 'pdf'
+): Promise<ExportedPlayer[]> {
+  const { data, error } = await supabase.rpc('admin_export_players', {
+    p_player_ids: playerIds,
+    p_format: format,
+  });
+  if (error) throw error;
+  return data as ExportedPlayer[];
+}
+
+/**
  * Fetch detailed user info for admin view
  */
 export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDetail | null> {
   try {
-    // Get profile
-    // Note: gender, city, country are in player table, not profile
     const { data: profile, error: profileError } = await supabase
-      .rpc('admin_profiles')
-      .select(
-        `
-        id,
-        email,
-        first_name,
-        last_name,
-        display_name,
-        profile_picture_url,
-        phone,
-        birth_date,
-        created_at,
-        updated_at,
-        last_active_at,
-        onboarding_completed,
-        player:player!player_id_fkey(id, playing_hand, gender, city, country)
-      `
-      )
-      .eq('id', userId)
-      .single();
+      .rpc('admin_players', { p_player_id: userId })
+      .maybeSingle<AdminPlayer>();
 
     if (profileError || !profile) {
       return null;
     }
 
-    // Extract player.id from profile (player_sport and player_rating_score use player.id, not profile.id)
-    const playerData = Array.isArray(profile.player) ? profile.player[0] : profile.player;
-    const playerId = playerData?.id;
+    const playerId = profile.id;
 
     // Get sport profiles (using player.id, not profile.id)
     const { data: sportProfiles } = playerId
@@ -434,8 +357,6 @@ export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDet
       ? new Date(profile.last_active_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
       : false;
 
-    // playerData already extracted above for player_id
-
     return {
       id: profile.id,
       email: profile.email,
@@ -443,10 +364,10 @@ export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDet
       last_name: profile.last_name,
       display_name: profile.display_name,
       profile_picture_url: profile.profile_picture_url,
-      city: playerData?.city || null,
-      country: playerData?.country || null,
+      city: profile.city,
+      country: profile.country,
       phone_number: profile.phone,
-      gender: playerData?.gender || null,
+      gender: profile.gender,
       date_of_birth: profile.birth_date,
       created_at: profile.created_at,
       updated_at: profile.updated_at,
@@ -456,8 +377,8 @@ export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDet
       sports_count: sportsCount || 0,
       matches_count: matchesCount || 0,
       active_ban: activeBan,
-      player_id: playerData?.id || null,
-      playing_hand: playerData?.playing_hand || null,
+      player_id: playerId,
+      playing_hand: profile.playing_hand,
       sport_profiles: (sportProfiles || []).map(sp => {
         const sportData = Array.isArray(sp.sport) ? sp.sport[0] : sp.sport;
 
@@ -595,240 +516,9 @@ export async function getPlayerBanHistory(playerId: string): Promise<AdminBanInf
   }
 }
 
-/**
- * Log an admin action to the audit log
- */
-export async function logAdminAction(
-  adminId: string,
-  actionType:
-    | 'view'
-    | 'create'
-    | 'update'
-    | 'delete'
-    | 'ban'
-    | 'unban'
-    | 'export'
-    | 'login'
-    | 'logout'
-    | 'settings_change'
-    | 'certify_rating'
-    | 'invalidate_rating',
-  entityType:
-    | 'player'
-    | 'profile'
-    | 'match'
-    | 'organization'
-    | 'facility'
-    | 'report'
-    | 'conversation'
-    | 'network'
-    | 'admin'
-    | 'system'
-    | 'player_rating_score',
-  entityId?: string | null,
-  oldData?: Record<string, unknown> | null,
-  newData?: Record<string, unknown> | null,
-  metadata?: Record<string, unknown>
-): Promise<void> {
-  try {
-    const { error } = await supabase.from('admin_audit_log').insert({
-      admin_id: adminId,
-      action_type: actionType,
-      entity_type: entityType,
-      entity_id: entityId || null,
-      old_data: oldData || null,
-      new_data: newData || null,
-      metadata: metadata || {},
-    });
-
-    if (error) {
-      // Don't throw - audit logging failures shouldn't break the main operation
-      console.error('Error logging admin action:', error);
-    }
-  } catch (error) {
-    console.error('Error in logAdminAction:', error);
-  }
-}
-
-/**
- * Get audit log entries for a specific admin or entity
- */
-export async function getAuditLog(params: {
-  adminId?: string;
-  entityType?: string;
-  entityId?: string;
-  actionType?: string;
-  limit?: number;
-  offset?: number;
-}): Promise<{ logs: AdminAuditLogEntry[]; totalCount: number }> {
-  try {
-    const { adminId, entityType, entityId, actionType, limit = 50, offset = 0 } = params;
-
-    let query = supabase
-      .from('admin_audit_log')
-      .select('*, admin:admin_id(id, role)', { count: 'exact' });
-
-    if (adminId) query = query.eq('admin_id', adminId);
-    if (entityType) query = query.eq('entity_type', entityType);
-    if (entityId) query = query.eq('entity_id', entityId);
-    if (actionType) query = query.eq('action_type', actionType);
-
-    const { data, error, count } = await query
-      .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1);
-
-    if (error) {
-      console.error('Error fetching audit log:', error);
-      throw error;
-    }
-
-    return {
-      logs: (data || []).map(entry => ({
-        id: entry.id,
-        admin_id: entry.admin_id,
-        action_type: entry.action_type,
-        entity_type: entry.entity_type,
-        entity_id: entry.entity_id,
-        old_data: entry.old_data,
-        new_data: entry.new_data,
-        metadata: entry.metadata,
-        created_at: entry.created_at,
-      })),
-      totalCount: count || 0,
-    };
-  } catch (error) {
-    console.error('Error in getAuditLog:', error);
-    return { logs: [], totalCount: 0 };
-  }
-}
-
-/**
- * Update a player's profile (admin function)
- * Logs the action to audit trail
- * Note: city, country, gender are stored in player table, other fields in profile table
- */
-export async function updatePlayerProfile(
-  playerId: string,
-  adminId: string,
-  updates: EditableProfileFields
-): Promise<{ success: boolean; data?: AdminUserInfo; error?: string }> {
-  try {
-    // Separate profile fields from player fields
-    const { city, country, gender, ...profileUpdates } = updates;
-    const playerUpdates: Record<string, string | undefined> = {};
-    if (city !== undefined) playerUpdates.city = city;
-    if (country !== undefined) playerUpdates.country = country;
-    if (gender !== undefined) playerUpdates.gender = gender;
-
-    // Get old profile data for audit
-    const { data: oldProfile, error: fetchError } = await supabase
-      .rpc('admin_profiles')
-      .select('*')
-      .eq('id', playerId)
-      .single<Profile>();
-
-    if (fetchError) {
-      return { success: false, error: `Failed to fetch profile: ${fetchError.message}` };
-    }
-
-    // Get old player data for audit (city, country, gender)
-    const { data: oldPlayer } = await supabase
-      .from('player')
-      .select('city, country, gender')
-      .eq('id', playerId)
-      .single();
-
-    let updatedProfile = oldProfile;
-
-    // Update profile table if there are profile updates
-    if (Object.keys(profileUpdates).length > 0) {
-      const { error: updateError } = await supabase
-        .from('profile')
-        .update(profileUpdates)
-        .eq('id', playerId)
-        .select('id')
-        .single();
-
-      if (updateError) {
-        return { success: false, error: `Failed to update profile: ${updateError.message}` };
-      }
-      const { data, error: refetchError } = await supabase
-        .rpc('admin_profiles')
-        .select('*')
-        .eq('id', playerId)
-        .single<Profile>();
-      if (refetchError) {
-        return { success: false, error: `Failed to reload profile: ${refetchError.message}` };
-      }
-      updatedProfile = data;
-    }
-
-    // Update player table if there are player updates (city, country, gender)
-    let updatedPlayer = oldPlayer;
-    if (Object.keys(playerUpdates).length > 0) {
-      const { data, error: playerUpdateError } = await supabase
-        .from('player')
-        .update(playerUpdates)
-        .eq('id', playerId)
-        .select('city, country, gender')
-        .single();
-
-      if (playerUpdateError) {
-        return { success: false, error: `Failed to update player: ${playerUpdateError.message}` };
-      }
-      updatedPlayer = data;
-    }
-
-    // Log the action (include both profile and player changes)
-    await logAdminAction(
-      adminId,
-      'update',
-      'profile',
-      playerId,
-      { ...oldProfile, ...oldPlayer },
-      { ...updatedProfile, ...updatedPlayer },
-      {
-        changes: updates,
-        playerName: `${updatedProfile.first_name || ''} ${updatedProfile.last_name || ''}`.trim(),
-      }
-    );
-
-    // Return updated user info
-    // Note: gender, city, country are in player table, not profile
-    return {
-      success: true,
-      data: {
-        id: updatedProfile.id,
-        email: updatedProfile.email,
-        first_name: updatedProfile.first_name,
-        last_name: updatedProfile.last_name,
-        display_name: updatedProfile.display_name,
-        profile_picture_url: updatedProfile.profile_picture_url,
-        city: updatedPlayer?.city || null,
-        country: updatedPlayer?.country || null,
-        phone_number: updatedProfile.phone,
-        gender: updatedPlayer?.gender || null,
-        date_of_birth: updatedProfile.birth_date,
-        created_at: updatedProfile.created_at ?? '',
-        updated_at: updatedProfile.updated_at,
-        last_sign_in_at: updatedProfile.last_active_at,
-        onboarding_completed: updatedProfile.onboarding_completed ?? false,
-        is_active: true,
-        sports_count: 0,
-        matches_count: 0,
-        active_ban: null,
-      },
-    };
-  } catch (error) {
-    console.error('Error updating player profile:', error);
-    return { success: false, error: (error as Error).message };
-  }
-}
-
 /** Parameters for certifying a rating */
 export interface CertifyRatingParams {
   playerRatingScoreId: string;
-  adminId: string;
   action: 'certify' | 'invalidate' | 'dispute';
 }
 
@@ -840,37 +530,7 @@ export async function adminCertifyRating(
   params: CertifyRatingParams
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { playerRatingScoreId, adminId, action } = params;
-
-    // Get current rating data for audit log
-    const { data: currentRating, error: fetchError } = await supabase
-      .from('player_rating_score')
-      .select(
-        `
-        id,
-        player_id,
-        is_certified,
-        badge_status,
-        certified_at,
-        certified_via,
-        rating_score:rating_score_id(label)
-      `
-      )
-      .eq('id', playerRatingScoreId)
-      .single();
-
-    if (fetchError || !currentRating) {
-      return { success: false, error: 'Rating not found' };
-    }
-
-    // Extract rating label safely
-    const ratingScoreData = currentRating.rating_score as unknown;
-    let ratingLabel = 'Unknown';
-    if (Array.isArray(ratingScoreData) && ratingScoreData[0]) {
-      ratingLabel = (ratingScoreData[0] as { label?: string })?.label || 'Unknown';
-    } else if (ratingScoreData && typeof ratingScoreData === 'object') {
-      ratingLabel = (ratingScoreData as { label?: string })?.label || 'Unknown';
-    }
+    const { playerRatingScoreId, action } = params;
 
     // Prepare update based on action
     let updateData;
@@ -909,25 +569,6 @@ export async function adminCertifyRating(
       return { success: false, error: updateError.message };
     }
 
-    // Log the admin action
-    await logAdminAction(
-      adminId,
-      'update',
-      'player',
-      currentRating.player_id,
-      {
-        is_certified: currentRating.is_certified,
-        badge_status: currentRating.badge_status,
-        certified_via: currentRating.certified_via,
-      },
-      updateData,
-      {
-        player_rating_score_id: playerRatingScoreId,
-        ratingLabel,
-        certificationAction: action,
-      }
-    );
-
     return { success: true };
   } catch (error) {
     console.error('Error in adminCertifyRating:', error);
@@ -940,8 +581,6 @@ export default {
   fetchAdminUserDetail,
   getActivePlayerBan,
   getPlayerBanHistory,
-  logAdminAction,
-  getAuditLog,
-  updatePlayerProfile,
+  exportPlayers,
   adminCertifyRating,
 };

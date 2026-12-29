@@ -31,21 +31,26 @@ export default async function AdminRatingProofsPage() {
   const adminDb = createServiceRoleClient();
 
   const { data } = await adminDb
-    .from('rating_proof')
+    .from('rating_proof_review')
     .select(
       `
-      id, title, status, auto_flag_status, auto_flag_reason, auto_flag_confidence,
-      auto_flag_media_kind, auto_flagged_at, created_at,
-      player_rating_score:player_rating_score_id ( player_id ),
-      rating_score:rating_score_id ( label )
+      auto_flag_status, auto_flag_reason, auto_flag_confidence, auto_flag_media_kind, auto_flagged_at,
+      proof:proof_id!inner (
+        id, title, status, created_at,
+        player_rating_score:player_rating_score_id ( player_id ),
+        rating_score:rating_score_id ( label )
+      )
       `
     )
     .in('auto_flag_status', ['implausible', 'error'])
-    .eq('is_active', true)
+    .eq('proof.is_active', true)
     .order('auto_flagged_at', { ascending: false, nullsFirst: false })
     .limit(200);
 
-  const proofs = (data ?? []) as unknown as FlaggedProof[];
+  const proofs: FlaggedProof[] = (data ?? []).map(({ proof, ...review }) => ({
+    ...proof,
+    ...review,
+  }));
 
   // Resolve player display names in one batch.
   const playerIds = Array.from(

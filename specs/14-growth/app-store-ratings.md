@@ -420,20 +420,20 @@ data, after Tracks 0 and A have run.
 
 PostHog events on the prompt engine:
 
-| Event                      | Properties                                                                    |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| `review_prompt_requested`  | `trigger`, `feedbacks_submitted`, `prompts_in_window`, `opponent_star_rating` |
-| `review_prompt_suppressed` | `trigger`, `reason`                                                           |
+| Event                      | Properties                                            |
+| -------------------------- | ----------------------------------------------------- |
+| `review_prompt_requested`  | `trigger`, `feedbacks_submitted`, `prompts_in_window` |
+| `review_prompt_suppressed` | `trigger`, `reason`                                   |
 
-`opponent_star_rating` is recorded and **never gated on**. It exists to answer "do
-happier submitters convert better" with evidence rather than intuition.
+What a player answers about another player is never sent here: the feedback form
+promises that nobody sees it.
 
 **Divergence 3: two events, not three.** A separate `review_prompt_eligible`
 would fire and then be immediately followed by `review_prompt_requested` in every
 case, so it carried no information. Every check now emits exactly one of the two
 above, which makes the funnel a clean partition. `reason` carries both server
 causes (`throttled_year`, `throttled_recent`, `not_enough_games`, `open_feedback`,
-`recent_bad_experience`) and client ones (`unsupported`, `backgrounded`,
+`not_now` in place of `recent_bad_experience`) and client ones (`unsupported`, `backgrounded`,
 `request_failed`).
 
 Neither store reports whether the user actually rated or what they gave. Conversion is

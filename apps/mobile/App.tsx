@@ -215,6 +215,7 @@ import {
   TourProvider,
 } from './src/context';
 import { appOpened, deepLinkOpened } from './src/services/analytics';
+import { eraseExportedFiles } from './src/services/exportFiles';
 import { runWhenIdle } from './src/utils/runWhenIdle';
 import { suspensionMessage } from './src/utils/suspensionMessage';
 import { fetchDeferredAppLink, setMetaUserId, setMetaUserData } from './src/lib/meta';
@@ -618,6 +619,11 @@ function AuthenticatedProviders({ children }: PropsWithChildren) {
   // Idempotent — guarded by ATTRIBUTION_ATTEMPTED_KEY in AsyncStorage.
   useEffect(() => {
     attemptFirstLaunchAttribution().catch(() => {});
+  }, []);
+
+  // An export the app could not erase before it was closed.
+  useEffect(() => {
+    eraseExportedFiles();
   }, []);
 
   return (

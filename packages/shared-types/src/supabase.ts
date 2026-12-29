@@ -107,6 +107,7 @@ export type Database = {
           dismissed_at: string | null
           dismissed_by: string | null
           expires_at: string | null
+          hidden_from: string | null
           id: string
           is_dismissed: boolean
           is_read: boolean
@@ -127,6 +128,7 @@ export type Database = {
           dismissed_at?: string | null
           dismissed_by?: string | null
           expires_at?: string | null
+          hidden_from?: string | null
           id?: string
           is_dismissed?: boolean
           is_read?: boolean
@@ -147,6 +149,7 @@ export type Database = {
           dismissed_at?: string | null
           dismissed_by?: string | null
           expires_at?: string | null
+          hidden_from?: string | null
           id?: string
           is_dismissed?: boolean
           is_read?: boolean
@@ -1767,6 +1770,29 @@ export type Database = {
           },
         ]
       }
+      facility_contact_note: {
+        Row: {
+          contact_id: string
+          notes: string
+        }
+        Insert: {
+          contact_id: string
+          notes: string
+        }
+        Update: {
+          contact_id?: string
+          notes?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "facility_contact_note_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: true
+            referencedRelation: "facility_contact"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       facility_file: {
         Row: {
           display_order: number | null
@@ -2111,6 +2137,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "feedback_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "player"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedback_sender: {
+        Row: {
+          app_version: string | null
+          device_info: Json | null
+          feedback_id: string
+          player_id: string | null
+        }
+        Insert: {
+          app_version?: string | null
+          device_info?: Json | null
+          feedback_id: string
+          player_id?: string | null
+        }
+        Update: {
+          app_version?: string | null
+          device_info?: Json | null
+          feedback_id?: string
+          player_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_sender_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: true
+            referencedRelation: "feedback"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feedback_sender_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
             referencedRelation: "player"
@@ -3683,6 +3745,48 @@ export type Database = {
           },
           {
             foreignKeyName: "match_participant_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "player"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_player_review: {
+        Row: {
+          aggregated_at: string | null
+          participant_id: string
+          player_id: string
+          showed_up: boolean | null
+          star_rating: number | null
+          was_late: boolean | null
+        }
+        Insert: {
+          aggregated_at?: string | null
+          participant_id: string
+          player_id: string
+          showed_up?: boolean | null
+          star_rating?: number | null
+          was_late?: boolean | null
+        }
+        Update: {
+          aggregated_at?: string | null
+          participant_id?: string
+          player_id?: string
+          showed_up?: boolean | null
+          star_rating?: number | null
+          was_late?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_player_review_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "match_participant"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_player_review_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
             referencedRelation: "player"
@@ -8034,6 +8138,47 @@ export type Database = {
           },
         ]
       }
+      rating_proof_review: {
+        Row: {
+          auto_flag_confidence: number | null
+          auto_flag_media_kind: string | null
+          auto_flag_model: string | null
+          auto_flag_reason: string | null
+          auto_flag_status: Database["public"]["Enums"]["proof_auto_flag_status_enum"]
+          auto_flagged_at: string | null
+          proof_id: string
+          review_notes: string | null
+        }
+        Insert: {
+          auto_flag_confidence?: number | null
+          auto_flag_media_kind?: string | null
+          auto_flag_model?: string | null
+          auto_flag_reason?: string | null
+          auto_flag_status?: Database["public"]["Enums"]["proof_auto_flag_status_enum"]
+          auto_flagged_at?: string | null
+          proof_id: string
+          review_notes?: string | null
+        }
+        Update: {
+          auto_flag_confidence?: number | null
+          auto_flag_media_kind?: string | null
+          auto_flag_model?: string | null
+          auto_flag_reason?: string | null
+          auto_flag_status?: Database["public"]["Enums"]["proof_auto_flag_status_enum"]
+          auto_flagged_at?: string | null
+          proof_id?: string
+          review_notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rating_proof_review_proof_id_fkey"
+            columns: ["proof_id"]
+            isOneToOne: true
+            referencedRelation: "rating_proof"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rating_reference_request: {
         Row: {
           created_at: string
@@ -9673,7 +9818,7 @@ export type Database = {
           created_at?: string
           duration_seconds?: number | null
           email?: string | null
-          email_normalized?: string | null
+          email_normalized?: never
           id?: string
           ip_address?: string | null
           locale?: string | null
@@ -9692,7 +9837,7 @@ export type Database = {
           created_at?: string
           duration_seconds?: number | null
           email?: string | null
-          email_normalized?: string | null
+          email_normalized?: never
           id?: string
           ip_address?: string | null
           locale?: string | null
@@ -10718,7 +10863,7 @@ export type Database = {
           city: string
           created_at?: string
           email: string
-          email_normalized?: string | null
+          email_normalized?: never
           features?: Json | null
           find_methods?: string[] | null
           first_name: string
@@ -10743,7 +10888,7 @@ export type Database = {
           city?: string
           created_at?: string
           email?: string
-          email_normalized?: string | null
+          email_normalized?: never
           features?: Json | null
           find_methods?: string[] | null
           first_name?: string
@@ -11043,13 +11188,100 @@ export type Database = {
         Args: { p_network_id: string; p_reason?: string }
         Returns: Json
       }
+      admin_export_players: {
+        Args: { p_format: string; p_player_ids: string[] }
+        Returns: {
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          last_active_at: string
+          last_name: string
+          status: string
+        }[]
+      }
       admin_lift_suspensions: {
         Args: { p_player_ids: string[]; p_reason?: string }
         Returns: number
       }
+      admin_players: {
+        Args: {
+          p_ascending?: boolean
+          p_joined_from?: string
+          p_joined_to?: string
+          p_limit?: number
+          p_offset?: number
+          p_player_id?: string
+          p_search?: string
+          p_sort?: string
+        }
+        Returns: {
+          birth_date: string
+          city: string
+          country: string
+          created_at: string
+          display_name: string
+          email: string
+          first_name: string
+          gender: string
+          id: string
+          last_active_at: string
+          last_name: string
+          onboarding_completed: boolean
+          phone: string
+          playing_hand: string
+          profile_picture_url: string
+          total_count: number
+          updated_at: string
+        }[]
+      }
       admin_preview_suspension: {
         Args: { p_player_ids: string[] }
         Returns: Json
+      }
+      admin_profiles: {
+        Args: never
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"] | null
+          acquisition_channel: string | null
+          bio: string | null
+          birth_date: string | null
+          created_at: string | null
+          display_name: string | null
+          email: string
+          email_status: string
+          email_verified: boolean | null
+          first_name: string | null
+          id: string
+          is_active: boolean | null
+          is_demo: boolean
+          is_house_organizer: boolean
+          last_active_at: string | null
+          last_availability_refresh_sent_at: string | null
+          last_morning_digest_sent_at: string | null
+          last_name: string | null
+          onboarding_completed: boolean | null
+          phone: string | null
+          phone_verified: boolean | null
+          preferred_locale: Database["public"]["Enums"]["locale_enum"] | null
+          profile_picture_url: string | null
+          referral_code: string | null
+          referral_invitation_type: string | null
+          referral_target_id: string | null
+          referred_by: string | null
+          updated_at: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profile"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       admin_suspend_players: {
         Args: {
@@ -11117,50 +11349,6 @@ export type Database = {
       check_in_to_match: {
         Args: { p_latitude?: number; p_longitude?: number; p_match_id: string }
         Returns: Json
-      }
-      admin_profiles: {
-        Args: never
-        Returns: {
-          account_status: Database["public"]["Enums"]["account_status"] | null
-          acquisition_channel: string | null
-          bio: string | null
-          birth_date: string | null
-          created_at: string | null
-          display_name: string | null
-          email: string
-          email_status: string
-          email_verified: boolean | null
-          first_name: string | null
-          id: string
-          is_active: boolean | null
-          is_demo: boolean
-          is_house_organizer: boolean
-          last_active_at: string | null
-          last_availability_refresh_sent_at: string | null
-          last_morning_digest_sent_at: string | null
-          last_name: string | null
-          onboarding_completed: boolean | null
-          phone: string | null
-          phone_verified: boolean | null
-          preferred_locale: Database["public"]["Enums"]["locale_enum"] | null
-          profile_picture_url: string | null
-          referral_code: string | null
-          referral_invitation_type: string | null
-          referral_target_id: string | null
-          referred_by: string | null
-          updated_at: string | null
-          utm_campaign: string | null
-          utm_content: string | null
-          utm_medium: string | null
-          utm_source: string | null
-          utm_term: string | null
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "profile"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
       check_peer_verification_threshold: {
         Args: { p_player_id: string; p_sport_id: string; p_threshold?: number }
@@ -13870,33 +14058,20 @@ export type Database = {
         Args: { p_player_id: string; p_sport_id: string }
         Returns: undefined
       }
-      log_admin_action:
-        | {
-            Args: {
-              p_action_type: Database["public"]["Enums"]["admin_action_type_enum"]
-              p_admin_id: string
-              p_entity_id?: string
-              p_entity_type: Database["public"]["Enums"]["admin_entity_type_enum"]
-              p_metadata?: Json
-              p_new_data?: Json
-              p_old_data?: Json
-            }
-            Returns: string
-          }
-        | {
-            Args: {
-              p_action_type: string
-              p_admin_id: string
-              p_entity_id?: string
-              p_entity_name?: string
-              p_entity_type: string
-              p_metadata?: Json
-              p_new_data?: Json
-              p_old_data?: Json
-              p_severity?: string
-            }
-            Returns: string
-          }
+      log_admin_action: {
+        Args: {
+          p_action_type: Database["public"]["Enums"]["admin_action_type_enum"]
+          p_admin_id: string
+          p_entity_id?: string
+          p_entity_name?: string
+          p_entity_type: Database["public"]["Enums"]["admin_entity_type_enum"]
+          p_metadata?: Json
+          p_new_data?: Json
+          p_old_data?: Json
+          p_severity?: string
+        }
+        Returns: string
+      }
       log_referral_click: {
         Args: {
           p_device_fingerprint: string
@@ -16100,6 +16275,15 @@ export type Database = {
         Args: { p_code: string; p_fr: boolean }
         Returns: string
       }
+      take_request_slot: {
+        Args: {
+          p_bucket: string
+          p_limit: number
+          p_visitor: string
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       tournament_accept_invite: {
         Args: { p_partner_id?: string; p_tournament_id: string }
         Returns: {
@@ -17812,6 +17996,7 @@ export type Database = {
         | "login"
         | "logout"
         | "settings_change"
+        | "send"
       admin_entity_type_enum:
         | "player"
         | "profile"
@@ -17823,6 +18008,8 @@ export type Database = {
         | "network"
         | "admin"
         | "system"
+        | "email_broadcast"
+        | "referral_contest"
       admin_role_enum: "super_admin" | "moderator" | "support" | "analyst"
       app_role_enum: "player" | "organization_member" | "admin"
       audit_scope:
@@ -18497,6 +18684,7 @@ export const Constants = {
         "login",
         "logout",
         "settings_change",
+        "send",
       ],
       admin_entity_type_enum: [
         "player",
@@ -18509,6 +18697,8 @@ export const Constants = {
         "network",
         "admin",
         "system",
+        "email_broadcast",
+        "referral_contest",
       ],
       admin_role_enum: ["super_admin", "moderator", "support", "analyst"],
       app_role_enum: ["player", "organization_member", "admin"],
@@ -19090,4 +19280,3 @@ export const Constants = {
     },
   },
 } as const
-

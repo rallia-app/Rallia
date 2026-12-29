@@ -1,3 +1,4 @@
+import { PLACES_LIMITS, refuseOverLimit } from '@/lib/request-limit';
 import { geocodePostalCode } from '@/lib/places/server';
 import { normalizePostalCode, shouldUseApiMocks } from '@rallia/shared-utils';
 import { mockGeocodePostalCode } from '@rallia/shared-hooks/src/devMocks/googlePlaces';
@@ -14,6 +15,11 @@ export async function POST(request: NextRequest) {
     const normalized = normalizePostalCode(postalCode);
     if (!normalized) {
       return NextResponse.json({ error: 'Invalid postal code' }, { status: 400 });
+    }
+
+    if (!shouldUseApiMocks()) {
+      const refusal = await refuseOverLimit(request, PLACES_LIMITS);
+      if (refusal) return refusal;
     }
 
     const location = shouldUseApiMocks()

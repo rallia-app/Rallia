@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuth, type OAuthProvider } from '@rallia/shared-hooks';
+import { readSignInErrorCode } from '@rallia/shared-utils';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
@@ -64,10 +65,9 @@ export function OrganizationSignInForm({
   const [email, setEmail] = useState(initialEmail ?? '');
   const [otp, setOtp] = useState('');
   const [authState, setAuthState] = useState<AuthState>('initial');
+  const initialErrorCode = readSignInErrorCode(initialError);
   const [errorMessage, setErrorMessage] = useState<string | null>(
-    initialError
-      ? authErrorMessage({ message: decodeURIComponent(initialError) }, t('unexpectedError'))
-      : null
+    initialErrorCode ? t(`errors.${initialErrorCode}`) : null
   );
   const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | null>(null);
 

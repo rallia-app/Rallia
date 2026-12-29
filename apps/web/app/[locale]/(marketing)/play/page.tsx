@@ -7,6 +7,7 @@ import PlayExplorer from './_components/play-explorer';
 import type { PublicMatch } from './_components/public-match-card';
 
 import { JsonLd, sportsEventJsonLd } from '@/components/json-ld';
+import { PUBLIC_MATCH_SELECT, toPublicMatch } from '@/lib/match/public-match';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
@@ -50,16 +51,14 @@ async function getInitialMatches(): Promise<PublicMatch[]> {
   // Step 2: Hydrate full match details
   const { data: matches } = await supabase
     .from('match')
-    .select(
-      `*, sport:sport_id (name, slug), facility:facility_id (name, city, latitude, longitude), court:court_id (name), participants:match_participant (id, status, is_host, player_id, player:player_id (profile!player_id_fkey (display_name, profile_picture_url))), min_rating_score:min_rating_score_id (label)`
-    )
+    .select(PUBLIC_MATCH_SELECT)
     .in('id', matchIds);
 
   // Preserve RPC ordering
   const matchMap = new Map((matches ?? []).map(m => [m.id, m]));
   return matchIds
     .filter(id => matchMap.has(id))
-    .map(id => matchMap.get(id)!) as unknown as PublicMatch[];
+    .map(id => toPublicMatch(matchMap.get(id)!, null)) as unknown as PublicMatch[];
 }
 
 async function getInitialFacilities(): Promise<FacilitySearchResult[]> {

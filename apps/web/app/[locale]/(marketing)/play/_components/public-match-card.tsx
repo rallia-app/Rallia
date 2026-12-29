@@ -25,10 +25,10 @@ import { cn } from '@/lib/utils';
 // ---------------------------------------------------------------------------
 
 export interface PublicMatchParticipant {
-  id: string;
   status: string;
   is_host: boolean;
-  player_id: string;
+  /** Only on the viewer's own place. */
+  player_id?: string;
   player: {
     profile: {
       display_name: string | null;
@@ -49,10 +49,8 @@ export interface PublicMatch {
   is_court_free: boolean | null;
   estimated_cost: number | null;
   location_name: string | null;
-  location_address?: string | null;
   custom_latitude?: number | null;
   custom_longitude?: number | null;
-  notes?: string | null;
   sport: { name: string; slug: string } | null;
   facility: {
     name: string;

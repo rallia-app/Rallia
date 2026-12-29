@@ -61,7 +61,7 @@ export function PaymentSettingsClient({
 
     const errorParam = searchParams.get('error');
     if (errorParam) {
-      setError(t(`errors.${errorParam}`) || t('errors.unknown'));
+      setError(t(t.has(`errors.${errorParam}`) ? `errors.${errorParam}` : 'errors.unknown'));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, t]);

@@ -20,6 +20,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
     const { searchParams } = request.nextUrl;
     const template = searchParams.get('template') || '';
     const locale = searchParams.get('locale') || 'en-US';
@@ -50,6 +54,8 @@ export async function GET(request: NextRequest) {
     const response = await fetch(url.toString(), {
       headers: {
         Authorization: `Bearer ${anonKey}`,
+        // The function checks this session itself: its address is public.
+        'x-admin-token': session?.access_token ?? '',
       },
     });
 

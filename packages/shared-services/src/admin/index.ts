@@ -16,8 +16,7 @@ export type {
   AdminUserDetail,
   AdminSportProfile,
   AdminMatchSummary,
-  EditableProfileFields,
-  AdminAuditLogEntry,
+  ExportedPlayer,
   CertifyRatingParams,
 } from './adminService';
 
@@ -25,9 +24,9 @@ export type {
 export {
   fetchAdminUsers,
   fetchAdminUserDetail,
+  exportPlayers,
   getActivePlayerBan,
   getPlayerBanHistory,
-  updatePlayerProfile,
   adminCertifyRating,
 } from './adminService';
 
@@ -162,13 +161,7 @@ export {
   getAuditLogStats,
   getEntityAuditHistory,
   getAdminActivityHistory,
-  logUserView,
-  logUserBan,
-  logUserUnban,
   logDataExport,
-  logAdminLogin,
-  logConfigChange,
-  logSearchAction,
   getActionTypeLabel,
   getActionTypeIcon,
   getSeverityColor,

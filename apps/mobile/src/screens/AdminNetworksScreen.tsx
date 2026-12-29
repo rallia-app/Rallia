@@ -51,7 +51,6 @@ import {
   useTheme,
   useAdminNetworks,
   useAdminStatus,
-  hasMinimumRole,
   useSports,
   useNetworkLimits,
   type AdminNetworkInfo,
@@ -59,7 +58,7 @@ import {
   type Sport,
 } from '@rallia/shared-hooks';
 import { Logger } from '@rallia/shared-services';
-import { getCoverImageUrl, lightHaptic, selectionHaptic } from '@rallia/shared-utils';
+import { adminCan, getCoverImageUrl, lightHaptic, selectionHaptic } from '@rallia/shared-utils';
 
 import { SportIcon } from '#/components/SportIcon';
 import { useTranslation } from '#/hooks';
@@ -403,8 +402,8 @@ const AdminNetworksScreen: React.FC = () => {
   }, [networkType, searchQuery, setFilters]);
 
   // Access check
-  const hasAccess = isAdmin && hasMinimumRole(role, 'support');
-  const canEditLimits = isAdmin && hasMinimumRole(role, 'super_admin');
+  const hasAccess = isAdmin && adminCan(role, 'communities.read');
+  const canEditLimits = isAdmin && adminCan(role, 'settings.manage');
 
   // Sync max members input when limits load
   useEffect(() => {

@@ -39,16 +39,21 @@ const ACTION_TYPES: AuditActionType[] = [
   'export',
   'login',
   'logout',
-  'search',
-  'config_change',
+  'send',
+  'settings_change',
 ];
 const ENTITY_TYPES: AuditEntityType[] = [
   'player',
+  'profile',
   'match',
+  'organization',
+  'facility',
   'report',
+  'conversation',
+  'network',
+  'email_broadcast',
+  'referral_contest',
   'admin',
-  'analytics',
-  'settings',
   'system',
 ];
 const SEVERITIES: AuditSeverity[] = ['info', 'warning', 'critical'];
@@ -137,7 +142,7 @@ export function AuditLogView() {
             <SelectItem value="all">{t('filterByEntity')}</SelectItem>
             {ENTITY_TYPES.map(e => (
               <SelectItem key={e} value={e}>
-                {e}
+                {e.replace('_', ' ')}
               </SelectItem>
             ))}
           </SelectContent>
