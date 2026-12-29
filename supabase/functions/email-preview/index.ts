@@ -2,11 +2,13 @@
  * Email Preview Gallery
  * Renders all email templates with mock data for visual testing.
  *
- * Usage:
- *   supabase functions serve --no-verify-jwt
- *   open http://localhost:54321/functions/v1/email-preview
+ * Opened from the admin pages only: every request needs the session of an
+ * admin allowed to send communications in the x-admin-token header.
  */
 
+import { createClient } from '@supabase/supabase-js';
+
+import { refuseUnlessAdmin } from '../_shared/admin-session.ts';
 import { generateEmailHtml } from '../send-notification/templates/match.ts';
 import { renderOrgEmail } from '../send-notification/templates/organization.ts';
 import { renderInvitationEmail } from '../send-email/templates/invitation.ts';
@@ -1871,7 +1873,26 @@ function renderTemplateFrame(templateId: string, locale: string, mode: string): 
 // Handler
 // ---------------------------------------------------------------------------
 
-Deno.serve((req: Request) => {
+const supabase = createClient(
+  Deno.env.get('SUPABASE_URL')!,
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+);
+
+async function adminRole(token: string): Promise<{ role: string | null } | null> {
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data.user) return null;
+  const { data: admin } = await supabase
+    .from('admin')
+    .select('role')
+    .eq('id', data.user.id)
+    .maybeSingle();
+  return { role: admin?.role ?? null };
+}
+
+Deno.serve(async (req: Request) => {
+  const refusal = await refuseUnlessAdmin(req, ['super_admin', 'moderator'], adminRole);
+  if (refusal) return refusal;
+
   const url = new URL(req.url);
   const templateId = url.searchParams.get('template');
   const locale = url.searchParams.get('locale') || 'en-US';

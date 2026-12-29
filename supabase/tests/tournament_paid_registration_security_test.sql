@@ -107,7 +107,7 @@ RETURNS uuid LANGUAGE plpgsql AS $$
 DECLARE v_reg uuid;
 BEGIN
     PERFORM set_config('request.jwt.claims', json_build_object('sub', p_player::text)::text, true);
-    SELECT registration_id INTO v_reg FROM tournament_begin_paid_registration(p_tid, p_partner);
+    SELECT registration_id INTO v_reg FROM tournament_begin_paid_registration(p_tid, p_partner, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     RETURN v_reg;
 END $$;
 
@@ -287,7 +287,7 @@ BEGIN
     UPDATE tournaments SET min_rating = v_rating + 0.5 WHERE id = v_tid;
     v_ok := false;
     PERFORM pg_temp.as_player(v_rated);
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid, NULL);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, NULL, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'RATING_TOO_LOW'); END;
     ASSERT v_ok, '3a: below-floor player must raise RATING_TOO_LOW';
     ASSERT NOT EXISTS (SELECT 1 FROM tournament_registrations WHERE tournament_id = v_tid AND user_id = v_rated),
@@ -297,7 +297,7 @@ BEGIN
     --     clear margin below so numeric(3,1) rounding can't spuriously trip it.
     UPDATE tournaments SET min_rating = v_rating - 0.5 WHERE id = v_tid;
     PERFORM pg_temp.as_player(v_rated);
-    PERFORM tournament_begin_paid_registration(v_tid, NULL);
+    PERFORM tournament_begin_paid_registration(v_tid, NULL, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     SELECT status INTO v_st FROM tournament_registrations WHERE tournament_id = v_tid AND user_id = v_rated;
     ASSERT v_st = 'payment_pending', '3b: above-floor player must be allowed, got ' || v_st;
 
@@ -306,7 +306,7 @@ BEGIN
     PERFORM pg_temp.open_paid(v_org, v_tid);
     v_ok := false;
     PERFORM pg_temp.as_player(v_players[2]);
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid, v_players[3]);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, v_players[3], p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'PARTNER_NOT_ALLOWED'); END;
     ASSERT v_ok, '3c: partner on a singles draw must raise PARTNER_NOT_ALLOWED';
 
@@ -317,17 +317,17 @@ BEGIN
     PERFORM pg_temp.as_player(v_players[2]);
 
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid, NULL);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, NULL, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'PARTNER_REQUIRED'); END;
     ASSERT v_ok, '3d: doubles with no partner must raise PARTNER_REQUIRED';
 
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid, v_players[2]);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, v_players[2], p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'PARTNER_INVALID'); END;
     ASSERT v_ok, '3d: self as partner must raise PARTNER_INVALID';
 
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid, gen_random_uuid());
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, gen_random_uuid(), p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'PARTNER_INVALID'); END;
     ASSERT v_ok, '3d: ghost partner must raise PARTNER_INVALID';
 
@@ -337,16 +337,16 @@ BEGIN
      LIMIT 1;
     ASSERT v_nontennis IS NOT NULL, '3d: need a non-tennis player';
     v_ok := false;
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid, v_nontennis);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, v_nontennis, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'PARTNER_SPORT_MISMATCH'); END;
     ASSERT v_ok, '3d: partner not playing the sport must raise PARTNER_SPORT_MISMATCH';
 
     -- 3e. legit doubles reserves, then the same partner can't be double-booked.
     PERFORM pg_temp.as_player(v_players[2]);
-    PERFORM tournament_begin_paid_registration(v_tid, v_players[3]);
+    PERFORM tournament_begin_paid_registration(v_tid, v_players[3], p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     v_ok := false;
     PERFORM pg_temp.as_player(v_players[4]);
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid, v_players[3]);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, v_players[3], p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'PARTNER_ALREADY_REGISTERED'); END;
     ASSERT v_ok, '3e: double-booked partner must raise PARTNER_ALREADY_REGISTERED';
 
@@ -358,7 +358,7 @@ BEGIN
      WHERE tournament_id = v_tid AND user_id = v_players[2];
     v_ok := false;
     PERFORM pg_temp.as_player(v_players[2]);
-    BEGIN PERFORM tournament_begin_paid_registration(v_tid, NULL);
+    BEGIN PERFORM tournament_begin_paid_registration(v_tid, NULL, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
     EXCEPTION WHEN OTHERS THEN v_ok := (SQLERRM = 'REGISTRATION_REMOVED'); END;
     ASSERT v_ok, '3f: disqualified player must raise REGISTRATION_REMOVED';
 

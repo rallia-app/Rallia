@@ -99,7 +99,7 @@ BEGIN
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-S3] One qualifier 16', (SELECT id FROM sport WHERE name = 'tennis'), 16::smallint,
         now() + interval '7 days', now() + interval '28 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
 
     -- tournament_create defaults qualifiers_per_pool to 2; Série 3 runs on 1.
     UPDATE tournaments SET pool_size = 4, qualifiers_per_pool = 1 WHERE id = v_t.id;

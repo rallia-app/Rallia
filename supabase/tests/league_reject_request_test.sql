@@ -64,7 +64,7 @@ BEGIN
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
     v_league := public.league_create(
-        p_name => 'Reject test', p_sport_id => v_sport, p_join_mode => 'approval');
+        p_name => 'Reject test', p_sport_id => v_sport, p_join_mode => 'approval', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     -- ------------------------------------------------------------------

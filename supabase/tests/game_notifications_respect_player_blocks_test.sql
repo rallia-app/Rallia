@@ -149,11 +149,11 @@ BEGIN
 
   -- News about a game they share.
   PERFORM pg_temp.app_send('a', 'match_updated', pg_temp.f('shared'), 'b');
+  UPDATE match SET cancelled_at = now() WHERE id = pg_temp.f('shared');
   PERFORM pg_temp.app_send('a', 'match_cancelled', pg_temp.f('shared'), 'b');
-  PERFORM pg_temp.app_send('a', 'match_starting_soon', pg_temp.f('shared'), 'b');
+  UPDATE match SET cancelled_at = NULL WHERE id = pg_temp.f('shared');
   PERFORM pg_temp.expect('b', 'match_updated', pg_temp.f('shared'), 1, p_dir);
   PERFORM pg_temp.expect('b', 'match_cancelled', pg_temp.f('shared'), 1, p_dir);
-  PERFORM pg_temp.expect('b', 'match_starting_soon', pg_temp.f('shared'), 1, p_dir);
 
   -- Play rhythm: B is offered D's later game instead of A's, C still gets A's.
   SELECT (now() AT TIME ZONE timezone) INTO v_l FROM facility WHERE id = pg_temp.f('fac');

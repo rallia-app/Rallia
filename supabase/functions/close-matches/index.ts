@@ -26,6 +26,7 @@ import {
   withPrivateOutcomes,
   isMutualCancellation,
   getNoShowPlayerIds,
+  ignoreFalseNoShows,
   aggregateFeedback,
   determineReputationEventTypes,
 } from './closure-logic.ts';
@@ -183,7 +184,7 @@ async function getMatchParticipants(matchId: string): Promise<MatchParticipant[]
   const { data, error } = await supabase
     .from('match_participant')
     .select(
-      'id, player_id, match_outcome, feedback_completed, answer:match_outcome_answer(outcome)'
+      'id, player_id, match_outcome, feedback_completed, checked_in_at, answer:match_outcome_answer(outcome)'
     )
     .eq('match_id', matchId)
     .eq('status', 'joined');
@@ -308,10 +309,11 @@ async function processMatch(
 
   try {
     // Get participants and feedback
-    const [participants, feedback] = await Promise.all([
+    const [participants, allFeedback] = await Promise.all([
       getMatchParticipants(matchId),
       getMatchFeedback(matchId),
     ]);
+    const feedback = ignoreFalseNoShows(allFeedback, participants);
 
     if (participants.length === 0) {
       await closeMatch(matchId);

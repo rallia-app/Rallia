@@ -44,7 +44,7 @@ BEGIN
     PERFORM pg_temp.staff_on(p_org);
     v_league := public.league_create(
         p_name => p_name, p_sport_id => v_sport,
-        p_join_mode => 'open', p_rules_override => p_rules);
+        p_join_mode => 'open', p_rules_override => p_rules, p_visibility => 'public');
     PERFORM pg_temp.staff_off(p_org);
 
     PERFORM pg_temp.as_user(p_opponent);

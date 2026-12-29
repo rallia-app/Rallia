@@ -122,7 +122,7 @@ BEGIN
     PERFORM pg_temp.staff_on(v_org);
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-DL] Paid ladder', (SELECT id FROM sport WHERE name = 'tennis'), 4::smallint,
-        now() + interval '1 day', now() + interval '20 days');
+        now() + interval '1 day', now() + interval '20 days', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     UPDATE tournaments
        SET entry_fee_cents = 1500, currency = 'CAD', fee_payer = 'player_pays',
@@ -135,7 +135,7 @@ BEGIN
 
     FOR i IN 1..4 LOOP
         PERFORM pg_temp.as_user(v_players[i]);
-        SELECT * INTO v_res FROM public.tournament_begin_paid_registration(v_t.id, NULL);
+        SELECT * INTO v_res FROM public.tournament_begin_paid_registration(v_t.id, NULL, p_terms_version => (SELECT max(version) FROM lt_participation_terms));
         PERFORM pg_temp.mark_paid(v_res.registration_id);
     END LOOP;
 

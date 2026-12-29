@@ -133,9 +133,12 @@ LANGUAGE plpgsql AS $$
 DECLARE v_id uuid;
 BEGIN
     INSERT INTO public.message (conversation_id, sender_id, content, message_type, metadata)
-    VALUES (p_conv, p_sender, 'When are we playing?', 'user',
-            jsonb_build_object('kind', 'match_organizer'))
+    VALUES (p_conv, p_sender, 'When are we playing?', 'match_organizer',
+            jsonb_build_object('options', jsonb_build_array(jsonb_build_object('slot_start', now() + interval '4 days'))))
     RETURNING id INTO v_id;
+    -- Everyone in the chat is good with it.
+    INSERT INTO public.match_time_vote (message_id, player_id, option_index)
+    SELECT v_id, player_id, 0 FROM public.conversation_participant WHERE conversation_id = p_conv;
     RETURN v_id;
 END $$;
 

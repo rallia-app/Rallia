@@ -68,8 +68,8 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_count FROM public.insert_notifications(jsonb_build_array(
-    jsonb_build_object('user_id', v_host, 'type', 'match_updated', 'target_id', v_match, 'title', 'ok'),
-    jsonb_build_object('user_id', v_stranger, 'type', 'match_updated', 'target_id', v_match, 'title', 'spoof'),
+    jsonb_build_object('user_id', v_host, 'type', 'match_player_joined', 'target_id', v_match, 'title', 'ok'),
+    jsonb_build_object('user_id', v_stranger, 'type', 'match_player_joined', 'target_id', v_match, 'title', 'spoof'),
     jsonb_build_object('user_id', v_player, 'type', 'reminder', 'title', 'self')));
   IF v_count <> 2 THEN
     RAISE EXCEPTION 'FAIL: batch kept % notifications, expected 2 (host + self)', v_count;

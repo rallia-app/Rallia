@@ -106,7 +106,7 @@ BEGIN
   INSERT INTO admin (id, role) VALUES (v_p[5], 'support');
   PERFORM pg_temp.as_user(v_p[5]);
   SELECT * INTO v_t FROM tournament_create('Blocks', (SELECT id FROM sport WHERE name = 'tennis'),
-    4::smallint, now() + interval '1 day', now() + interval '20 days');
+    4::smallint, now() + interval '1 day', now() + interval '20 days', p_visibility => 'public');
   DELETE FROM admin WHERE id = v_p[5];
   PERFORM tournament_open_registration(v_t.id, v_t.version);
   FOR i IN 1..4 LOOP
@@ -202,7 +202,7 @@ SELECT pg_temp.ck('direct: b cannot propose a time on an old card', pg_temp.try(
   = 'P0001 CARD_NOT_FOUND');
 SELECT pg_temp.ck('direct: b cannot turn an old card into a game', pg_temp.try('b', format(
   'SELECT create_casual_match((SELECT id FROM sport WHERE name = ''tennis''), now() + interval ''2 days'', ARRAY[%L, %L]::uuid[], p_source_message_id => ''b10c0000-0000-4000-8000-000000000007'', p_option_index => 0)',
-  pg_temp.f('a'), pg_temp.f('b'))) = 'P0001 MATCH_UNAVAILABLE');
+  pg_temp.f('a'), pg_temp.f('b'))) = 'P0001 OPTION_NOT_AGREED');
 SELECT pg_temp.ck('direct: and a hears nothing of it', pg_temp.notices('a', 'direct') = 0);
 SELECT pg_temp.ck('direct: b cannot turn the chat into a group', pg_temp.try('b', format(
   'UPDATE conversation SET conversation_type = ''group_chat'' WHERE id = %L', pg_temp.f('direct'))) = 'ok:0');

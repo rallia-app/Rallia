@@ -114,7 +114,7 @@ BEGIN
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-PK] Draw 32', (SELECT id FROM sport WHERE name = 'tennis'), 32::smallint,
         now() + interval '7 days', now() + interval '28 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
 
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;
     PERFORM public.tournament_open_registration(v_t.id, v_ver);
