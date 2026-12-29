@@ -32,12 +32,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Avatar, SelectableChip, Text, useToast } from '@rallia/shared-components';
-import { Logger } from '@rallia/shared-services';
+import { exportPlayers, Logger } from '@rallia/shared-services';
 import {
   useTheme,
   useAdminUsers,
   useAdminStatus,
-  hasMinimumRole,
   type AdminUserInfo,
   type AdminUserStatus,
 } from '@rallia/shared-hooks';
@@ -53,7 +52,7 @@ import {
   neutral,
   status,
 } from '@rallia/design-system';
-import { lightHaptic, getHumanName } from '@rallia/shared-utils';
+import { adminCan, lightHaptic, getHumanName } from '@rallia/shared-utils';
 
 import type { RootStackParamList } from '#/navigation/types';
 import { useTranslation } from '#/hooks';
@@ -143,7 +142,8 @@ const AdminUsersScreen: React.FC = () => {
     });
 
   // Access check
-  const hasAccess = isAdmin && hasMinimumRole(role, 'support');
+  const hasAccess = isAdmin && adminCan(role, 'people.read');
+  const canExport = isAdmin && adminCan(role, 'people.export');
 
   // Handle search
   const handleSearch = useCallback(
@@ -208,16 +208,15 @@ const AdminUsersScreen: React.FC = () => {
       setShowExportMenu(false);
 
       try {
-        // Map users to export format
-        const exportData = users.map(user => ({
-          id: user.id,
-          email: user.email || '',
-          first_name: user.first_name,
-          last_name: user.last_name,
-          created_at: user.created_at,
-          last_active: user.last_sign_in_at,
-          status: user.active_ban ? 'banned' : user.is_active ? 'active' : 'inactive',
-          email_verified: !!user.email,
+        const exported = await exportPlayers(
+          users.map(user => user.id),
+          format
+        );
+        const exportData = exported.map(({ last_active_at, email, ...player }) => ({
+          ...player,
+          email: email ?? '',
+          last_active: last_active_at,
+          email_verified: !!email,
         }));
 
         let success: boolean;
@@ -502,22 +501,24 @@ const AdminUsersScreen: React.FC = () => {
         </TouchableOpacity>
 
         {/* Export Button */}
-        <TouchableOpacity
-          style={[styles.filterButton, { backgroundColor: colors.inputBackground }]}
-          onPress={handleExportPress}
-          disabled={exporting || users.length === 0}
-          activeOpacity={0.7}
-        >
-          {exporting ? (
-            <ActivityIndicator size="small" color={colors.accent} />
-          ) : (
-            <Ionicons
-              name="download-outline"
-              size={20}
-              color={users.length > 0 ? colors.accent : colors.iconMuted}
-            />
-          )}
-        </TouchableOpacity>
+        {canExport && (
+          <TouchableOpacity
+            style={[styles.filterButton, { backgroundColor: colors.inputBackground }]}
+            onPress={handleExportPress}
+            disabled={exporting || users.length === 0}
+            activeOpacity={0.7}
+          >
+            {exporting ? (
+              <ActivityIndicator size="small" color={colors.accent} />
+            ) : (
+              <Ionicons
+                name="download-outline"
+                size={20}
+                color={users.length > 0 ? colors.accent : colors.iconMuted}
+              />
+            )}
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Filter Pills */}

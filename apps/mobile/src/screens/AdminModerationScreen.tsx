@@ -30,7 +30,6 @@ import {
   useReports,
   useBans,
   useAdminStatus,
-  hasMinimumRole,
   type PlayerReport,
   type PlayerBan,
 } from '@rallia/shared-hooks';
@@ -47,7 +46,7 @@ import {
   base,
   status,
 } from '@rallia/design-system';
-import { lightHaptic } from '@rallia/shared-utils';
+import { adminCan, lightHaptic } from '@rallia/shared-utils';
 
 import { useTranslation, type TranslationKey } from '#/hooks';
 import type { RootStackParamList } from '#/navigation/types';
@@ -450,7 +449,7 @@ const AdminModerationScreen: React.FC = () => {
   } = useBans({ pageSize: 20, filters: { isActive: true } });
 
   // Access check
-  const hasAccess = isAdmin && hasMinimumRole(role, 'support');
+  const hasAccess = isAdmin && adminCan(role, 'reports.manage');
 
   // Handle filter change from ModerationFiltersBar
   const handleFiltersChange = useCallback((newFilters: ModerationFilters) => {

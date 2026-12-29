@@ -1,3 +1,4 @@
+import { DONATION_LIMITS, refuseOverLimit } from '@/lib/request-limit';
 import { createDonationPaymentIntent } from '@/lib/stripe/payments';
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
@@ -25,6 +26,9 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const refusal = await refuseOverLimit(request, DONATION_LIMITS);
+    if (refusal) return refusal;
 
     const result = await createDonationPaymentIntent({
       amountCents,

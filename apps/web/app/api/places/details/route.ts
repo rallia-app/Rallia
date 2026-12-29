@@ -1,3 +1,4 @@
+import { PLACES_LIMITS, refuseOverLimit } from '@/lib/request-limit';
 import { fetchPlaceDetails } from '@/lib/places/server';
 import { shouldUseApiMocks } from '@rallia/shared-utils';
 import { mockPlaceDetails } from '@rallia/shared-hooks/src/devMocks/googlePlaces';
@@ -9,6 +10,11 @@ export async function POST(request: NextRequest) {
 
     if (!placeId || typeof placeId !== 'string') {
       return NextResponse.json({ error: 'placeId is required' }, { status: 400 });
+    }
+
+    if (!shouldUseApiMocks()) {
+      const refusal = await refuseOverLimit(request, PLACES_LIMITS);
+      if (refusal) return refusal;
     }
 
     const details = shouldUseApiMocks()

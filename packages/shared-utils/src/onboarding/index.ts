@@ -13,12 +13,20 @@ export const MIN_FAVORITE_FACILITIES = 2;
 
 /** Stable codes returned by get_onboarding_gaps() / complete_onboarding(). */
 export type OnboardingGapCode =
+  | 'name'
+  | 'gender'
+  | 'birth_date'
+  | 'availability'
   | 'postal_code'
   | 'sport'
   | `rating:${string}`
   | `favorites:${string}`;
 
 export interface OnboardingGaps {
+  /** No first name, gender or birth date. Only complete_onboarding() reports it. */
+  personal: boolean;
+  /** No hours. Only complete_onboarding() reports it, and only to the player. */
+  availability: boolean;
   postalCode: boolean;
   sport: boolean;
   /** Sport ids whose player_sport row has no active rating. */
@@ -29,13 +37,17 @@ export interface OnboardingGaps {
 
 export function parseOnboardingGaps(codes: readonly string[] | null | undefined): OnboardingGaps {
   const gaps: OnboardingGaps = {
+    personal: false,
+    availability: false,
     postalCode: false,
     sport: false,
     unratedSportIds: [],
     underFavoritedSportIds: [],
   };
   for (const code of codes ?? []) {
-    if (code === 'postal_code') gaps.postalCode = true;
+    if (code === 'name' || code === 'gender' || code === 'birth_date') gaps.personal = true;
+    else if (code === 'availability') gaps.availability = true;
+    else if (code === 'postal_code') gaps.postalCode = true;
     else if (code === 'sport') gaps.sport = true;
     else if (code.startsWith('rating:')) gaps.unratedSportIds.push(code.slice('rating:'.length));
     else if (code.startsWith('favorites:'))
@@ -46,6 +58,8 @@ export function parseOnboardingGaps(codes: readonly string[] | null | undefined)
 
 export function hasOnboardingGaps(gaps: OnboardingGaps): boolean {
   return (
+    gaps.personal ||
+    gaps.availability ||
     gaps.postalCode ||
     gaps.sport ||
     gaps.unratedSportIds.length > 0 ||

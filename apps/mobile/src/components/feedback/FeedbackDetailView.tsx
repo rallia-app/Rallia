@@ -188,7 +188,7 @@ export const FeedbackDetailView: React.FC<FeedbackDetailViewProps> = ({
 
         {/* Submitter line */}
         <Text size="xs" color={colors.muted} style={styles.submitterLine}>
-          {item.is_anonymous ? t('feedback.browse.anonymous') : t('feedback.browse.byPlayer')}
+          {t('feedback.browse.byPlayer')}
           {' · '}
           {new Date(item.created_at).toLocaleDateString()}
         </Text>

@@ -118,8 +118,11 @@ export function AddCommunityMemberActionSheet({ payload }: SheetProps<'add-commu
         setAddedMemberIds(prev => [...prev, memberPlayerId]);
         onSuccess?.();
       } catch (error) {
-        const errorMessage =
+        const rawMessage =
           error instanceof Error ? error.message : t('community.failedToAddMember');
+        const errorMessage = rawMessage.includes('This player cannot be added')
+          ? t('community.playerCannotBeAdded')
+          : rawMessage;
         console.error('[AddCommunityMemberModal] Error adding/referring member:', {
           error,
           errorMessage,

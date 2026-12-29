@@ -28,6 +28,16 @@ describe('onboarding minimum', () => {
     expect(hasOnboardingGaps(gaps)).toBe(true);
   });
 
+  it('reads what only the end of sign-up reports', () => {
+    expect(parseOnboardingGaps(['name']).personal).toBe(true);
+    expect(parseOnboardingGaps(['gender']).personal).toBe(true);
+    expect(parseOnboardingGaps(['birth_date']).personal).toBe(true);
+    const gaps = parseOnboardingGaps(['availability']);
+    expect(gaps.personal).toBe(false);
+    expect(gaps.availability).toBe(true);
+    expect(hasOnboardingGaps(gaps)).toBe(true);
+  });
+
   it('reports the no-sport short circuit on its own', () => {
     const gaps = parseOnboardingGaps(['sport']);
     expect(gaps.sport).toBe(true);

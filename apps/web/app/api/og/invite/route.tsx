@@ -20,6 +20,7 @@ import { locales, defaultLocale } from '@rallia/shared-translations';
 
 import { renderMatchCard } from '../_shared/match-card';
 
+import { getEventPreview } from '@/lib/invitations/event-preview';
 import { getSharedMatch } from '@/lib/match/get-match';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { formatDateRange } from '@/lib/format-date-range';
@@ -68,30 +69,28 @@ interface TournamentOgData {
   registeredCount: number;
 }
 
-async function getTournament(id: string): Promise<TournamentOgData | null> {
-  const supabase = untypedServiceRoleClient();
-  const { data } = await supabase
-    .from('tournaments')
-    .select(
-      `
+async function getTournament(id: string, share: string): Promise<TournamentOgData | null> {
+  const preview = await getEventPreview<TournamentOgData>(
+    'tournament',
+    id,
+    share,
+    `
       name, start_date, end_date, city, venue_name, status,
       entry_fee_cents, entry_tax_mode, currency, entry_format, max_participants,
       min_rating, max_rating, prize_money_cents, prize_is_prorated, registration_closes_at, logo_url,
       sport:sport_id (name),
       facility:facility_id (name, city)
     `
-    )
-    .eq('id', id)
-    .single();
-  if (!data) return null;
+  );
+  if (!preview) return null;
 
-  const { count } = await supabase
+  const { count } = await untypedServiceRoleClient()
     .from('tournament_registrations')
     .select('*', { count: 'exact', head: true })
     .eq('tournament_id', id)
     .in('status', ['registered', 'pending']);
 
-  return { ...data, registeredCount: count ?? 0 } as unknown as TournamentOgData;
+  return { ...preview.event, registeredCount: count ?? 0 };
 }
 
 async function getInviter(code: string) {
@@ -255,10 +254,11 @@ export async function GET(request: Request) {
   }
 
   if (type === 'tournament' && id) {
-    const tournament = await getTournament(id);
+    const share = searchParams.get('share') ?? '';
+    const tournament = await getTournament(id, share);
     if (tournament) {
       return searchParams.get('format') === 'story'
-        ? tournamentStoryImage(tournament, id, code, searchParams.get('share') ?? '', locale, fonts)
+        ? tournamentStoryImage(tournament, id, code, share, locale, fonts)
         : tournamentImage(tournament, locale, fonts);
     }
   }

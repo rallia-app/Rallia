@@ -202,6 +202,7 @@ export const JOIN_ERROR_KEYS: RpcErrorOverrides = {
   LEAGUE_NOT_FOUND: 'leagueDetail.joinErrors.leagueNotFound',
   LEAGUE_FULL: 'leagueDetail.joinErrors.leagueFull',
   NOT_INVITED: 'leagueDetail.joinErrors.notInvited',
+  SUSPENSION_STANDS: 'leagueDetail.joinErrors.suspended',
   SPORT_MISMATCH: 'leagueDetail.joinErrors.sportMismatch',
 };
 

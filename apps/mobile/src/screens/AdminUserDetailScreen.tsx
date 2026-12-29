@@ -21,7 +21,6 @@ import {
   ActivityIndicator,
   Alert,
   RefreshControl,
-  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,18 +29,11 @@ import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SheetManager } from 'react-native-actions-sheet';
 import { Avatar, Button, Text } from '@rallia/shared-components';
-import {
-  Logger,
-  moderationService,
-  updatePlayerProfile,
-  adminCertifyRating,
-} from '@rallia/shared-services';
-import type { EditableProfileFields } from '@rallia/shared-services';
+import { Logger, moderationService, adminCertifyRating } from '@rallia/shared-services';
 import {
   useTheme,
   useAdminUserDetail,
   useAdminStatus,
-  hasMinimumRole,
   type AdminUserDetail,
   type AdminSportProfile,
   type AdminMatchSummary,
@@ -56,7 +48,7 @@ import {
   neutral,
   status,
 } from '@rallia/design-system';
-import { lightHaptic, mediumHaptic, getHumanName } from '@rallia/shared-utils';
+import { adminCan, lightHaptic, mediumHaptic, getHumanName } from '@rallia/shared-utils';
 
 import type { RootStackParamList } from '#/navigation/types';
 import { useTranslation, useAuth } from '#/hooks';
@@ -85,9 +77,6 @@ const AdminUserDetailScreen: React.FC = () => {
 
   // State
   const [actionLoading, setActionLoading] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedProfile, setEditedProfile] = useState<Partial<EditableProfileFields>>({});
-  const [saveLoading, setSaveLoading] = useState(false);
   const [certifyingRatingId, setCertifyingRatingId] = useState<string | null>(null);
 
   // Certification modal state
@@ -125,9 +114,9 @@ const AdminUserDetailScreen: React.FC = () => {
   );
 
   // Access check
-  const hasAccess = isAdmin && hasMinimumRole(role, 'support');
-  const canBan = isAdmin && hasMinimumRole(role, 'moderator') && userId !== adminId;
-  const canEdit = isAdmin && hasMinimumRole(role, 'moderator');
+  const hasAccess = isAdmin && adminCan(role, 'people.read');
+  const canBan = isAdmin && adminCan(role, 'people.manage') && userId !== adminId;
+  const canEdit = isAdmin && adminCan(role, 'people.manage');
 
   // Capitalize sport name helper (defined early for use in callbacks)
   const capitalizeSportName = useCallback((name: string) => {
@@ -135,83 +124,6 @@ const AdminUserDetailScreen: React.FC = () => {
       .split(' ')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
-  }, []);
-
-  // Start edit mode
-  const handleStartEdit = useCallback(() => {
-    if (!user || !canEdit) return;
-    lightHaptic();
-    setEditedProfile({
-      first_name: user.first_name || '',
-      last_name: user.last_name || '',
-      display_name: user.display_name || '',
-      email: user.email || '',
-      phone: user.phone_number || '',
-      bio: '', // bio not available on AdminUserDetail
-      city: user.city || '',
-      country: user.country || '',
-      gender: user.gender || '',
-      birth_date: user.date_of_birth || '',
-    });
-    setIsEditing(true);
-  }, [user, canEdit]);
-
-  // Cancel edit mode
-  const handleCancelEdit = useCallback(() => {
-    lightHaptic();
-    setIsEditing(false);
-    setEditedProfile({});
-  }, []);
-
-  // Save profile changes
-  const handleSaveProfile = useCallback(async () => {
-    if (!user || !session?.user?.id || !canEdit) return;
-
-    // Filter out unchanged fields
-    const changes: Partial<EditableProfileFields> = {};
-    if (editedProfile.first_name !== (user.first_name || ''))
-      changes.first_name = editedProfile.first_name;
-    if (editedProfile.last_name !== (user.last_name || ''))
-      changes.last_name = editedProfile.last_name;
-    if (editedProfile.display_name !== (user.display_name || ''))
-      changes.display_name = editedProfile.display_name;
-    if (editedProfile.email !== (user.email || '')) changes.email = editedProfile.email;
-    if (editedProfile.phone !== (user.phone_number || '')) changes.phone = editedProfile.phone;
-    if (editedProfile.bio) changes.bio = editedProfile.bio; // bio can be set even if not visible
-    if (editedProfile.city !== (user.city || '')) changes.city = editedProfile.city;
-    if (editedProfile.country !== (user.country || '')) changes.country = editedProfile.country;
-    if (editedProfile.gender !== (user.gender || '')) changes.gender = editedProfile.gender;
-    if (editedProfile.birth_date !== (user.date_of_birth || ''))
-      changes.birth_date = editedProfile.birth_date;
-
-    if (Object.keys(changes).length === 0) {
-      Alert.alert(t('common.info'), t('admin.users.edit.noChanges'));
-      return;
-    }
-
-    try {
-      mediumHaptic();
-      setSaveLoading(true);
-      await updatePlayerProfile(user.id, session.user.id, changes);
-      Logger.logUserAction('admin_profile_edited', {
-        userId: user.id,
-        fields: Object.keys(changes),
-      });
-      await refetch();
-      setIsEditing(false);
-      setEditedProfile({});
-      Alert.alert(t('common.done'), t('admin.users.edit.saveSuccess'));
-    } catch (err) {
-      console.error('Failed to save profile:', err);
-      Alert.alert(t('common.error'), t('admin.users.edit.saveFailed'));
-    } finally {
-      setSaveLoading(false);
-    }
-  }, [user, session, canEdit, editedProfile, t, refetch]);
-
-  // Update edited field
-  const updateEditField = useCallback((field: keyof EditableProfileFields, value: string) => {
-    setEditedProfile((prev: Partial<EditableProfileFields>) => ({ ...prev, [field]: value }));
   }, []);
 
   // Format date
@@ -307,7 +219,6 @@ const AdminUserDetailScreen: React.FC = () => {
       setCertifyingRatingId(selectedProfile.player_rating_score_id);
       const result = await adminCertifyRating({
         playerRatingScoreId: selectedProfile.player_rating_score_id,
-        adminId: session.user.id,
         action: certificationAction,
       });
 
@@ -377,43 +288,6 @@ const AdminUserDetailScreen: React.FC = () => {
       <Text size="sm" color={colors.text} style={styles.infoValue}>
         {value || '-'}
       </Text>
-    </View>
-  );
-
-  // Render editable field
-  const renderEditableField = (
-    icon: keyof typeof Ionicons.glyphMap,
-    label: string,
-    field: keyof EditableProfileFields,
-    placeholder: string,
-    multiline: boolean = false
-  ) => (
-    <View style={styles.editFieldContainer}>
-      <View style={styles.editFieldLabel}>
-        <Ionicons name={icon} size={18} color={colors.textMuted} />
-        <Text size="sm" color={colors.textMuted}>
-          {label}
-        </Text>
-      </View>
-      <TextInput
-        style={[
-          styles.editFieldInput,
-          {
-            backgroundColor: colors.background,
-            borderColor: colors.border,
-            color: colors.text,
-          },
-          multiline && styles.editFieldMultiline,
-        ]}
-        value={editedProfile[field] || ''}
-        onChangeText={value => updateEditField(field, value)}
-        placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
-        multiline={multiline}
-        numberOfLines={multiline ? 3 : 1}
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
     </View>
   );
 
@@ -840,22 +714,9 @@ const AdminUserDetailScreen: React.FC = () => {
               {t('admin.users.actions.viewProfile')}
             </Text>
           </TouchableOpacity>
-
-          {canEdit && !isEditing && (
-            <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: colors.accentLight }]}
-              onPress={handleStartEdit}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="create-outline" size={20} color={colors.accent} />
-              <Text size="sm" weight="medium" color={colors.accent}>
-                {t('admin.users.actions.edit')}
-              </Text>
-            </TouchableOpacity>
-          )}
         </View>
 
-        {canBan && !isEditing && (
+        {canBan && (
           <View style={styles.suspensionActions}>
             {user.active_ban && (
               <Button
@@ -887,150 +748,31 @@ const AdminUserDetailScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Edit Mode */}
-        {isEditing ? (
-          <View
-            style={[
-              styles.section,
-              { backgroundColor: colors.cardBackground, borderColor: colors.border },
-            ]}
-          >
-            <View style={styles.editHeader}>
-              <Text size="base" weight="semibold" color={colors.text}>
-                {t('admin.users.edit.title')}
-              </Text>
-              <Text size="xs" color={colors.textMuted}>
-                {t('admin.users.edit.description')}
-              </Text>
-            </View>
-
-            {renderEditableField(
-              'person-outline',
-              t('admin.users.edit.firstName'),
-              'first_name',
-              t('admin.users.edit.firstNamePlaceholder')
-            )}
-            {renderEditableField(
-              'person-outline',
-              t('admin.users.edit.lastName'),
-              'last_name',
-              t('admin.users.edit.lastNamePlaceholder')
-            )}
-            {renderEditableField(
-              'at-outline',
-              t('admin.users.edit.displayName'),
-              'display_name',
-              t('admin.users.edit.displayNamePlaceholder')
-            )}
-            {renderEditableField(
-              'mail-outline',
-              t('admin.users.edit.email'),
-              'email',
-              t('admin.users.edit.emailPlaceholder')
-            )}
-            {renderEditableField(
-              'call-outline',
-              t('admin.users.edit.phone'),
-              'phone',
-              t('admin.users.edit.phonePlaceholder')
-            )}
-            {renderEditableField(
-              'document-text-outline',
-              t('admin.users.edit.bio'),
-              'bio',
-              t('admin.users.edit.bioPlaceholder'),
-              true
-            )}
-            {renderEditableField(
-              'location-outline',
-              t('admin.users.edit.city'),
-              'city',
-              t('admin.users.edit.cityPlaceholder')
-            )}
-            {renderEditableField(
-              'globe-outline',
-              t('admin.users.edit.country'),
-              'country',
-              t('admin.users.edit.countryPlaceholder')
-            )}
-            {renderEditableField(
-              'male-female-outline',
-              t('admin.users.edit.gender'),
-              'gender',
-              t('admin.users.edit.genderPlaceholder')
-            )}
-            {renderEditableField(
-              'calendar-outline',
-              t('admin.users.edit.dateOfBirth'),
-              'birth_date',
-              'YYYY-MM-DD'
-            )}
-
-            <View style={styles.editActions}>
-              <TouchableOpacity
-                style={[styles.editActionButton, { backgroundColor: colors.errorBg }]}
-                onPress={handleCancelEdit}
-                disabled={saveLoading}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="close-outline" size={20} color={colors.errorText} />
-                <Text size="sm" weight="semibold" color={colors.errorText}>
-                  {t('common.cancel')}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.editActionButton, { backgroundColor: colors.accent }]}
-                onPress={handleSaveProfile}
-                disabled={saveLoading}
-                activeOpacity={0.7}
-              >
-                {saveLoading ? (
-                  <ActivityIndicator size="small" color={BASE_WHITE} />
-                ) : (
-                  <>
-                    <Ionicons name="checkmark-outline" size={20} color={BASE_WHITE} />
-                    <Text size="sm" weight="semibold" color={BASE_WHITE}>
-                      {t('common.save')}
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        ) : (
-          /* User Information Section */
-          <View
-            style={[
-              styles.section,
-              { backgroundColor: colors.cardBackground, borderColor: colors.border },
-            ]}
-          >
-            <Text size="base" weight="semibold" color={colors.text} style={styles.sectionTitle}>
-              {t('admin.users.sections.userInfo')}
-            </Text>
-            {renderInfoRow('mail-outline', t('admin.users.info.email'), user.email)}
-            {renderInfoRow('call-outline', t('admin.users.info.phone'), user.phone_number)}
-            {renderInfoRow(
-              'location-outline',
-              t('admin.users.info.location'),
-              user.city && user.country
-                ? `${user.city}, ${user.country}`
-                : user.city || user.country
-            )}
-            {renderInfoRow('male-female-outline', t('admin.users.info.gender'), user.gender)}
-            {renderInfoRow(
-              'calendar-outline',
-              t('admin.users.info.birthDate'),
-              user.date_of_birth ? formatDateShort(user.date_of_birth, locale) : null
-            )}
-            {renderInfoRow(
-              'hand-left-outline',
-              t('admin.users.info.playingHand'),
-              user.playing_hand
-            )}
-          </View>
-        )}
+        {/* User Information Section */}
+        <View
+          style={[
+            styles.section,
+            { backgroundColor: colors.cardBackground, borderColor: colors.border },
+          ]}
+        >
+          <Text size="base" weight="semibold" color={colors.text} style={styles.sectionTitle}>
+            {t('admin.users.sections.userInfo')}
+          </Text>
+          {renderInfoRow('mail-outline', t('admin.users.info.email'), user.email)}
+          {renderInfoRow('call-outline', t('admin.users.info.phone'), user.phone_number)}
+          {renderInfoRow(
+            'location-outline',
+            t('admin.users.info.location'),
+            user.city && user.country ? `${user.city}, ${user.country}` : user.city || user.country
+          )}
+          {renderInfoRow('male-female-outline', t('admin.users.info.gender'), user.gender)}
+          {renderInfoRow(
+            'calendar-outline',
+            t('admin.users.info.birthDate'),
+            user.date_of_birth ? formatDateShort(user.date_of_birth, locale) : null
+          )}
+          {renderInfoRow('hand-left-outline', t('admin.users.info.playingHand'), user.playing_hand)}
+        </View>
 
         {/* Account Information Section */}
         <View
@@ -1401,48 +1143,6 @@ const styles = StyleSheet.create({
   },
   footerSpacer: {
     height: spacingPixels[8],
-  },
-  // Edit mode styles
-  editHeader: {
-    marginBottom: spacingPixels[4],
-    gap: spacingPixels[1],
-  },
-  editFieldContainer: {
-    marginBottom: spacingPixels[3],
-  },
-  editFieldLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacingPixels[2],
-    marginBottom: spacingPixels[1],
-  },
-  editFieldInput: {
-    borderWidth: 1,
-    borderRadius: radiusPixels.md,
-    paddingHorizontal: spacingPixels[3],
-    paddingVertical: spacingPixels[2],
-    fontSize: 14,
-  },
-  editFieldMultiline: {
-    minHeight: 80,
-    textAlignVertical: 'top',
-  },
-  editActions: {
-    flexDirection: 'row',
-    gap: spacingPixels[3],
-    marginTop: spacingPixels[4],
-    paddingTop: spacingPixels[4],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(0,0,0,0.1)',
-  },
-  editActionButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacingPixels[3],
-    borderRadius: radiusPixels.lg,
-    gap: spacingPixels[2],
   },
 });
 

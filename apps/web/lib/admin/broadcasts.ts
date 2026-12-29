@@ -190,6 +190,17 @@ function buildSegmentArgs(f: SegmentFilters): SegmentArgs {
   return args;
 }
 
+type RecipientRow = Database['public']['Functions']['get_broadcast_recipients']['Returns'][number];
+
+function toRecipient(row: RecipientRow): Recipient {
+  return {
+    userId: row.user_id,
+    email: row.email,
+    firstName: row.first_name,
+    locale: row.preferred_locale,
+  };
+}
+
 /**
  * Resolve the eligible recipient list for a segment. The RPC already enforces
  * onboarding/active/healthy-email and the admin_broadcast opt-out, so the rows
@@ -203,12 +214,48 @@ export async function resolveSegmentRecipients(
   if (error) {
     throw new Error(`segment recipient resolution failed: ${error.message}`);
   }
-  return (data ?? []).map(r => ({
-    userId: r.user_id,
-    email: r.email,
-    firstName: r.first_name,
-    locale: r.preferred_locale,
-  }));
+  return (data ?? []).map(toRecipient);
+}
+
+/** Addresses of a pasted list that get nothing, and why. */
+export interface RefusedCounts {
+  noAccount: number;
+  notEligible: number;
+}
+
+const EMAIL_CHUNK = 100;
+
+/**
+ * Resolve a pasted list with the same checks as a segment: only accounts that
+ * get_broadcast_recipients returns are written to. An address without an account
+ * is refused.
+ */
+export async function resolveListRecipients(
+  adminDb: AdminDb,
+  emails: string[]
+): Promise<{ recipients: Recipient[]; refused: RefusedCounts }> {
+  const recipients: Recipient[] = [];
+  let withAccount = 0;
+  for (let i = 0; i < emails.length; i += EMAIL_CHUNK) {
+    const chunk = emails.slice(i, i + EMAIL_CHUNK);
+    const [eligible, known] = await Promise.all([
+      adminDb.rpc('get_broadcast_recipients', {}).in('email', chunk),
+      adminDb.from('profile').select('id').in('email', chunk),
+    ]);
+    const error = eligible.error ?? known.error;
+    if (error) {
+      throw new Error(`list recipient resolution failed: ${error.message}`);
+    }
+    recipients.push(...(eligible.data ?? []).map(toRecipient));
+    withAccount += known.data?.length ?? 0;
+  }
+  return {
+    recipients,
+    refused: {
+      noAccount: emails.length - withAccount,
+      notEligible: withAccount - recipients.length,
+    },
+  };
 }
 
 /**

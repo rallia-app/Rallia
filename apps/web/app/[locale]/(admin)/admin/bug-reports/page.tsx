@@ -18,7 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const STATUSES = ['new', 'reviewed', 'in_progress', 'resolved', 'closed'] as const;
 
-type FeedbackRow = Omit<AdminBugReport, 'reporter'> & { player_id: string | null };
+type FeedbackRow = Omit<AdminBugReport, 'reporter' | 'app_version' | 'device_info'> & {
+  sender: { player_id: string | null; app_version: string | null; device_info: unknown } | null;
+};
 
 export default async function AdminBugReportsPage({
   searchParams,
@@ -39,8 +41,8 @@ export default async function AdminBugReportsPage({
   const query = adminDb
     .from('feedback')
     .select(
-      `id, player_id, category, module, subject, message, metadata, status, admin_notes,
-       app_version, device_info, screenshot_urls, upvote_count, visibility, hidden_at,
+      `id, category, module, subject, message, metadata, status, admin_notes,
+       sender:feedback_sender(player_id, app_version, device_info), screenshot_urls, upvote_count, visibility, hidden_at,
        created_at, updated_at`,
       { count: 'exact' }
     )
@@ -86,8 +88,10 @@ export default async function AdminBugReportsPage({
 
   const rows = result?.data ?? [];
 
-  // Resolve reporter names in one batch (feedback stores only player_id).
-  const playerIds = Array.from(new Set(rows.map(r => r.player_id).filter((v): v is string => !!v)));
+  // Resolve reporter names in one batch (feedback_sender stores only player_id).
+  const playerIds = Array.from(
+    new Set(rows.map(r => r.sender?.player_id).filter((v): v is string => !!v))
+  );
   const reporters = new Map<string, { name: string; email: string | null }>();
   if (playerIds.length > 0) {
     const { data: profiles } = await adminDb
@@ -102,12 +106,17 @@ export default async function AdminBugReportsPage({
     }
   }
 
-  const reports: AdminBugReport[] = rows.map(({ player_id, ...row }) => ({
-    ...row,
-    reporter: player_id
-      ? { id: player_id, ...(reporters.get(player_id) ?? { name: player_id, email: null }) }
-      : null,
-  }));
+  const reports: AdminBugReport[] = rows.map(({ sender, ...row }) => {
+    const playerId = sender?.player_id;
+    return {
+      ...row,
+      app_version: sender?.app_version ?? null,
+      device_info: sender?.device_info ?? null,
+      reporter: playerId
+        ? { id: playerId, ...(reporters.get(playerId) ?? { name: playerId, email: null }) }
+        : null,
+    };
+  });
 
   // Status counts across every bug report, independent of the current filters.
   const countResults = await Promise.all(

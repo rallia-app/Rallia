@@ -86,7 +86,11 @@ export function AddGroupMemberActionSheet({ payload }: SheetProps<'add-group-mem
         setAddedMemberIds(prev => [...prev, memberPlayerId]);
         onSuccess?.();
       } catch (error) {
-        toast.error(rpcErrorMessage(error, t, 'groups.failedToAddMember'));
+        toast.error(
+          rpcErrorMessage(error, t, 'groups.failedToAddMember', {
+            'This player cannot be added': 'community.playerCannotBeAdded',
+          })
+        );
       } finally {
         setAddingMemberId(null);
       }
