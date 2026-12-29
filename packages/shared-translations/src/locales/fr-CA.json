@@ -4352,7 +4352,8 @@
       "genderMismatchMessage": "{count} participant(s) ne correspondent pas à la nouvelle préférence de genre. Ils resteront dans la partie mais pourraient ne pas correspondre à votre préférence.",
       "updateAnyway": "Modifier quand même",
       "confirmChangesTitle": "Confirmer les modifications",
-      "confirmChangesMessage": "Vous modifiez {changes}. {count} participant(s) seront notifiés de ces changements.",
+      "confirmChangesMessage": "Tu modifies {changes}. {count} participant(s) seront notifiés de ces changements.",
+      "confirmChangesSilentMessage": "Tu modifies {changes}. Les autres joueurs ne recevront pas de notification.",
       "confirmUpdate": "Modifier la partie",
       "changes": {
         "dateTime": "la date/heure",

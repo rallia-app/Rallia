@@ -187,6 +187,7 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
   const [confirmChangesInfo, setConfirmChangesInfo] = useState({
     changesList: '',
     participantCount: 0,
+    notifiesPlayers: false,
   });
   const [showDiscardEditModal, setShowDiscardEditModal] = useState(false);
   const [showResumeDraftModal, setShowResumeDraftModal] = useState(false);
@@ -740,13 +741,14 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
 
     // Date/Time changes
     if (values.matchDate !== editMatch.match_date) changes.push('date');
-    if (values.startTime !== editMatch.start_time) changes.push('time');
-    if (values.duration !== editMatch.duration) changes.push('duration');
+    if (values.startTime.slice(0, 5) !== editMatch.start_time.slice(0, 5)) changes.push('time');
+    if (values.duration !== initialValues?.duration) changes.push('duration');
 
     // Location changes
     if (values.locationType !== (editMatch.location_type || 'tbd')) changes.push('location');
     if (norm(values.facilityId) !== norm(editMatch.facility_id)) changes.push('location');
-    if (norm(values.locationName) !== norm(editMatch.location_name)) changes.push('location');
+    if (!values.facilityId && norm(values.locationName) !== norm(editMatch.location_name))
+      changes.push('location');
 
     // Format changes
     if (values.format !== editMatch.format) changes.push('format');
@@ -776,7 +778,7 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
 
     // Remove duplicates
     return [...new Set(changes)];
-  }, [editMatch, values]);
+  }, [editMatch, initialValues, values]);
 
   // Perform the actual update
   const performUpdate = useCallback(
@@ -926,7 +928,7 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
         if (impactfulChanges.length > 0) {
           // Build a message describing the changes
           const changeDescriptions: string[] = [];
-          if (impactfulChanges.includes('date') || impactfulChanges.includes('time')) {
+          if (['date', 'time', 'duration'].some(change => impactfulChanges.includes(change))) {
             changeDescriptions.push(t('matchCreation.validation.changes.dateTime'));
           }
           if (impactfulChanges.includes('location')) {
@@ -949,7 +951,14 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
 
           // Show confirmation dialog
           pendingMatchData.current = matchData;
-          setConfirmChangesInfo({ changesList, participantCount: joinedParticipants.length });
+          setConfirmChangesInfo({
+            changesList,
+            participantCount: joinedParticipants.length,
+            // Same rule as updateMatch: only the date, time and place are announced
+            notifiesPlayers: ['date', 'time', 'duration', 'location'].some(change =>
+              impactfulChanges.includes(change)
+            ),
+          });
           setShowConfirmChangesModal(true);
           return;
         }
@@ -1491,7 +1500,11 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
           }
         }}
         title={t('matchCreation.validation.confirmChangesTitle')}
-        message={t('matchCreation.validation.confirmChangesMessage')
+        message={t(
+          confirmChangesInfo.notifiesPlayers
+            ? 'matchCreation.validation.confirmChangesMessage'
+            : 'matchCreation.validation.confirmChangesSilentMessage'
+        )
           .replace('{changes}', confirmChangesInfo.changesList)
           .replace('{count}', String(confirmChangesInfo.participantCount))}
         confirmLabel={t('matchCreation.validation.confirmUpdate')}

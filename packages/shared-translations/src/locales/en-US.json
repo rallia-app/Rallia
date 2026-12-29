@@ -4353,6 +4353,7 @@
       "updateAnyway": "Update Anyway",
       "confirmChangesTitle": "Confirm Changes",
       "confirmChangesMessage": "You're changing {changes}. {count} participant(s) will be notified about these changes.",
+      "confirmChangesSilentMessage": "You're changing {changes}. The other players won't get a notification.",
       "confirmUpdate": "Update Game",
       "changes": {
         "dateTime": "date/time",
