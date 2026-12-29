@@ -95,7 +95,9 @@ interface OverviewTabProps {
   isInvitePending: boolean;
   isInvitedPending: boolean;
   myActiveRegistration: { status: string } | null;
-  myBracketState: 'next' | 'waiting' | 'eliminated' | 'champion' | null;
+  /** The organizer removed the viewer: they can't register again. */
+  isRemovedFromTournament: boolean;
+  myBracketState: 'next' | 'waiting' | 'contested' | 'eliminated' | 'champion' | null;
   myNextMatch: TournamentMatch | null;
   myNextMatchDeadline: string | null;
   /** Pool slate; when set the pane lists every pool game instead of one card. */
@@ -156,6 +158,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   startTileValue,
   registeredCount,
   spotsLeft,
+  isRemovedFromTournament,
   matchProgress,
   totalRounds,
   championName,
@@ -309,15 +312,23 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       />
     )}
 
-    {/* Full house: no docked action to show, so say so here instead. */}
+    {/* Removed or full house: no docked action to show, so say so here instead. */}
     {!isOrganizer &&
       tournament.status === 'registration_open' &&
       !myActiveRegistration &&
-      spotsLeft === 0 && (
+      (isRemovedFromTournament || spotsLeft === 0) && (
         <DashboardCtaCard
-          icon="person-add-outline"
-          title={t('tournamentDetail.dashboard.registerCta.full')}
-          description={t('tournamentDetail.dashboard.registerCta.fullDescription')}
+          icon={isRemovedFromTournament ? 'close-circle-outline' : 'person-add-outline'}
+          title={t(
+            isRemovedFromTournament
+              ? 'tournamentDetail.dashboard.registerCta.removed'
+              : 'tournamentDetail.dashboard.registerCta.full'
+          )}
+          description={t(
+            isRemovedFromTournament
+              ? 'tournamentDetail.dashboard.registerCta.removedDescription'
+              : 'tournamentDetail.dashboard.registerCta.fullDescription'
+          )}
           colors={colors}
         />
       )}
@@ -645,9 +656,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               name={
                 myBracketState === 'eliminated'
                   ? 'flag-outline'
-                  : myBracketState === 'champion'
-                    ? 'trophy-outline'
-                    : 'hourglass-outline'
+                  : myBracketState === 'contested'
+                    ? 'alert-circle-outline'
+                    : myBracketState === 'champion'
+                      ? 'trophy-outline'
+                      : 'hourglass-outline'
               }
               size={18}
               color={colors.textMuted}
@@ -656,9 +669,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               {t(
                 myBracketState === 'eliminated'
                   ? 'tournamentDetail.dashboard.myMatch.eliminated'
-                  : myBracketState === 'champion'
-                    ? 'tournamentDetail.dashboard.myMatch.champion'
-                    : 'tournamentDetail.dashboard.myMatch.waiting'
+                  : myBracketState === 'contested'
+                    ? 'tournamentDetail.dashboard.myMatch.contested'
+                    : myBracketState === 'champion'
+                      ? 'tournamentDetail.dashboard.myMatch.champion'
+                      : 'tournamentDetail.dashboard.myMatch.waiting'
               )}
             </Text>
           </View>

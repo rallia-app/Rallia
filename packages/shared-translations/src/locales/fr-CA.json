@@ -402,8 +402,8 @@
       },
       "match_player_joined": {
         "title": "{playerName} a rejoint ta partie",
-        "body": "{playerName} embarque pour ta partie de {sportName} le {matchDate}. Encore {spotsLeft} à combler.",
-        "body_full": "{playerName} a pris la dernière place. Ta partie de {sportName} le {matchDate} est complète."
+        "body": "{playerName} embarque pour ta partie de {sportName} le {matchDate}{startTime}. Encore {spotsLeft} à combler.",
+        "body_full": "{playerName} a pris la dernière place. Ta partie de {sportName} le {matchDate}{startTime} est complète."
       },
       "match_cancelled": {
         "title": "Ta partie de {sportName} a été annulée",
@@ -3708,7 +3708,7 @@
     "live": "En cours",
     "startingSoon": "Bientôt",
     "startsIn": "Dans {time}",
-    "invitedBanner": "Vous avez été invité(e) à cette partie",
+    "invitedBanner": "On t'invite à cette partie",
     "reliability": "Fiabilité",
     "scoreConfirmProgress": "{confirmed}/{total} confirmés",
     "scoreConfirmProgress_one": "{confirmed}/{total} joueur confirmé",
@@ -4352,7 +4352,8 @@
       "genderMismatchMessage": "{count} participant(s) ne correspondent pas à la nouvelle préférence de genre. Ils resteront dans la partie mais pourraient ne pas correspondre à votre préférence.",
       "updateAnyway": "Modifier quand même",
       "confirmChangesTitle": "Confirmer les modifications",
-      "confirmChangesMessage": "Vous modifiez {changes}. {count} participant(s) seront notifiés de ces changements.",
+      "confirmChangesMessage": "Tu modifies {changes}. {count} participant(s) seront notifiés de ces changements.",
+      "confirmChangesSilentMessage": "Tu modifies {changes}. Les autres joueurs ne recevront pas de notification.",
       "confirmUpdate": "Modifier la partie",
       "changes": {
         "dateTime": "la date/heure",
@@ -5729,6 +5730,8 @@
       "registerCta": {
         "full": "Tournoi complet",
         "fullDescription": "Toutes les places sont prises.",
+        "removed": "Inscription impossible",
+        "removedDescription": "L'organisateur t'a retiré de ce tournoi ou a refusé ta demande.",
         "spotsLeft": "{n} places restantes",
         "spotsLeftTeams": "{n} places d'équipe restantes"
       },
@@ -5760,6 +5763,7 @@
         "organize": "Organise ta partie",
         "organizeError": "Impossible d'ouvrir le chat de la partie. Réessaie.",
         "waiting": "En attente de ton prochain adversaire",
+        "contested": "Score contesté. L'organisateur va trancher.",
         "eliminated": "Tu as été éliminé. Belle performance!",
         "champion": "Tu as gagné le tournoi!"
       },
@@ -8449,7 +8453,10 @@
       "map": "Carte",
       "broadcasts": "Diffusions",
       "referralContests": "Concours de parrainage",
-      "facilityReports": "Signalements de lieux"
+      "facilityReports": "Signalements de lieux",
+      "changeLanguage": "Changer la langue",
+      "collapse": "Réduire",
+      "expand": "Agrandir le menu"
     },
     "emails": {
       "titleMeta": "Courriels - Admin - Rallia",
@@ -9569,6 +9576,13 @@
             "self_declared": "Auto-déclaré",
             "certified": "Certifié",
             "disputed": "Contesté"
+          },
+          "sources": {
+            "self_reported": "Déclaré par le joueur",
+            "api_verified": "Vérifié par API",
+            "peer_verified": "Vérifié par les pairs",
+            "admin_verified": "Vérifié par un admin",
+            "reference_verified": "Vérifié par référence"
           },
           "certificationMethods": {
             "admin": "Admin",

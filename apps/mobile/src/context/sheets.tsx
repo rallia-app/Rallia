@@ -405,6 +405,8 @@ declare module 'react-native-actions-sheet' {
         // A pool row can be cancelled outright; a bracket slot cannot, since
         // somebody still has to advance. Drives which outcomes are offered.
         isPoolMatch?: boolean;
+        // Score to start from when the organizer decides a contested one.
+        contestedScore?: string | null;
         // Participants self-report on their own pairing (fresh completed
         // results only, server-enforced); organizers keep the override copy
         // and the outcome picker.
@@ -474,6 +476,8 @@ declare module 'react-native-actions-sheet' {
         matchFormat?: import('@rallia/shared-types').Enums<'match_format'> | null;
         pointsPerGame?: number | null;
         isEdit?: boolean;
+        // Score to start from when the organizer decides a contested one.
+        contestedScore?: string | null;
         // True when this result leaves no playable match behind, so it closes
         // the session: the sheet confirms before writing it.
         isDecider?: boolean;

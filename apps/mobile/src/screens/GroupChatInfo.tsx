@@ -423,7 +423,10 @@ export default function GroupChatInfoScreen() {
         {/* Actions */}
         <View style={[styles.section, { backgroundColor: isDark ? colors.card : '#FFFFFF' }]}>
           {/* Add Members */}
-          <TouchableOpacity style={styles.sectionRow} onPress={handleAddMember}>
+          <TouchableOpacity
+            style={[styles.sectionRow, !networkInfo?.id && { borderBottomWidth: 0 }]}
+            onPress={handleAddMember}
+          >
             <View style={[styles.sectionIcon, { backgroundColor: primary[100] }]}>
               <Ionicons name="person-add" size={20} color={primary[500]} />
             </View>
@@ -434,20 +437,22 @@ export default function GroupChatInfoScreen() {
             </View>
           </TouchableOpacity>
 
-          {/* Invite via QR */}
-          <TouchableOpacity
-            style={[styles.sectionRow, { borderBottomWidth: 0 }]}
-            onPress={handleInviteViaQR}
-          >
-            <View style={[styles.sectionIcon, { backgroundColor: primary[100] }]}>
-              <Ionicons name="qr-code" size={20} color={primary[500]} />
-            </View>
-            <View style={styles.sectionContent}>
-              <Text style={[styles.sectionLabel, { color: colors.text }]}>
-                {t('chat.groupChat.inviteViaLinkOrQR')}
-              </Text>
-            </View>
-          </TouchableOpacity>
+          {/* Invite via QR: only a group with a network has a link */}
+          {networkInfo?.id && (
+            <TouchableOpacity
+              style={[styles.sectionRow, { borderBottomWidth: 0 }]}
+              onPress={handleInviteViaQR}
+            >
+              <View style={[styles.sectionIcon, { backgroundColor: primary[100] }]}>
+                <Ionicons name="qr-code" size={20} color={primary[500]} />
+              </View>
+              <View style={styles.sectionContent}>
+                <Text style={[styles.sectionLabel, { color: colors.text }]}>
+                  {t('chat.groupChat.inviteViaLinkOrQR')}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Members List Header */}

@@ -229,6 +229,8 @@ export const TournamentDetail: React.FC = () => {
     (myRegistration.status === 'registered' || myRegistration.status === 'pending')
       ? myRegistration
       : null;
+  // Removed or declined by the organizer: the server refuses a new registration.
+  const isRemovedFromTournament = myRegistration?.status === 'disqualified';
 
   // Tournament chat (trigger-managed conversation). RLS only returns it to
   // participants, so an existing id doubles as the access check.
@@ -1831,7 +1833,9 @@ export const TournamentDetail: React.FC = () => {
     !!phaseDeadlineAt &&
     new Date(phaseDeadlineAt).getTime() > Date.now();
 
-  const myBracketState = useMemo<'next' | 'waiting' | 'eliminated' | 'champion' | null>(() => {
+  const myBracketState = useMemo<
+    'next' | 'waiting' | 'contested' | 'eliminated' | 'champion' | null
+  >(() => {
     if (!myRegId || tournament?.status !== 'in_progress') return null;
     if (myNextMatch) {
       return myNextMatch.player1_registration_id && myNextMatch.player2_registration_id
@@ -1842,6 +1846,8 @@ export const TournamentDetail: React.FC = () => {
     const mine = knockoutMatches.filter(
       m => m.player1_registration_id === myRegId || m.player2_registration_id === myRegId
     );
+    // A contested score keeps its winner until the organizer decides.
+    if (mine.some(m => m.status === 'disputed')) return 'contested';
     if (mine.some(m => m.winner_registration_id && m.winner_registration_id !== myRegId)) {
       return 'eliminated';
     }
@@ -2013,6 +2019,7 @@ export const TournamentDetail: React.FC = () => {
             !!totalRounds && match?.bracket_side === 'main' && match?.round_number === totalRounds,
           // A pool row can be cancelled outright; a bracket slot cannot.
           isPoolMatch: match?.pool_number != null,
+          contestedScore: match?.status === 'disputed' ? match.score : null,
           mode,
           onSuccess: () => {
             successHaptic();
@@ -2661,7 +2668,7 @@ export const TournamentDetail: React.FC = () => {
         testID: 'cta-accept-invite',
       };
     }
-    if (!isOrganizer && !myActiveRegistration) {
+    if (!isOrganizer && !myActiveRegistration && !isRemovedFromTournament) {
       if (tournament.status === 'registration_open' && spotsLeft > 0) {
         return {
           label: registerBusy ? registerBusyLabel : withFee(t('tournamentDetail.actions.register')),
@@ -3122,6 +3129,7 @@ export const TournamentDetail: React.FC = () => {
             startTileValue={startTileValue}
             registeredCount={registeredCount}
             spotsLeft={spotsLeft}
+            isRemovedFromTournament={isRemovedFromTournament}
             matchProgress={matchProgress}
             totalRounds={totalRounds}
             championName={championName}

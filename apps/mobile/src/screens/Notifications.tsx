@@ -263,7 +263,8 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
               size="base"
               weight={isUnread ? 'semibold' : 'regular'}
               color={isUnread ? cardColors.text : cardColors.textSecondary}
-              numberOfLines={1}
+              numberOfLines={2}
+              style={styles.titleText}
             >
               {notificationTitle}
             </Text>
@@ -934,6 +935,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: 'auto',
     gap: spacingPixels[2],
+  },
+  titleText: {
+    flexShrink: 1,
   },
   markAllButton: {
     flexDirection: 'row',

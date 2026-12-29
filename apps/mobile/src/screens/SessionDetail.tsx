@@ -576,6 +576,7 @@ export const SessionDetail: React.FC = () => {
           matchFormat: sess?.match_format,
           pointsPerGame: sess?.points_per_game,
           isEdit: isPlayed(m),
+          contestedScore: m.status === 'disputed' ? m.score : null,
           isDecider: isSessionDecider(m),
           mode: isOrganizer ? 'organizer' : 'participant',
           onSuccess: () => {
@@ -1521,6 +1522,7 @@ const styles = StyleSheet.create({
     borderRadius: radiusPixels.lg,
     padding: spacingPixels[3],
     minHeight: 72,
+    marginBottom: spacingPixels[4],
     textAlignVertical: 'top',
   },
   content: { padding: spacingPixels[4], gap: spacingPixels[4] },

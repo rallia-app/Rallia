@@ -30,6 +30,7 @@ import {
   successHaptic,
   warningHaptic,
   deriveWinningSideFromSets,
+  parseSets,
   serializeSets,
   validSetsOf,
   firstSetFailingFormat,
@@ -76,7 +77,7 @@ export function SessionRecordScoreActionSheet({ payload }: SheetProps<'session-r
     [theme, isDark]
   );
 
-  const [sets, setSets] = useState<SetScore[]>([{ player1Score: null, player2Score: null }]);
+  const [sets, setSets] = useState<SetScore[]>(() => parseSets(payload?.contestedScore));
   const [error, setError] = useState<string | null>(null);
 
   const validSets = useMemo(() => validSetsOf(sets), [sets]);

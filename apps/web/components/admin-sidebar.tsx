@@ -293,7 +293,7 @@ export function AdminSidebar() {
                       disabled={isPending}
                     >
                       <Globe className="size-4" />
-                      <span className="sr-only">Change language</span>
+                      <span className="sr-only">{t('changeLanguage')}</span>
                     </Button>
                   </DropdownMenuTrigger>
                 </TooltipTrigger>
@@ -361,10 +361,10 @@ export function AdminSidebar() {
                 onClick={toggleCollapse}
               >
                 <ChevronRight className="size-4" />
-                <span className="sr-only">Expand sidebar</span>
+                <span className="sr-only">{t('expand')}</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="right">Expand sidebar</TooltipContent>
+            <TooltipContent side="right">{t('expand')}</TooltipContent>
           </Tooltip>
         ) : (
           <Button
@@ -372,7 +372,7 @@ export function AdminSidebar() {
             className="w-full justify-between text-muted-foreground hover:text-foreground hover:bg-muted h-9"
             onClick={toggleCollapse}
           >
-            <span className="text-xs">Collapse</span>
+            <span className="text-xs">{t('collapse')}</span>
             <ChevronLeft className="size-4" />
           </Button>
         )}

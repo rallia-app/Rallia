@@ -61,6 +61,7 @@ export default async function UserDetailPage({
   const { id, locale } = await params;
   const t = await getTranslations('admin.users.detail');
   const currentAdminRole = await requireAdminPage('/admin/users');
+  const tAccountStatus = await getTranslations('admin.users.players.accountStatus');
   const tSuspension = await getTranslations('admin.suspension');
   const tReason = await getTranslations('admin.moderation.reportType');
   const supabase = await createClient();
@@ -479,7 +480,7 @@ export default async function UserDetailPage({
                 variant={profile.account_status === 'active' ? 'default' : 'secondary'}
                 className="font-medium"
               >
-                {capitalize(profile.account_status)}
+                {profile.account_status && tAccountStatus(profile.account_status)}
               </Badge>
               {profile.onboarding_completed && (
                 <Badge variant="outline" className="font-medium">
@@ -860,7 +861,7 @@ export default async function UserDetailPage({
               {playerRatingData.source && (
                 <StatCard
                   label={t('rating.source')}
-                  value={playerRatingData.source.toUpperCase()}
+                  value={t(`rating.sources.${playerRatingData.source}`)}
                 />
               )}
             </div>
