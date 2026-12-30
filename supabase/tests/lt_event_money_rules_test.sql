@@ -176,7 +176,7 @@ BEGIN
             ASSERT (SELECT status FROM season_members WHERE id = v_slot) = 'enrolled', 'season: seated again';
         ELSE
             SELECT total_cents INTO v_total FROM tournament_fee_quote(v_ev);
-            SELECT * INTO v FROM tournament_begin_paid_registration(v_ev);
+            SELECT * INTO v FROM tournament_begin_paid_registration(v_ev, NULL, (SELECT max(version) FROM lt_participation_terms));
             ASSERT (SELECT status FROM tournament_registrations WHERE id = v_slot) = 'registered', 'tournament: seated again';
         END IF;
         ASSERT v_total = 0 AND v.payment_id = v_paid AND v.amount_charged_cents = 0, format('no second charge: %s', v);
@@ -189,9 +189,23 @@ BEGIN
         SELECT (CASE WHEN v_season THEN 'membership' ELSE 'registration' END)::audit_scope, COALESCE(season_user_id, tournament_registration_id),
                'withdraw_refund', c.p[3], jsonb_build_object('payment_id', v_paid, 'refundable_entry_cents', 1500)
           FROM lt_registration_payment WHERE id = v_paid;
+        IF NOT v_season THEN
+            -- A private event: without a paid entry, coming back takes an invitation.
+            PERFORM pg_temp.act_as(c.p[3]);
+            BEGIN
+                PERFORM * FROM tournament_begin_paid_registration(v_ev, NULL, (SELECT max(version) FROM lt_participation_terms));
+                RAISE EXCEPTION 'back in a private event without an invitation';
+            EXCEPTION WHEN raise_exception THEN
+                ASSERT SQLERRM = 'PAID_REG_MODE_UNSUPPORTED', SQLERRM;
+            END;
+            PERFORM pg_temp.act_as(NULL);
+            SET LOCAL session_replication_role = replica;
+            UPDATE tournaments SET visibility = 'public' WHERE id = v_ev;
+            SET LOCAL session_replication_role = DEFAULT;
+        END IF;
         PERFORM pg_temp.act_as(c.p[3]);
         IF v_season THEN SELECT * INTO v FROM season_begin_paid_enrollment(v_ev);
-        ELSE SELECT * INTO v FROM tournament_begin_paid_registration(v_ev); END IF;
+        ELSE SELECT * INTO v FROM tournament_begin_paid_registration(v_ev, NULL, (SELECT max(version) FROM lt_participation_terms)); END IF;
         ASSERT v.payment_id <> v_paid AND v.amount_charged_cents > 1500, 'refund granted: pays again';
         PERFORM pg_temp.act_as(NULL);
     END LOOP;

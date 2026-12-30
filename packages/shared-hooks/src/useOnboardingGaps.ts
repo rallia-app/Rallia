@@ -20,6 +20,8 @@ export const onboardingGapsKeys = {
 };
 
 const NO_GAPS: OnboardingGaps = {
+  personal: false,
+  availability: false,
   postalCode: false,
   sport: false,
   unratedSportIds: [],

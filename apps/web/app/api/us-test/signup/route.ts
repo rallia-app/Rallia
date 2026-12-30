@@ -36,7 +36,9 @@ const SignupSchema = z.object({
 /**
  * Records a completed painted-door signup for the US city test and returns
  * the visitor's position on their city's list at their level. Re-submitting the
- * same email in the same city updates the row instead of adding one.
+ * same email in the same city from the same device updates the row. From another
+ * device nothing is saved and the answer looks the same: the email is not
+ * verified, so it could belong to someone else.
  */
 export async function POST(request: NextRequest) {
   const json: unknown = await request.json().catch(() => null);
@@ -56,39 +58,58 @@ export async function POST(request: NextRequest) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
 
   const supabase = createServiceRoleClient();
-  const { data, error } = await supabase
+  const row = {
+    city: body.city,
+    locale: body.locale,
+    format: body.format,
+    level: Number(body.level),
+    postal_code: body.postalCode,
+    first_name: body.firstName,
+    email: body.email,
+    utm,
+    referrer_host: body.referrerHost ?? null,
+    ip_address: ip,
+    user_agent: userAgent || null,
+  };
+  const columns = 'id, city, level, created_at';
+  const { data: inserted, error } = await supabase
     .from('us_market_signup')
-    .upsert(
-      {
-        city: body.city,
-        locale: body.locale,
-        format: body.format,
-        level: Number(body.level),
-        postal_code: body.postalCode,
-        first_name: body.firstName,
-        email: body.email,
-        utm,
-        referrer_host: body.referrerHost ?? null,
-        ip_address: ip,
-        user_agent: userAgent || null,
-      },
-      { onConflict: 'city,email_normalized' }
-    )
-    .select('id, city, level, created_at')
-    .single();
+    .upsert(row, { onConflict: 'city,email_normalized', ignoreDuplicates: true })
+    .select(columns)
+    .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
     console.error('[us-test/signup] insert failed:', error);
     return NextResponse.json({ error: 'INSERT_FAILED' }, { status: 500 });
+  }
+
+  let data = inserted;
+  if (!data && ip && userAgent) {
+    const { data: updated, error: updateError } = await supabase
+      .from('us_market_signup')
+      .update(row)
+      .eq('city', body.city)
+      .eq('email_normalized', body.email.toLowerCase())
+      .eq('ip_address', ip)
+      .eq('user_agent', userAgent)
+      .select(columns)
+      .maybeSingle();
+    if (updateError) {
+      console.error('[us-test/signup] update failed:', updateError);
+      return NextResponse.json({ error: 'INSERT_FAILED' }, { status: 500 });
+    }
+    data = updated;
   }
 
   const { count } = await supabase
     .from('us_market_signup')
     .select('id', { count: 'exact', head: true })
-    .eq('city', data.city)
-    .eq('level', data.level)
-    .lte('created_at', data.created_at);
+    .eq('city', body.city)
+    .eq('level', row.level)
+    .lte('created_at', data?.created_at ?? new Date().toISOString());
   const position = Math.max(1, count ?? 1);
+
+  if (!data) return NextResponse.json({ id: crypto.randomUUID(), position });
 
   // Consent cookie is "am" style: second char 'm' = marketing granted. GPC overrides it.
   const marketingConsent =

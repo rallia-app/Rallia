@@ -26,6 +26,5 @@ tournament_pool_standings_test.sql
 chat_admin_rpcs_caller_guard_sweep_test.sql # passes on some runs
 match_organizer_court_state_test.sql
 match_shared_network_participants_test.sql
-private_game_membership_test.sql
 rpc_caller_guards_sweep3_test.sql
 tournament_ranking_award_test.sql

@@ -438,8 +438,8 @@ BEGIN
             (v_p3,400)
         ) AS t(pid, pts)
     LOOP
-        INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
-        VALUES ('synthetic', v_sport, 8, now(), now(), v_org, 'completed', now())
+        INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
+        VALUES ('public', 'synthetic', v_sport, 8, now(), now(), v_org, 'completed', now())
         RETURNING id INTO v_tid;
         INSERT INTO tournament_registrations (tournament_id, user_id)
         VALUES (v_tid, v_row.pid) RETURNING id INTO v_rid;
@@ -534,26 +534,26 @@ BEGIN
 
     -- Ledger rows (level_bucket column is now history-only, not read by filters):
     -- P_A two rows (200 total), P_B one, P_C one.
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
-      VALUES ('lf', v_sport, 8, now(), now(), v_org, 'completed', now()) RETURNING id INTO v_tid;
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
+      VALUES ('public', 'lf', v_sport, 8, now(), now(), v_org, 'completed', now()) RETURNING id INTO v_tid;
     INSERT INTO tournament_registrations (tournament_id, user_id) VALUES (v_tid, v_pa) RETURNING id INTO v_rid;
     INSERT INTO tournament_ranking_points (season_id, tournament_id, registration_id, user_id, sport_id, level_bucket, placement, multiplier, points)
       VALUES (v_season, v_tid, v_rid, v_pa, v_sport, 'intermediate', 'participated', 1.0, 100);
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
-      VALUES ('lf', v_sport, 8, now(), now(), v_org, 'completed', now()) RETURNING id INTO v_tid;
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
+      VALUES ('public', 'lf', v_sport, 8, now(), now(), v_org, 'completed', now()) RETURNING id INTO v_tid;
     INSERT INTO tournament_registrations (tournament_id, user_id) VALUES (v_tid, v_pa) RETURNING id INTO v_rid;
     INSERT INTO tournament_ranking_points (season_id, tournament_id, registration_id, user_id, sport_id, level_bucket, placement, multiplier, points)
       VALUES (v_season, v_tid, v_rid, v_pa, v_sport, 'intermediate', 'participated', 1.0, 100);
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
-      VALUES ('lf', v_sport, 8, now(), now(), v_org, 'completed', now()) RETURNING id INTO v_tid;
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
+      VALUES ('public', 'lf', v_sport, 8, now(), now(), v_org, 'completed', now()) RETURNING id INTO v_tid;
     INSERT INTO tournament_registrations (tournament_id, user_id) VALUES (v_tid, v_pb) RETURNING id INTO v_rid;
     INSERT INTO tournament_ranking_points (season_id, tournament_id, registration_id, user_id, sport_id, level_bucket, placement, multiplier, points)
       VALUES (v_season, v_tid, v_rid, v_pb, v_sport, 'advanced', 'participated', 1.0, 100);
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
-      VALUES ('lf', v_sport, 8, now(), now(), v_org, 'completed', now()) RETURNING id INTO v_tid;
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date, organizer_id, status, completed_at)
+      VALUES ('public', 'lf', v_sport, 8, now(), now(), v_org, 'completed', now()) RETURNING id INTO v_tid;
     INSERT INTO tournament_registrations (tournament_id, user_id) VALUES (v_tid, v_pc) RETURNING id INTO v_rid;
     INSERT INTO tournament_ranking_points (season_id, tournament_id, registration_id, user_id, sport_id, level_bucket, placement, multiplier, points)
       VALUES (v_season, v_tid, v_rid, v_pc, v_sport, NULL, 'participated', 1.0, 100);
@@ -819,9 +819,9 @@ BEGIN
         (1,  NULL,          0.200)    -- clamp 0.25 → snap floor   → 0.2
     ) AS t(n, min_rating, expected)
     LOOP
-        INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+        INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                                  organizer_id, status, min_rating)
-        VALUES ('mult probe', v_sport, 64, now(), now(), v_org, 'draft', r.min_rating)
+        VALUES ('public', 'mult probe', v_sport, 64, now(), now(), v_org, 'draft', r.min_rating)
         RETURNING id INTO v_tid;
 
         FOR i IN 1..r.n LOOP
@@ -1113,9 +1113,9 @@ BEGIN
             (v_p3, 400, v_expired)
         ) AS t(pid, pts, whn)
     LOOP
-        INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+        INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                                  organizer_id, status, completed_at)
-        VALUES ('rolling', v_sport, 8, v_row.whn, v_row.whn, v_org, 'completed', v_row.whn)
+        VALUES ('public', 'rolling', v_sport, 8, v_row.whn, v_row.whn, v_org, 'completed', v_row.whn)
         RETURNING id INTO v_tid;
         INSERT INTO tournament_registrations (tournament_id, user_id)
         VALUES (v_tid, v_row.pid) RETURNING id INTO v_rid;
@@ -1241,9 +1241,9 @@ BEGIN
             (900, v_soon), (10, v_soon), (700, v_gone)
         ) AS t(pts, whn)
     LOOP
-        INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+        INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                                  organizer_id, status, completed_at)
-        VALUES ('defend', v_sport, 8, v_row.whn, v_row.whn, v_org, 'completed', v_row.whn)
+        VALUES ('public', 'defend', v_sport, 8, v_row.whn, v_row.whn, v_org, 'completed', v_row.whn)
         RETURNING id INTO v_tid;
         INSERT INTO tournament_registrations (tournament_id, user_id)
         VALUES (v_tid, v_me) RETURNING id INTO v_rid;

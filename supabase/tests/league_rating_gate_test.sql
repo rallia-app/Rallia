@@ -103,8 +103,8 @@ BEGIN
     SELECT id INTO v_unrated FROM l_players WHERE idx = 4;
     SELECT id INTO v_org     FROM l_players WHERE idx = 5;
 
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status, min_rating, max_rating)
-    VALUES ('Band 3.5-4.5', v_sport, v_org, 'open', 'active', 3.5, 4.5)
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status, min_rating, max_rating)
+    VALUES ('public', 'Band 3.5-4.5', v_sport, v_org, 'open', 'active', 3.5, 4.5)
     RETURNING id INTO v_lid;
 
     -- In band → active member.
@@ -166,8 +166,8 @@ BEGIN
     SELECT id INTO v_hi  FROM l_players WHERE idx = 3;   -- NTRP 5.0
     SELECT id INTO v_org FROM l_players WHERE idx = 5;
 
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status, max_rating)
-    VALUES ('Ceiling 3.0', v_sport, v_org, 'open', 'active', 3.0)
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status, max_rating)
+    VALUES ('public', 'Ceiling 3.0', v_sport, v_org, 'open', 'active', 3.0)
     RETURNING id INTO v_lid;
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_hi::text)::text, true);
@@ -201,8 +201,8 @@ BEGIN
     SELECT id INTO v_hi  FROM l_players WHERE idx = 3;   -- NTRP 5.0
     SELECT id INTO v_org FROM l_players WHERE idx = 5;
 
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status, min_rating)
-    VALUES ('Floor 3.0', v_sport, v_org, 'open', 'active', 3.0)
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status, min_rating)
+    VALUES ('public', 'Floor 3.0', v_sport, v_org, 'open', 'active', 3.0)
     RETURNING id INTO v_lid;
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_mid::text)::text, true);
@@ -228,8 +228,8 @@ BEGIN
     SELECT id INTO v_unrated FROM l_players WHERE idx = 4;
     SELECT id INTO v_org     FROM l_players WHERE idx = 5;
 
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status)
-    VALUES ('No bounds', v_sport, v_org, 'open', 'active')
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status)
+    VALUES ('public', 'No bounds', v_sport, v_org, 'open', 'active')
     RETURNING id INTO v_lid;
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_unrated::text)::text, true);
@@ -258,8 +258,8 @@ BEGIN
     SELECT id INTO v_org FROM l_players WHERE idx = 5;
 
     -- (a) invite_only league, below the floor, accepted → in.
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status, min_rating, max_rating)
-    VALUES ('Invited band 3.5-4.5', v_sport, v_org, 'invite_only', 'active', 3.5, 4.5)
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status, min_rating, max_rating)
+    VALUES ('public', 'Invited band 3.5-4.5', v_sport, v_org, 'invite_only', 'active', 3.5, 4.5)
     RETURNING id INTO v_lid;
 
     INSERT INTO league_members (league_id, user_id, status, invited_by)
@@ -271,8 +271,8 @@ BEGIN
         'invited below-floor player expected active, got ' || v_row.status;
 
     -- (b) approval league with a ceiling, above it, accepted → in.
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status, max_rating)
-    VALUES ('Invited ceiling 3.0', v_sport, v_org, 'approval', 'active', 3.0)
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status, max_rating)
+    VALUES ('public', 'Invited ceiling 3.0', v_sport, v_org, 'approval', 'active', 3.0)
     RETURNING id INTO v_lid2;
 
     INSERT INTO league_members (league_id, user_id, status, invited_by)
@@ -307,8 +307,8 @@ BEGIN
 
     -- (a) invite_only + a band the invitee misses → accepted anyway, and
     --     logged as accept_invite so both accept paths read alike.
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status, min_rating, max_rating)
-    VALUES ('Join invite band', v_sport, v_org, 'invite_only', 'active', 3.5, 4.5)
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status, min_rating, max_rating)
+    VALUES ('public', 'Join invite band', v_sport, v_org, 'invite_only', 'active', 3.5, 4.5)
     RETURNING id INTO v_lid;
     INSERT INTO league_members (league_id, user_id, status, invited_by)
     VALUES (v_lid, v_low, 'pending', v_org);
@@ -322,8 +322,8 @@ BEGIN
 
     -- (b) invites are not an invite_only thing: league_invite_members places
     --     them on any league, and an approval-mode invitee skips approval.
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status)
-    VALUES ('Join invite approval', v_sport, v_org, 'approval', 'active')
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status)
+    VALUES ('public', 'Join invite approval', v_sport, v_org, 'approval', 'active')
     RETURNING id INTO v_lid;
     INSERT INTO league_members (league_id, user_id, status, invited_by)
     VALUES (v_lid, v_mid, 'pending', v_org);
@@ -335,8 +335,8 @@ BEGIN
     -- (c) a pending row WITHOUT invited_by is a self-request awaiting the
     --     organizer, not an invite. Must still be ALREADY_MEMBER.
     v_raised := false;
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status)
-    VALUES ('Join pending request', v_sport, v_org, 'approval', 'active')
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status)
+    VALUES ('public', 'Join pending request', v_sport, v_org, 'approval', 'active')
     RETURNING id INTO v_lid;
     INSERT INTO league_members (league_id, user_id, status)
     VALUES (v_lid, v_mid, 'pending');
@@ -351,8 +351,8 @@ BEGIN
 
     -- (d) invite_only with no row at all → still NOT_INVITED.
     v_raised := false;
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status)
-    VALUES ('Join uninvited', v_sport, v_org, 'invite_only', 'active')
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status)
+    VALUES ('public', 'Join uninvited', v_sport, v_org, 'invite_only', 'active')
     RETURNING id INTO v_lid;
 
     BEGIN
@@ -364,9 +364,9 @@ BEGIN
     ASSERT v_err = 'NOT_INVITED', 'expected NOT_INVITED, got ' || v_err;
 
     -- (e) an invite also outranks a full roster, same as league_accept_invite.
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status,
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status,
                          member_capacity, waitlist_enabled)
-    VALUES ('Join invite full', v_sport, v_org, 'approval', 'active', 1, false)
+    VALUES ('public', 'Join invite full', v_sport, v_org, 'approval', 'active', 1, false)
     RETURNING id INTO v_lid;
     INSERT INTO league_members (league_id, user_id, status) VALUES (v_lid, v_mid, 'active');
     INSERT INTO league_members (league_id, user_id, status, invited_by)
@@ -393,8 +393,8 @@ BEGIN
     SELECT id INTO v_org FROM l_players WHERE idx = 5;
 
     -- open league: join once, then again.
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status)
-    VALUES ('Rejoin guard', v_sport, v_org, 'open', 'active')
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status)
+    VALUES ('public', 'Rejoin guard', v_sport, v_org, 'open', 'active')
     RETURNING id INTO v_lid;
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_mid::text)::text, true);
@@ -411,8 +411,8 @@ BEGIN
     ASSERT v_err = 'ALREADY_MEMBER', 'expected ALREADY_MEMBER, got ' || v_err;
 
     -- approval league: still lands pending, not active.
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status)
-    VALUES ('Approval guard', v_sport, v_org, 'approval', 'active')
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status)
+    VALUES ('public', 'Approval guard', v_sport, v_org, 'approval', 'active')
     RETURNING id INTO v_lid;
 
     SELECT * INTO v_row FROM league_join(v_lid);
@@ -420,9 +420,9 @@ BEGIN
 
     -- a full open league still rejects an uninvited joiner.
     v_raised := false;
-    INSERT INTO leagues (name, sport_id, organizer_id, join_mode, status,
+    INSERT INTO leagues (visibility, name, sport_id, organizer_id, join_mode, status,
                          member_capacity, waitlist_enabled)
-    VALUES ('Full guard', v_sport, v_org, 'open', 'active', 0, false)
+    VALUES ('public', 'Full guard', v_sport, v_org, 'open', 'active', 0, false)
     RETURNING id INTO v_lid;
 
     BEGIN

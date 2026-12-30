@@ -45,13 +45,12 @@ import {
   useCertifyNetwork,
   useDeleteNetwork,
   useAdminStatus,
-  hasMinimumRole,
   type AdminNetworkMember,
   type AdminNetworkFacility,
 } from '@rallia/shared-hooks';
 import { Logger } from '@rallia/shared-services';
 import type { TranslationKey } from '@rallia/shared-translations';
-import { getCoverImageUrl, lightHaptic, mediumHaptic } from '@rallia/shared-utils';
+import { adminCan, getCoverImageUrl, lightHaptic, mediumHaptic } from '@rallia/shared-utils';
 
 import { useTranslation } from '#/hooks';
 import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
@@ -118,9 +117,9 @@ const AdminNetworkDetailScreen: React.FC = () => {
   );
 
   // Access check
-  const hasAccess = isAdmin && hasMinimumRole(role, 'support');
-  const canCertify = isAdmin && hasMinimumRole(role, 'moderator');
-  const canDelete = isAdmin && hasMinimumRole(role, 'moderator');
+  const hasAccess = isAdmin && adminCan(role, 'communities.read');
+  const canCertify = isAdmin && adminCan(role, 'communities.manage');
+  const canDelete = isAdmin && adminCan(role, 'communities.manage');
 
   // Is community?
   const isCommunity = network?.network_type === 'community';

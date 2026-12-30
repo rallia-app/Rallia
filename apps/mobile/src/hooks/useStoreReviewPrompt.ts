@@ -44,12 +44,6 @@ function getStoreReview(): StoreReviewModule | null {
 export interface MaybePromptOptions {
   /** Override the delay before the native dialog is requested. */
   delayMs?: number;
-  /**
-   * Star rating just given to an opponent, for analytics only. Never affects
-   * whether the prompt fires: gating on it would mean choosing who to ask by
-   * expected positivity.
-   */
-  opponentStarRating?: number | null;
 }
 
 export function useStoreReviewPrompt() {
@@ -77,7 +71,10 @@ export function useStoreReviewPrompt() {
 
       const eligibility = await checkEligibility();
       if (!eligibility.eligible) {
-        return suppress(eligibility.reason);
+        // That reason can come from what the player answered about someone.
+        return suppress(
+          eligibility.reason === 'recent_bad_experience' ? 'not_now' : eligibility.reason
+        );
       }
 
       await new Promise(resolve => setTimeout(resolve, options?.delayMs ?? SETTLE_DELAY_MS));
@@ -101,7 +98,6 @@ export function useStoreReviewPrompt() {
         trigger,
         feedbacks_submitted: eligibility.feedbacksSubmitted,
         prompts_in_window: eligibility.promptsInWindow,
-        opponent_star_rating: options?.opponentStarRating ?? null,
       });
 
       return true;

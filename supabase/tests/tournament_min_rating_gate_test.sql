@@ -92,9 +92,9 @@ BEGIN
     SELECT id INTO v_low FROM t_players WHERE idx = 1;   -- NTRP 2.0
     SELECT id INTO v_hi  FROM t_players WHERE idx = 4;   -- NTRP 5.0
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating)
-    VALUES ('MinRating Open', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'MinRating Open', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'open', 4.0)
     RETURNING id INTO v_tid;
 
@@ -133,9 +133,9 @@ BEGIN
     SELECT id INTO v_low FROM t_players WHERE idx = 1;
     SELECT id INTO v_hi  FROM t_players WHERE idx = 5;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating)
-    VALUES ('MinRating Approval', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'MinRating Approval', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'approval', 4.0)
     RETURNING id INTO v_tid;
 
@@ -170,9 +170,9 @@ BEGIN
     SELECT id INTO v_org FROM t_players WHERE idx = 3;
     SELECT id INTO v_low FROM t_players WHERE idx = 2;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating)
-    VALUES ('MinRating Invite', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'MinRating Invite', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'invite_only', 4.0)
     RETURNING id INTO v_tid;
 
@@ -208,9 +208,9 @@ BEGIN
     SELECT id INTO v_org_low FROM t_players WHERE idx = 1;   -- NTRP 2.0 organizer
     SELECT id INTO v_admin   FROM t_players WHERE idx = 2;   -- NTRP 2.0, promoted below
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating)
-    VALUES ('MinRating OrgFloor', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'MinRating OrgFloor', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org_low, 'registration_open', 'open', 4.0)
     RETURNING id INTO v_tid;
 
@@ -248,9 +248,9 @@ BEGIN
     SELECT id INTO v_capt FROM t_players WHERE idx = 6;   -- NTRP 5.0 captain
     SELECT id INTO v_low_partner FROM t_players WHERE idx = 1;  -- NTRP 2.0 partner
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode, min_rating, entry_format)
-    VALUES ('MinRating Doubles', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'MinRating Doubles', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'registration_open', 'open', 4.0, 'doubles')
     RETURNING id INTO v_tid;
 
@@ -281,9 +281,9 @@ BEGIN
     SELECT sport_id INTO v_sport FROM t_fix;
     SELECT id INTO v_org FROM t_players WHERE idx = 3;
 
-    INSERT INTO tournaments (name, sport_id, max_participants, start_date, end_date,
+    INSERT INTO tournaments (visibility, name, sport_id, max_participants, start_date, end_date,
                              organizer_id, status, registration_mode)
-    VALUES ('MinRating Freeze', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
+    VALUES ('public', 'MinRating Freeze', v_sport, 8, now() + interval '7 days', now() + interval '8 days',
             v_org, 'draft', 'open')
     RETURNING id, version INTO v_tid, v_ver;
 

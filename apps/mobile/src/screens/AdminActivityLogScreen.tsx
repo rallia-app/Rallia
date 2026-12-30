@@ -21,7 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useTheme, useAuditLog, useAuditStats } from '@rallia/shared-hooks';
+import { useAdminStatus, useTheme, useAuditLog, useAuditStats } from '@rallia/shared-hooks';
 import {
   spacingPixels,
   radiusPixels,
@@ -66,8 +66,8 @@ const ACTION_TYPE_OPTIONS: FilterOption[] = [
   { value: 'unban', label: 'Unban' },
   { value: 'export', label: 'Export' },
   { value: 'login', label: 'Login' },
-  { value: 'search', label: 'Search' },
-  { value: 'config_change', label: 'Config Change' },
+  { value: 'send', label: 'Send' },
+  { value: 'settings_change', label: 'Settings Change' },
 ];
 
 const ENTITY_TYPE_OPTIONS: FilterOption[] = [
@@ -75,8 +75,9 @@ const ENTITY_TYPE_OPTIONS: FilterOption[] = [
   { value: 'player', label: 'Players' },
   { value: 'match', label: 'Matches' },
   { value: 'admin', label: 'Admins' },
-  { value: 'analytics', label: 'Analytics' },
-  { value: 'settings', label: 'Settings' },
+  { value: 'network', label: 'Communities' },
+  { value: 'email_broadcast', label: 'Mass e-mails' },
+  { value: 'referral_contest', label: 'Contests' },
   { value: 'system', label: 'System' },
 ];
 
@@ -125,6 +126,7 @@ const AdminActivityLogScreen: React.FC = () => {
   const [showExportMenu, setShowExportMenu] = useState(false);
 
   // Data hooks
+  const { adminId } = useAdminStatus();
   const { logs, isLoading, hasMore, refetch, loadMore, setFilters } = useAuditLog({
     autoFetch: true,
     filters: {
@@ -172,6 +174,13 @@ const AdminActivityLogScreen: React.FC = () => {
           ip_address: (log.metadata?.ip_address as string) || null,
         }));
 
+        const recorded =
+          adminId &&
+          (await auditService.logDataExport(adminId, 'activity_log', exportData.length, {
+            format,
+          }));
+        if (!recorded) throw new Error('The export could not be recorded');
+
         let success: boolean;
         if (format === 'pdf') {
           success = await exportService.exportAuditLogsToPDF(exportData);
@@ -189,7 +198,7 @@ const AdminActivityLogScreen: React.FC = () => {
         setExporting(false);
       }
     },
-    [exporting, logs, toast, t]
+    [exporting, logs, adminId, toast, t]
   );
 
   // Show export menu

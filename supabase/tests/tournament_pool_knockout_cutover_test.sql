@@ -103,7 +103,7 @@ BEGIN
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-PK] Cutover', (SELECT id FROM sport WHERE name = 'tennis'), 8::smallint,
         now() + interval '7 days', now() + interval '21 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_organizer);
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;
     PERFORM public.tournament_open_registration(v_t.id, v_ver);

@@ -262,7 +262,6 @@ export type {
   AdminBanInfo,
   AdminSportProfile,
   AdminMatchSummary,
-  AdminAuditLogEntry,
 } from '@rallia/shared-services';
 
 // Re-export functions for convenience

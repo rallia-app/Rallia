@@ -118,6 +118,49 @@ SET LOCAL session_replication_role = replica;
 UPDATE match SET match_date = date_trunc('week', now())::date - 18 WHERE id IN (SELECT id FROM game);
 SET LOCAL session_replication_role = origin;
 
+-- Shared with a community or a group ------------------------------------------
+-- Its members see the game until it ends, then only the people who played it do.
+SET LOCAL session_replication_role = replica;
+UPDATE match m SET visible_in_communities = g.key <> 'private 3', visible_in_groups = g.key = 'private 3'
+  FROM game g WHERE g.id = m.id AND g.key IN ('private 3','private 4','public tournament','private tournament','community tournament','public league','private league');
+INSERT INTO network (id, name, network_type_id, created_by)
+SELECT gen_random_uuid(), 'Group ' || pg_temp.person('mate'), t.id, pg_temp.person('mate') FROM network_type t WHERE t.name = 'player_group';
+INSERT INTO network_member (network_id, player_id, status)
+SELECT n.id, pg_temp.person(who), 'active' FROM network n, unnest(ARRAY['mate','neighbour']) who WHERE n.name = 'Group ' || pg_temp.person('mate');
+SET LOCAL session_replication_role = origin;
+
+CREATE FUNCTION pg_temp.shared(p_table text, p_column text) RETURNS text LANGUAGE sql AS $$
+  SELECT format('SELECT string_agg(g.key, '', '' ORDER BY g.day DESC) FROM game g
+                  WHERE g.visibility = ''private'' AND EXISTS (SELECT 1 FROM %I x WHERE x.%I = g.id)', p_table, p_column) $$;
+CREATE FUNCTION pg_temp.move_games(p_days int) RETURNS text LANGUAGE sql AS $$
+  SELECT format('UPDATE match SET match_date = (now() AT TIME ZONE ''UTC'')::date + %s WHERE id IN (SELECT id FROM game)', p_days) $$;
+
+SELECT pg_temp.gets('neighbour reads the finished shared games, ' || t, 'neighbour', pg_temp.shared(t, c), 'public tournament, public league')
+  FROM (VALUES ('match','id'), ('match_participant','match_id')) x(t, c);
+SELECT pg_temp.gets(who || ' still reads the finished games they played, ' || t, who, pg_temp.shared(t, c), expected)
+  FROM (VALUES ('match','id'), ('match_participant','match_id')) x(t, c),
+       (VALUES ('mate', 'private 1, private 2, private 3, private 4, public tournament, private tournament, community tournament, public league, private league'),
+               ('host', 'private 1, private 2, private 3, private 4, public tournament, private tournament, community tournament, public league, private league'),
+               ('third', 'private 2')) p(who, expected);
+
+SET LOCAL session_replication_role = replica;
+SELECT pg_temp.move_games(2) AS move \gset
+:move;
+SET LOCAL session_replication_role = origin;
+SELECT pg_temp.gets('neighbour reads the shared games to come, ' || t, 'neighbour', pg_temp.shared(t, c),
+                    'private 3, private 4, public tournament, private tournament, community tournament, public league, private league')
+  FROM (VALUES ('match','id'), ('match_participant','match_id')) x(t, c);
+SET LOCAL session_replication_role = replica;
+UPDATE match SET match_date = date_trunc('week', now())::date - 18 WHERE id IN (SELECT id FROM game);
+SET LOCAL session_replication_role = origin;
+
+SELECT pg_temp.gets('a game is over at its end time: ' || what, 'outsider',
+  format('SELECT private.game_is_over(d::date, d::time, e::time, ''America/Toronto'')
+            FROM (SELECT (now() AT TIME ZONE ''America/Toronto'') + interval %L AS d, (now() AT TIME ZONE ''America/Toronto'') + interval %L AS e) x', d, e), expected)
+  FROM (VALUES ('being played', '-1 hour', '1 minute', 'false'), ('just finished', '-1 hour', '-1 minute', 'true'),
+               ('to come', '1 hour', '2 hours', 'false'), ('finished, past midnight or not', '-14 hours', '-12 hours', 'true')) v(what, d, e, expected);
+
+-- Totals ----------------------------------------------------------------------
 CREATE FUNCTION pg_temp.totals(p_about text) RETURNS text LANGUAGE sql AS $$
   SELECT format('SELECT concat_ws(''|'', count(*), sum(duration::text::int), count(*) FILTER (WHERE created_by = %1$L), count(DISTINCT date_trunc(''week'', match_date)), min(date_trunc(''week'', match_date))::date)
                    FROM public.get_player_played_games(%1$L::uuid)', pg_temp.person(p_about)) $$;

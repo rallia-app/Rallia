@@ -1,12 +1,8 @@
+import { PUBLIC_MATCH_SELECT, toPublicMatch } from '@/lib/match/public-match';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 
 const DEFAULT_LIMIT = 12;
-
-// `profile!player_id_fkey` disambiguates the embed — player now has two FKs to
-// profile (id + certified_organizer_by); PostgREST errors without the hint.
-// Custom lat/lng live directly on the match row and are covered by the `*`.
-const MATCH_SELECT = `*, sport:sport_id (name, slug), facility:facility_id (name, city, latitude, longitude), court:court_id (name), participants:match_participant (id, status, is_host, player_id, player:player_id (profile!player_id_fkey (display_name, profile_picture_url))), min_rating_score:min_rating_score_id (label)`;
 
 // Participation statuses that count as one of "my games" (mirrors getViewerMatchStatus)
 const MINE_STATUSES = ['joined', 'requested', 'waitlisted', 'pending'] as const;
@@ -69,7 +65,7 @@ export async function GET(request: NextRequest) {
     const matchIds = page.map(r => r.match_id);
     const { data: matches, error: matchError } = await supabase
       .from('match')
-      .select(MATCH_SELECT)
+      .select(PUBLIC_MATCH_SELECT)
       .in('id', matchIds);
 
     if (matchError) {
@@ -82,7 +78,7 @@ export async function GET(request: NextRequest) {
     const ordered = page
       .filter(r => matchMap.has(r.match_id))
       .map(r => ({
-        ...matchMap.get(r.match_id)!,
+        ...toPublicMatch(matchMap.get(r.match_id)!, user?.id ?? null),
         distance: r.distance_meters != null ? r.distance_meters / 1000 : null,
       }));
 
@@ -138,7 +134,7 @@ async function getMyMatches({
 
   let query = supabase
     .from('match')
-    .select(MATCH_SELECT)
+    .select(PUBLIC_MATCH_SELECT)
     .in('id', matchIds)
     .is('cancelled_at', null)
     .gte('match_date', today)
@@ -157,7 +153,7 @@ async function getMyMatches({
     return NextResponse.json({ error: 'Failed to fetch matches' }, { status: 500 });
   }
 
-  const rows = matches ?? [];
+  const rows = (matches ?? []).map(m => toPublicMatch(m, user.id));
   const hasMore = rows.length > limit;
   return NextResponse.json({ matches: hasMore ? rows.slice(0, limit) : rows, hasMore });
 }

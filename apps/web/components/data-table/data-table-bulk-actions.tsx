@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { useRouter } from '@/i18n/navigation';
 import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 export interface BulkActionDef {
@@ -21,7 +22,8 @@ export interface BulkActionDef {
   confirmDescription: string | ((count: number) => string);
   confirmLabel: string;
   loadingLabel: string;
-  onExecute: (ids: string[]) => Promise<void>;
+  /** A returned message is shown before the dialog closes. */
+  onExecute: (ids: string[]) => Promise<string | void>;
 }
 
 /** Opens its own dialog instead of the built-in confirmation. */
@@ -46,15 +48,23 @@ export function DataTableBulkActions({
   onActionComplete,
 }: DataTableBulkActionsProps) {
   const router = useRouter();
+  const t = useTranslations('common');
   const [activeAction, setActiveAction] = useState<BulkActionDef | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
+
+  const close = () => {
+    setActiveAction(null);
+    setResult(null);
+  };
 
   const handleExecute = async () => {
     if (!activeAction) return;
     setIsExecuting(true);
     try {
-      await activeAction.onExecute(selectedIds);
-      setActiveAction(null);
+      const message = await activeAction.onExecute(selectedIds);
+      if (message) setResult(message);
+      else close();
       onActionComplete();
       router.refresh();
     } catch (error) {
@@ -65,56 +75,61 @@ export function DataTableBulkActions({
     }
   };
 
-  if (selectedIds.length === 0) return null;
+  if (selectedIds.length === 0 && !result) return null;
 
   return (
     <>
-      <div className="flex items-center gap-4 p-4 bg-muted/50 border-b">
-        <span className="text-sm font-medium">{selectedMessage}</span>
-        {actions.map((action, i) => (
-          <Button
-            key={i}
-            variant={action.variant}
-            size="sm"
-            onClick={() =>
-              'onSelect' in action ? action.onSelect(selectedIds) : setActiveAction(action)
-            }
-            disabled={isExecuting}
-          >
-            {action.icon}
-            {action.label}
-          </Button>
-        ))}
-      </div>
+      {selectedIds.length > 0 && (
+        <div className="flex items-center gap-4 p-4 bg-muted/50 border-b">
+          <span className="text-sm font-medium">{selectedMessage}</span>
+          {actions.map((action, i) => (
+            <Button
+              key={i}
+              variant={action.variant}
+              size="sm"
+              onClick={() =>
+                'onSelect' in action ? action.onSelect(selectedIds) : setActiveAction(action)
+              }
+              disabled={isExecuting}
+            >
+              {action.icon}
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      )}
 
-      <Dialog open={!!activeAction} onOpenChange={open => !open && setActiveAction(null)}>
+      <Dialog open={!!activeAction} onOpenChange={open => !open && close()}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{activeAction?.confirmTitle}</DialogTitle>
             <DialogDescription>
-              {typeof activeAction?.confirmDescription === 'function'
-                ? activeAction.confirmDescription(selectedIds.length)
-                : activeAction?.confirmDescription}
+              {result ??
+                (typeof activeAction?.confirmDescription === 'function'
+                  ? activeAction.confirmDescription(selectedIds.length)
+                  : activeAction?.confirmDescription)}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setActiveAction(null)} disabled={isExecuting}>
-              Cancel
+            <Button variant="outline" onClick={close} disabled={isExecuting}>
+              {result ? t('close') : t('cancel')}
             </Button>
-            <Button
-              variant={activeAction?.variant ?? 'destructive'}
-              onClick={handleExecute}
-              disabled={isExecuting}
-            >
-              {isExecuting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {activeAction?.loadingLabel}
-                </>
-              ) : (
-                activeAction?.confirmLabel
-              )}
-            </Button>
+            {!result && (
+              <Button
+                variant={activeAction?.variant ?? 'destructive'}
+                onClick={handleExecute}
+                disabled={isExecuting}
+              >
+                {isExecuting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {activeAction?.loadingLabel}
+                  </>
+                ) : (
+                  activeAction?.confirmLabel
+                )}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

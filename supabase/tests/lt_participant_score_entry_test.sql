@@ -287,10 +287,10 @@ BEGIN
       FROM pg_temp.mk_open_session('Participant Entry L — record');
 
     PERFORM pg_temp.as_user(v_b);
-    SELECT * INTO v_row FROM session_record_score(v_mid, 'b', '6-2 6-2', 'completed', v_ver);
+    SELECT * INTO v_row FROM session_record_score(v_mid, 'b', '2-6 2-6', 'completed', v_ver);
     ASSERT v_row.status = 'completed', 'participant entry should complete the pairing';
     ASSERT v_row.winner_team = 'b', 'winner team should be recorded';
-    ASSERT v_row.score = '6-2 6-2', 'score should be recorded';
+    ASSERT v_row.score = '2-6 2-6', 'score should be recorded';
 
     SELECT action INTO v_action FROM leagues_tournaments_audit
      WHERE scope = 'session_match' AND entity_id = v_mid

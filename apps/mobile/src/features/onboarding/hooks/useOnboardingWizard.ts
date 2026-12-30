@@ -207,6 +207,7 @@ export function resolveOnboardingGapStep(
   sportNameById: (sportId: string) => string | undefined
 ): OnboardingStepId | null {
   const candidates: OnboardingStepId[] = [];
+  if (gaps.personal) candidates.push('personal');
   if (gaps.sport) candidates.push('sports');
   if (gaps.postalCode) candidates.push('location');
   for (const sportId of gaps.unratedSportIds) {
@@ -216,6 +217,7 @@ export function resolveOnboardingGapStep(
     else candidates.push('sports');
   }
   if (gaps.underFavoritedSportIds.length > 0) candidates.push('favorite-sites');
+  if (gaps.availability) candidates.push('availabilities');
 
   // The sport and location steps may be absent from the list; they are
   // inserted on demand, so order them by where they would sit.

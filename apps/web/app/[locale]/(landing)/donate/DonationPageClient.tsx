@@ -167,6 +167,7 @@ export default function DonationPageClient({ defaultCompleted = false }: Props) 
           donorMessage: donorMessage.trim().slice(0, 500) || undefined,
         }),
       });
+      if (res.status === 429) throw new Error(t('errors.tooMany'));
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || t('errors.generic'));

@@ -2,7 +2,7 @@
  * Tests for the useAdminStatus module-level cache — the fix that replaced a
  * per-mount network auth.getUser() + admin select with one shared, TTL-cached
  * fetch. These pin the load-bearing behaviors: local-session resolution (no
- * getUser), permission merging, TTL caching, in-flight dedup, and cache
+ * getUser), TTL caching, in-flight dedup, and cache
  * clearing.
  */
 
@@ -14,7 +14,7 @@ type MockClientCalls = { getSession: number; getUser: number; adminSelects: numb
 
 function makeClient(opts: {
   userId?: string | null;
-  adminRow?: { role: string; permissions: Record<string, unknown> | null } | null;
+  adminRow?: { role: string } | null;
   adminError?: { message: string } | null;
 }) {
   const calls: MockClientCalls = { getSession: 0, getUser: 0, adminSelects: 0 };
@@ -58,7 +58,7 @@ describe('loadAdminStatus', () => {
   it('resolves the user via local getSession (never network getUser) and maps an admin row', async () => {
     const { client, calls } = makeClient({
       userId: 'u1',
-      adminRow: { role: 'support', permissions: { users: { write: true } } },
+      adminRow: { role: 'support' },
     });
 
     const result = await loadAdminStatus(client, undefined, false);
@@ -67,11 +67,6 @@ describe('loadAdminStatus', () => {
     expect(calls.getSession).toBe(1);
     expect(result.adminId).toBe('u1');
     expect(result.role).toBe('support');
-    // Shallow merge (parity with the original implementation): a custom
-    // category replaces the role default wholesale; untouched categories keep
-    // their defaults.
-    expect(result.permissions?.users).toEqual({ write: true });
-    expect(result.permissions?.analytics).toEqual({ read: true, export: false });
   });
 
   it('returns not-admin without querying the admin table when signed out', async () => {
@@ -79,7 +74,7 @@ describe('loadAdminStatus', () => {
 
     const result = await loadAdminStatus(client, undefined, false);
 
-    expect(result).toEqual({ adminId: null, role: null, permissions: null });
+    expect(result).toEqual({ adminId: null, role: null });
     expect(calls.adminSelects).toBe(0);
   });
 
@@ -88,7 +83,7 @@ describe('loadAdminStatus', () => {
 
     const result = await loadAdminStatus(client, undefined, false);
 
-    expect(result).toEqual({ adminId: null, role: null, permissions: null });
+    expect(result).toEqual({ adminId: null, role: null });
   });
 
   it('serves repeat calls from cache within the TTL', async () => {
@@ -146,7 +141,7 @@ describe('loadAdminStatus', () => {
   it('uses an explicit userId without touching auth at all', async () => {
     const { client, calls } = makeClient({
       userId: null,
-      adminRow: { role: 'analyst', permissions: null },
+      adminRow: { role: 'analyst' },
     });
 
     const result = await loadAdminStatus(client, 'u2', false);

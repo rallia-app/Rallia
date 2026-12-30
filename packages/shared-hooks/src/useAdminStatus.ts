@@ -4,15 +4,11 @@
  * Provides admin status and role information for the current authenticated user.
  * Checks the `admin` table in Supabase to determine if user has admin privileges.
  *
- * Admin Roles:
- * - super_admin: Full system access, can manage other admins
- * - moderator: User management, content moderation
- * - support: User support, read-only analytics
- * - analyst: Analytics and reporting only (read-only)
+ * What each role may do is one list: `adminCan(role, right)` from @rallia/shared-utils.
  *
  * @example
  * ```tsx
- * const { isAdmin, role, permissions, loading } = useAdminStatus();
+ * const { isAdmin, role, loading } = useAdminStatus();
  *
  * if (loading) return <Spinner />;
  *
@@ -33,29 +29,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 /** Admin role types matching the database enum */
 export type AdminRole = 'super_admin' | 'moderator' | 'support' | 'analyst';
 
-/** Admin permissions structure from JSONB column */
-export interface AdminPermissions {
-  users?: {
-    read?: boolean;
-    write?: boolean;
-    ban?: boolean;
-  };
-  analytics?: {
-    read?: boolean;
-    export?: boolean;
-  };
-  notifications?: {
-    send?: boolean;
-  };
-  audit?: {
-    read?: boolean;
-  };
-  admins?: {
-    manage?: boolean;
-  };
-  [key: string]: unknown;
-}
-
 /** Admin status return type */
 export interface AdminStatus {
   /** Whether the user is an admin */
@@ -64,8 +37,6 @@ export interface AdminStatus {
   adminId: string | null;
   /** The user's admin role, null if not an admin */
   role: AdminRole | null;
-  /** Custom permissions from JSONB, null if not an admin */
-  permissions: AdminPermissions | null;
   /** Loading state */
   loading: boolean;
   /** Error state */
@@ -84,41 +55,6 @@ export interface UseAdminStatusOptions {
 }
 
 // =============================================================================
-// DEFAULT PERMISSIONS BY ROLE
-// =============================================================================
-
-const DEFAULT_PERMISSIONS: Record<AdminRole, AdminPermissions> = {
-  super_admin: {
-    users: { read: true, write: true, ban: true },
-    analytics: { read: true, export: true },
-    notifications: { send: true },
-    audit: { read: true },
-    admins: { manage: true },
-  },
-  moderator: {
-    users: { read: true, write: true, ban: true },
-    analytics: { read: true, export: false },
-    notifications: { send: true },
-    audit: { read: true },
-    admins: { manage: false },
-  },
-  support: {
-    users: { read: true, write: false, ban: false },
-    analytics: { read: true, export: false },
-    notifications: { send: false },
-    audit: { read: false },
-    admins: { manage: false },
-  },
-  analyst: {
-    users: { read: true, write: false, ban: false },
-    analytics: { read: true, export: true },
-    notifications: { send: false },
-    audit: { read: false },
-    admins: { manage: false },
-  },
-};
-
-// =============================================================================
 // MODULE-LEVEL CACHE
 // =============================================================================
 
@@ -135,10 +71,9 @@ const DEFAULT_PERMISSIONS: Record<AdminRole, AdminPermissions> = {
 interface AdminStatusData {
   adminId: string | null;
   role: AdminRole | null;
-  permissions: AdminPermissions | null;
 }
 
-const NOT_ADMIN: AdminStatusData = { adminId: null, role: null, permissions: null };
+const NOT_ADMIN: AdminStatusData = { adminId: null, role: null };
 const ADMIN_STATUS_TTL_MS = 5 * 60 * 1000;
 
 const adminStatusCache = new Map<string, { data: AdminStatusData; fetchedAt: number }>();
@@ -179,7 +114,7 @@ async function fetchAdminStatusData(
 
   const { data: adminData, error: adminError } = await client
     .from('admin')
-    .select('role, permissions')
+    .select('role')
     .eq('id', targetUserId)
     .maybeSingle();
 
@@ -191,14 +126,7 @@ async function fetchAdminStatusData(
     return NOT_ADMIN;
   }
 
-  const adminRole = adminData.role as AdminRole;
-  const defaultPerms = DEFAULT_PERMISSIONS[adminRole] || {};
-  const customPerms = (adminData.permissions as AdminPermissions) || {};
-  return {
-    adminId: targetUserId,
-    role: adminRole,
-    permissions: { ...defaultPerms, ...customPerms },
-  };
+  return { adminId: targetUserId, role: adminData.role as AdminRole };
 }
 
 function loadAdminStatus(
@@ -252,7 +180,7 @@ export const __adminStatusInternals = {
  * Hook to check admin status and role for current or specified user.
  *
  * @param options - Configuration options
- * @returns Admin status object with role, permissions, and loading state
+ * @returns Admin status object with role and loading state
  */
 export function useAdminStatus(options?: UseAdminStatusOptions): AdminStatus {
   const supabase = useMemo(() => options?.client ?? sharedSupabase, [options?.client]);
@@ -336,57 +264,12 @@ export function useAdminStatus(options?: UseAdminStatusOptions): AdminStatus {
       isAdmin: !!data?.adminId,
       adminId: data?.adminId ?? null,
       role: data?.role ?? null,
-      permissions: data?.permissions ?? null,
       loading,
       error,
       refetch,
     }),
     [data, loading, error, refetch]
   );
-}
-
-// =============================================================================
-// HELPER FUNCTIONS
-// =============================================================================
-
-/**
- * Check if admin has a specific permission
- *
- * @param permissions - Admin permissions object
- * @param category - Permission category (e.g., 'users', 'analytics')
- * @param action - Permission action (e.g., 'read', 'write')
- * @returns Whether the admin has the permission
- */
-export function hasPermission(
-  permissions: AdminPermissions | null,
-  category: keyof AdminPermissions,
-  action: string
-): boolean {
-  if (!permissions) return false;
-  const categoryPerms = permissions[category];
-  if (!categoryPerms || typeof categoryPerms !== 'object') return false;
-  return (categoryPerms as Record<string, unknown>)[action] === true;
-}
-
-/**
- * Check if role is at or above a required level
- * Role hierarchy: super_admin > moderator > support > analyst
- *
- * @param userRole - User's current role
- * @param requiredRole - Minimum required role
- * @returns Whether user role meets requirement
- */
-export function hasMinimumRole(userRole: AdminRole | null, requiredRole: AdminRole): boolean {
-  if (!userRole) return false;
-
-  const roleHierarchy: Record<AdminRole, number> = {
-    super_admin: 4,
-    moderator: 3,
-    support: 2,
-    analyst: 1,
-  };
-
-  return roleHierarchy[userRole] >= roleHierarchy[requiredRole];
 }
 
 export default useAdminStatus;

@@ -297,7 +297,7 @@ BEGIN
     SELECT * INTO v_m FROM session_matches WHERE session_id = v_sess.id;
     PERFORM session_record_score(v_m.id,
         (CASE WHEN a = ANY (v_m.team_a_user_ids) THEN 'a' ELSE 'b' END)::pairing_team,
-        '6-2 6-2', 'completed'::session_match_status, v_m.version);
+        CASE WHEN a = ANY (v_m.team_a_user_ids) THEN '6-2 6-2' ELSE '2-6 2-6' END, 'completed'::session_match_status, v_m.version);
 
     SELECT points INTO v_pts FROM season_rankings WHERE season_id = v_s2.id AND user_id = a;
     ASSERT v_pts = 20, format('season 2 scores under the edited rules (pointWin 20), got %s', v_pts);

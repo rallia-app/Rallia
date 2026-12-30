@@ -1,3 +1,4 @@
+import { deletePlayer } from '@/lib/admin/delete-player';
 import { AdminCheckError, requireApiRight } from '@/lib/supabase/check-admin';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { protectedAccounts } from '@rallia/shared-utils';
@@ -22,15 +23,6 @@ async function touchesProtectedAccount(
   );
 }
 
-const USER_STORAGE_BUCKETS = [
-  'profile-pictures',
-  'rating-proof-images',
-  'rating-proof-documents',
-  'rating-proof-videos',
-  'feedback-screenshots',
-  'report-evidence',
-];
-
 export async function DELETE(request: NextRequest) {
   try {
     const supabase = await createClient();
@@ -49,9 +41,10 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const { playerIds } = await request.json();
+    const body = await request.json();
+    const playerIds = Array.isArray(body.playerIds) ? [...new Set<string>(body.playerIds)] : [];
 
-    if (!playerIds || !Array.isArray(playerIds) || playerIds.length === 0) {
+    if (playerIds.length === 0) {
       return NextResponse.json({ error: 'Missing player IDs' }, { status: 400 });
     }
 
@@ -73,52 +66,20 @@ export async function DELETE(request: NextRequest) {
     }
 
     const deleted: string[] = [];
+    const anonymized: string[] = [];
+    const blocked: string[] = [];
     const errors: { id: string; error: string }[] = [];
 
     for (const playerId of playerIds) {
       try {
-        // Clean up storage buckets
-        for (const bucket of USER_STORAGE_BUCKETS) {
-          try {
-            const { data: files } = await adminDb.storage.from(bucket).list(playerId);
-            if (files && files.length > 0) {
-              const filePaths = files.map(f => `${playerId}/${f.name}`);
-              await adminDb.storage.from(bucket).remove(filePaths);
-            }
-          } catch (storageError) {
-            console.error('Failed to clean up %s for %s:', bucket, playerId, storageError);
-          }
-        }
-
-        // Delete user (cascades all data)
-        const { error: deleteError } = await adminDb.auth.admin.deleteUser(playerId);
-        if (deleteError) {
-          errors.push({ id: playerId, error: deleteError.message });
-        } else {
-          deleted.push(playerId);
-        }
+        const result = await deletePlayer(adminDb, user.id, playerId);
+        ({ deleted, anonymized, blocked })[result].push(playerId);
       } catch (err) {
-        errors.push({
-          id: playerId,
-          error: err instanceof Error ? err.message : 'Unknown error',
-        });
+        errors.push({ id: playerId, error: err instanceof Error ? err.message : 'Unknown error' });
       }
     }
 
-    // Audit log
-    await adminDb.rpc('log_admin_action', {
-      p_admin_id: user.id,
-      p_action_type: 'delete',
-      p_entity_type: 'player',
-      p_entity_id: playerIds[0],
-      p_entity_name: null,
-      p_old_data: null,
-      p_new_data: null,
-      p_metadata: { player_ids: playerIds, deleted, errors, count: playerIds.length },
-      p_severity: 'critical',
-    });
-
-    if (errors.length > 0 && deleted.length === 0) {
+    if (errors.length === playerIds.length) {
       return NextResponse.json(
         { error: 'Failed to delete players', details: errors },
         { status: 500 }
@@ -129,6 +90,8 @@ export async function DELETE(request: NextRequest) {
       success: true,
       deletedCount: deleted.length,
       deletedIds: deleted,
+      anonymizedIds: anonymized,
+      blockedIds: blocked,
       ...(errors.length > 0 && { errors }),
     });
   } catch (error) {

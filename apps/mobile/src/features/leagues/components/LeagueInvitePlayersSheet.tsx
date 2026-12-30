@@ -18,6 +18,7 @@ import { usePlayerSearch, useInviteLeagueMembers } from '@rallia/shared-hooks';
 import { BaseActionSheet } from '#/components/BaseActionSheet';
 import { SearchBar } from '#/components/SearchBar';
 import { useAuth, useThemeStyles, useTranslation } from '#/hooks';
+import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
 
 const SHEET_ID = 'league-invite-players';
 
@@ -67,7 +68,7 @@ export function LeagueInvitePlayersActionSheet({ payload }: SheetProps<'league-i
       warningHaptic();
       Alert.alert(
         t('leagueDetail.invitePlayers.title'),
-        e.message || t('leagueDetail.invitePlayers.failed')
+        rpcErrorMessage(e, t, 'leagueDetail.invitePlayers.failed')
       );
     },
   });

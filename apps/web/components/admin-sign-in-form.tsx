@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth, type OAuthProvider } from '@rallia/shared-hooks';
+import { readSignInErrorCode } from '@rallia/shared-utils';
 import { Loader2, Shield } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -37,8 +38,9 @@ export function AdminSignInForm({
   const [email, setEmail] = useState(initialEmail ?? '');
   const [otp, setOtp] = useState('');
   const [authState, setAuthState] = useState<AuthState>('initial');
+  const initialErrorCode = readSignInErrorCode(initialError);
   const [errorMessage, setErrorMessage] = useState<string | null>(
-    initialError ? decodeURIComponent(initialError) : null
+    initialErrorCode ? t(`errors.${initialErrorCode}`) : null
   );
   const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | null>(null);
 

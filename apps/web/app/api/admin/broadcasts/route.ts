@@ -1,11 +1,13 @@
+import { recordAdminAction, recordOutcome } from '@/lib/admin/audit';
 import {
   getAuthedAdminBroadcastDb,
   parseSegment,
+  resolveListRecipients,
   resolveSegmentRecipients,
   type Recipient,
+  type RefusedCounts,
 } from '@/lib/admin/broadcasts';
 import { AdminCheckError } from '@/lib/supabase/check-admin';
-import { createServiceRoleClient } from '@/lib/supabase/server';
 import type { Json } from '@/types';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -26,68 +28,6 @@ function parseEmails(raw: unknown): string[] {
     if (email && EMAIL_RE.test(email)) seen.add(email);
   }
   return [...seen];
-}
-
-/**
- * Build the recipient list from an explicit email list. Matches against profile
- * to enrich known users with their id/name/locale (so they get personalization
- * and a working unsubscribe link); unmatched addresses are sent as-is.
- */
-async function resolveRecipients(
-  adminDb: ReturnType<typeof createServiceRoleClient>,
-  emails: string[]
-): Promise<Recipient[]> {
-  if (emails.length === 0) return [];
-
-  const { data, error } = await adminDb
-    .from('profile')
-    .select('id, email, first_name, preferred_locale, is_demo')
-    .in('email', emails);
-
-  if (error) {
-    throw new Error(`profile lookup failed: ${error.message}`);
-  }
-
-  const byEmail = new Map(
-    (data ?? [])
-      .filter((p): p is typeof p & { email: string } => Boolean(p.email))
-      .map(p => [p.email.toLowerCase(), p])
-  );
-
-  // Honor broadcast opt-out. The in-app settings toggle AND the email
-  // unsubscribe link both write notification_preference(admin_broadcast, email,
-  // enabled=false). Drop those known users so they don't receive the broadcast.
-  // (Default is opt-in, so a missing row = still subscribed; external addresses
-  // with no matching profile can't opt out here and are sent as-is.)
-  const matchedUserIds = [...byEmail.values()].map(p => p.id);
-  const optedOut = new Set<string>();
-  if (matchedUserIds.length > 0) {
-    const { data: prefs, error: prefError } = await adminDb
-      .from('notification_preference')
-      .select('user_id')
-      .eq('notification_type', 'admin_broadcast')
-      .eq('channel', 'email')
-      .eq('enabled', false)
-      .in('user_id', matchedUserIds);
-    if (prefError) {
-      throw new Error(`broadcast opt-out lookup failed: ${prefError.message}`);
-    }
-    for (const row of prefs ?? []) optedOut.add(row.user_id);
-  }
-
-  const demoEmails = new Set(
-    (data ?? []).filter(p => p.is_demo && p.email).map(p => (p.email as string).toLowerCase())
-  );
-
-  return emails
-    .filter(email => !demoEmails.has(email.toLowerCase()))
-    .map(email => {
-      const p = byEmail.get(email);
-      return p
-        ? { userId: p.id, email: p.email, firstName: p.first_name, locale: p.preferred_locale }
-        : { userId: null, email, firstName: null, locale: null };
-    })
-    .filter(r => !(r.userId !== null && optedOut.has(r.userId)));
 }
 
 /** Invoke the send-broadcast edge function, forwarding the admin session token. */
@@ -230,14 +170,13 @@ export async function POST(request: NextRequest) {
       if (failedErr) {
         return NextResponse.json({ error: failedErr.message }, { status: 500 });
       }
-      const failedIds = (failedRows ?? []).map(r => r.id);
       const emails = [...new Set((failedRows ?? []).map(r => r.email.toLowerCase()))];
       if (emails.length === 0) {
         return NextResponse.json({ error: 'No failed recipients to resend' }, { status: 400 });
       }
 
-      // Re-enrich from profile (also drops anyone who has since opted out).
-      const recipients = await resolveRecipients(adminDb, emails);
+      // Drops anyone who has since opted out, bounced or closed their account.
+      const { recipients } = await resolveListRecipients(adminDb, emails);
       if (recipients.length === 0) {
         return NextResponse.json(
           { error: 'No eligible failed recipients remain' },
@@ -245,6 +184,18 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      const resentTo = new Set(recipients.map(r => r.email.toLowerCase()));
+      const failedIds = (failedRows ?? [])
+        .filter(r => resentTo.has(r.email.toLowerCase()))
+        .map(r => r.id);
+
+      const logId = await recordAdminAction(adminDb, {
+        p_admin_id: user.id,
+        p_action_type: 'send',
+        p_entity_type: 'email_broadcast',
+        p_entity_id: broadcastId,
+        p_metadata: { resend: true, recipients: recipients.length },
+      });
       await adminDb.from('email_broadcast').update({ status: 'sending' }).eq('id', broadcastId);
 
       let result: Awaited<ReturnType<typeof invokeSendBroadcast>>;
@@ -306,18 +257,7 @@ export async function POST(request: NextRequest) {
         })
         .eq('id', broadcastId);
 
-      await adminDb.rpc('log_admin_action', {
-        p_admin_id: user.id,
-        p_action_type: 'send',
-        p_entity_type: 'email_broadcast',
-        p_entity_id: broadcastId,
-        p_new_data: {
-          resend: true,
-          resent: recipients.length,
-          sent: sentNow,
-          failed: failedNow,
-        } as unknown as Json,
-      });
+      await recordOutcome(adminDb, logId, { sent: sentNow, failed: failedNow });
 
       return NextResponse.json({
         success: true,
@@ -368,6 +308,7 @@ export async function POST(request: NextRequest) {
     const audienceMode = raw.audienceMode === 'segment' ? 'segment' : 'list';
     let recipients: Recipient[];
     let audienceMeta: Record<string, unknown>;
+    let refused: RefusedCounts = { noAccount: 0, notEligible: 0 };
 
     if (audienceMode === 'segment') {
       const filters = parseSegment(raw.segment);
@@ -378,13 +319,13 @@ export async function POST(request: NextRequest) {
       if (emails.length === 0) {
         return NextResponse.json({ error: 'No valid recipient emails provided' }, { status: 400 });
       }
-      recipients = await resolveRecipients(adminDb, emails);
-      audienceMeta = { source: 'email_list', count: recipients.length };
+      ({ recipients, refused } = await resolveListRecipients(adminDb, emails));
+      audienceMeta = { source: 'email_list', count: recipients.length, refused };
     }
 
     if (recipients.length === 0) {
       return NextResponse.json(
-        { error: 'No eligible recipients for this audience' },
+        { error: 'No eligible recipients for this audience', refused },
         { status: 400 }
       );
     }
@@ -433,6 +374,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to create broadcast' }, { status: 500 });
     }
 
+    let logId: string;
+    try {
+      logId = await recordAdminAction(adminDb, {
+        p_admin_id: user.id,
+        p_action_type: 'send',
+        p_entity_type: 'email_broadcast',
+        p_entity_id: broadcast.id,
+        p_entity_name: content.subject,
+        p_metadata: {
+          audience: audienceMode,
+          recipients: recipients.length,
+          refused: { ...refused },
+        },
+      });
+    } catch (logError) {
+      await adminDb.from('email_broadcast').update({ status: 'failed' }).eq('id', broadcast.id);
+      throw logError;
+    }
+
     let result: Awaited<ReturnType<typeof invokeSendBroadcast>>;
     try {
       result = await invokeSendBroadcast(
@@ -465,17 +425,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await adminDb.rpc('log_admin_action', {
-      p_admin_id: user.id,
-      p_action_type: 'send',
-      p_entity_type: 'email_broadcast',
-      p_entity_id: broadcast.id,
-      p_new_data: {
-        subject: content.subject,
-        recipients_total: recipients.length,
-        sent: result.body.sent ?? null,
-        failed: result.body.failed ?? null,
-      } as unknown as Json,
+    await recordOutcome(adminDb, logId, {
+      sent: Number(result.body.sent ?? 0),
+      failed: Number(result.body.failed ?? 0),
     });
 
     return NextResponse.json({
@@ -485,6 +437,7 @@ export async function POST(request: NextRequest) {
       sent: result.body.sent ?? 0,
       failed: result.body.failed ?? 0,
       skipped: result.body.skipped ?? 0,
+      refused,
     });
   } catch (err) {
     if (err instanceof AdminCheckError) {

@@ -71,7 +71,7 @@ BEGIN
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-PK] Notifications', (SELECT id FROM sport WHERE name = 'tennis'),
         16::smallint, now() + interval '7 days', now() + interval '28 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;

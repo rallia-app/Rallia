@@ -20,6 +20,11 @@ import { InviteLandingTracker } from '@/components/invite-landing-tracker';
 import ThemeLogo from '@/components/theme-logo';
 import { formatDateRange } from '@/lib/format-date-range';
 import { SITE_URL } from '@/lib/seo';
+import {
+  getEventPreview,
+  getLeagueSessionPreview,
+  type LeagueSessionPreview,
+} from '@/lib/invitations/event-preview';
 
 type InvitationType =
   | 'referral'
@@ -70,19 +75,8 @@ interface TournamentDetails {
   facility: { name: string; city: string | null } | null;
 }
 
-async function getTournamentDetails(tournamentId: string): Promise<TournamentDetails | null> {
-  // The web Database type deliberately omits the mobile-only tournament tables.
-  const supabase =
-    createServiceRoleClient() as unknown as import('@supabase/supabase-js').SupabaseClient;
-  const { data } = await supabase
-    .from('tournaments')
-    .select(
-      'name, logo_url, start_date, end_date, city, venue_name, facility:facility_id (name, city)'
-    )
-    .eq('id', tournamentId)
-    .single();
-  return data as unknown as TournamentDetails | null;
-}
+const TOURNAMENT_COLUMNS =
+  'name, logo_url, start_date, end_date, city, venue_name, facility:facility_id (name, city)';
 
 function tournamentLocation(tournament: TournamentDetails): string {
   const venue = tournament.venue_name ?? tournament.facility?.name ?? null;
@@ -97,33 +91,7 @@ interface LeagueDetails {
   facility: { name: string; city: string | null } | null;
 }
 
-async function getLeagueDetails(leagueId: string): Promise<LeagueDetails | null> {
-  // The web Database type deliberately omits the mobile-only league tables.
-  const supabase =
-    createServiceRoleClient() as unknown as import('@supabase/supabase-js').SupabaseClient;
-  const { data } = await supabase
-    .from('leagues')
-    .select('name, description, venue_name, facility:facility_id (name, city)')
-    .eq('id', leagueId)
-    .single();
-  return data as unknown as LeagueDetails | null;
-}
-
-interface LeagueSessionDetails {
-  scheduled_at: string;
-  timezone: string;
-}
-
-async function getLeagueSessionDetails(sessionId: string): Promise<LeagueSessionDetails | null> {
-  const supabase =
-    createServiceRoleClient() as unknown as import('@supabase/supabase-js').SupabaseClient;
-  const { data } = await supabase
-    .from('sessions')
-    .select('scheduled_at, timezone')
-    .eq('id', sessionId)
-    .single();
-  return data as unknown as LeagueSessionDetails | null;
-}
+const LEAGUE_COLUMNS = 'name, description, venue_name, facility:facility_id (name, city)';
 
 function leagueLocation(league: LeagueDetails): string {
   const venue = league.venue_name ?? league.facility?.name ?? null;
@@ -131,7 +99,7 @@ function leagueLocation(league: LeagueDetails): string {
   return [venue, city].filter(Boolean).join(', ');
 }
 
-function formatSessionDate(session: LeagueSessionDetails, locale: string): string {
+function formatSessionDate(session: LeagueSessionPreview, locale: string): string {
   return new Date(session.scheduled_at).toLocaleString(locale, {
     timeZone: session.timezone,
     weekday: 'short',
@@ -171,11 +139,13 @@ function buildInviteCanonical(
   code: string,
   locale: string,
   invitationType: InvitationType,
-  targetId?: string
+  targetId?: string,
+  share?: string
 ): string {
   const params = new URLSearchParams();
   if (invitationType !== 'referral') params.set('type', invitationType);
   if (targetId) params.set('id', targetId);
+  if (share) params.set('share', share);
   const qs = params.toString();
   return `${SITE_URL}/${locale}/invite/${code}${qs ? `?${qs}` : ''}`;
 }
@@ -186,11 +156,13 @@ function buildOgImageUrl(
   code: string,
   locale: string,
   invitationType: InvitationType,
-  targetId?: string
+  targetId?: string,
+  share?: string
 ): string {
   const params = new URLSearchParams({ code, locale });
   if (invitationType !== 'referral') params.set('type', invitationType);
   if (targetId) params.set('id', targetId);
+  if (share) params.set('share', share);
   return `/api/og/invite?${params.toString()}`;
 }
 
@@ -227,9 +199,25 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const query = await searchParams;
   const invitationType = parseInvitationType(query.type);
   const t = await getTranslations({ locale, namespace: 'invitePage' });
-  const ogImage = buildOgImageUrl(code, locale, invitationType, query.id);
+  const tournamentPreview =
+    invitationType === 'tournament' && query.id
+      ? await getEventPreview<TournamentDetails>(
+          'tournament',
+          query.id,
+          query.share,
+          TOURNAMENT_COLUMNS
+        )
+      : null;
+  const leaguePreview =
+    invitationType === 'league' && query.id
+      ? await getEventPreview<LeagueDetails>('league', query.id, query.share, LEAGUE_COLUMNS)
+      : null;
+  const eventPreview = tournamentPreview ?? leaguePreview;
+  // A public event keeps one address; a private one is only previewable with its link.
+  const share = eventPreview && !eventPreview.isPublic ? query.share : undefined;
+  const ogImage = buildOgImageUrl(code, locale, invitationType, query.id, share);
   const ogImages = [{ url: ogImage, width: 1200, height: 630 }];
-  const canonical = buildInviteCanonical(code, locale, invitationType, query.id);
+  const canonical = buildInviteCanonical(code, locale, invitationType, query.id, share);
 
   if (isChannelType(invitationType)) {
     const title = t('physicalTitle');
@@ -275,7 +263,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     // shared. Without it the invite fell back to the generic "download Rallia".
     if (match) description = await matchDescription(match, locale);
   } else if (invitationType === 'tournament' && query.id) {
-    const tournament = await getTournamentDetails(query.id);
+    const tournament = tournamentPreview?.event;
     if (tournament) {
       title = inviter?.first_name
         ? t('tournamentInviteTitle', { name: inviter.first_name, tournament: tournament.name })
@@ -287,12 +275,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       title = inviter?.first_name ? t('invitedBy', { name: inviter.first_name }) : t('title');
     }
   } else if (invitationType === 'league' && query.id) {
-    const league = await getLeagueDetails(query.id);
+    const league = leaguePreview?.event;
     if (league) {
       title = inviter?.first_name
         ? t('leagueInviteTitle', { name: inviter.first_name, league: league.name })
         : t('leagueInviteTitleGeneric', { league: league.name });
-      const session = query.session ? await getLeagueSessionDetails(query.session) : null;
+      const session = query.session ? await getLeagueSessionPreview(query.session, query.id) : null;
       const parts = [
         session ? t('leagueSessionLine', { date: formatSessionDate(session, locale) }) : null,
         leagueLocation(league) || null,
@@ -361,6 +349,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
     const qsParams = new URLSearchParams();
     if (invitationType !== 'referral') qsParams.set('type', invitationType);
     if (targetId) qsParams.set('id', targetId);
+    if (query.share) qsParams.set('share', query.share);
     if (invitationType === 'league' && query.session) qsParams.set('session', query.session);
     inviteUrl += `?${qsParams.toString()}`;
   }
@@ -403,7 +392,13 @@ export default async function InvitePage({ params, searchParams }: Props) {
       contextDescription = parts.join(' · ');
     }
   } else if (invitationType === 'tournament' && targetId) {
-    const tournament = await getTournamentDetails(targetId);
+    const preview = await getEventPreview<TournamentDetails>(
+      'tournament',
+      targetId,
+      query.share,
+      TOURNAMENT_COLUMNS
+    );
+    const tournament = preview?.event;
     if (tournament) {
       contextHeading = inviter?.first_name
         ? t('tournamentInviteHeading', { name: inviter.first_name, tournament: tournament.name })
@@ -416,12 +411,18 @@ export default async function InvitePage({ params, searchParams }: Props) {
       bannerImageAlt = tournament.name;
     }
   } else if (invitationType === 'league' && targetId) {
-    const league = await getLeagueDetails(targetId);
+    const preview = await getEventPreview<LeagueDetails>(
+      'league',
+      targetId,
+      query.share,
+      LEAGUE_COLUMNS
+    );
+    const league = preview?.event;
     if (league) {
       contextHeading = inviter?.first_name
         ? t('leagueInviteHeading', { name: inviter.first_name, league: league.name })
         : t('leagueInviteHeadingGeneric', { league: league.name });
-      const session = query.session ? await getLeagueSessionDetails(query.session) : null;
+      const session = query.session ? await getLeagueSessionPreview(query.session, targetId) : null;
       const location = leagueLocation(league);
       const parts = [
         session

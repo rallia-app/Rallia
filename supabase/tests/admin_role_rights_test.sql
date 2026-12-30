@@ -50,23 +50,24 @@ CREATE FUNCTION pg_temp.reads(p_query text) RETURNS text LANGUAGE sql AS $$
 CREATE TEMP TABLE rights_case (name text, roles text[], sql text, state text);
 INSERT INTO rights_case VALUES
  -- People
- ('reads every player''s private details', '{super,moderator,support}', pg_temp.reads('SELECT * FROM admin_profiles()'), :'saw'),
+ ('takes every player''s private details at once', '{super}', pg_temp.reads('SELECT * FROM admin_profiles()'), :'saw'),
+ ('reads a page of players', '{super,moderator,support}', pg_temp.reads('SELECT * FROM admin_players()'), :'saw'),
  ('corrects a level record', '{super,moderator}', 'UPDATE player_rating_score SET peer_evaluation_count = 7 WHERE id = ''d6000000-0000-4000-8000-000000000001''',
    '(SELECT peer_evaluation_count = 7 FROM player_rating_score WHERE id = ''d6000000-0000-4000-8000-000000000001'')'),
  ('approves a level proof', '{super,moderator}', 'UPDATE rating_proof SET status = ''approved'' WHERE id = ''d7000000-0000-4000-8000-000000000001''',
    '(SELECT status = ''approved'' FROM rating_proof WHERE id = ''d7000000-0000-4000-8000-000000000001'')'),
  -- Reports and bans
  ('lists player reports', '{super,moderator}', pg_temp.reads('SELECT * FROM get_player_reports()'), :'saw'),
- ('reads the player report table', '{super,moderator}', pg_temp.reads('SELECT * FROM player_report'), :'saw'),
+ ('reads the player report table', '{super,moderator}', pg_temp.reads('SELECT id FROM player_report'), :'saw'),
  ('closes a player report in the table', '{super,moderator}', 'UPDATE player_report SET status = ''dismissed'' WHERE id = ''d1000000-0000-4000-8000-000000000001''',
    '(SELECT status = ''dismissed'' FROM player_report WHERE id = ''d1000000-0000-4000-8000-000000000001'')'),
- ('reads court reports', '{super,moderator}', pg_temp.reads('SELECT * FROM facility_report'), :'saw'),
+ ('reads court reports', '{super,moderator}', pg_temp.reads('SELECT id FROM facility_report'), :'saw'),
  ('closes a court report', '{super,moderator}', 'UPDATE facility_report SET status = ''dismissed'' WHERE id = ''d2000000-0000-4000-8000-000000000001''',
    '(SELECT status = ''dismissed'' FROM facility_report WHERE id = ''d2000000-0000-4000-8000-000000000001'')'),
  ('reads bans', '{super,moderator,support}', pg_temp.reads('SELECT * FROM player_ban'), :'saw'),
  -- Communities
- ('lists communities', '{super,moderator,support}', pg_temp.reads('SELECT * FROM get_admin_networks()'), :'saw'),
- ('opens a community', '{super,moderator,support}', pg_temp.reads('SELECT get_admin_network_detail(''d3000000-0000-4000-8000-000000000001'')'), :'saw'),
+ ('lists communities', '{super,moderator}', pg_temp.reads('SELECT * FROM get_admin_networks()'), :'saw'),
+ ('opens a community', '{super,moderator}', pg_temp.reads('SELECT get_admin_network_detail(''d3000000-0000-4000-8000-000000000001'')'), :'saw'),
  ('certifies a community', '{super,moderator}', 'SELECT admin_certify_network(''d3000000-0000-4000-8000-000000000001'', true)',
    '(SELECT is_certified FROM network WHERE id = ''d3000000-0000-4000-8000-000000000001'')'),
  ('deletes a community', '{super,moderator}', 'SELECT admin_delete_network(''d3000000-0000-4000-8000-000000000001'')',
@@ -164,7 +165,7 @@ SELECT pg_temp.works('the server writes a daily number', 'server',
 SELECT pg_temp.refused('an admin writes the activity log in someone else''s name', 'support',
   format('INSERT INTO admin_audit_log (admin_id, action_type, entity_type) VALUES (%L, ''delete'', ''match'')', pg_temp.person('super')),
   'EXISTS (SELECT 1 FROM admin_audit_log WHERE entity_type = ''match'' AND action_type = ''delete'')');
-SELECT pg_temp.works(r || ' records their own action', r,
+SELECT pg_temp.refused(r || ' writes the activity log by hand', r,
   format('INSERT INTO admin_audit_log (admin_id, action_type, entity_type) VALUES (%L, ''update'', ''match'')', pg_temp.person(r)),
   'EXISTS (SELECT 1 FROM admin_audit_log WHERE entity_type = ''match'')')
 FROM unnest(ARRAY['super','moderator','support','analyst']) r;
