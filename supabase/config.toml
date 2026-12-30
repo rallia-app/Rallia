@@ -401,6 +401,10 @@ verify_jwt = false
 [functions.send-feedback-notification]
 verify_jwt = false
 
+# Invoked by the player_report trigger via pg_net with the apikey header.
+[functions.send-report-notification]
+verify_jwt = false
+
 [functions.process-program-payments]
 verify_jwt = false
 
@@ -448,6 +452,11 @@ verify_jwt = false
 # functions validate auth internally via supabaseUser.auth.getUser(token).
 # Gateway rejects ES256 tokens issued by current auth server config.
 [functions.delete-account]
+verify_jwt = false
+
+# Called by the database (after a deletion, then hourly) with the apikey header;
+# validated by requireSecretApikey().
+[functions.clean-deleted-accounts]
 verify_jwt = false
 
 [functions.booking-create]

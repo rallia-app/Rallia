@@ -391,6 +391,7 @@ export interface ConversationWithDetails extends Conversation {
         last_name: string | null;
         display_name: string | null;
         profile_picture_url: string | null;
+        account_status?: string | null;
       } | null;
     } | null;
   }>;

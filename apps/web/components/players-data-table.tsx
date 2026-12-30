@@ -179,14 +179,15 @@ export function PlayersDataTable(props: PlayersDataTableProps) {
           const errorData = await response.json();
           throw new Error(errorData.error || 'Failed to delete players');
         }
-        const { anonymizedIds, blockedIds, errors } = (await response.json()) as {
+        const { anonymizedIds, pendingIds, blockedIds, errors } = (await response.json()) as {
           anonymizedIds: string[];
+          pendingIds: string[];
           blockedIds: string[];
           errors?: unknown[];
         };
         return [
-          anonymizedIds.length > 0 &&
-            t('bulkActions.deleteAnonymized', { count: anonymizedIds.length }),
+          anonymizedIds.length + pendingIds.length > 0 &&
+            t('bulkActions.deleteAnonymized', { count: anonymizedIds.length + pendingIds.length }),
           blockedIds.length > 0 && t('bulkActions.deleteBlocked', { count: blockedIds.length }),
           errors && t('bulkActions.deleteFailed', { count: errors.length }),
         ]

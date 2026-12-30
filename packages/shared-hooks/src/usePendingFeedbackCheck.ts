@@ -114,6 +114,10 @@ export function usePendingFeedbackCheck(options: UsePendingFeedbackCheckOptions)
         }
 
         const profile = player.profile;
+        // Nobody is left to rate behind a deleted account.
+        if (profile?.account_status === 'deleted') {
+          continue;
+        }
         const displayName = profile?.display_name || profile?.first_name || 'Player';
         const fullName = profile
           ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim()

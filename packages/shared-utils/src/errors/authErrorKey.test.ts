@@ -13,6 +13,11 @@ const read = (tree: unknown, path: string) =>
     >((node, key) => (typeof node === 'object' ? node[key] : undefined), tree as Tree);
 
 const CASES: [unknown, string][] = [
+  [{ message: 'SIGNUP_BLOCKED', code: 'PT403' }, 'auth.errors.signupBlocked'],
+  [
+    { message: 'Database error saving new user', code: 'unexpected_failure', status: 500 },
+    'auth.errors.signupBlocked',
+  ],
   ['Token has expired or is invalid', 'auth.codeExpired'],
   [new Error('Network request failed'), 'auth.errors.connection'],
   [{ message: 'email rate limit exceeded' }, 'auth.errors.tooManyAttempts'],

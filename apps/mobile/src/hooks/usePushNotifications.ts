@@ -8,7 +8,12 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { AppState, Platform } from 'react-native';
-import { registerPushToken, unregisterPushToken, Logger } from '@rallia/shared-services';
+import {
+  registerPushToken,
+  releasePushToken,
+  unregisterPushToken,
+  Logger,
+} from '@rallia/shared-services';
 import {
   MATCH_NOTIFICATION_TYPES,
   COMMUNITY_NOTIFICATION_TYPES,
@@ -134,6 +139,8 @@ export interface UsePushNotificationsOptions {
   onCommunityNotificationTapped?: (communityId: string) => void;
   /** Whether the splash animation has completed (delays cold start navigation until true) */
   isSplashComplete?: boolean;
+  /** Nobody is signed in, and the saved session has been looked at */
+  isSignedOut?: boolean;
 }
 
 /**
@@ -281,6 +288,7 @@ export function usePushNotifications(
     onMatchNotificationTapped,
     onCommunityNotificationTapped,
     isSplashComplete = true,
+    isSignedOut = false,
   } = options;
   const [state, setState] = useState<PushNotificationState>({
     expoPushToken: null,
@@ -299,6 +307,7 @@ export function usePushNotifications(
   const retryAttemptRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const registerNowRef = useRef<(() => Promise<void>) | null>(null);
+  const releaseRef = useRef<Promise<void> | null>(null);
 
   const scheduleMissingPlayerRowRetry = useCallback(() => {
     const attempt = retryAttemptRef.current;
@@ -353,6 +362,9 @@ export function usePushNotifications(
       }
 
       const token = tokenResult.token;
+
+      // A release still on its way would undo this registration.
+      await releaseRef.current;
 
       // Register token with backend
       const result = await registerPushToken(userId, token);
@@ -761,6 +773,35 @@ export function usePushNotifications(
       });
     }
   }, [userId]);
+
+  // A session can end without signOut (expired, or lost by the phone). The phone
+  // then still belongs to that account and would keep showing its messages.
+  useEffect(() => {
+    if (!enabled || !isSignedOut) return;
+    let done = false;
+
+    const release = async (): Promise<void> => {
+      const tokenResult = await getExpoPushToken();
+      if (done || tokenResult.status !== 'ok') return;
+      releaseRef.current = releasePushToken(tokenResult.token).then(
+        () => {
+          done = true;
+        },
+        error => Logger.warn('Failed to release push token', { message: String(error) })
+      );
+      await releaseRef.current;
+    };
+
+    void release();
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (nextAppState === 'active' && !done) void release();
+    });
+
+    return () => {
+      done = true;
+      subscription.remove();
+    };
+  }, [enabled, isSignedOut]);
 
   // Granting permission is only half the job — the token still has to be
   // fetched and written, so register straight away instead of waiting for the

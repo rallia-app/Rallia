@@ -159,7 +159,7 @@ export default async function AdminPostAuthPage({
 
   // If not an admin, redirect to regular sign-in
   if (!userIsAdmin) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
     redirect(`/${locale}/admin/sign-in?error=not_admin`);
   }
 

@@ -83,7 +83,9 @@ export function ReportReviewDialog({ report, open, onClose, onReview }: ReportRe
           {report.description && (
             <div className="text-sm">
               <span className="text-muted-foreground">{t('description')}</span>
-              <p className="m-0 mt-1 rounded-md border p-3 bg-muted/30">{report.description}</p>
+              <p className="m-0 mt-1 rounded-md border p-3 bg-muted/30 whitespace-pre-wrap break-words">
+                {report.description}
+              </p>
             </div>
           )}
 
@@ -92,17 +94,23 @@ export function ReportReviewDialog({ report, open, onClose, onReview }: ReportRe
             <div className="text-sm">
               <span className="text-muted-foreground">{t('evidence')}</span>
               <div className="flex flex-wrap gap-2 mt-1">
-                {report.evidence_urls.map((url, i) => (
-                  <a
-                    key={i}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline text-xs"
-                  >
-                    {t('evidenceImage')} {i + 1}
-                  </a>
-                ))}
+                {report.evidence_urls.map((url, i) =>
+                  url ? (
+                    <a
+                      key={i}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary underline text-xs"
+                    >
+                      {t('evidenceImage')} {i + 1}
+                    </a>
+                  ) : (
+                    <span key={i} className="text-muted-foreground text-xs">
+                      {t('evidenceImage')} {i + 1}: {t('photoUnavailable')}
+                    </span>
+                  )
+                )}
               </div>
             </div>
           )}

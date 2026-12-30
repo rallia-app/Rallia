@@ -25,6 +25,7 @@
     "courtsAvailable": "{count} terrains disponibles"
   },
   "common": {
+    "formerPlayer": "Ancien joueur",
     "loading": "Chargement...",
     "error": "Erreur",
     "rpcErrors": {
@@ -194,7 +195,8 @@
       "appleUnavailable": "La connexion avec Apple n'est pas disponible sur cet appareil.",
       "appleFailed": "La connexion avec Apple a échoué. Réessaie.",
       "connection": "Connexion impossible. Vérifie ta connexion Internet.",
-      "timeout": "Ça prend trop de temps. Réessaie."
+      "timeout": "Ça prend trop de temps. Réessaie.",
+      "signupBlocked": "On ne peut pas créer de compte avec cette adresse. Si tu penses que c'est une erreur, écris-nous à contact@rallia.ca."
     },
     "welcomeTitle": "Bienvenue sur Rallia",
     "welcomeSubtitle": "Ta prochaine partie t'attend.",
@@ -767,15 +769,33 @@
     "logout": "Se déconnecter",
     "deleteAccount": "Supprimer le compte",
     "deleteAccountConfirmTitle": "Supprimer le compte ?",
-    "deleteAccountConfirmMessage": "Cela supprimera définitivement votre compte et vos données, incluant votre profil, vos parties, vos messages et vos communautés. Si vous avez joué dans un tournoi ou une ligue, vos résultats restent dans l'historique de l'événement, sans votre nom. Cette action est irréversible.",
+    "deleteAccountConfirmMessage": "Ton nom, ta photo, tes messages et tes informations personnelles seront effacés. Les parties que tu organises sont annulées, ta place dans les autres parties est libérée et les autres joueurs sont avertis. Les parties déjà jouées restent dans leur historique, sans ton nom. Cette action est irréversible.",
     "deleteAccountConfirmButton": "Supprimer mon compte",
-    "deleteAccountFinalTitle": "Êtes-vous absolument certain ?",
-    "deleteAccountFinalMessage": "Toutes vos données seront définitivement supprimées. Vous ne pourrez pas récupérer votre compte.",
-    "deleteAccountSuccess": "Votre compte a été supprimé.",
-    "deleteAccountBlockedTitle": "Vous êtes dans un événement en cours",
-    "deleteAccountBlockedMessage": "Vous êtes inscrit à un tournoi ou une ligue qui n'est pas terminé, ou vous l'organisez. Retirez-vous ou attendez la fin, puis supprimez votre compte. Besoin d'aide ? Écrivez-nous à contact@rallia.ca.",
+    "deleteAccountFinalTitle": "Es-tu certain de vouloir supprimer ton compte ?",
+    "deleteAccountFinalMessage": "Tu ne pourras pas récupérer ton compte. Tu pourras revenir avec le même courriel, en repartant de zéro.",
+    "deleteAccountSuccess": "Ton compte a été supprimé.",
+    "deleteAccountPlan": {
+      "title": "Avant de supprimer ton compte",
+      "intro": "Voici ce qui se passe dès que tu confirmes. C'est irréversible.",
+      "leave": "{name} : tu quittes l'événement.",
+      "leaveRefund": "{name} : tu quittes l'événement et {amount} retournent sur ta carte. Les frais de service ne sont pas remboursés.",
+      "leavePartner": "{name} : ton équipe quitte l'événement et {amount} retournent à ton partenaire, qui a payé l'inscription. Les frais de service ne sont pas remboursés.",
+      "kept": "{name} : {amount} de l'inscription ne sont pas remboursés.",
+      "handOver": "{name} : {organizer} devient l'organisateur. Joueurs dans l'événement : {players}.",
+      "cancel": "{name} : l'événement est annulé. Joueurs avertis : {players}.",
+      "cancelRefund": "{name} : l'événement est annulé. Joueurs avertis : {players}. Inscriptions remboursées : {entries}, pour un total de {amount}.",
+      "cancelRefundCredit": "{name} : l'événement est annulé. Joueurs avertis : {players}. Inscriptions remboursées : {entries}, pour un total de {amount} sur les cartes et {credit} en crédit Rallia.",
+      "credit": "Tu perds ton crédit Rallia non utilisé : {amount}.",
+      "owed": "On te doit {amount} pour tes événements, mais ton compte de versement n'est pas prêt, donc on ne peut pas te les envoyer. Configure-le d'abord pour être payé. Si tu supprimes quand même ton compte, on garde une trace de ce montant qui t'est dû.",
+      "owedReady": "{amount} pour tes événements seront quand même envoyés à ton compte bancaire.",
+      "payment": "Un paiement est encore en cours. Tu perds l'accès tout de suite, et ton compte est supprimé dès que ce paiement est réglé.",
+      "setUpPayouts": "Configurer mes versements",
+      "changed": "Quelque chose a changé depuis que tu as ouvert cette page. Vérifie avant de confirmer.",
+      "payoutError": "On n'a pas pu ouvrir la configuration des versements. Réessaie.",
+      "pending": "Ta suppression est confirmée. On règle un dernier paiement, puis ton compte est effacé."
+    },
     "deleteAccountSessionExpiredTitle": "Session expirée",
-    "deleteAccountSessionExpiredMessage": "Votre session a expiré avant qu'on puisse confirmer votre identité. Déconnectez-vous, reconnectez-vous, puis réessayez de supprimer votre compte.",
+    "deleteAccountSessionExpiredMessage": "Ta session a expiré avant qu'on puisse confirmer ton identité. Déconnecte-toi, reconnecte-toi, puis réessaie de supprimer ton compte.",
     "contactSupport": "Contacter le support",
     "previewMilestone1000": "Ouvrir l'annonce des 1000 joueurs",
     "appInfo": "Info de l'app",
@@ -1545,6 +1565,7 @@
     "foundingMember": "Membre fondateur"
   },
   "playerProfile": {
+    "accountDeleted": "Ce compte a été supprimé.",
     "title": "Profil du joueur",
     "joined": "Inscrit",
     "inviteToMatch": "Inviter à une partie",
@@ -2304,6 +2325,7 @@
       "noDisrespect": "Pas de manque de respect !"
     },
     "title": "Discussion",
+    "formerPlayerNotice": "Ce joueur a supprimé son compte. Tu ne peux plus lui écrire.",
     "thisUser": "cet utilisateur",
     "alerts": {
       "cannotReport": "Impossible de signaler",
@@ -2354,18 +2376,18 @@
     "report": {
       "title": "Signaler l'utilisateur",
       "reason": "Raison du signalement",
-      "reasonPlaceholder": "Veuillez décrire le problème...",
+      "reasonPlaceholder": "Décris le problème...",
       "submit": "Soumettre le signalement",
       "success": "Signalement soumis avec succès",
       "error": "Échec de la soumission du signalement",
       "reportUser": "Signaler {name}",
-      "pleaseSelectReason": "Veuillez sélectionner une raison pour votre signalement",
+      "pleaseSelectReason": "Choisis une raison pour ton signalement",
       "submitted": "Signalement soumis",
-      "thankYou": "Merci pour votre signalement. Notre équipe l'examinera sous peu.",
-      "communityThanks": "Vous aidez à maintenir notre communauté sportive juste et respectueuse. À vous de jouer !",
+      "thankYou": "Merci pour ton signalement. Notre équipe va l'examiner sous peu.",
+      "communityThanks": "Tu aides à garder notre communauté sportive juste et respectueuse. À toi de jouer !",
       "failedToSubmit": "Échec de la soumission du signalement",
-      "warningText": "Les signalements sont pris au sérieux. Veuillez signaler uniquement les violations authentiques.",
-      "selectReason": "Sélectionnez une raison",
+      "warningText": "Les signalements sont pris au sérieux. Signale seulement de vrais problèmes.",
+      "selectReason": "Choisis une raison",
       "reasons": {
         "inappropriate_behavior": "Comportement inapproprié",
         "harassment": "Harcèlement",
@@ -2374,13 +2396,18 @@
         "other": "Autre"
       },
       "additionalDetails": "Détails supplémentaires (optionnel)",
-      "provideContext": "Fournissez plus de contexte sur ce signalement...",
+      "provideContext": "Donne plus de contexte sur ce signalement...",
       "addEvidence": "Ajouter des preuves (optionnel)",
       "evidenceHint": "Les captures d'écran peuvent aider notre équipe à examiner ce signalement plus rapidement.",
       "addPhoto": "Ajouter photo",
       "maxPhotos": "{current}/{max} photos",
-      "maxImages": "Vous pouvez ajouter jusqu'à 3 images",
-      "uploadingImages": "Téléchargement des images..."
+      "maxImages": "Tu peux ajouter jusqu'à 3 images",
+      "uploadingImages": "Téléchargement des images...",
+      "photosFailedTitle": "Des photos n'ont pas été ajoutées",
+      "photosFailedMessage": "{failed} photo(s) sur {total} n'ont pas pu être envoyées. Ton signalement n'est pas encore parti.",
+      "sendWithoutPhotos": "Envoyer sans elles",
+      "photosStillSent": "Ces photos seront envoyées avec ton signalement. Retire celles que tu ne veux pas joindre.",
+      "removePhoto": "Retirer la photo"
     },
     "newConversation": "Nouvelle conversation",
     "selectAPlayer": "Sélectionner un joueur",
@@ -3884,7 +3911,8 @@
       "detailsLabel": "Détails supplémentaires (facultatif)",
       "detailsPlaceholder": "Décrivez ce qui s'est passé...",
       "submit": "Envoyer le signalement",
-      "success": "Signalement envoyé"
+      "success": "Signalement envoyé",
+      "failed": "Ton signalement n'a pas été envoyé. Vérifie ta connexion et réessaie."
     },
     "success": "Évaluation soumise avec succès !"
   },
@@ -8262,6 +8290,7 @@
       "reporter": "Signalé par",
       "evidence": "Preuves",
       "evidenceImage": "Image de preuve",
+      "photoUnavailable": "Cette photo ne peut pas être ouverte",
       "review": "Examiner",
       "ban": "Suspendre",
       "dismiss": "Rejeter",
@@ -8286,6 +8315,8 @@
         "impersonation": "Usurpation d'identité",
         "no_show": "Absence",
         "unsportsmanlike": "Antisportif",
+        "safety": "Sécurité",
+        "misrepresented_level": "Niveau mal représenté",
         "other": "Autre"
       },
       "priority": {
@@ -9474,6 +9505,8 @@
             "impersonation": "Usurpation d'identité",
             "no_show": "Absence",
             "unsportsmanlike": "Antisportif",
+            "safety": "Sécurité",
+            "misrepresented_level": "Niveau mal représenté",
             "other": "Autre"
           },
           "reportStatuses": {
@@ -9665,9 +9698,27 @@
           "cancel": "Annuler",
           "delete": "Supprimer",
           "deleteConfirmTitle": "Supprimer le joueur",
-          "deleteConfirmDescription": "Êtes-vous sûr de vouloir supprimer définitivement {name} ? Cette action est irréversible. Toutes ses données seront supprimées de façon permanente.",
+          "deleteConfirmDescription": "Es-tu sûr de vouloir supprimer définitivement {name} ? Cette action est irréversible. Ses parties et ses résultats passés restent, sans nom.",
           "deleting": "Suppression en cours...",
-          "error": "L'action a échoué"
+          "error": "L'action a échoué",
+          "deletePlan": {
+            "intro": "Dès que tu confirmes :",
+            "suspended": "Cette personne est suspendue : elle ne pourra pas se réinscrire avec le même courriel.",
+            "leave": "{name} : elle quitte l'événement.",
+            "leaveRefund": "{name} : elle quitte l'événement et {amount} retournent sur sa carte.",
+            "leavePartner": "{name} : son équipe quitte l'événement et {amount} retournent à son partenaire, qui a payé.",
+            "kept": "{name} : {amount} de l'inscription ne sont pas remboursés.",
+            "handOver": "{name} : {organizer} devient l'organisateur. Joueurs dans l'événement : {players}.",
+            "cancel": "{name} : l'événement est annulé. Joueurs avertis : {players}.",
+            "cancelRefund": "{name} : l'événement est annulé. Joueurs avertis : {players}. Inscriptions remboursées : {entries}, pour un total de {amount}.",
+            "cancelRefundCredit": "{name} : l'événement est annulé. Joueurs avertis : {players}. Inscriptions remboursées : {entries}, pour un total de {amount} sur les cartes et {credit} en crédit Rallia.",
+            "credit": "Elle perd son crédit non utilisé : {amount}.",
+            "owed": "On lui doit {amount} pour ses événements et son compte de versement n'est pas prêt. Le montant reste noté et l'équipe est avertie par courriel.",
+            "owedReady": "{amount} pour ses événements seront quand même envoyés à son compte bancaire.",
+            "payment": "Un paiement est encore en cours. Elle perd l'accès tout de suite, et le compte est supprimé dès que ce paiement est réglé.",
+            "loadError": "Impossible de vérifier ses événements et ses paiements. Ferme cette fenêtre et réessaie.",
+            "changed": "Quelque chose a changé entre-temps. Vérifie la liste avant de confirmer."
+          }
         }
       },
       "actions": {
@@ -9762,9 +9813,9 @@
           "reactivating": "Réactivation en cours...",
           "delete": "Supprimer la sélection",
           "deleteConfirmTitle": "Supprimer les joueurs",
-          "deleteConfirmDescription": "Es-tu sûr de vouloir supprimer définitivement {count, plural, one {ce joueur} other {ces # joueurs}} ? Cette action est irréversible. Les résultats des tournois et ligues passés restent, sans le nom du joueur. Un joueur inscrit à un tournoi ou une ligue en cours n'est pas supprimé.",
+          "deleteConfirmDescription": "Es-tu sûr de vouloir supprimer définitivement {count, plural, one {ce joueur} other {ces # joueurs}} ? Cette action est irréversible. Les parties et résultats passés restent, sans nom. Les parties à venir qu'ils organisent sont annulées et les autres joueurs sont avertis. Un joueur qui a un événement en cours, un paiement en cours, du crédit non utilisé ou de l'argent à recevoir n'est pas supprimé : ouvre son profil pour voir ce qui se passerait et confirmer.",
           "deleteAnonymized": "{count, plural, one {# compte fermé. Ses résultats passés restent, sans nom.} other {# comptes fermés. Leurs résultats passés restent, sans nom.}}",
-          "deleteBlocked": "{count, plural, one {# joueur non supprimé : il participe à un tournoi ou une ligue en cours.} other {# joueurs non supprimés : ils participent à un tournoi ou une ligue en cours.}}",
+          "deleteBlocked": "{count, plural, one {# joueur non supprimé : un événement ou de l'argent demande ta confirmation. Supprime-le depuis son profil.} other {# joueurs non supprimés : un événement ou de l'argent demande ta confirmation. Supprime-les depuis leur profil.}}",
           "deleteFailed": "{count, plural, one {# joueur n'a pas pu être supprimé.} other {# joueurs n'ont pas pu être supprimés.}}",
           "confirmDelete": "Supprimer",
           "deleting": "Suppression en cours..."

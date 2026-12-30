@@ -24,6 +24,8 @@ interface ChatHeaderProps {
   onTitlePress?: () => void;
   /** Whether this is a direct (user-to-user) chat */
   isDirectChat?: boolean;
+  /** Whether the other person deleted their account (only for direct chats) */
+  isFormerPlayer?: boolean;
   /** Whether notifications are muted for this chat */
   isMuted?: boolean;
   /** Whether the other user is blocked (only for direct chats) */
@@ -61,6 +63,7 @@ function ChatHeaderComponent({
   onBack,
   onTitlePress,
   isDirectChat = false,
+  isFormerPlayer = false,
   isMuted = false,
   isBlocked = false,
   isFavorite = false,
@@ -138,7 +141,10 @@ function ChatHeaderComponent({
 
   // Filter menu items based on chat type
   const visibleMenuItems = menuItems.filter(
-    item => (!item.directOnly || isDirectChat) && !(item.id === 'favorite' && isBlocked)
+    item =>
+      (!item.directOnly || isDirectChat) &&
+      !(item.id === 'favorite' && isBlocked) &&
+      !(isFormerPlayer && ['favorite', 'block', 'report'].includes(item.id))
   );
 
   return (

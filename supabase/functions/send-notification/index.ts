@@ -137,21 +137,20 @@ async function getUserContactInfo(userId: string): Promise<UserContactInfo | nul
     console.warn('Failed to fetch player (may not exist):', playerError);
   }
 
-  const { data: playerPrivate, error: tokenError } = await supabase
-    .from('player_private')
-    .select('expo_push_token')
-    .eq('player_id', userId)
-    .maybeSingle();
+  const { data: phones, error: phonesError } = await supabase
+    .from('player_push_device')
+    .select('push_token')
+    .eq('player_id', userId);
 
-  if (tokenError) {
-    console.error('Failed to fetch push token:', tokenError);
+  if (phonesError) {
+    console.error('Failed to fetch phones:', phonesError);
   }
 
   return {
     email: profile?.email ?? null,
     phone: profile?.phone ?? null,
     phone_verified: profile?.phone_verified ?? false,
-    expo_push_token: playerPrivate?.expo_push_token ?? null,
+    expo_push_tokens: (phones ?? []).map(phone => phone.push_token),
     push_notifications_enabled: player?.push_notifications_enabled ?? false,
     preferred_locale: profile?.preferred_locale ?? 'en-US',
     email_status: profile?.email_status ?? 'ok',
@@ -208,7 +207,7 @@ function hasValidContact(
       if (!contact.push_notifications_enabled) {
         return { valid: false, reason: 'Push notifications disabled globally' };
       }
-      if (!contact.expo_push_token) {
+      if (contact.expo_push_tokens.length === 0) {
         return { valid: false, reason: 'No push token registered' };
       }
       return { valid: true };
@@ -355,7 +354,7 @@ async function sendViaChannel(
           body: notification.body ?? '',
         });
       }
-      return sendPush(notification, contact.expo_push_token, badgeCount, supabase, pushOverride);
+      return sendPush(notification, contact.expo_push_tokens, badgeCount, supabase, pushOverride);
     }
 
     case 'sms':

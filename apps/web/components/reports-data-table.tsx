@@ -52,6 +52,8 @@ const REPORT_TYPES: ReportType[] = [
   'impersonation',
   'no_show',
   'unsportsmanlike',
+  'safety',
+  'misrepresented_level',
   'other',
 ];
 const REPORT_PRIORITIES: ReportPriority[] = ['urgent', 'high', 'normal', 'low'];
