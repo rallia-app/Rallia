@@ -80,6 +80,7 @@ import {
   getPendingDeepLink,
   addDeepLinkListener,
 } from '#/navigation/deepLinkStore';
+import { whenNoNavigatorModal } from '#/features/launch-prompts/whenNoNavigatorModal';
 import { useCheckInContext } from '#/features/weekly-checkin/api';
 import { WEEKLY_CHECKIN_ENABLED } from '#/features/weekly-checkin/featureFlag';
 import { CopilotStep, WalkthroughableView } from '#/context/TourContext';
@@ -513,23 +514,26 @@ const Home = () => {
           break;
         }
         case 'matchupSuggestions': {
-          SheetManager.show('match-suggestions');
+          whenNoNavigatorModal(() => void SheetManager.show('match-suggestions'));
           break;
         }
         case 'matchInviteConfirm': {
           // Email-driven one-tap invite confirm. The sheet calls
           // validate_and_create_match_from_email_invite to atomically
           // re-validate the slot before creating the match.
-          SheetManager.show('match-invite-confirm', {
-            payload: {
-              opponentId: payload.opponentId,
-              facilityId: payload.facilityId,
-              sportId: payload.sportId,
-              matchDate: payload.matchDate,
-              startTime: payload.startTime,
-              endTime: payload.endTime,
-            },
-          });
+          whenNoNavigatorModal(
+            () =>
+              void SheetManager.show('match-invite-confirm', {
+                payload: {
+                  opponentId: payload.opponentId,
+                  facilityId: payload.facilityId,
+                  sportId: payload.sportId,
+                  matchDate: payload.matchDate,
+                  startTime: payload.startTime,
+                  endTime: payload.endTime,
+                },
+              })
+          );
           break;
         }
         case 'invitation': {
