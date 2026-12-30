@@ -46,7 +46,11 @@ import {
 const BASE_WHITE = '#ffffff';
 import { lightHaptic, successHaptic, warningHaptic } from '@rallia/shared-utils';
 import { useCreateMatch, useUpdateMatch, useTheme } from '@rallia/shared-hooks';
-import { validateMatchUpdate, getMatchWithDetails } from '@rallia/shared-services';
+import {
+  validateMatchUpdate,
+  getMatchWithDetails,
+  previewGameChanges,
+} from '@rallia/shared-services';
 import type { MatchFormSchemaData } from '@rallia/shared-types';
 
 import { useTranslation, type TranslationKey } from '#/hooks/useTranslation';
@@ -730,56 +734,6 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
     [form]
   );
 
-  // Helper to detect impactful changes between original and new values
-  const getImpactfulChanges = useCallback((): string[] => {
-    if (!editMatch) return [];
-
-    const changes: string[] = [];
-
-    // Normalize nullable values for comparison (null, undefined, '' are all equivalent)
-    const norm = (v: string | number | boolean | null | undefined) => v ?? '';
-
-    // Date/Time changes
-    if (values.matchDate !== editMatch.match_date) changes.push('date');
-    if (values.startTime.slice(0, 5) !== editMatch.start_time.slice(0, 5)) changes.push('time');
-    if (values.duration !== initialValues?.duration) changes.push('duration');
-
-    // Location changes
-    if (values.locationType !== (editMatch.location_type || 'tbd')) changes.push('location');
-    if (norm(values.facilityId) !== norm(editMatch.facility_id)) changes.push('location');
-    if (!values.facilityId && norm(values.locationName) !== norm(editMatch.location_name))
-      changes.push('location');
-
-    // Format changes
-    if (values.format !== editMatch.format) changes.push('format');
-
-    // Cost changes
-    if (values.isCourtFree !== (editMatch.is_court_free ?? true)) changes.push('cost');
-    if ((values.estimatedCost ?? 0) !== (editMatch.estimated_cost ?? 0)) changes.push('cost');
-    if (
-      values.costSplitType !==
-      (editMatch.cost_split_type === 'host_pays'
-        ? 'creator_pays'
-        : editMatch.cost_split_type === 'split_equal'
-          ? 'equal'
-          : editMatch.cost_split_type)
-    ) {
-      changes.push('cost');
-    }
-
-    // Gender preference changes
-    const currentGender = editMatch.preferred_opponent_gender ?? 'any';
-    const newGender = values.preferredOpponentGender ?? 'any';
-    if (newGender !== currentGender) changes.push('gender');
-
-    // Minimum rating changes
-    if (norm(values.minRatingScoreId) !== norm(editMatch.min_rating_score_id))
-      changes.push('rating');
-
-    // Remove duplicates
-    return [...new Set(changes)];
-  }, [editMatch, initialValues, values]);
-
   // Perform the actual update
   const performUpdate = useCallback(
     (matchData: Parameters<typeof updateMatch>[0]['updates']) => {
@@ -922,42 +876,40 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
           // Continue with update if validation fails unexpectedly
         }
 
-        // Check for impactful changes that need confirmation
-        const impactfulChanges = getImpactfulChanges();
+        // Same comparison as updateMatch, so the dialog promises what is really sent
+        const announced = previewGameChanges(editMatch, matchData);
+        const changed: string[] = [...announced];
+        if (
+          (values.preferredOpponentGender ?? 'any') !==
+          (editMatch.preferred_opponent_gender ?? 'any')
+        ) {
+          changed.push('gender');
+        }
+        if ((values.minRatingScoreId || null) !== (editMatch.min_rating_score_id || null)) {
+          changed.push('rating');
+        }
 
-        if (impactfulChanges.length > 0) {
-          // Build a message describing the changes
-          const changeDescriptions: string[] = [];
-          if (['date', 'time', 'duration'].some(change => impactfulChanges.includes(change))) {
-            changeDescriptions.push(t('matchCreation.validation.changes.dateTime'));
-          }
-          if (impactfulChanges.includes('location')) {
-            changeDescriptions.push(t('matchCreation.validation.changes.location'));
-          }
-          if (impactfulChanges.includes('format')) {
-            changeDescriptions.push(t('matchCreation.validation.changes.format'));
-          }
-          if (impactfulChanges.includes('cost')) {
-            changeDescriptions.push(t('matchCreation.validation.changes.cost'));
-          }
-          if (impactfulChanges.includes('gender')) {
-            changeDescriptions.push(t('matchCreation.validation.changes.gender'));
-          }
-          if (impactfulChanges.includes('rating')) {
-            changeDescriptions.push(t('matchCreation.validation.changes.rating'));
-          }
-
-          const changesList = changeDescriptions.join(', ');
+        if (changed.length > 0) {
+          const has = (...names: string[]) => names.some(name => changed.includes(name));
+          const changesList = [
+            has('matchDate', 'startTime', 'endTime') && 'dateTime',
+            has('location') && 'location',
+            has('format') && 'format',
+            has('playerExpectation') && 'playerExpectation',
+            has('cost') && 'cost',
+            has('gender') && 'gender',
+            has('rating') && 'rating',
+          ]
+            .filter(Boolean)
+            .map(name => t(`matchCreation.validation.changes.${name}` as TranslationKey))
+            .join(', ');
 
           // Show confirmation dialog
           pendingMatchData.current = matchData;
           setConfirmChangesInfo({
             changesList,
             participantCount: joinedParticipants.length,
-            // Same rule as updateMatch: only the date, time and place are announced
-            notifiesPlayers: ['date', 'time', 'duration', 'location'].some(change =>
-              impactfulChanges.includes(change)
-            ),
+            notifiesPlayers: announced.length > 0,
           });
           setShowConfirmChangesModal(true);
           return;
@@ -970,18 +922,7 @@ export const MatchCreationWizard: React.FC<MatchCreationWizardProps> = ({
       // Create new match
       createMatch(matchData);
     }
-  }, [
-    validateStep,
-    values,
-    session,
-    createMatch,
-    isEditMode,
-    editMatch,
-    performUpdate,
-    getImpactfulChanges,
-    t,
-    toast,
-  ]);
+  }, [validateStep, values, session, createMatch, isEditMode, editMatch, performUpdate, t, toast]);
 
   // Handle close with confirmation
   const handleClose = useCallback(() => {

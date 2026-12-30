@@ -14,7 +14,12 @@ import {
 } from './availableCourts';
 import { Logger } from '../logger';
 import { filterGamesByBlock } from './filterGamesByBlock';
-import { GAME_CHANGE_COLUMNS, getGameChanges } from './gameChanges';
+import {
+  GAME_CHANGE_COLUMNS,
+  getGameChanges,
+  type GameChange,
+  type GameDetails,
+} from './gameChanges';
 import { PUBLIC_PROFILE_COLUMNS } from '../players/publicProfile';
 import {
   notifyMatchJoinRequest,
@@ -821,32 +826,8 @@ export async function validateMatchUpdate(
   return { canUpdate: true, warnings: warnings.length > 0 ? warnings : undefined };
 }
 
-/**
- * Update a match
- */
-export async function updateMatch(
-  matchId: string,
-  updates: Partial<CreateMatchInput>,
-  options?: { skipValidation?: boolean }
-): Promise<Match> {
-  // ========================================
-  // VALIDATION (unless skipped)
-  // ========================================
-  if (!options?.skipValidation) {
-    const validation = await validateMatchUpdate(matchId, updates);
-    if (!validation.canUpdate) {
-      throw new Error(validation.error || 'Update not allowed');
-    }
-    // Note: Warnings are returned but not blocking - caller can check them first
-  }
-
-  // Read before the update: what changed is a comparison with this row
-  const { data: originalMatch } = await supabase
-    .from('match')
-    .select(`sport:sport_id (name), ${GAME_CHANGE_COLUMNS}`)
-    .eq('id', matchId)
-    .single();
-
+/** The match columns an edit writes. */
+function toMatchColumns(updates: Partial<CreateMatchInput>): Record<string, unknown> {
   // Map costSplitType to database enum values (same as createMatch)
   const costSplitMap: Record<string, 'host_pays' | 'split_equal' | 'custom'> = {
     creator_pays: 'host_pays',
@@ -929,6 +910,45 @@ export async function updateMatch(
     updateData.visible_in_communities = updates.visibleInCommunities;
   if (updates.joinMode !== undefined) updateData.join_mode = updates.joinMode;
   if (updates.notes !== undefined) updateData.notes = emptyToNull(updates.notes);
+
+  return updateData;
+}
+
+/** What the players will be told if this edit is saved. Nothing: they get no notice. */
+export function previewGameChanges(
+  match: GameDetails,
+  updates: Partial<CreateMatchInput>
+): GameChange[] {
+  return getGameChanges(match, { ...match, ...toMatchColumns(updates) });
+}
+
+/**
+ * Update a match
+ */
+export async function updateMatch(
+  matchId: string,
+  updates: Partial<CreateMatchInput>,
+  options?: { skipValidation?: boolean }
+): Promise<Match> {
+  // ========================================
+  // VALIDATION (unless skipped)
+  // ========================================
+  if (!options?.skipValidation) {
+    const validation = await validateMatchUpdate(matchId, updates);
+    if (!validation.canUpdate) {
+      throw new Error(validation.error || 'Update not allowed');
+    }
+    // Note: Warnings are returned but not blocking - caller can check them first
+  }
+
+  // Read before the update: what changed is a comparison with this row
+  const { data: originalMatch } = await supabase
+    .from('match')
+    .select(`sport:sport_id (name), ${GAME_CHANGE_COLUMNS}`)
+    .eq('id', matchId)
+    .single();
+
+  const updateData = toMatchColumns(updates);
 
   // Track when the host explicitly edits the match (used for leave-penalty exception)
   updateData.host_edited_at = new Date().toISOString();
