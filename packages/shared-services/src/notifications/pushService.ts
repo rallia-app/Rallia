@@ -19,7 +19,8 @@ export type PushTokenRegistrationResult =
 
 /**
  * Register a push token for a user
- * Written through the player row; a trigger stores it where only the server reads it
+ * Written through the player row; a trigger adds this phone to the account's phones,
+ * in a table only the server reads, and takes it from any other account
  */
 export async function registerPushToken(
   userId: string,
@@ -42,7 +43,8 @@ export async function registerPushToken(
 }
 
 /**
- * Unregister push token for a user (on logout or opt-out)
+ * Unregister this phone (on logout). The server knows it by its sign-in, so the
+ * other phones of the account keep getting pushes.
  */
 export async function unregisterPushToken(userId: string): Promise<void> {
   const { error } = await supabase
@@ -55,6 +57,18 @@ export async function unregisterPushToken(userId: string): Promise<void> {
 
   if (error) {
     throw new Error(`Failed to unregister push token: ${error.message}`);
+  }
+}
+
+/**
+ * Let go of the account this phone still belongs to, when its sign-in is already
+ * gone (expired, or lost by the phone). Only works signed out.
+ */
+export async function releasePushToken(expoPushToken: string): Promise<void> {
+  const { error } = await supabase.rpc('release_push_token', { p_push_token: expoPushToken });
+
+  if (error) {
+    throw new Error(`Failed to release push token: ${error.message}`);
   }
 }
 
@@ -95,6 +109,7 @@ export async function isPushNotificationsEnabled(userId: string): Promise<boolea
 export const pushService = {
   registerPushToken,
   unregisterPushToken,
+  releasePushToken,
   setPushNotificationsEnabled,
   isPushNotificationsEnabled,
 };

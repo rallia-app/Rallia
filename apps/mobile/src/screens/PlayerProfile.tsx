@@ -27,6 +27,7 @@ import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   Avatar,
+  Heading,
   Text,
   Skeleton,
   SkeletonAvatar,
@@ -1398,8 +1399,9 @@ const PlayerProfile = () => {
 
   // Block + favorite icons in the screen header right; never on your own
   // profile (both tables have no_self constraints)
+  const isFormerPlayer = profile?.account_status === 'deleted';
   useEffect(() => {
-    if (currentUserId && currentUserId === playerId) {
+    if (isFormerPlayer || (currentUserId && currentUserId === playerId)) {
       navigation.setOptions({ headerRight: undefined });
       return;
     }
@@ -1454,6 +1456,7 @@ const PlayerProfile = () => {
     });
   }, [
     navigation,
+    isFormerPlayer,
     currentUserId,
     playerId,
     blockLoading,
@@ -1898,6 +1901,22 @@ const PlayerProfile = () => {
             />
           </View>
         </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (isFormerPlayer) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={[]}>
+        <View style={styles.formerPlayer}>
+          <Avatar name={getHumanName(profile)} seed={playerId} size={80} />
+          <Heading level={3} color={colors.text}>
+            {getHumanName(profile)}
+          </Heading>
+          <Text color={colors.textMuted} style={styles.formerPlayerText}>
+            {t('playerProfile.accountDeleted')}
+          </Text>
+        </View>
       </SafeAreaView>
     );
   }
@@ -2784,6 +2803,15 @@ const PlayerProfile = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  formerPlayer: {
+    alignItems: 'center',
+    gap: spacingPixels[3],
+    paddingHorizontal: spacingPixels[6],
+    paddingTop: spacingPixels[10],
+  },
+  formerPlayerText: {
+    textAlign: 'center',
   },
   loadingContainer: {
     flex: 1,

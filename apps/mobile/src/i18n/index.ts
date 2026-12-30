@@ -7,6 +7,7 @@ import {
   getMatchingLocale,
   type Locale,
 } from '@rallia/shared-translations';
+import { setFormerPlayerLabel } from '@rallia/shared-utils';
 
 /**
  * Get the device's preferred locale, matched to our supported locales
@@ -55,6 +56,7 @@ export function bootstrapI18n(): void {
     ...i18nInitOptions,
     lng: getDeviceLocale(),
   });
+  setFormerPlayerLabel(() => i18next.t('common.formerPlayer'));
 }
 
 /**

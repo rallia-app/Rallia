@@ -1,4 +1,10 @@
-import { getInitialName } from './nameFormatter';
+import {
+  FORMER_PLAYER_NAME,
+  getHumanName,
+  getInitialName,
+  getShortName,
+  setFormerPlayerLabel,
+} from './nameFormatter';
 
 describe('getInitialName', () => {
   it('renders first name plus last initial', () => {
@@ -41,5 +47,28 @@ describe('getInitialName', () => {
     expect(getInitialName({ first_name: '  Mathis  ', last_name: '  Lefranc  ' })).toBe(
       'Mathis L.'
     );
+  });
+});
+
+describe('a deleted account', () => {
+  const former = { first_name: FORMER_PLAYER_NAME, last_name: null };
+  afterEach(() => setFormerPlayerLabel(() => FORMER_PLAYER_NAME));
+
+  it('keeps the stored name by default', () => {
+    expect([getHumanName(former), getShortName(former), getInitialName(former)]).toEqual([
+      'Ancien joueur',
+      'Ancien joueur',
+      'Ancien joueur',
+    ]);
+  });
+
+  it('is shown in the language of the reader, and only it', () => {
+    setFormerPlayerLabel(() => 'Former player');
+    expect([getHumanName(former), getShortName(former), getInitialName(former)]).toEqual([
+      'Former player',
+      'Former player',
+      'Former player',
+    ]);
+    expect(getHumanName({ first_name: 'Ancien', last_name: 'Joueur' })).toBe('Ancien Joueur');
   });
 });

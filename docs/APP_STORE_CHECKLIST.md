@@ -4,7 +4,7 @@
 
 ## Critical (Will cause rejection)
 
-- [x] **Account Deletion** — Delete button in `SettingsScreen.tsx` with two-step confirmation dialog. Backend via `supabase/functions/delete-account` edge function (cascading deletion of all user data, storage cleanup, demo account guard). Web-based deletion instructions page at `rallia.ca/delete-account` for Google Data Safety form.
+- [x] **Account Deletion** — Delete button in `SettingsScreen.tsx` with two-step confirmation dialog. Backend via `supabase/functions/delete-account` edge function (the account is anonymized, its files are erased by `clean-deleted-accounts`, demo account guard). Web-based deletion instructions page at `rallia.ca/delete-account` for Google Data Safety form.
   - [x] Uncomment and wire up the delete button in SettingsScreen
   - [x] Implement actual data deletion (profile, chats, matches, etc.) via Supabase
   - [x] Build a web-based account deletion page for Google Play Data Safety form

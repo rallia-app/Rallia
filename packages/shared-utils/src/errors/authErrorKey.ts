@@ -1,6 +1,9 @@
 /** Known sign-in errors, by a piece of their code or message, first match wins. */
 const AUTH_ERROR_KEYS = [
   // Supabase
+  ['SIGNUP_BLOCKED', 'auth.errors.signupBlocked'],
+  // What the sign-in service answers when the database refuses a new account.
+  ['Database error saving new user', 'auth.errors.signupBlocked'],
   ['Invalid login credentials', 'auth.errors.invalidCredentials'],
   ['Email not confirmed', 'auth.errors.emailNotConfirmed'],
   ['User not found', 'auth.errors.userNotFound'],

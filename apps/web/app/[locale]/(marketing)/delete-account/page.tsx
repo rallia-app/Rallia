@@ -41,20 +41,34 @@ export default function DeleteAccountPage() {
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold">What happens when you delete your account</h2>
         <p className="text-muted-foreground">
-          Deleting your account will permanently remove all your data, including:
+          Deleting your account permanently erases what identifies you, including:
         </p>
         <ul className="list-disc list-inside space-y-2 text-muted-foreground">
-          <li>Your profile and profile picture</li>
-          <li>Your game history</li>
-          <li>Your messages and chat history</li>
+          <li>Your name, profile and pictures</li>
+          <li>Your email address and phone number</li>
+          <li>The messages you wrote</li>
           <li>Your community memberships</li>
           <li>Your sport ratings and preferences</li>
         </ul>
         <p className="text-muted-foreground">
+          Upcoming games you host are cancelled, your place in other games is freed, and the other
+          players are told. Games you already played stay in the history of the other players,
+          without your name.
+        </p>
+        <p className="text-muted-foreground">
           If you played in or organized a tournament or league, its results, standings and payment
           records are kept for the other players and for accounting, with your name, photo and
-          contact details removed. You can&apos;t delete your account while a tournament or league
-          you&apos;re in or organizing is still running.
+          contact details removed.
+        </p>
+        <p className="text-muted-foreground">
+          If you&apos;re in a tournament or league that is still running, you leave it under its
+          usual refund rules. If you organize one, a co-organizer takes over, or it is cancelled and
+          the entries are refunded. Unused Rallia credit is lost. The app shows you the events and
+          amounts before you confirm.
+        </p>
+        <p className="text-muted-foreground">
+          If your account is suspended when it is deleted, we keep a fingerprint of your email
+          address, never the address itself, so that it can&apos;t be used to sign up again.
         </p>
         <p className="text-muted-foreground font-medium">
           This action is permanent and cannot be undone.

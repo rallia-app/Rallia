@@ -676,7 +676,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
         });
       }
 
-      const { error } = await supabase.auth.signOut();
+      // This phone only: the default would end the account's other phones too.
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) {
         Logger.error('Error signing out', error);
         return { success: false, error };

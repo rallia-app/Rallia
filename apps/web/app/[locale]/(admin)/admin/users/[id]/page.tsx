@@ -12,7 +12,7 @@ import { AdminRatingCeiling, type RatingCeilingEntry } from '@/components/admin-
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { canPerformAction } from '@/lib/admin-rbac';
+import { canOpenPage, canPerformAction } from '@/lib/admin-rbac';
 import { requireAdminPage } from '@/lib/admin-rbac.server';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { protectedAccounts } from '@rallia/shared-utils';
@@ -1153,7 +1153,7 @@ export default async function UserDetailPage({
                           {t('report.actionTaken')}: {report.action_taken}
                         </p>
                       )}
-                      {report.reporter && (
+                      {canOpenPage(currentAdminRole, '/admin/moderation') && report.reporter && (
                         <p className="text-xs text-muted-foreground m-0 mt-1">
                           —{' '}
                           {[report.reporter.first_name, report.reporter.last_name]

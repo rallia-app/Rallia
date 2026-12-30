@@ -1,6 +1,6 @@
 import { Alert } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { supabase } from '@rallia/shared-services';
+import { getMyPayoutAccount, supabase } from '@rallia/shared-services';
 
 import type { TranslationKey } from '../../hooks';
 
@@ -66,4 +66,31 @@ export async function openPayoutAccount(): Promise<void> {
     if (error || !data?.url) throw new Error(error?.message);
     return data.url;
   });
+}
+
+const askBusinessType = (t: (key: TranslationKey) => string) =>
+  new Promise<BusinessType | null>(resolve =>
+    Alert.alert(
+      t('tournamentDetail.payments.payoutsSetupTitle'),
+      undefined,
+      [
+        { text: t('common.cancel'), style: 'cancel', onPress: () => resolve(null) },
+        {
+          text: t('tournamentDetail.payments.onboardTypeIndividual'),
+          onPress: () => resolve('individual'),
+        },
+        {
+          text: t('tournamentDetail.payments.onboardTypeBusiness'),
+          onPress: () => resolve('company'),
+        },
+      ],
+      { onDismiss: () => resolve(null) }
+    )
+  );
+
+/** The setup not finished yet, or a new one when Stripe has no account for them. */
+export async function openOrStartPayoutSetup(t: (key: TranslationKey) => string): Promise<void> {
+  if (await getMyPayoutAccount()) return openPayoutAccount();
+  const businessType = await askBusinessType(t);
+  if (businessType) await startPayoutSetup(businessType, t);
 }

@@ -231,7 +231,8 @@ export async function getConversation(
           first_name,
           last_name,
           display_name,
-          profile_picture_url
+          profile_picture_url,
+          account_status
         )
       )
     `
@@ -281,6 +282,7 @@ export async function getConversation(
           last_name: string | null;
           display_name: string | null;
           profile_picture_url: string | null;
+          account_status: string | null;
         } | null;
       } | null,
     })),

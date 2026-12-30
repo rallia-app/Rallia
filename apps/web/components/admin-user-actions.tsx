@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { DeletePlayerDialog } from '@/components/delete-player-dialog';
 import { SuspendPlayersDialog } from '@/components/suspend-players-dialog';
 import { useRouter } from '@/i18n/navigation';
 import { moderationService } from '@rallia/shared-services';
@@ -35,36 +36,20 @@ export function AdminUserActions({
   const tSuspension = useTranslations('admin.suspension');
   const router = useRouter();
 
-  const [confirmAction, setConfirmAction] = useState<'lift' | 'delete' | null>(null);
+  const [showLift, setShowLift] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
   const [showSuspend, setShowSuspend] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
 
-  const handleExecute = async () => {
-    if (!confirmAction) return;
+  const handleLift = async () => {
     setIsExecuting(true);
     try {
-      if (confirmAction === 'delete') {
-        const response = await fetch('/api/admin/players', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ playerIds: [userId] }),
-        });
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Failed to delete player');
-        }
-        setConfirmAction(null);
-        router.push('/admin/users');
-        router.refresh();
-        return;
-      }
-
       await moderationService.liftSuspensions([userId]);
-      setConfirmAction(null);
+      setShowLift(false);
       router.refresh();
     } catch (error) {
       console.error('Action error:', error);
-      alert(confirmAction === 'lift' ? tSuspension('liftError') : t('error'));
+      alert(tSuspension('liftError'));
     } finally {
       setIsExecuting(false);
     }
@@ -80,43 +65,32 @@ export function AdminUserActions({
           </Button>
         )}
         {canLift && (
-          <Button variant="default" size="sm" onClick={() => setConfirmAction('lift')}>
+          <Button variant="default" size="sm" onClick={() => setShowLift(true)}>
             <UserCheck className="h-4 w-4 mr-2" />
             {tSuspension('lift')}
           </Button>
         )}
-        <Button variant="destructive" size="sm" onClick={() => setConfirmAction('delete')}>
+        <Button variant="destructive" size="sm" onClick={() => setShowDelete(true)}>
           <Trash2 className="h-4 w-4 mr-2" />
           {t('delete')}
         </Button>
       </div>
 
-      {/* Lift / delete confirmation */}
-      <Dialog open={!!confirmAction} onOpenChange={open => !open && setConfirmAction(null)}>
+      <Dialog open={showLift} onOpenChange={setShowLift}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              {confirmAction === 'delete' ? t('deleteConfirmTitle') : tSuspension('liftTitle')}
-            </DialogTitle>
-            <DialogDescription>
-              {confirmAction === 'delete'
-                ? t('deleteConfirmDescription', { name: userName })
-                : tSuspension('liftConfirm', { name: userName })}
-            </DialogDescription>
+            <DialogTitle>{tSuspension('liftTitle')}</DialogTitle>
+            <DialogDescription>{tSuspension('liftConfirm', { name: userName })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmAction(null)} disabled={isExecuting}>
+            <Button variant="outline" onClick={() => setShowLift(false)} disabled={isExecuting}>
               {t('cancel')}
             </Button>
-            <Button
-              variant={confirmAction === 'lift' ? 'default' : 'destructive'}
-              onClick={handleExecute}
-              disabled={isExecuting}
-            >
+            <Button onClick={handleLift} disabled={isExecuting}>
               {isExecuting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {confirmAction === 'delete' ? t('deleting') : tSuspension('lifting')}
+                  {tSuspension('lifting')}
                 </>
               ) : (
                 t('confirm')
@@ -125,6 +99,18 @@ export function AdminUserActions({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <DeletePlayerDialog
+        open={showDelete}
+        onClose={() => setShowDelete(false)}
+        onDeleted={() => {
+          setShowDelete(false);
+          router.push('/admin/users');
+          router.refresh();
+        }}
+        player={{ id: userId, name: userName }}
+        isSuspended={isSuspended}
+      />
 
       <SuspendPlayersDialog
         open={showSuspend}

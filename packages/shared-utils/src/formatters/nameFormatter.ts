@@ -5,6 +5,21 @@ interface NameFields {
   display_name?: string | null;
 }
 
+/** Stored as the name of a deleted account (private.former_player_name). */
+export const FORMER_PLAYER_NAME = 'Ancien joueur';
+
+let formerPlayerLabel = () => FORMER_PLAYER_NAME;
+
+/** Lets the app show a deleted account in the language of the reader. */
+export function setFormerPlayerLabel(label: () => string): void {
+  formerPlayerLabel = label;
+}
+
+function firstNameOf(profile: NameFields | null | undefined): string | undefined {
+  const first = profile?.first_name?.trim();
+  return first === FORMER_PLAYER_NAME ? formerPlayerLabel() : first;
+}
+
 /**
  * Full human name: first_name (+ last_name) -> fallback.
  * Use for profile headers, admin tables, and anywhere a person's real name is shown.
@@ -12,7 +27,7 @@ interface NameFields {
  */
 export function getHumanName(profile: NameFields | null | undefined, fallback = 'Player'): string {
   if (!profile) return fallback;
-  const first = profile.first_name?.trim();
+  const first = firstNameOf(profile);
   const last = profile.last_name?.trim();
   if (first) {
     return last ? `${first} ${last}` : first;
@@ -26,8 +41,7 @@ export function getHumanName(profile: NameFields | null | undefined, fallback = 
  * Never falls back to display_name.
  */
 export function getShortName(profile: NameFields | null | undefined, fallback = 'Player'): string {
-  if (!profile) return fallback;
-  return profile.first_name?.trim() || fallback;
+  return firstNameOf(profile) || fallback;
 }
 
 /**
@@ -42,7 +56,7 @@ export function getInitialName(
   fallback = 'Player'
 ): string {
   if (!profile) return fallback;
-  const first = profile.first_name?.trim();
+  const first = firstNameOf(profile);
   if (!first) return fallback;
   const initial = profile.last_name?.trim()?.[0];
   return initial ? `${first} ${initial.toUpperCase()}.` : first;

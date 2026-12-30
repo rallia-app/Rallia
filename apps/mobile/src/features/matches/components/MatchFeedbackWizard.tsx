@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Alert, View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
@@ -283,6 +283,7 @@ export const MatchFeedbackWizard: React.FC<MatchFeedbackWizardProps> = ({
     onReportError: error => {
       warningHaptic();
       console.error('[MatchFeedbackWizard] Report error:', error);
+      Alert.alert(t('common.error'), t('matchFeedback.report.failed'));
     },
   });
 

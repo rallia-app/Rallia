@@ -10,7 +10,12 @@ jest.mock('../supabase', () => ({
   supabase: { from: jest.fn(), rpc: jest.fn() },
 }));
 
-import { getTotalUnreadCount, getUnreadConversationsCount } from './chatUtilityService';
+import type { ConversationPreview } from './chatTypes';
+import {
+  getConversationDisplayName,
+  getTotalUnreadCount,
+  getUnreadConversationsCount,
+} from './chatUtilityService';
 import { supabase } from '../supabase';
 
 const mockRpc = supabase.rpc as jest.Mock;
@@ -45,6 +50,22 @@ describe('getTotalUnreadCount', () => {
     await expect(getTotalUnreadCount('player-1')).resolves.toBe(0);
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+});
+
+describe('getConversationDisplayName', () => {
+  const t = (key: string) => key;
+  const direct = (other: unknown) =>
+    ({ conversation_type: 'direct', other_participant: other }) as unknown as ConversationPreview;
+
+  it('names a one-to-one chat after the other person', () => {
+    expect(
+      getConversationDisplayName(direct({ first_name: 'Ana', last_name: 'Roy' }), t, 'en-US')
+    ).toBe('Ana Roy');
+  });
+
+  it('never calls a one-to-one chat a group when the other account is gone', () => {
+    expect(getConversationDisplayName(direct(null), t, 'en-US')).toBe('common.formerPlayer');
   });
 });
 

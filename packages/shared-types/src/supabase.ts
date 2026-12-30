@@ -6404,6 +6404,35 @@ export type Database = {
           },
         ]
       }
+      player_push_device: {
+        Row: {
+          player_id: string
+          push_token: string
+          registered_at: string
+          session_id: string | null
+        }
+        Insert: {
+          player_id: string
+          push_token: string
+          registered_at?: string
+          session_id?: string | null
+        }
+        Update: {
+          player_id?: string
+          push_token?: string
+          registered_at?: string
+          session_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_push_device_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "player"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_rating_history: {
         Row: {
           admin_clear_reason: string | null
@@ -6587,6 +6616,7 @@ export type Database = {
           description: string | null
           evidence_urls: string[] | null
           id: string
+          match_report_id: string | null
           priority: string | null
           related_match_id: string | null
           report_type: Database["public"]["Enums"]["report_type_enum"]
@@ -6605,6 +6635,7 @@ export type Database = {
           description?: string | null
           evidence_urls?: string[] | null
           id?: string
+          match_report_id?: string | null
           priority?: string | null
           related_match_id?: string | null
           report_type: Database["public"]["Enums"]["report_type_enum"]
@@ -6623,6 +6654,7 @@ export type Database = {
           description?: string | null
           evidence_urls?: string[] | null
           id?: string
+          match_report_id?: string | null
           priority?: string | null
           related_match_id?: string | null
           report_type?: Database["public"]["Enums"]["report_type_enum"]
@@ -6635,6 +6667,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "player_report_match_report_id_fkey"
+            columns: ["match_report_id"]
+            isOneToOne: true
+            referencedRelation: "match_report"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "player_report_related_match_id_fkey"
             columns: ["related_match_id"]
@@ -11168,6 +11207,7 @@ export type Database = {
         Returns: boolean
       }
       account_deletion_blockers: { Args: { p_user_id: string }; Returns: Json }
+      account_deletion_plan: { Args: { p_user_id?: string }; Returns: Json }
       admin_certify_network: {
         Args: {
           p_is_certified: boolean
@@ -11293,6 +11333,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_unblock_signup: { Args: { p_email: string }; Returns: boolean }
       announcement_reaches: {
         Args: {
           p_conversation_id: string
@@ -11519,6 +11560,20 @@ export type Database = {
       credit_band_cap: {
         Args: { p_avail: number; p_floor: number; p_total: number }
         Returns: number
+      }
+      deleted_account_files: {
+        Args: { p_limit?: number; p_user_id: string }
+        Returns: {
+          bucket_id: string
+          name: string
+        }[]
+      }
+      deleted_account_videos: {
+        Args: { p_user_id: string }
+        Returns: {
+          file_id: string
+          storage_key: string
+        }[]
       }
       derive_market_id: { Args: { p_location: unknown }; Returns: string }
       derive_zone_from_location: {
@@ -14688,6 +14743,17 @@ export type Database = {
         Returns: boolean
       }
       lt_user_is_fr: { Args: { p_user_id: string }; Returns: boolean }
+      lt_withdraw_refund_candidates: {
+        Args: never
+        Returns: {
+          currency: string
+          entry_cents: number
+          full_refund: boolean
+          payment_id: string
+          stripe_charge_id: string
+          stripe_payment_intent_id: string
+        }[]
+      }
       mark_alert_read: {
         Args: { p_admin_id: string; p_alert_id: string }
         Returns: boolean
@@ -14776,6 +14842,10 @@ export type Database = {
       parse_match_duration_to_minutes: {
         Args: { p_duration: string }
         Returns: number
+      }
+      pending_account_cleanups: {
+        Args: { p_limit?: number }
+        Returns: string[]
       }
       plan_weekly_matches_for_player: {
         Args: {
@@ -14902,6 +14972,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      record_account_cleanup: {
+        Args: { p_error?: string; p_user_id: string }
+        Returns: boolean
+      }
       record_review_prompt_shown: {
         Args: { p_trigger: string }
         Returns: undefined
@@ -14958,6 +15032,11 @@ export type Database = {
           p_rejector_id?: string
         }
         Returns: boolean
+      }
+      release_push_token: { Args: { p_push_token: string }; Returns: undefined }
+      request_account_deletion: {
+        Args: { p_token?: string; p_user_id: string }
+        Returns: Json
       }
       request_facility_refresh: {
         Args: { p_facility_ids: string[] }
@@ -18440,6 +18519,8 @@ export type Database = {
         | "impersonation"
         | "no_show"
         | "unsportsmanlike"
+        | "safety"
+        | "misrepresented_level"
         | "other"
       reputation_event_type:
         | "match_completed"
@@ -19169,6 +19250,8 @@ export const Constants = {
         "impersonation",
         "no_show",
         "unsportsmanlike",
+        "safety",
+        "misrepresented_level",
         "other",
       ],
       reputation_event_type: [

@@ -12,7 +12,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState, Text, Skeleton } from '@rallia/shared-components';
-import { useTheme, useMatch, useNotificationsWithActions } from '@rallia/shared-hooks';
+import {
+  getOtherSportNames,
+  useTheme,
+  useMatch,
+  useNotificationsWithActions,
+} from '@rallia/shared-hooks';
 import type { TranslationKey } from '@rallia/shared-translations';
 import {
   Notification,
@@ -330,7 +335,11 @@ const Notifications: React.FC = () => {
   React.useEffect(() => {
     if (selectedMatch && !isLoadingMatch && selectedMatchId) {
       const matchSportId = selectedMatch.sport?.id;
-      const needsSportSwitch = matchSportId && selectedSport && matchSportId !== selectedSport.id;
+      // A sport the player turned off has no switch: its game opens as it is.
+      const needsSportSwitch =
+        selectedSport &&
+        matchSportId !== selectedSport.id &&
+        userSports.some(sport => sport.id === matchSportId);
 
       if (needsSportSwitch) {
         // Different sport — show confirmation before switching
@@ -344,7 +353,7 @@ const Notifications: React.FC = () => {
         setSelectedMatchId(null);
       }
     }
-  }, [selectedMatch, isLoadingMatch, selectedMatchId, openMatchDetail, selectedSport]);
+  }, [selectedMatch, isLoadingMatch, selectedMatchId, openMatchDetail, selectedSport, userSports]);
 
   const handleConfirmSportSwitch = async () => {
     if (!pendingMatch) return;
@@ -402,21 +411,16 @@ const Notifications: React.FC = () => {
     isMarkingAllAsRead,
   } = useNotificationsWithActions(userId);
 
-  // Filter notifications by selected sport:
-  // Show notifications that match the selected sport, OR that have no sportName (system/social)
+  // Everything except the other sports the player can switch to, like the bell's count.
   const filteredNotifications = useMemo(() => {
     // Exclude new_message notifications — they are push-only
     const visible = notifications.filter(n => n.type !== 'new_message');
-    if (!selectedSport) return visible;
+    const otherSports = getOtherSportNames(userSports, selectedSport?.name);
     return visible.filter(n => {
       const payload = n.payload as Record<string, unknown> | null;
-      const notifSportName = payload?.sportName as string | undefined;
-      // If no sportName in payload, it's a system/social notification — always show
-      if (!notifSportName) return true;
-      // Only show match notifications for the currently selected sport
-      return notifSportName === selectedSport.name;
+      return !otherSports.includes(String(payload?.sportName ?? ''));
     });
-  }, [notifications, selectedSport]);
+  }, [notifications, selectedSport, userSports]);
 
   // Unread count matching the filtered (sport-specific) list
   const filteredUnreadCount = useMemo(
