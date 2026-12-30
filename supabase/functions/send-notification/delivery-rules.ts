@@ -26,13 +26,14 @@ export function channelsByPreference(
 
 /**
  * A suspended player hears about the suspension by e-mail, whatever their
- * preferences, and nothing else until it ends.
+ * preferences, and nothing else until it ends. A deleted account gets nothing.
  */
 export function channelsForAccount(
   notificationType: string,
   accountStatus: string | null,
   enabledByPreference: Set<DeliveryChannel>
 ): Set<DeliveryChannel> {
+  if (accountStatus === 'deleted') return new Set<DeliveryChannel>();
   if (notificationType === 'account_suspended') return new Set<DeliveryChannel>(['email']);
   if (accountStatus === 'suspended') return new Set<DeliveryChannel>();
   return enabledByPreference;

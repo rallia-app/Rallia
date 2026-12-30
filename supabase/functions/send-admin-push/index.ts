@@ -10,6 +10,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0';
 
 import { type AdminDeviceRow, devicesForAlert } from '../_shared/admin-push-recipients.ts';
 import { requireSecretApikey } from '../_shared/auth.ts';
+import { isPhoneGone, readTickets } from '../_shared/push-tickets.ts';
 
 // Initialize Supabase client with service role
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -45,15 +46,6 @@ interface ExpoPushMessage {
   sound?: 'default' | null;
   badge?: number;
   channelId?: string;
-}
-
-interface ExpoPushResponse {
-  data: Array<{
-    status: 'ok' | 'error';
-    id?: string;
-    message?: string;
-    details?: { error?: string };
-  }>;
 }
 
 /**
@@ -153,6 +145,15 @@ async function getEligibleTokens(
   }
 }
 
+/** Stop alerts to a phone that can no longer be reached. */
+async function forgetDevice(pushToken: string): Promise<void> {
+  const { error } = await supabase
+    .from('admin_device')
+    .update({ is_active: false })
+    .eq('push_token', pushToken);
+  if (error) console.error('Failed to forget an admin device:', error);
+}
+
 /**
  * Send push notifications via Expo Push API
  */
@@ -202,14 +203,13 @@ async function sendExpoPush(
         continue;
       }
 
-      const result: ExpoPushResponse = await response.json();
-
-      for (const ticket of result.data) {
+      for (const [index, ticket] of readTickets(await response.json()).entries()) {
         if (ticket.status === 'ok') {
           sent++;
         } else {
           failed++;
-          console.error('Push ticket error:', ticket.message, ticket.details);
+          console.error('Push ticket error:', ticket.details?.error);
+          if (isPhoneGone(ticket)) await forgetDevice(chunk[index].to);
         }
       }
     }

@@ -1,14 +1,20 @@
 /**
  * Delete Account Edge Function
  *
- * Permanently deletes a user's account and all associated data.
- * Uses auth.admin.deleteUser() which cascades through ON DELETE CASCADE
- * constraints: auth.users → profile → player → all dependent tables.
- * Players with tournament or league history are anonymized instead
- * (anonymize_account), since those records are kept for other players.
+ * Closes the account of the person who asks. request_account_deletion leaves
+ * their events, then anonymizes the account: the games, chats and groups other
+ * people share with it stay. Its files are erased right after by
+ * clean-deleted-accounts.
+ *
+ * Body (optional): { token } from account_deletion_plan, proof that the person
+ * saw what happens to their events and money. App versions that don't send it
+ * are refused, as before, when an event or a payment is in progress.
  */
 
 import { createClient } from '@supabase/supabase-js';
+
+import { confirmationToken, deletionAnswer } from './answer.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-client-info, apikey',
@@ -43,10 +49,10 @@ Deno.serve(async req => {
         }
       );
     }
-    const supabaseUrl = Deno.env.get('SUPABASE_URL');
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    const supabaseUser = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY'), {
+    const supabaseUser = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
       global: {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -91,94 +97,27 @@ Deno.serve(async req => {
     // Service-role client for privileged operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // ---- Guard: active events block; past L&T history means anonymize instead of delete ----
-    const { data: blockers, error: blockersError } = await supabase.rpc(
-      'account_deletion_blockers',
-      { p_user_id: user.id }
-    );
-    if (blockersError) {
-      console.error('Failed to check deletion blockers:', blockersError);
-      return json({ error: 'Failed to check account records', code: 'blockers_check_failed' }, 500);
-    }
-    const mode: string = blockers?.mode ?? (blockers?.ok === false ? 'blocked' : 'delete');
-    if (mode === 'blocked') {
-      console.log('Account deletion blocked by active events:', JSON.stringify(blockers));
+    const body = await req.json().catch(() => null);
+    const { data, error: deletionError } = await supabase.rpc('request_account_deletion', {
+      p_user_id: user.id,
+      p_token: confirmationToken(body),
+    });
+    if (deletionError) {
+      console.error('Failed to delete account:', deletionError);
       return json(
-        {
-          error: 'Account is linked to an active tournament or league',
-          code: 'lt_records',
-          reason: 'active_events',
-          blockers,
-        },
-        409
+        { error: `Failed to delete account: ${deletionError.message}`, code: 'delete_failed' },
+        500
       );
     }
 
-    // ---- Delete storage files ----
-    const USER_STORAGE_BUCKETS = [
-      'profile-pictures',
-      'rating-proof-images',
-      'rating-proof-documents',
-      'rating-proof-videos',
-      'feedback-screenshots',
-      'report-evidence',
-    ];
-    for (const bucket of USER_STORAGE_BUCKETS) {
-      try {
-        const { data: files } = await supabase.storage.from(bucket).list(user.id);
-        if (files && files.length > 0) {
-          const filePaths = files.map(f => `${user.id}/${f.name}`);
-          await supabase.storage.from(bucket).remove(filePaths);
-        }
-      } catch (storageError) {
-        // Log but don't block deletion if storage cleanup fails
-        console.error(`Failed to clean up ${bucket}:`, storageError);
-      }
-    }
-    if (mode === 'anonymize') {
-      const { error: anonymizeError } = await supabase.rpc('anonymize_account', {
+    let blockers: unknown = null;
+    if (data.result === 'confirm' && !confirmationToken(body)) {
+      ({ data: blockers } = await supabase.rpc('account_deletion_blockers', {
         p_user_id: user.id,
-      });
-      if (anonymizeError) {
-        console.error('Failed to anonymize user:', anonymizeError);
-        return json(
-          { error: `Failed to delete account: ${anonymizeError.message}`, code: 'delete_failed' },
-          500
-        );
-      }
-      return json({ success: true, mode: 'anonymized' }, 200);
+      }));
     }
-
-    // ---- Delete user (cascades all data) ----
-    const { error: deleteError } = await supabase.auth.admin.deleteUser(user.id);
-    if (deleteError) {
-      console.error('Failed to delete user:', deleteError);
-      return new Response(
-        JSON.stringify({
-          error: `Failed to delete account: ${deleteError.message}`,
-          code: 'delete_failed',
-        }),
-        {
-          headers: {
-            ...corsHeaders,
-            'Content-Type': 'application/json',
-          },
-          status: 500,
-        }
-      );
-    }
-    return new Response(
-      JSON.stringify({
-        success: true,
-      }),
-      {
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'application/json',
-        },
-        status: 200,
-      }
-    );
+    const answer = deletionAnswer(data, confirmationToken(body), blockers);
+    return json(answer.body, answer.status);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to delete account';
     console.error('delete-account error:', message);

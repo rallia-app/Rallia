@@ -14,6 +14,11 @@ Deno.test('a suspended player gets nothing but the suspension e-mail', () => {
   assertEquals([...channelsForAccount('account_suspended', 'suspended', all)], ['email']);
 });
 
+Deno.test('a deleted account gets nothing at all', () => {
+  assertEquals([...channelsForAccount('match_invitation', 'deleted', all)], []);
+  assertEquals([...channelsForAccount('account_suspended', 'deleted', all)], []);
+});
+
 Deno.test('other players keep their preferences', () => {
   assertEquals(channelsForAccount('match_invitation', 'active', all), all);
   assertEquals(channelsForAccount('match_invitation', null, all), all);
