@@ -17,6 +17,7 @@ import type { MatchWithDetails } from '@rallia/shared-types';
 import type { MatchDeepLinkAction } from '../navigation/deepLinkStore';
 import { getMatchWithDetails } from '@rallia/shared-services';
 
+import { whenNoNavigatorModal } from '#/features/launch-prompts/whenNoNavigatorModal';
 import * as Analytics from '#/services/analytics';
 
 // =============================================================================
@@ -93,6 +94,8 @@ export const MatchDetailSheetProvider: React.FC<MatchDetailSheetProviderProps> =
   const onDismissRef = React.useRef<(() => void) | null>(null);
   const discoverySourceRef = React.useRef<string>('match_card');
   const autoActionRef = React.useRef<MatchDeepLinkAction | null>(null);
+  // One show at a time, even when several games are opened while it waits.
+  const showQueuedRef = React.useRef(false);
   const [selectedMatch, setSelectedMatch] = useState<MatchDetailData | null>(null);
 
   /**
@@ -126,8 +129,14 @@ export const MatchDetailSheetProvider: React.FC<MatchDetailSheetProviderProps> =
       // `selectedMatch`, so closing the top one runs handleSheetDismiss, nulls
       // the shared state, and leaves the copy underneath rendering an empty
       // sheet with no way back.
-      if (!getSheetStack().some(sheet => sheet.id === 'match-detail')) {
-        SheetManager.show('match-detail');
+      if (!showQueuedRef.current) {
+        showQueuedRef.current = true;
+        whenNoNavigatorModal(() => {
+          showQueuedRef.current = false;
+          if (!getSheetStack().some(sheet => sheet.id === 'match-detail')) {
+            SheetManager.show('match-detail');
+          }
+        });
       }
       const hasResult = Array.isArray(match.result)
         ? (match.result?.length ?? 0) > 0

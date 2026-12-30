@@ -17,8 +17,7 @@ import { Logger } from '@rallia/shared-services';
 import { base, hexToRgba, radiusPixels, shadowsNative, spacingPixels } from '@rallia/design-system';
 
 import { useActionsSheet } from '#/context/ActionsSheetContext';
-import { isLaunchPromptActive } from '#/features/launch-prompts/registry';
-import { isWeeklyCheckInActive } from '#/features/weekly-checkin/isWizardActive';
+import { isNavigatorModalActive } from '#/features/launch-prompts/whenNoNavigatorModal';
 import { navigationRef } from '#/navigation/navigationRef';
 import { useTour } from '#/context/TourContext';
 import { useTranslation } from '#/hooks';
@@ -29,8 +28,6 @@ import { lightHaptic, mediumHaptic } from '#/utils/haptics';
 import { setWelcomeModalVisible } from './welcomeModalState';
 
 type Variant = Analytics.WelcomeScreenVariant;
-
-const isNavigatorModalActive = () => isWeeklyCheckInActive() || isLaunchPromptActive();
 
 /** Re-renders when the focused route changes, so the modal can wait out a navigator modal. */
 function useNavigatorModalActive(): boolean {
