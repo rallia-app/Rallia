@@ -77,6 +77,38 @@ function getPreheaderKey(type: string): string {
   return keyMap[type] || '';
 }
 
+const GOOGLE_PHOTOS = 'https://lh3.googleusercontent.com';
+
+/** Only a photo stored by Rallia or a Google account photo is shown: the payload can come from a player. */
+export function isProfilePhoto(url: unknown): url is string {
+  if (typeof url !== 'string' || !SUPABASE_URL) return false;
+  try {
+    const photo = new URL(url);
+    if (photo.username || photo.password) return false;
+    // Account photos live under /a/ or /a-/; other paths of that host hold files anyone can upload.
+    if (photo.origin === GOOGLE_PHOTOS) return /^\/a-?\/./.test(photo.pathname);
+    return (
+      photo.origin === new URL(SUPABASE_URL).origin &&
+      /^\/storage\/v1\/(object|render\/image)\/public\//.test(photo.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** The map position as numbers, or null when it is anything else. */
+export function readPosition(latitude: unknown, longitude: unknown): [number, number] | null {
+  const read = (value: unknown, max: number): number | null => {
+    if (typeof value !== 'number' && (typeof value !== 'string' || value.trim() === ''))
+      return null;
+    const n = Number(value);
+    return Number.isFinite(n) && Math.abs(n) <= max ? n : null;
+  };
+  const lat = read(latitude, 90);
+  const lng = read(longitude, 180);
+  return lat && lng ? [lat, lng] : null;
+}
+
 /**
  * Generate static map image HTML
  */
@@ -170,9 +202,8 @@ function generateMatchDetailsCard(
   const locationName = payload.locationName as string | undefined;
   const locationAddress = payload.locationAddress as string | undefined;
   const playerName = payload.playerName as string | undefined;
-  const playerAvatarUrl = payload.playerAvatarUrl as string | undefined;
-  const latitude = payload.latitude as number | undefined;
-  const longitude = payload.longitude as number | undefined;
+  const playerAvatarUrl = isProfilePhoto(payload.playerAvatarUrl) ? payload.playerAvatarUrl : null;
+  const position = readPosition(payload.latitude, payload.longitude);
 
   if (!matchDate && !locationName && !playerName) {
     return '';
@@ -207,7 +238,7 @@ function generateMatchDetailsCard(
   if (playerName) {
     // Show avatar next to player name if available
     const avatarHtml = playerAvatarUrl
-      ? `<img src="${playerAvatarUrl}" alt="" width="32" height="32" style="display: inline-block; vertical-align: middle; border-radius: 50%; margin-right: 8px; border: 0;" />`
+      ? `<img src="${escapeHtml(playerAvatarUrl)}" alt="" width="32" height="32" style="display: inline-block; vertical-align: middle; border-radius: 50%; margin-right: 8px; border: 0;" />`
       : '';
     rows.push({
       label: t(locale, 'match.with'),
@@ -218,8 +249,8 @@ function generateMatchDetailsCard(
   let html = renderDetailCard(rows);
 
   // Add static map if coordinates are available
-  if (latitude && longitude) {
-    html += generateStaticMapHtml(latitude, longitude, locale);
+  if (position) {
+    html += generateStaticMapHtml(...position, locale);
   }
 
   return html;

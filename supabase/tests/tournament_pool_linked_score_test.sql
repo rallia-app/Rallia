@@ -101,7 +101,7 @@ BEGIN
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-PK] Linked score', v_sport, 8::smallint,
         now() + interval '7 days', now() + interval '21 days',
-        p_bracket_type => 'pool_knockout', p_visibility => 'private');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_organizer);
 
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;
@@ -182,6 +182,8 @@ BEGIN
     IF v_as_org <> v_as_p1 THEN
         RAISE EXCEPTION 'organizer sees % but participant sees %', v_as_org, v_as_p1;
     END IF;
+
+    UPDATE tournaments SET visibility = 'private' WHERE id = v_t.id;
 
     -- The visibility rule still holds: a stranger to a private tournament is
     -- refused rather than served an empty table.

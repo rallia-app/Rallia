@@ -83,7 +83,7 @@ BEGIN
     SELECT * INTO v_row FROM public.tournament_create(
         '[TEST-GATE] Pools', (SELECT id FROM sport WHERE name = 'tennis'),
         8::smallint, now() + interval '5 days', now() + interval '25 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org1);
     v_t1 := v_row.id;
     INSERT INTO tournament_co_organizers (tournament_id, user_id, added_by)
@@ -119,7 +119,7 @@ BEGIN
     SELECT * INTO v_row FROM public.tournament_create(
         '[TEST-GATE] Too small', (SELECT id FROM sport WHERE name = 'tennis'),
         8::smallint, now() + interval '5 days', now() + interval '25 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org2);
     v_t2 := v_row.id;
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t2;
@@ -167,7 +167,7 @@ BEGIN
     SELECT * INTO v_row FROM public.tournament_create(
         '[TEST-GATE] Bracket', (SELECT id FROM sport WHERE name = 'tennis'),
         4::smallint, now() + interval '5 days', now() + interval '25 days',
-        p_bracket_type => 'single_elimination');
+        p_bracket_type => 'single_elimination', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org3);
     v_t3 := v_row.id;
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t3;

@@ -1,3 +1,4 @@
+import { PLACES_LIMITS, refuseOverLimit } from '@/lib/request-limit';
 import { autocompletePlaces } from '@/lib/places/server';
 import { shouldUseApiMocks } from '@rallia/shared-utils';
 import { mockPlacePredictions } from '@rallia/shared-hooks/src/devMocks/googlePlaces';
@@ -17,6 +18,11 @@ export async function POST(request: NextRequest) {
       near && Number.isFinite(near.latitude) && Number.isFinite(near.longitude)
         ? { latitude: Number(near.latitude), longitude: Number(near.longitude) }
         : null;
+    if (!shouldUseApiMocks()) {
+      const refusal = await refuseOverLimit(request, PLACES_LIMITS);
+      if (refusal) return refusal;
+    }
+
     const predictions = shouldUseApiMocks()
       ? await mockPlacePredictions(trimmed)
       : await autocompletePlaces(trimmed, resolvedScope, resolvedNear);

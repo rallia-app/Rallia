@@ -33,7 +33,7 @@ BEGIN
     ASSERT array_length(o_p, 1) = 8, 'need 8 active tennis players';
     PERFORM pg_temp.as_player(o_p[1]);
     INSERT INTO admin (id, role) VALUES (o_p[1], 'support');
-    SELECT * INTO v_l FROM league_create(p_name => p_name, p_sport_id => v_sport, p_join_mode => 'open');
+    SELECT * INTO v_l FROM league_create(p_name => p_name, p_sport_id => v_sport, p_join_mode => 'open', p_visibility => 'public');
     DELETE FROM admin WHERE id = o_p[1];
     FOR i IN 2..8 LOOP
         PERFORM pg_temp.as_player(o_p[i]);

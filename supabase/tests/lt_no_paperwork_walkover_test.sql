@@ -54,7 +54,7 @@ BEGIN
     PERFORM pg_temp.as_user(v_org); PERFORM pg_temp.staff_on(v_org);
     SELECT * INTO v_t FROM public.tournament_create('[TEST-NP] Knockout',
         (SELECT id FROM sport WHERE name = 'tennis'), 4::smallint,
-        now() + interval '1 day', now() + interval '20 days');
+        now() + interval '1 day', now() + interval '20 days', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;
     PERFORM public.tournament_open_registration(v_t.id, v_ver);
@@ -136,7 +136,7 @@ BEGIN
         (SELECT id FROM sport WHERE name = 'tennis'), 8::smallint,
         now() + interval '1 day', now() + interval '20 days',
         p_bracket_type => 'pool_knockout'::bracket_type,
-        p_pool_size => 4::smallint, p_qualifiers_per_pool => 2::smallint);
+        p_pool_size => 4::smallint, p_qualifiers_per_pool => 2::smallint, p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;
     PERFORM public.tournament_open_registration(v_t.id, v_ver);

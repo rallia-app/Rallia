@@ -1,3 +1,4 @@
+import { PLACES_LIMITS, refuseOverLimit } from '@/lib/request-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import { shouldUseApiMocks } from '@rallia/shared-utils';
 import { buildMockPlacesSearchResponse } from './mocks';
@@ -19,6 +20,9 @@ export async function POST(request: NextRequest) {
       console.error('GOOGLE_PLACES_API_KEY is not configured');
       return NextResponse.json({ error: 'Google Places API not configured' }, { status: 500 });
     }
+
+    const refusal = await refuseOverLimit(request, PLACES_LIMITS);
+    if (refusal) return refusal;
 
     const response = await fetch('https://places.googleapis.com/v1/places:searchText', {
       method: 'POST',

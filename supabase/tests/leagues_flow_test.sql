@@ -92,7 +92,7 @@ BEGIN
     PERFORM pg_temp.staff_on(v_org);
     SELECT * INTO v_league FROM league_create(
         p_name => 'Season Test League', p_sport_id => v_sport,
-        p_join_mode => 'open');
+        p_join_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
@@ -134,7 +134,7 @@ BEGIN
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_org::text)::text, true);
     PERFORM pg_temp.staff_on(v_org);
     SELECT * INTO v_league FROM league_create(
-        p_name => 'Auth League', p_sport_id => v_sport, p_join_mode => 'approval');
+        p_name => 'Auth League', p_sport_id => v_sport, p_join_mode => 'approval', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
 
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_players[2]::text)::text, true);
@@ -511,7 +511,7 @@ BEGIN
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_org::text)::text, true);
     PERFORM pg_temp.staff_on(v_org);
     SELECT * INTO v_league FROM league_create(p_name=>'Invite Cycle', p_sport_id=>v_sport,
-        p_visibility=>'private', p_join_mode=>'approval');
+        p_visibility=>'public', p_join_mode=>'approval');
     PERFORM pg_temp.staff_off(v_org);
 
     -- invite p1 + p2 (pending, invited_by set, invitation notif each)

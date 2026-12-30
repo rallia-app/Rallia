@@ -163,13 +163,15 @@ export default async function UserDetailPage({
     external_url: string | null;
     status: string;
     is_active: boolean;
-    review_notes: string | null;
     reviewed_at: string | null;
     created_at: string;
-    auto_flag_status: string;
-    auto_flag_reason: string | null;
-    auto_flag_confidence: number | null;
-    auto_flag_media_kind: string | null;
+    review: {
+      review_notes: string | null;
+      auto_flag_status: string;
+      auto_flag_reason: string | null;
+      auto_flag_confidence: number | null;
+      auto_flag_media_kind: string | null;
+    } | null;
     rating_score: { label: string } | null;
   }> = [];
   // Null when the request failed, so the block can say so instead of looking empty.
@@ -261,10 +263,12 @@ export default async function UserDetailPage({
         .eq('player_id', id)
         .order('banned_at', { ascending: false }),
       adminDb
-        .from('feedback')
-        .select('id, category, subject, message, status, app_version, admin_notes, created_at')
+        .from('feedback_sender')
+        .select(
+          'app_version, feedback!inner(id, category, subject, message, status, admin_notes, created_at)'
+        )
         .eq('player_id', id)
-        .order('created_at', { ascending: false }),
+        .order('feedback(created_at)', { ascending: false }),
       adminDb
         .from('player_rating_score')
         .select(
@@ -279,13 +283,14 @@ export default async function UserDetailPage({
         )
         .eq('player_id', id)
         .order('assigned_at', { ascending: false }),
-      // Reports about this player
+      // Reports about this player. An admin never sees the ones about themselves.
       adminDb
         .from('player_report')
         .select(
           'id, report_type, description, status, priority, action_taken, admin_notes, created_at, reporter:reporter_id(first_name, last_name)'
         )
         .eq('reported_player_id', id)
+        .neq('reported_player_id', currentUser?.id ?? id)
         .order('created_at', { ascending: false }),
       // Match feedback received from opponents
       adminDb
@@ -300,7 +305,7 @@ export default async function UserDetailPage({
       adminDb
         .from('match_participant')
         .select(
-          'id, status, match_outcome, showed_up, was_late, star_rating, feedback_completed, answer:match_outcome_answer(outcome)'
+          'id, status, match_outcome, feedback_completed, answer:match_outcome_answer(outcome), review:match_player_review(showed_up, was_late, star_rating)'
         )
         .eq('player_id', id),
       // Prize-draw ceiling inputs. Unfiltered by date on purpose: the window is
@@ -378,7 +383,10 @@ export default async function UserDetailPage({
     });
 
     bans = (bansRes.data ?? []) as typeof bans;
-    feedback = (feedbackRes.data ?? []) as typeof feedback;
+    feedback = (feedbackRes.data ?? []).map(({ feedback: message, app_version }) => ({
+      ...message,
+      app_version,
+    })) as typeof feedback;
     reportsAbout = (reportsAboutRes.data ?? []) as unknown as typeof reportsAbout;
     matchFeedbackReceived = matchFeedbackRes.data;
     ratingReferences = referencesRes.data;
@@ -391,8 +399,10 @@ export default async function UserDetailPage({
         .select(
           `
             id, proof_type, title, description, external_url, status, is_active,
-            review_notes, reviewed_at, created_at,
-            auto_flag_status, auto_flag_reason, auto_flag_confidence, auto_flag_media_kind,
+            reviewed_at, created_at,
+            review:rating_proof_review(
+              review_notes, auto_flag_status, auto_flag_reason, auto_flag_confidence, auto_flag_media_kind
+            ),
             rating_score(label)
           `
         )
@@ -409,13 +419,13 @@ export default async function UserDetailPage({
     matchStats = {
       total: participants.length,
       played: participants.filter(p => p.match_outcome === 'played').length,
-      noShows: participants.filter(p => p.showed_up === false).length,
-      lateArrivals: participants.filter(p => p.was_late === true).length,
+      noShows: participants.filter(p => p.review?.showed_up === false).length,
+      lateArrivals: participants.filter(p => p.review?.was_late === true).length,
       cancellations: participants.filter(
         p => p.match_outcome === 'mutual_cancel' || p.match_outcome === 'opponent_no_show'
       ).length,
       avgStarRating: (() => {
-        const ratings = participants.filter(p => p.star_rating != null).map(p => p.star_rating!);
+        const ratings = participants.flatMap(p => p.review?.star_rating ?? []);
         return ratings.length > 0
           ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10
           : null;
@@ -970,12 +980,12 @@ export default async function UserDetailPage({
                                   {proof.rating_score.label}
                                 </Badge>
                               )}
-                              {proof.auto_flag_status === 'implausible' && (
+                              {proof.review?.auto_flag_status === 'implausible' && (
                                 <Badge variant="destructive" className="text-xs">
                                   {t('rating.autoFlag.flagged')}
                                 </Badge>
                               )}
-                              {proof.auto_flag_status === 'error' && (
+                              {proof.review?.auto_flag_status === 'error' && (
                                 <Badge variant="outline" className="text-xs">
                                   {t('rating.autoFlag.error')}
                                 </Badge>
@@ -997,18 +1007,18 @@ export default async function UserDetailPage({
                                 {proof.external_url.replace(/^https?:\/\//, '')}
                               </a>
                             )}
-                            {proof.review_notes && (
+                            {proof.review?.review_notes && (
                               <p className="text-xs text-muted-foreground m-0 mt-2">
-                                {t('rating.reviewNotes')}: {proof.review_notes}
+                                {t('rating.reviewNotes')}: {proof.review?.review_notes}
                               </p>
                             )}
-                            {proof.auto_flag_reason &&
-                              proof.auto_flag_status !== 'skipped' &&
-                              proof.auto_flag_status !== 'pending' && (
+                            {proof.review?.auto_flag_reason &&
+                              proof.review?.auto_flag_status !== 'skipped' &&
+                              proof.review?.auto_flag_status !== 'pending' && (
                                 <p className="text-xs text-muted-foreground m-0 mt-2">
-                                  {t('rating.autoFlag.label')}: {proof.auto_flag_reason}
-                                  {proof.auto_flag_confidence != null &&
-                                    ` (${Math.round(proof.auto_flag_confidence * 100)}%)`}
+                                  {t('rating.autoFlag.label')}: {proof.review?.auto_flag_reason}
+                                  {proof.review?.auto_flag_confidence != null &&
+                                    ` (${Math.round(proof.review.auto_flag_confidence * 100)}%)`}
                                 </p>
                               )}
                           </div>

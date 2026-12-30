@@ -69,7 +69,7 @@ BEGIN
     PERFORM pg_temp.as_player(o_org);
     PERFORM pg_temp.staff_on(o_org);
     SELECT * INTO v_league FROM league_create(
-        p_name => p_name, p_sport_id => v_sport, p_join_mode => 'open');
+        p_name => p_name, p_sport_id => v_sport, p_join_mode => 'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(o_org);
     FOR i IN 2..4 LOOP
         PERFORM pg_temp.as_player(o_players[i]);

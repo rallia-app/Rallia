@@ -32,6 +32,7 @@
       "notOrganizer": "Seul l'organisateur peut faire ça.",
       "staleWrite": "Quelqu'un vient de modifier ça. Actualise et réessaie.",
       "rateLimited": "Trop de tentatives. Attends un moment et réessaie.",
+      "invitationLimit": "Tu as envoyé toutes les invitations possibles pour aujourd'hui. Réessaie demain.",
       "generic": "Une erreur s'est produite. Réessaie."
     },
     "retry": "Réessayer",
@@ -2770,6 +2771,7 @@
     "requestSentViaLinkMessage": "Votre demande d'adhésion à {name} a été envoyée pour approbation.",
     "joinFailedViaLink": "Impossible de demander l'adhésion à cette communauté. L'invitation est peut-être invalide ou expirée.",
     "failedToAddMember": "Échec de l'ajout du membre",
+    "playerCannotBeAdded": "Tu ne peux pas ajouter cette personne.",
     "sportSelection": "Sport",
     "sportBoth": "Les deux",
     "sportTennis": "Tennis",
@@ -4632,6 +4634,7 @@
       "leagueNotFound": "Cette ligue n'existe plus.",
       "leagueFull": "Cette ligue est pleine.",
       "notInvited": "Cette ligue est sur invitation seulement.",
+      "suspended": "Ta suspension dans cette ligue est toujours en cours. Écris à l'organisateur pour revenir.",
       "sportMismatch": "Ajoute ce sport à ton profil avant de rejoindre.",
       "inviteInvalid": "Ce lien d'invitation n'est plus valide."
     },
@@ -7327,7 +7330,24 @@
     "adminDescription": "Connectez-vous pour accéder au tableau de bord d'administration",
     "invalidOtpCode": "Veuillez entrer le code de vérification à 6 chiffres",
     "failedToSendOtp": "Échec de l'envoi du code",
-    "failedToVerifyOtp": "Échec de la vérification du code"
+    "failedToVerifyOtp": "Échec de la vérification du code",
+    "unexpectedError": "Une erreur inattendue s'est produite",
+    "errors": {
+      "account_suspended": "Ton compte est suspendu. On t'a envoyé la raison par courriel. Des questions? Écris à contact@rallia.ca.",
+      "admin_check_failed": "On n'a pas pu vérifier ton accès admin. Réessaie.",
+      "admin_creation_failed": "On n'a pas pu créer ton accès admin. Réessaie.",
+      "already_accepted": "Cette invitation a déjà été utilisée.",
+      "email_mismatch": "Cette invitation a été envoyée à une autre adresse courriel.",
+      "invalid_callback": "Ce lien de connexion n'est pas valide. Connecte-toi à nouveau.",
+      "invalid_invitation": "Cette invitation n'est pas valide.",
+      "invalid_invitation_status": "Cette invitation ne peut plus être utilisée.",
+      "invitation_expired": "Cette invitation est expirée.",
+      "invitation_not_found": "On ne trouve pas cette invitation.",
+      "invitation_revoked": "Cette invitation a été annulée.",
+      "member_creation_failed": "On n'a pas pu t'ajouter à l'organisation. Réessaie.",
+      "not_admin": "Cette page est réservée aux admins de Rallia.",
+      "sign_in_failed": "La connexion n'a pas fonctionné. Réessaie."
+    }
   },
   "webOnboarding": {
     "badge": "Commencer",
@@ -8485,7 +8505,7 @@
         "heading": "Destinataires",
         "label": "Adresses courriel",
         "placeholder": "alex@example.com, sam@example.com…",
-        "help": "Collez les courriels ciblés, séparés par des virgules, des espaces ou des sauts de ligne.",
+        "help": "Colle les courriels ciblés, séparés par des virgules, des espaces ou des sauts de ligne. Seuls les comptes actifs qui acceptent nos courriels le reçoivent. Les autres adresses sont écartées.",
         "count": "{count} destinataires valides",
         "invalid": "{count} entrées ignorées (format invalide)",
         "empty": "Ajoutez au moins un courriel de destinataire.",
@@ -8640,6 +8660,8 @@
         "testSent": "Courriel test envoyé à {email}",
         "testFailed": "Impossible d'envoyer le courriel test",
         "sent": "Courriel envoyé à {sent} des {total} destinataires",
+        "refusedNoAccount": "{count, plural, one {# adresse écartée : aucun compte Rallia.} other {# adresses écartées : aucun compte Rallia.}}",
+        "refusedNotEligible": "{count, plural, one {# adresse écartée : désabonnée, en échec, ou compte non actif.} other {# adresses écartées : désabonnées, en échec, ou comptes non actifs.}}",
         "sendFailed": "Impossible d'envoyer le courriel",
         "validation": "Ajoutez d'abord un objet et un message",
         "draftSaved": "Brouillon enregistré",
@@ -9648,35 +9670,8 @@
           "error": "L'action a échoué"
         }
       },
-      "edit": {
-        "title": "Modifier l'utilisateur",
-        "description": "Modifier les informations du profil utilisateur",
-        "noChanges": "Aucune modification à enregistrer",
-        "saveSuccess": "Utilisateur mis à jour avec succès",
-        "saveFailed": "Échec de la mise à jour de l'utilisateur",
-        "firstName": "Prénom",
-        "firstNamePlaceholder": "Entrer le prénom",
-        "lastName": "Nom de famille",
-        "lastNamePlaceholder": "Entrer le nom de famille",
-        "displayName": "Nom d'affichage",
-        "displayNamePlaceholder": "Entrer le nom d'affichage",
-        "email": "Courriel",
-        "emailPlaceholder": "Entrer l'adresse courriel",
-        "phone": "Téléphone",
-        "phonePlaceholder": "Entrer le numéro de téléphone",
-        "bio": "Bio",
-        "bioPlaceholder": "Entrer la bio",
-        "city": "Ville",
-        "cityPlaceholder": "Entrer la ville",
-        "country": "Pays",
-        "countryPlaceholder": "Entrer le pays",
-        "gender": "Genre",
-        "genderPlaceholder": "Entrer le genre",
-        "dateOfBirth": "Date de naissance"
-      },
       "actions": {
-        "viewProfile": "Voir le profil",
-        "edit": "Modifier"
+        "viewProfile": "Voir le profil"
       },
       "roles": {
         "super_admin": "Super Admin",
@@ -9767,7 +9762,10 @@
           "reactivating": "Réactivation en cours...",
           "delete": "Supprimer la sélection",
           "deleteConfirmTitle": "Supprimer les joueurs",
-          "deleteConfirmDescription": "Êtes-vous sûr de vouloir supprimer définitivement {count, plural, one {ce joueur} other {ces # joueurs}} ? Cette action est irréversible.",
+          "deleteConfirmDescription": "Es-tu sûr de vouloir supprimer définitivement {count, plural, one {ce joueur} other {ces # joueurs}} ? Cette action est irréversible. Les résultats des tournois et ligues passés restent, sans le nom du joueur. Un joueur inscrit à un tournoi ou une ligue en cours n'est pas supprimé.",
+          "deleteAnonymized": "{count, plural, one {# compte fermé. Ses résultats passés restent, sans nom.} other {# comptes fermés. Leurs résultats passés restent, sans nom.}}",
+          "deleteBlocked": "{count, plural, one {# joueur non supprimé : il participe à un tournoi ou une ligue en cours.} other {# joueurs non supprimés : ils participent à un tournoi ou une ligue en cours.}}",
+          "deleteFailed": "{count, plural, one {# joueur n'a pas pu être supprimé.} other {# joueurs n'ont pas pu être supprimés.}}",
           "confirmDelete": "Supprimer",
           "deleting": "Suppression en cours..."
         }
@@ -13074,7 +13072,6 @@
       },
       "dontSeeYours": "Vous ne trouvez pas ce que vous cherchez?",
       "submitNew": "Soumettre un nouveau signalement",
-      "anonymous": "Anonyme",
       "byPlayer": "Soumis par un joueur",
       "upvote": "Voter · {n}",
       "upvoted": "Voté · {n}",
@@ -13327,7 +13324,8 @@
       "invalidAmount": "Veuillez entrer un montant valide.",
       "minimumAmount": "Le don minimum est de 0,50 $.",
       "paymentFailed": "Paiement échoué. Veuillez vérifier vos informations et réessayer.",
-      "generic": "Une erreur s'est produite. Veuillez réessayer."
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "tooMany": "Trop de tentatives en peu de temps. Attends un peu et réessaie."
     },
     "success": {
       "badge": "Merci !",

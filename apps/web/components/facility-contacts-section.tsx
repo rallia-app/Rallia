@@ -26,7 +26,7 @@ interface Contact {
   website: string | null;
   is_primary: boolean;
   sport_id: string | null;
-  notes: string | null;
+  facility_contact_note: { notes: string } | null;
   sport?: {
     id: string;
     name: string;
@@ -240,9 +240,9 @@ export function FacilityContactsSection({
                                   </a>
                                 </div>
                               )}
-                              {contact.notes && (
+                              {contact.facility_contact_note && (
                                 <p className="text-sm text-muted-foreground mt-2">
-                                  {contact.notes}
+                                  {contact.facility_contact_note.notes}
                                 </p>
                               )}
                             </div>

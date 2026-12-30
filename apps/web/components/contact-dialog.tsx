@@ -33,7 +33,7 @@ export interface ContactInitialData {
   website: string | null;
   is_primary: boolean;
   sport_id: string | null;
-  notes: string | null;
+  facility_contact_note: { notes: string } | null;
 }
 
 interface ContactDialogProps {
@@ -94,7 +94,7 @@ export function ContactDialog({ open, onOpenChange, facilityId, initialData }: C
       setWebsite(initialData.website || '');
       setIsPrimary(initialData.is_primary);
       setSportId(initialData.sport_id || '');
-      setNotes(initialData.notes || '');
+      setNotes(initialData.facility_contact_note?.notes || '');
       setError(null);
     }
   }, [open, initialData]);
@@ -144,11 +144,18 @@ export function ContactDialog({ open, onOpenChange, facilityId, initialData }: C
             website: website.trim() || null,
             is_primary: isPrimary,
             sport_id: sportId || null,
-            notes: notes.trim() || null,
           })
           .eq('id', initialData!.id);
 
         if (updateError) throw updateError;
+
+        const { error: noteError } = notes.trim()
+          ? await supabase
+              .from('facility_contact_note')
+              .upsert({ contact_id: initialData!.id, notes: notes.trim() })
+          : await supabase.from('facility_contact_note').delete().eq('contact_id', initialData!.id);
+
+        if (noteError) throw noteError;
 
         onOpenChange(false);
         router.refresh();

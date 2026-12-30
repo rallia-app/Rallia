@@ -41,6 +41,7 @@ import { supabase } from '#/lib/supabase';
 import { posthogClient } from '#/providers/PostHogProvider';
 import { clearMetaUser } from '#/lib/meta';
 import * as Analytics from '#/services/analytics';
+import { eraseExportedFiles } from '#/services/exportFiles';
 
 // =============================================================================
 // DEMO ACCOUNT FOR APP STORE REVIEW
@@ -684,6 +685,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // Drop cached data tied to the previous user so it can't bleed into
       // the next session and so no auth-keyed query refetches as anon.
       queryClient.clear();
+      eraseExportedFiles();
       posthogClient?.reset();
       // Drop Meta SDK user-id binding so subsequent events aren't attributed
       // to the signed-out user. Note: the SDK has no public API to clear

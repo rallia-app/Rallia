@@ -5,10 +5,11 @@
  * Uses Expo FileSystem, Sharing, and Print for file operations.
  */
 
-import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as Print from 'expo-print';
 import { Logger } from '@rallia/shared-services';
+import { toCsvCell } from '@rallia/shared-utils';
+import { eraseExportedFiles, eraseSharedExport, newExportFile } from '#/services/exportFiles';
 
 // =============================================================================
 // TYPES
@@ -37,30 +38,11 @@ export interface PDFExportOptions {
 // =============================================================================
 
 /**
- * Escape a value for CSV format
- */
-function escapeCSVValue(value: unknown): string {
-  if (value === null || value === undefined) {
-    return '';
-  }
-
-  const stringValue = String(value);
-
-  // If the value contains a comma, newline, or double quote, wrap it in quotes
-  if (stringValue.includes(',') || stringValue.includes('\n') || stringValue.includes('"')) {
-    // Double any existing double quotes
-    return `"${stringValue.replace(/"/g, '""')}"`;
-  }
-
-  return stringValue;
-}
-
-/**
  * Convert an array of objects to CSV format
  */
 export function toCSV<T>(data: T[], columns: ExportColumn<T>[]): string {
   // Create header row
-  const headers = columns.map(col => escapeCSVValue(col.header));
+  const headers = columns.map(col => toCsvCell(col.header));
   const headerRow = headers.join(',');
 
   // Create data rows
@@ -74,10 +56,10 @@ export function toCSV<T>(data: T[], columns: ExportColumn<T>[]): string {
           : rowRecord[key as string];
 
       if (col.formatter) {
-        return escapeCSVValue(col.formatter(value, row));
+        return toCsvCell(col.formatter(value, row));
       }
 
-      return escapeCSVValue(value);
+      return toCsvCell(value);
     });
 
     return values.join(',');
@@ -272,8 +254,8 @@ export async function exportData<T>(
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
     const filename = `${options.filename}_${timestamp}.${fileExtension}`;
 
-    // Create file in cache directory
-    const file = new File(Paths.cache, filename);
+    eraseExportedFiles();
+    const file = newExportFile(filename);
 
     // Write file content
     await file.write(content);
@@ -294,12 +276,15 @@ export async function exportData<T>(
         rowCount: data.length,
       });
 
+      eraseSharedExport();
       return true;
     } else {
+      eraseExportedFiles();
       Logger.warn('Sharing not available on this device');
       return false;
     }
   } catch (error) {
+    eraseExportedFiles();
     Logger.error('Failed to export data', error as Error);
     throw error;
   }
@@ -316,6 +301,8 @@ export async function exportToPDF<T>(
   try {
     // Generate HTML content
     const html = generateHTMLTable(data, columns, options);
+
+    eraseExportedFiles();
 
     // Generate PDF file
     const { uri } = await Print.printToFileAsync({
@@ -343,12 +330,15 @@ export async function exportToPDF<T>(
         rowCount: data.length,
       });
 
+      eraseSharedExport();
       return true;
     } else {
+      eraseExportedFiles();
       Logger.warn('Sharing not available on this device');
       return false;
     }
   } catch (error) {
+    eraseExportedFiles();
     Logger.error('Failed to export PDF', error as Error);
     throw error;
   }

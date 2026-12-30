@@ -73,6 +73,7 @@ import {
 
 import {
   useDistanceUnit,
+  useRequireOnboarding,
   useThemeStyles,
   useTranslation,
   useScrollBottomInset,
@@ -415,6 +416,7 @@ const PlayerProfile = () => {
     gamesHosted: 0,
     weekStreak: 0,
   });
+  const { guardAction, isReady } = useRequireOnboarding();
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const {
     isFavorite,
@@ -565,9 +567,10 @@ const PlayerProfile = () => {
     };
 
     fetchCurrentUser();
-  }, [playerId]);
+  }, [playerId, isReady]);
 
   const handleStartChat = useCallback(async () => {
+    if (!guardAction()) return;
     if (!currentUserId || chatLoading) return;
 
     setChatLoading(true);
@@ -595,7 +598,15 @@ const PlayerProfile = () => {
     } finally {
       setChatLoading(false);
     }
-  }, [currentUserId, playerId, chatLoading, getOrCreateDirectConversation, navigation, profile]);
+  }, [
+    guardAction,
+    currentUserId,
+    playerId,
+    chatLoading,
+    getOrCreateDirectConversation,
+    navigation,
+    profile,
+  ]);
 
   const fetchPlayerProfileData = async () => {
     try {
@@ -1190,6 +1201,7 @@ const PlayerProfile = () => {
   };
 
   const handleInviteToMatch = useCallback(() => {
+    if (!guardAction()) return;
     if (!currentUserId || !profile) return;
 
     void lightHaptic();
@@ -1199,9 +1211,10 @@ const PlayerProfile = () => {
         playerName: profile.first_name || profile.display_name || t('playerProfile.unknownPlayer'),
       },
     });
-  }, [currentUserId, playerId, profile, t]);
+  }, [guardAction, currentUserId, playerId, profile, t]);
 
   const handleRequestReference = useCallback(async () => {
+    if (!guardAction()) return;
     if (!currentUserId || referenceLoading) return;
 
     setReferenceLoading(true);
@@ -1334,7 +1347,7 @@ const PlayerProfile = () => {
     } finally {
       setReferenceLoading(false);
     }
-  }, [currentUserId, referenceLoading, sportId, sports, playerId, t, toast]);
+  }, [guardAction, currentUserId, referenceLoading, sportId, sports, playerId, t, toast]);
 
   const handleToggleFavorite = useCallback(async () => {
     // player_favorite_no_self: favoriting yourself is rejected by the DB
@@ -2075,7 +2088,6 @@ const PlayerProfile = () => {
               label={t('playerProfile.chatAction')}
               onPress={handleStartChat}
               loading={chatLoading}
-              disabled={!currentUserId}
               icon={color => <Ionicons name="chatbubble-outline" size={18} color={color} />}
             />
             <HeroActionButton
@@ -2297,7 +2309,7 @@ const PlayerProfile = () => {
                       setSelectedProof(null);
                       // Delay to let the Modal unmount before opening the sheet
                       setTimeout(() => {
-                        if (currentUserId) {
+                        if (guardAction() && currentUserId) {
                           SheetManager.show('report-proof', {
                             payload: { reporterId: currentUserId, proofId, proofTitle },
                           });

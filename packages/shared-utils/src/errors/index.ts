@@ -13,3 +13,5 @@ export {
   showConfirmation,
   showDestructiveConfirmation,
 } from './errorHandler';
+
+export { readSignInErrorCode, SIGN_IN_ERROR_CODES, type SignInErrorCode } from './signInErrors';

@@ -57,7 +57,7 @@ BEGIN
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-PK] Deadlines', (SELECT id FROM sport WHERE name = 'tennis'), 8::smallint,
         now() + interval '7 days', now() + interval '35 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_organizer);
     SELECT version INTO v_ver FROM tournaments WHERE id = v_t.id;
     PERFORM public.tournament_open_registration(v_t.id, v_ver);
@@ -143,7 +143,7 @@ BEGIN
     PERFORM pg_temp.staff_on(v_organizer);
     SELECT * INTO v_se FROM public.tournament_create(
         '[TEST-PK] SE deadlines', (SELECT id FROM sport WHERE name = 'tennis'), 8::smallint,
-        now() + interval '7 days', now() + interval '21 days');
+        now() + interval '7 days', now() + interval '21 days', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_organizer);
     SELECT version INTO v_ver FROM tournaments WHERE id = v_se.id;
     PERFORM public.tournament_open_registration(v_se.id, v_ver);

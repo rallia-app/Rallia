@@ -1,7 +1,7 @@
 export type ViewerMatchStatus = 'joined' | 'requested' | 'waitlisted' | 'invited';
 
 export type MatchParticipantRef = {
-  player_id: string;
+  player_id?: string;
   status: string;
 };
 

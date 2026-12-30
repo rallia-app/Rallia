@@ -430,18 +430,30 @@ export function AdminEmailsView({ sports }: { sports: SportOption[] }) {
         success?: boolean;
         sent?: number;
         total?: number;
+        refused?: { noAccount: number; notEligible: number };
         error?: string;
       };
+      const { noAccount = 0, notEligible = 0 } = data.refused ?? {};
+      const leftOut = [
+        noAccount > 0 && t('toast.refusedNoAccount', { count: noAccount }),
+        notEligible > 0 && t('toast.refusedNotEligible', { count: notEligible }),
+      ].filter(Boolean);
       if (res.ok && data.success) {
         setFeedback({
           type: 'success',
-          message: t('toast.sent', { sent: data.sent ?? 0, total: data.total ?? 0 }),
+          message: [
+            t('toast.sent', { sent: data.sent ?? 0, total: data.total ?? 0 }),
+            ...leftOut,
+          ].join(' '),
         });
         resetComposer();
         void loadHistory();
         void loadDrafts();
       } else {
-        setFeedback({ type: 'error', message: data.error ?? t('toast.sendFailed') });
+        setFeedback({
+          type: 'error',
+          message: [data.error ?? t('toast.sendFailed'), ...leftOut].join(' '),
+        });
       }
     } catch {
       setFeedback({ type: 'error', message: t('toast.sendFailed') });

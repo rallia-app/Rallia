@@ -32,6 +32,7 @@
       "notOrganizer": "Only the organizer can do that.",
       "staleWrite": "Someone else just changed this. Refresh and try again.",
       "rateLimited": "Too many attempts. Wait a moment and try again.",
+      "invitationLimit": "You've sent all the invitations you can for today. Try again tomorrow.",
       "generic": "Something went wrong. Try again."
     },
     "retry": "Try again",
@@ -2770,6 +2771,7 @@
     "requestSentViaLinkMessage": "Your request to join {name} has been sent for approval.",
     "joinFailedViaLink": "Could not request to join this community. The invite may be invalid or expired.",
     "failedToAddMember": "Failed to add member",
+    "playerCannotBeAdded": "You can't add this player.",
     "sportSelection": "Sport",
     "sportBoth": "Both",
     "sportTennis": "Tennis",
@@ -4632,6 +4634,7 @@
       "leagueNotFound": "This league no longer exists.",
       "leagueFull": "This league is full.",
       "notInvited": "This league is invite-only.",
+      "suspended": "Your suspension from this league is still in effect. Contact the organizer to come back.",
       "sportMismatch": "Add this sport to your profile before joining.",
       "inviteInvalid": "This invite link is no longer valid."
     },
@@ -7327,7 +7330,24 @@
     "adminDescription": "Sign in to access the administration dashboard",
     "invalidOtpCode": "Please enter the 6-digit verification code",
     "failedToSendOtp": "Failed to send OTP",
-    "failedToVerifyOtp": "Failed to verify OTP"
+    "failedToVerifyOtp": "Failed to verify OTP",
+    "unexpectedError": "An unexpected error occurred",
+    "errors": {
+      "account_suspended": "Your account is suspended. We sent you the reason by e-mail. Questions? Write to contact@rallia.ca.",
+      "admin_check_failed": "We could not check your admin access. Please try again.",
+      "admin_creation_failed": "We could not create your admin access. Please try again.",
+      "already_accepted": "This invitation has already been used.",
+      "email_mismatch": "This invitation was sent to another e-mail address.",
+      "invalid_callback": "This sign-in link is not valid. Please sign in again.",
+      "invalid_invitation": "This invitation is not valid.",
+      "invalid_invitation_status": "This invitation can no longer be used.",
+      "invitation_expired": "This invitation has expired.",
+      "invitation_not_found": "We could not find this invitation.",
+      "invitation_revoked": "This invitation was cancelled.",
+      "member_creation_failed": "We could not add you to the organization. Please try again.",
+      "not_admin": "This page is only for Rallia admins.",
+      "sign_in_failed": "Sign-in did not work. Please try again."
+    }
   },
   "webOnboarding": {
     "badge": "Get Started",
@@ -8485,7 +8505,7 @@
         "heading": "Recipients",
         "label": "Email addresses",
         "placeholder": "alex@example.com, sam@example.com…",
-        "help": "Paste the targeted emails, separated by commas, spaces, or new lines.",
+        "help": "Paste the targeted emails, separated by commas, spaces, or new lines. Only active accounts that accept our emails get it. Other addresses are left out.",
         "count": "{count} valid recipients",
         "invalid": "{count} entries ignored (invalid format)",
         "empty": "Add at least one recipient email.",
@@ -8640,6 +8660,8 @@
         "testSent": "Test email sent to {email}",
         "testFailed": "Couldn't send the test email",
         "sent": "Broadcast sent to {sent} of {total} recipients",
+        "refusedNoAccount": "{count, plural, one {# address left out: no Rallia account.} other {# addresses left out: no Rallia account.}}",
+        "refusedNotEligible": "{count, plural, one {# address left out: opted out, bounced, or account not active.} other {# addresses left out: opted out, bounced, or account not active.}}",
         "sendFailed": "Couldn't send the broadcast",
         "validation": "Add a subject and message first",
         "draftSaved": "Draft saved",
@@ -9648,35 +9670,8 @@
           "error": "Action failed"
         }
       },
-      "edit": {
-        "title": "Edit User",
-        "description": "Modify user profile information",
-        "noChanges": "No changes to save",
-        "saveSuccess": "User updated successfully",
-        "saveFailed": "Failed to update user",
-        "firstName": "First Name",
-        "firstNamePlaceholder": "Enter first name",
-        "lastName": "Last Name",
-        "lastNamePlaceholder": "Enter last name",
-        "displayName": "Display Name",
-        "displayNamePlaceholder": "Enter display name",
-        "email": "Email",
-        "emailPlaceholder": "Enter email address",
-        "phone": "Phone",
-        "phonePlaceholder": "Enter phone number",
-        "bio": "Bio",
-        "bioPlaceholder": "Enter bio",
-        "city": "City",
-        "cityPlaceholder": "Enter city",
-        "country": "Country",
-        "countryPlaceholder": "Enter country",
-        "gender": "Gender",
-        "genderPlaceholder": "Enter gender",
-        "dateOfBirth": "Date of Birth"
-      },
       "actions": {
-        "viewProfile": "View Profile",
-        "edit": "Edit"
+        "viewProfile": "View Profile"
       },
       "roles": {
         "super_admin": "Super Admin",
@@ -9767,7 +9762,10 @@
           "reactivating": "Reactivating...",
           "delete": "Delete Selected",
           "deleteConfirmTitle": "Delete Players",
-          "deleteConfirmDescription": "Are you sure you want to permanently delete {count, plural, one {this player} other {these # players}}? This action cannot be undone.",
+          "deleteConfirmDescription": "Are you sure you want to permanently delete {count, plural, one {this player} other {these # players}}? This action cannot be undone. Results in past tournaments and leagues stay, without the player's name. A player in an active tournament or league is not deleted.",
+          "deleteAnonymized": "{count, plural, one {# account closed. Its past results stay, without a name.} other {# accounts closed. Their past results stay, without names.}}",
+          "deleteBlocked": "{count, plural, one {# player not deleted: they are in an active tournament or league.} other {# players not deleted: they are in an active tournament or league.}}",
+          "deleteFailed": "{count, plural, one {# player could not be deleted.} other {# players could not be deleted.}}",
           "confirmDelete": "Delete",
           "deleting": "Deleting..."
         }
@@ -13074,7 +13072,6 @@
       },
       "dontSeeYours": "Don't see what you're looking for?",
       "submitNew": "Submit a new report",
-      "anonymous": "Anonymous",
       "byPlayer": "Submitted by a player",
       "upvote": "Upvote · {n}",
       "upvoted": "Upvoted · {n}",
@@ -13327,7 +13324,8 @@
       "invalidAmount": "Please enter a valid amount.",
       "minimumAmount": "Minimum donation is $0.50.",
       "paymentFailed": "Payment failed. Please check your details and try again.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "tooMany": "Too many tries in a short time. Please wait a little and try again."
     },
     "success": {
       "badge": "Thank you!",

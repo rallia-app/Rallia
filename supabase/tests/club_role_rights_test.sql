@@ -49,7 +49,7 @@ INSERT INTO booking (id, organization_id, court_id, player_id, booking_date, sta
 VALUES ('eb000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'c3000000-0000-4000-8000-000000000001', pg_temp.person('booker'), '2030-01-01', '08:00', '09:00', 'confirmed');
 INSERT INTO file (id, uploaded_by, storage_key, url, original_name, file_type, mime_type, file_size)
 VALUES ('ec000000-0000-4000-8000-000000000001', pg_temp.person('owner'), 'facility-files/c2000000-0000-4000-8000-000000000001/a.pdf', 'u', 'contract.pdf', 'document', 'application/pdf', 1),
-       ('ec000000-0000-4000-8000-000000000002', pg_temp.person('owner'), 'other/b.png', 'u', 'b.png', 'image', 'image/png', 1);
+       ('ec000000-0000-4000-8000-000000000002', pg_temp.person('owner'), 'facility-images/c2000000-0000-4000-8000-000000000001/b.png', 'u', 'b.png', 'image', 'image/png', 1);
 INSERT INTO facility_file (id, facility_id, file_id) VALUES ('ed000000-0000-4000-8000-000000000001', 'c2000000-0000-4000-8000-000000000001', 'ec000000-0000-4000-8000-000000000001');
 INSERT INTO storage.objects (bucket_id, name) VALUES
  ('facility-files', 'c2000000-0000-4000-8000-000000000001/a.pdf'), ('facility-images', 'c2000000-0000-4000-8000-000000000001/a.png');

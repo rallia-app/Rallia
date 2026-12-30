@@ -181,27 +181,14 @@ export function matchFeedbackSubmitted(props: { sport_id: string; sport_name: st
   capture('match_feedback_submitted', props);
 }
 
-export type MatchOutcomeKind = 'played' | 'mutual_cancel' | 'opponent_no_show';
-/** Mirrors cancellation_reason_enum (outcome + invitee-decline values). */
-export type CancellationReasonKind =
-  | 'weather'
-  | 'court_unavailable'
-  | 'emergency'
-  | 'bad_timing'
-  | 'too_far'
-  | 'skill_mismatch'
-  | 'dont_know_player'
-  | 'cost'
-  | 'changed_mind'
-  | 'other';
-
+// The feedback form promises that nobody sees the answers: these events say that a
+// step was done, never what was answered.
+export type MatchOutcomeKind = 'played' | 'not_played';
 export function matchOutcomeSubmitted(props: {
   match_id: string;
   sport_id: string;
   sport_name: string;
   outcome: MatchOutcomeKind;
-  cancellation_reason?: CancellationReasonKind;
-  no_show_count?: number;
   opponent_count: number;
   /** The key conversion signal: outcome='played' on an auto-generated match
    *  means the wizard turned an open match into a real game. */
@@ -214,11 +201,6 @@ export function opponentFeedbackSubmitted(props: {
   match_id: string;
   sport_id: string;
   sport_name: string;
-  showed_up: boolean;
-  was_late: boolean | null;
-  star_rating: number | null;
-  /** 'below' | 'at' | 'above' — how they played vs their rating (null if unanswered) */
-  level_assessment: string | null;
 }): void {
   capture('opponent_feedback_submitted', props);
 }
@@ -1388,20 +1370,13 @@ export function reviewPromptRequested(props: {
   trigger: string;
   feedbacks_submitted: number | null;
   prompts_in_window: number | null;
-  /**
-   * Star rating the player just gave their opponent, when the prompt rode on the
-   * feedback flow. Recorded but NEVER gated on: it is sentiment, and selecting
-   * who to ask by expected positivity is what both stores prohibit. Here purely
-   * so "do happier submitters convert better" can be answered with data.
-   */
-  opponent_star_rating?: number | null;
 }): void {
   capture('review_prompt_requested', props);
 }
 
 /**
  * A trigger fired but no prompt was shown. `reason` carries both server rules
- * (throttled_year, not_enough_feedback, open_feedback, recent_bad_experience) and
+ * (throttled_year, not_enough_feedback, open_feedback, not_now) and
  * client ones (unsupported, backgrounded), so the two together are the whole
  * funnel: every check emits exactly one of requested or suppressed.
  */

@@ -12,6 +12,7 @@ export interface MatchParticipant {
   player_id: string;
   match_outcome: 'played' | 'mutual_cancel' | 'opponent_no_show' | null;
   feedback_completed: boolean;
+  checked_in_at?: string | null;
 }
 
 /** Final answers live in match_outcome_answer, hidden from other players. */
@@ -59,6 +60,15 @@ export function withPrivateOutcomes(rows: ParticipantWithAnswer[]): MatchPartici
     const row = Array.isArray(answer) ? answer[0] : answer;
     return { ...participant, match_outcome: participant.match_outcome ?? row?.outcome ?? null };
   });
+}
+
+/** An absence cannot be claimed about a player who checked in, as in the feedback form. */
+export function ignoreFalseNoShows(
+  feedback: MatchFeedback[],
+  participants: MatchParticipant[]
+): MatchFeedback[] {
+  const checkedIn = new Set(participants.filter(p => p.checked_in_at).map(p => p.player_id));
+  return feedback.filter(f => f.showed_up || !checkedIn.has(f.opponent_id));
 }
 
 /**

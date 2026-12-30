@@ -1,5 +1,7 @@
 import { isAdmin } from '@/lib/supabase/check-admin';
 import { createClient } from '@/lib/supabase/server';
+import { isAccountSuspendedError } from '@rallia/shared-services';
+import type { SignInErrorCode } from '@rallia/shared-utils';
 import { type EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
 
@@ -17,6 +19,10 @@ function resolveSameOriginNext(nextPath: string | null, base: string): URL | nul
   } catch {
     return null;
   }
+}
+
+function signInUrl(path: string, code: SignInErrorCode, base: string): URL {
+  return new URL(`${path}?error=${code}`, base);
 }
 
 export async function GET(request: NextRequest) {
@@ -46,7 +52,11 @@ export async function GET(request: NextRequest) {
     if (error) {
       console.error('OAuth callback error:', error);
       return NextResponse.redirect(
-        new URL(`${signInPath}?error=${encodeURIComponent(error.message)}`, request.url)
+        signInUrl(
+          signInPath,
+          isAccountSuspendedError(error) ? 'account_suspended' : 'sign_in_failed',
+          request.url
+        )
       );
     }
 
@@ -57,20 +67,10 @@ export async function GET(request: NextRequest) {
       try {
         userIsAdmin = await isAdmin(data.user.id);
       } catch {
-        return NextResponse.redirect(
-          new URL(
-            `${signInPath}?error=${encodeURIComponent('Unable to verify admin access. Please try again.')}`,
-            request.url
-          )
-        );
+        return NextResponse.redirect(signInUrl(signInPath, 'admin_check_failed', request.url));
       }
       if (!userIsAdmin) {
-        return NextResponse.redirect(
-          new URL(
-            `${signInPath}?error=${encodeURIComponent('Access denied. Admin access required.')}`,
-            request.url
-          )
-        );
+        return NextResponse.redirect(signInUrl(signInPath, 'not_admin', request.url));
       }
     }
 
@@ -92,7 +92,11 @@ export async function GET(request: NextRequest) {
     if (error) {
       console.error('OTP verification error:', error);
       return NextResponse.redirect(
-        new URL(`${signInPath}?error=${encodeURIComponent(error.message)}`, request.url)
+        signInUrl(
+          signInPath,
+          isAccountSuspendedError(error) ? 'account_suspended' : 'sign_in_failed',
+          request.url
+        )
       );
     }
 
@@ -103,20 +107,10 @@ export async function GET(request: NextRequest) {
       try {
         userIsAdmin = await isAdmin(data.user.id);
       } catch {
-        return NextResponse.redirect(
-          new URL(
-            `${signInPath}?error=${encodeURIComponent('Unable to verify admin access. Please try again.')}`,
-            request.url
-          )
-        );
+        return NextResponse.redirect(signInUrl(signInPath, 'admin_check_failed', request.url));
       }
       if (!userIsAdmin) {
-        return NextResponse.redirect(
-          new URL(
-            `${signInPath}?error=${encodeURIComponent('Access denied. Admin access required.')}`,
-            request.url
-          )
-        );
+        return NextResponse.redirect(signInUrl(signInPath, 'not_admin', request.url));
       }
     }
 
@@ -133,11 +127,9 @@ export async function GET(request: NextRequest) {
   if (searchParams.get('error_code') === 'user_banned') {
     const fromPlayerApp = /^\/([a-z]{2}(-[A-Z]{2})?\/)?app(\/|$)/.test(nextPath ?? '');
     const page = fromPlayerApp ? '/app/sign-in' : signInPath;
-    return NextResponse.redirect(
-      new URL(`${page}?error=${encodeURIComponent('User is banned')}`, request.url)
-    );
+    return NextResponse.redirect(signInUrl(page, 'account_suspended', request.url));
   }
 
   // If no valid callback parameters, redirect to sign-in with error
-  return NextResponse.redirect(new URL(`${signInPath}?error=invalid_callback`, request.url));
+  return NextResponse.redirect(signInUrl(signInPath, 'invalid_callback', request.url));
 }

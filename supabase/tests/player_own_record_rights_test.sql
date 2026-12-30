@@ -160,7 +160,7 @@ SELECT pg_temp.refused('a player approves their own proof', 'player',
   format('(SELECT status = ''approved'' FROM rating_proof WHERE id = %L)', :'proof'), pg_temp.proof(:'proof', :'mine'));
 SELECT pg_temp.refused('a player undoes a refusal', 'player',
   format('UPDATE rating_proof SET status = ''pending'', review_notes = NULL WHERE id = %L', :'proof'),
-  format('(SELECT status <> ''rejected'' OR review_notes IS NULL FROM rating_proof WHERE id = %L)', :'proof'),
+  format('(SELECT p.status <> ''rejected'' OR r.review_notes IS NULL FROM rating_proof p LEFT JOIN rating_proof_review r ON r.proof_id = p.id WHERE p.id = %L)', :'proof'),
   pg_temp.proof(:'proof', :'mine', ', status, review_notes', ', ''rejected'', ''not you'''));
 SELECT pg_temp.refused('a proof counts for a higher level than theirs', 'player',
   pg_temp.proof(:'proof', :'mine', ', rating_score_id', format(', %L', :'lvl5')),
@@ -179,7 +179,7 @@ SELECT pg_temp.works('a player replaces a refused link and is reviewed again', '
   pg_temp.proof(:'proof', :'mine', ', status', ', ''rejected'''));
 SELECT pg_temp.works('an admin refuses a proof', 'admin',
   format('UPDATE rating_proof SET status = ''rejected'', reviewed_by = %L, reviewed_at = now(), review_notes = ''no'' WHERE id = %L', pg_temp.person('admin'), :'proof'),
-  format('(SELECT status = ''rejected'' AND review_notes = ''no'' FROM rating_proof WHERE id = %L)', :'proof'), pg_temp.proof(:'proof', :'mine'));
+  format('(SELECT p.status = ''rejected'' AND r.review_notes = ''no'' FROM rating_proof p JOIN rating_proof_review r ON r.proof_id = p.id WHERE p.id = %L)', :'proof'), pg_temp.proof(:'proof', :'mine'));
 
 -- References ------------------------------------------------------------------
 CREATE FUNCTION pg_temp.ask(p_referee text, p_rating text, p_cols text DEFAULT '', p_vals text DEFAULT '') RETURNS text LANGUAGE sql AS $$

@@ -112,7 +112,7 @@ export default async function FacilityDetailPage({ params }: PageProps) {
         website,
         is_primary,
         sport_id,
-        notes,
+        facility_contact_note (notes),
         sport:sport (
           id,
           name

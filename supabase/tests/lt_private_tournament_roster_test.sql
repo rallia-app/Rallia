@@ -28,13 +28,13 @@ BEGIN
     SELECT r.tournament_id, count(*) INTO v_t, v_total
       FROM tournament_registrations r
       JOIN tournaments t ON t.id = r.tournament_id
-     WHERE NOT public.is_admin(r.user_id) AND t.organizer_id <> r.user_id
+     WHERE NOT public.is_admin(r.user_id) AND t.organizer_id <> r.user_id AND r.status = 'registered'
      GROUP BY r.tournament_id HAVING count(*) >= 2
      ORDER BY count(*) DESC LIMIT 1;
     IF v_t IS NULL THEN RAISE EXCEPTION 'fixture: no tournament with two non-admin registrants'; END IF;
 
     SELECT r.user_id INTO v_reg FROM tournament_registrations r
-     WHERE r.tournament_id = v_t AND NOT public.is_admin(r.user_id)
+     WHERE r.tournament_id = v_t AND NOT public.is_admin(r.user_id) AND r.status = 'registered'
        AND r.user_id <> (SELECT organizer_id FROM tournaments WHERE id = v_t)
      ORDER BY r.user_id LIMIT 1;
     SELECT u.id INTO v_outsider FROM auth.users u
@@ -51,7 +51,7 @@ BEGIN
     -- 1. A registrant sees the whole roster.
     PERFORM pg_temp.as_user(v_reg);
     SET LOCAL ROLE authenticated;
-    SELECT count(*) INTO v_seen FROM tournament_registrations WHERE tournament_id = v_t;
+    SELECT count(*) INTO v_seen FROM tournament_registrations WHERE tournament_id = v_t AND status = 'registered';
     RESET ROLE;
     IF v_seen <> v_total THEN
         RAISE EXCEPTION 'a registrant of a private tournament saw % of % registrations', v_seen, v_total;

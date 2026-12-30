@@ -23,6 +23,7 @@ const SHARED_CODE_KEYS: RpcErrorOverrides = {
   NOT_ORGANIZER: 'common.rpcErrors.notOrganizer',
   OPTIMISTIC_LOCK_CONFLICT: 'common.rpcErrors.staleWrite',
   RATE_LIMITED: 'common.rpcErrors.rateLimited',
+  INVITATION_LIMIT_REACHED: 'common.rpcErrors.invitationLimit',
 };
 
 // A message that starts with a SCREAMING_SNAKE token is a raw code.

@@ -5,33 +5,16 @@
  * All admin actions should be logged through this service for accountability.
  */
 
+import type { Database, Json } from '@rallia/shared-types';
+
 import { supabase } from '../supabase';
 
 // =============================================================================
 // TYPES
 // =============================================================================
 
-export type AuditActionType =
-  | 'view'
-  | 'create'
-  | 'update'
-  | 'delete'
-  | 'ban'
-  | 'unban'
-  | 'export'
-  | 'login'
-  | 'logout'
-  | 'search'
-  | 'config_change';
-
-export type AuditEntityType =
-  | 'player'
-  | 'match'
-  | 'report'
-  | 'admin'
-  | 'analytics'
-  | 'settings'
-  | 'system';
+export type AuditActionType = Database['public']['Enums']['admin_action_type_enum'];
+export type AuditEntityType = Database['public']['Enums']['admin_entity_type_enum'];
 
 export type AuditSeverity = 'info' | 'warning' | 'critical';
 
@@ -96,11 +79,11 @@ export async function logAdminAction(params: LogActionParams): Promise<string | 
       p_admin_id: params.adminId,
       p_action_type: params.actionType,
       p_entity_type: params.entityType,
-      p_entity_id: params.entityId || null,
-      p_entity_name: params.entityName || null,
-      p_old_data: params.oldData || null,
-      p_new_data: params.newData || null,
-      p_metadata: params.metadata || {},
+      p_entity_id: params.entityId,
+      p_entity_name: params.entityName,
+      p_old_data: params.oldData as Json | undefined,
+      p_new_data: params.newData as Json | undefined,
+      p_metadata: (params.metadata ?? {}) as Json,
       p_severity: params.severity || 'info',
     });
 
@@ -199,66 +182,6 @@ export async function getAdminActivityHistory(
 // =============================================================================
 
 /**
- * Log a user view action
- */
-export async function logUserView(
-  adminId: string,
-  userId: string,
-  userName: string
-): Promise<string | null> {
-  return logAdminAction({
-    adminId,
-    actionType: 'view',
-    entityType: 'player',
-    entityId: userId,
-    entityName: userName,
-    severity: 'info',
-  });
-}
-
-/**
- * Log a user ban action
- */
-export async function logUserBan(
-  adminId: string,
-  userId: string,
-  userName: string,
-  reason: string,
-  banData: Record<string, unknown>
-): Promise<string | null> {
-  return logAdminAction({
-    adminId,
-    actionType: 'ban',
-    entityType: 'player',
-    entityId: userId,
-    entityName: userName,
-    newData: banData,
-    metadata: { reason },
-    severity: 'warning',
-  });
-}
-
-/**
- * Log a user unban action
- */
-export async function logUserUnban(
-  adminId: string,
-  userId: string,
-  userName: string,
-  reason: string
-): Promise<string | null> {
-  return logAdminAction({
-    adminId,
-    actionType: 'unban',
-    entityType: 'player',
-    entityId: userId,
-    entityName: userName,
-    metadata: { reason },
-    severity: 'info',
-  });
-}
-
-/**
  * Log a data export action
  */
 export async function logDataExport(
@@ -270,70 +193,14 @@ export async function logDataExport(
   return logAdminAction({
     adminId,
     actionType: 'export',
-    entityType: 'analytics',
-    entityName: `${exportType} export`,
+    entityType: 'system',
+    entityName: exportType,
     metadata: {
       export_type: exportType,
       record_count: recordCount,
       filters: filters || {},
     },
-    severity: 'info',
-  });
-}
-
-/**
- * Log an admin login
- */
-export async function logAdminLogin(adminId: string, adminName: string): Promise<string | null> {
-  return logAdminAction({
-    adminId,
-    actionType: 'login',
-    entityType: 'admin',
-    entityId: adminId,
-    entityName: adminName,
-    severity: 'info',
-  });
-}
-
-/**
- * Log a configuration change
- */
-export async function logConfigChange(
-  adminId: string,
-  configName: string,
-  oldValue: unknown,
-  newValue: unknown
-): Promise<string | null> {
-  return logAdminAction({
-    adminId,
-    actionType: 'config_change',
-    entityType: 'settings',
-    entityName: configName,
-    oldData: { value: oldValue },
-    newData: { value: newValue },
     severity: 'warning',
-  });
-}
-
-/**
- * Log a search action
- */
-export async function logSearchAction(
-  adminId: string,
-  searchType: AuditEntityType,
-  query: string,
-  resultCount: number
-): Promise<string | null> {
-  return logAdminAction({
-    adminId,
-    actionType: 'search',
-    entityType: searchType,
-    entityName: `Search: "${query}"`,
-    metadata: {
-      query,
-      result_count: resultCount,
-    },
-    severity: 'info',
   });
 }
 
@@ -355,8 +222,8 @@ export function getActionTypeLabel(actionType: AuditActionType): string {
     export: 'Exported',
     login: 'Logged in',
     logout: 'Logged out',
-    search: 'Searched',
-    config_change: 'Changed config',
+    send: 'Sent',
+    settings_change: 'Changed settings',
   };
   return labels[actionType] || actionType;
 }
@@ -375,8 +242,8 @@ export function getActionTypeIcon(actionType: AuditActionType): string {
     export: 'download-outline',
     login: 'log-in-outline',
     logout: 'log-out-outline',
-    search: 'search-outline',
-    config_change: 'settings-outline',
+    send: 'mail-outline',
+    settings_change: 'settings-outline',
   };
   return icons[actionType] || 'help-outline';
 }
@@ -406,13 +273,7 @@ export const auditService = {
   getEntityAuditHistory,
   getAdminActivityHistory,
   // Helper functions
-  logUserView,
-  logUserBan,
-  logUserUnban,
   logDataExport,
-  logAdminLogin,
-  logConfigChange,
-  logSearchAction,
   // Utility functions
   getActionTypeLabel,
   getActionTypeIcon,

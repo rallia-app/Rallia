@@ -59,7 +59,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Bye Rotation', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Bye Rotation', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     FOR v_i IN 2..5 LOOP
         PERFORM pg_temp.as_user(v_p[v_i]);
@@ -121,7 +121,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Bye Credit', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Bye Credit', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     FOR v_i IN 1..4 LOOP
         PERFORM pg_temp.as_user(v_p[v_i]);
@@ -188,7 +188,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'H2H', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'H2H', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     PERFORM pg_temp.as_user(v_p[2]); PERFORM league_join(v_l.id);
 
@@ -267,7 +267,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Free Exits', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Free Exits', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     PERFORM pg_temp.as_user(v_p[2]); PERFORM league_join(v_l.id);
     PERFORM pg_temp.as_user(v_p[3]); PERFORM league_join(v_l.id);
@@ -316,7 +316,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Capped', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Capped', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_l FROM league_update(v_l.id, v_l.version,
         jsonb_build_object('member_capacity', 2, 'waitlist_enabled', true));
@@ -374,7 +374,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Capped Hard', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Capped Hard', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_l FROM league_update(v_l.id, v_l.version,
         jsonb_build_object('member_capacity', 1, 'waitlist_enabled', false));
@@ -412,7 +412,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Paid Roster', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Paid Roster', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     PERFORM pg_temp.as_user(v_p[2]); PERFORM league_join(v_l.id);
     PERFORM pg_temp.as_user(v_p[3]); PERFORM league_join(v_l.id);
@@ -459,7 +459,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Free Invite All', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Free Invite All', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     PERFORM pg_temp.as_user(v_p[3]); PERFORM league_join(v_l.id);
     PERFORM pg_temp.as_user(v_p[4]); PERFORM league_join(v_l.id);
@@ -498,7 +498,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Paid Guard', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Paid Guard', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     PERFORM pg_temp.as_user(v_p[1]); PERFORM league_join(v_l.id);
 
@@ -562,7 +562,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Suspensions', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Suspensions', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     PERFORM pg_temp.as_user(v_p[1]); PERFORM league_join(v_l.id);
     PERFORM pg_temp.as_user(v_p[2]); PERFORM league_join(v_l.id);
@@ -611,7 +611,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Queue Exits', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Queue Exits', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_l FROM league_update(v_l.id, v_l.version,
         jsonb_build_object('member_capacity', 2, 'waitlist_enabled', true));
@@ -661,7 +661,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Approve Cap', p_sport_id=>v_sport, p_join_mode=>'approval');
+    SELECT * INTO v_l FROM league_create(p_name=>'Approve Cap', p_sport_id=>v_sport, p_join_mode=>'approval', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_l FROM league_update(v_l.id, v_l.version,
         jsonb_build_object('member_capacity', 2, 'waitlist_enabled', true));
@@ -716,7 +716,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Remove Queued', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Remove Queued', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_l FROM league_update(v_l.id, v_l.version,
         jsonb_build_object('member_capacity', 2, 'waitlist_enabled', true));
@@ -754,7 +754,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Held Seat', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Held Seat', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_l FROM league_update(v_l.id, v_l.version,
         jsonb_build_object('member_capacity', 2, 'waitlist_enabled', true));
@@ -798,7 +798,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Late Score', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Late Score', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     PERFORM pg_temp.as_user(v_p[1]); PERFORM league_join(v_l.id);
     PERFORM pg_temp.as_user(v_p[2]); PERFORM league_join(v_l.id);
@@ -829,7 +829,7 @@ BEGIN
     PERFORM pg_temp.as_user(v_org);
     PERFORM session_record_score(v_m.id,
         (CASE WHEN v_m.team_a_user_ids[1] = v_p[1] THEN 'a' ELSE 'b' END)::pairing_team,
-        '6-0 6-0', 'completed'::session_match_status, v_m.version);
+        CASE WHEN v_m.team_a_user_ids[1] = v_p[1] THEN '6-0 6-0' ELSE '0-6 0-6' END, 'completed'::session_match_status, v_m.version);
     PERFORM recalc_season_ranking(v_s.id);
 
     SELECT * INTO v_row FROM season_rankings WHERE season_id=v_s.id AND user_id=v_p[1];
@@ -856,7 +856,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Drain', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Drain', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_l FROM league_update(v_l.id, v_l.version,
         jsonb_build_object('member_capacity', 2, 'waitlist_enabled', true));
@@ -904,7 +904,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'One Open', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'One Open', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_sa FROM season_create(v_l.id, 'Now', current_date, current_date+60);
     SELECT * INTO v_sa FROM season_open(v_sa.id, v_sa.version);
@@ -947,7 +947,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Doubles Night', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Doubles Night', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     FOR v_i IN 1..8 LOOP
         IF v_p[v_i] <> v_org THEN
@@ -1049,7 +1049,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Mixed Night', p_sport_id=>v_sport, p_join_mode=>'open');
+    SELECT * INTO v_l FROM league_create(p_name=>'Mixed Night', p_sport_id=>v_sport, p_join_mode=>'open', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     FOR v_i IN 1..4 LOOP
         PERFORM pg_temp.as_user(v_p[v_i]); PERFORM league_join(v_l.id);
@@ -1095,7 +1095,7 @@ BEGIN
 
     PERFORM pg_temp.as_user(v_org);
     PERFORM pg_temp.staff_on(v_org);
-    SELECT * INTO v_l FROM league_create(p_name=>'Approval Drain', p_sport_id=>v_sport, p_join_mode=>'approval');
+    SELECT * INTO v_l FROM league_create(p_name=>'Approval Drain', p_sport_id=>v_sport, p_join_mode=>'approval', p_visibility => 'public');
     PERFORM pg_temp.staff_off(v_org);
     SELECT * INTO v_l FROM league_update(v_l.id, v_l.version,
         jsonb_build_object('member_capacity', 2, 'waitlist_enabled', true));

@@ -100,9 +100,8 @@ Relevant events already firing:
 
 - Sender: `match_created` {match_id,…}, `invite_to_match_sent` {invite_count}, `match_suggestion_invite_sent` {match_id, opponent_id, source, scores…}
 - Recipient: `notification_received` {type, channel}, `push_notification_opened` {type, notification_id?}, `notification_marked_read` {type, source}, `match_suggestion_shown` {opponent_id, facility_id, slot_start, scores…}, `match_viewed` {match_id, source, is_auto_generated}, `match_joined` {match_id, is_auto_generated, discovery_source?}, `match_join_requested` {match_id,…}, `match_declined` {sport_id, is_auto_generated}, `waitlist_joined` {match_id,…}
-- Outcome: `match_outcome_submitted` already carries a `cancellation_reason` enum
-  (`weather|court_unavailable|emergency|other`) — proof the pattern is easy; we just never
-  added it to the _decline_ step.
+- Outcome: `match_outcome_submitted` says `played` or `not_played`, never the answers given
+  about other players.
 
 > Client-event gaps (detailed below): no shared **invite_id** to join the funnel;
 > `match_declined` has **no match_id and no reason**; `notification_received` has no

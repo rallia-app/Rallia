@@ -19,6 +19,7 @@ import { usePlayerSearch, useInviteTournamentPlayers } from '@rallia/shared-hook
 import { BaseActionSheet } from '#/components/BaseActionSheet';
 import { SearchBar } from '#/components/SearchBar';
 import { useAuth, useThemeStyles, useTranslation } from '#/hooks';
+import { rpcErrorMessage } from '#/utils/rpcErrorMessage';
 
 const SHEET_ID = 'tournament-invite-players';
 
@@ -72,7 +73,7 @@ export function TournamentInvitePlayersActionSheet({
       warningHaptic();
       Alert.alert(
         t('tournamentDetail.invitePlayers.title'),
-        e.message || t('tournamentDetail.errors.invitePlayersFailed')
+        rpcErrorMessage(e, t, 'tournamentDetail.errors.invitePlayersFailed')
       );
     },
   });

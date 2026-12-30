@@ -142,37 +142,6 @@ export async function submitUserFeedback(
   return data;
 }
 
-export async function getUserFeedbackHistory(playerId: string): Promise<UserFeedbackSubmission[]> {
-  const { data, error } = await supabase
-    .from('feedback')
-    .select('*')
-    .eq('player_id', playerId)
-    .order('created_at', { ascending: false });
-  if (error) {
-    console.error('Error fetching user feedback:', error);
-    throw new Error('Failed to fetch feedback history.');
-  }
-  return data || [];
-}
-
-export async function getUserFeedbackById(
-  feedbackId: string,
-  playerId: string
-): Promise<UserFeedbackSubmission | null> {
-  const { data, error } = await supabase
-    .from('feedback')
-    .select('*')
-    .eq('id', feedbackId)
-    .eq('player_id', playerId)
-    .single();
-  if (error) {
-    if (error.code === 'PGRST116') return null;
-    console.error('Error:', error);
-    throw new Error('Failed to fetch feedback.');
-  }
-  return data;
-}
-
 // =============================================================================
 // PUBLIC FEEDBACK BROWSE & UPVOTE
 // =============================================================================
@@ -191,7 +160,6 @@ export interface PublicFeedback {
   screenshot_urls: string[] | null;
   upvote_count: number;
   created_at: string;
-  is_anonymous: boolean;
   has_voted: boolean;
 }
 
@@ -211,7 +179,6 @@ export interface PublicFeedbackPage {
 
 interface FeedbackBrowseRow {
   id: string;
-  player_id: string | null;
   category: PublicFeedbackCategory;
   module: UserFeedbackModule;
   subject: string;
@@ -234,7 +201,7 @@ export async function listPublicFeedback(
   let query = supabase
     .from('feedback')
     .select(
-      'id, player_id, category, module, subject, message, metadata, status, admin_notes, screenshot_urls, upvote_count, created_at'
+      'id, category, module, subject, message, metadata, status, admin_notes, screenshot_urls, upvote_count, created_at'
     )
     .eq('category', category)
     .eq('visibility', 'public')
@@ -283,7 +250,6 @@ export async function listPublicFeedback(
     screenshot_urls: r.screenshot_urls,
     upvote_count: r.upvote_count,
     created_at: r.created_at,
-    is_anonymous: r.player_id === null,
     has_voted: votedIds.has(r.id),
   }));
 

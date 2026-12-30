@@ -91,7 +91,7 @@ BEGIN
     SELECT * INTO v_t FROM public.tournament_create(
         '[TEST-S3] Field of 32', (SELECT id FROM sport WHERE name = 'tennis'), 32::smallint,
         now() + interval '7 days', now() + interval '28 days',
-        p_bracket_type => 'pool_knockout');
+        p_bracket_type => 'pool_knockout', p_visibility => 'public');
 
     -- Série 3 shape: pools of 4, 2 qualifiers, one seed per pool.
     UPDATE tournaments SET pool_size = 4, qualifiers_per_pool = 2, max_seeds = 8 WHERE id = v_t.id;
