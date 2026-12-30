@@ -4361,6 +4361,7 @@
         "dateTime": "la date/heure",
         "location": "le lieu",
         "format": "le format",
+        "playerExpectation": "le type de partie",
         "cost": "le coût",
         "gender": "la préférence de genre",
         "rating": "le classement minimum"
