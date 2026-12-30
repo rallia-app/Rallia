@@ -3,6 +3,8 @@
  * Search, online status, chat agreement, and other utility functions
  */
 
+import { getHumanName } from '@rallia/shared-utils';
+
 import { supabase } from '../supabase';
 import type { PlayerOnlineStatus, SearchMessageResult, ConversationPreview } from './chatTypes';
 
@@ -51,8 +53,8 @@ export function getConversationDisplayName(
 ): string {
   if (conversation.conversation_type === 'direct') {
     const p = conversation.other_participant;
-    if (!p) return t('chat.conversation.groupChat');
-    return p.last_name ? `${p.first_name} ${p.last_name}` : p.first_name;
+    // Nobody can leave a one-to-one chat: the account is gone.
+    return p ? getHumanName(p) : t('common.formerPlayer');
   }
 
   if (conversation.conversation_type === 'match') {

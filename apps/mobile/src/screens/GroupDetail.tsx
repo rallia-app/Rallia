@@ -421,7 +421,7 @@ export default function GroupDetailScreen() {
   // Get activity message
   const getActivityMessage = useCallback(
     (activity: GroupActivityType) => {
-      const actorName = activity.actor?.profile?.first_name || t('groups.activityMessages.someone');
+      const actorName = getShortName(activity.actor?.profile, t('groups.activityMessages.someone'));
 
       switch (activity.activity_type) {
         case 'member_joined':

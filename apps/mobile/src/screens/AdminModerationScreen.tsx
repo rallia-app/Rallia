@@ -33,7 +33,7 @@ import {
   type PlayerReport,
   type PlayerBan,
 } from '@rallia/shared-hooks';
-import { moderationService } from '@rallia/shared-services';
+import { moderationService, SUSPENSION_REASONS } from '@rallia/shared-services';
 import {
   lightTheme,
   darkTheme,
@@ -55,6 +55,7 @@ import {
   type ModerationFilters,
   DEFAULT_MODERATION_FILTERS,
 } from '#/components/ModerationFiltersBar';
+import ProofViewer from '#/features/ratings/components/ProofViewer';
 
 // Spacing aliases for this screen (mapping semantic names to spacingPixels keys)
 const spacing = {
@@ -130,6 +131,7 @@ interface ReportCardProps {
   onReview: (report: PlayerReport) => void;
   onDismiss: (report: PlayerReport) => void;
   onBan: (report: PlayerReport) => void;
+  onOpenPhoto: (url: string) => void;
   t: (key: TranslationKey) => string;
 }
 
@@ -139,6 +141,7 @@ const ReportCard: React.FC<ReportCardProps> = ({
   onReview,
   onDismiss,
   onBan,
+  onOpenPhoto,
   t,
 }) => {
   const typeIcon = moderationService.getReportTypeIcon(report.report_type);
@@ -178,7 +181,7 @@ const ReportCard: React.FC<ReportCardProps> = ({
 
       {/* Content */}
       <View style={styles.cardContent}>
-        <Text style={[styles.cardDescription, { color: colors.textSecondary }]} numberOfLines={3}>
+        <Text style={[styles.cardDescription, { color: colors.textSecondary }]}>
           {report.description || t('admin.moderation.noDescription')}
         </Text>
 
@@ -214,13 +217,21 @@ const ReportCard: React.FC<ReportCardProps> = ({
                 <TouchableOpacity
                   key={index}
                   style={[styles.evidenceImageContainer, { borderColor: colors.border }]}
-                  onPress={() => {
-                    // TODO: Open full-screen image viewer
-                    Alert.alert(t('admin.moderation.evidenceImage'), url, [{ text: 'OK' }]);
-                  }}
+                  onPress={() => url && onOpenPhoto(url)}
+                  disabled={!url}
                   activeOpacity={0.8}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={t(
+                    url ? 'admin.moderation.evidenceImage' : 'admin.moderation.photoUnavailable'
+                  )}
                 >
-                  <Image source={{ uri: url }} style={styles.evidenceImage} resizeMode="cover" />
+                  {url ? (
+                    <Image source={{ uri: url }} style={styles.evidenceImage} resizeMode="cover" />
+                  ) : (
+                    <View style={styles.evidenceMissing}>
+                      <Ionicons name="cloud-offline-outline" size={24} color={colors.textMuted} />
+                    </View>
+                  )}
                 </TouchableOpacity>
               ))}
             </View>
@@ -420,6 +431,7 @@ const AdminModerationScreen: React.FC = () => {
 
   // State
   const [activeTab, setActiveTab] = useState<TabType>('reports');
+  const [openPhoto, setOpenPhoto] = useState<string | null>(null);
 
   // Filter state
   const [filters, setFilters] = useState<ModerationFilters>(DEFAULT_MODERATION_FILTERS);
@@ -529,7 +541,7 @@ const AdminModerationScreen: React.FC = () => {
         payload: {
           playerId: report.reported_player_id,
           playerName: report.reported_player_name,
-          reasonCode: report.report_type,
+          reasonCode: SUSPENSION_REASONS.find(code => code === report.report_type),
           internalNote: report.description ?? undefined,
           onSuspended: () => {
             void reviewReport(report.id, 'action_taken', 'Player suspended');
@@ -573,6 +585,7 @@ const AdminModerationScreen: React.FC = () => {
         onReview={handleReviewReport}
         onDismiss={handleDismissReport}
         onBan={handleSuspend}
+        onOpenPhoto={setOpenPhoto}
         t={t}
       />
     ),
@@ -766,6 +779,29 @@ const AdminModerationScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      <ProofViewer
+        visible={openPhoto !== null}
+        onClose={() => setOpenPhoto(null)}
+        proof={
+          openPhoto === null
+            ? null
+            : {
+                id: openPhoto,
+                proof_type: 'image',
+                title: t('admin.moderation.evidenceImage'),
+                file: {
+                  id: openPhoto,
+                  url: openPhoto,
+                  thumbnail_url: null,
+                  file_type: 'image',
+                  original_name: '',
+                  mime_type: 'image/jpeg',
+                },
+                created_at: '',
+              }
+        }
+      />
     </SafeAreaView>
   );
 };
@@ -975,6 +1011,11 @@ const styles = StyleSheet.create({
   evidenceImage: {
     width: '100%',
     height: '100%',
+  },
+  evidenceMissing: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cardActions: {
     flexDirection: 'row',

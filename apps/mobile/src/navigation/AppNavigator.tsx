@@ -37,6 +37,7 @@ import {
   SettingsButton,
 } from '@rallia/shared-components';
 import {
+  getOtherSportNames,
   useUnreadCountForSport,
   useProfile,
   useUnreadConversationsCount,
@@ -150,8 +151,12 @@ const MapStackNavigator = createNativeStackNavigator<MapStackParamList>();
 function NotificationButtonWithBadge({ color }: { color?: string }) {
   const navigation = useAppNavigation();
   const { session } = useAuth();
-  const { selectedSport } = useSport();
-  const { data: unreadCount } = useUnreadCountForSport(session?.user?.id, selectedSport?.name);
+  const { selectedSport, userSports, isLoading: isLoadingSports } = useSport();
+  const { data: unreadCount } = useUnreadCountForSport(
+    session?.user?.id,
+    getOtherSportNames(userSports, selectedSport?.name),
+    !!selectedSport || (!isLoadingSports && userSports.length === 0)
+  );
   const { colors } = useThemeStyles();
 
   return (

@@ -20,6 +20,8 @@ export type PlayerReportType =
   | 'impersonation'
   | 'no_show'
   | 'unsportsmanlike'
+  | 'safety'
+  | 'misrepresented_level'
   | 'other';
 
 // Translation keys for display in user-facing UI
@@ -50,6 +52,8 @@ export const REPORT_TYPE_PRIORITY: Record<PlayerReportType, 'low' | 'normal' | '
     impersonation: 'high',
     no_show: 'low',
     unsportsmanlike: 'normal',
+    safety: 'high',
+    misrepresented_level: 'low',
     other: 'normal',
   };
 
@@ -61,7 +65,7 @@ export type AnalyticsPriority = 'high' | 'medium' | 'low';
  * This ensures consistent priority across all dashboards
  */
 export function getReportTypePriority(reportType: string): AnalyticsPriority {
-  const highPriority: string[] = ['harassment', 'impersonation'];
+  const highPriority: string[] = ['harassment', 'safety', 'impersonation'];
   const mediumPriority: string[] = ['cheating', 'inappropriate_content', 'unsportsmanlike'];
   // low: spam, no_show, other, and any unknown types
 
@@ -79,6 +83,29 @@ export interface CreateReportParams {
   conversationId?: string;
   /** Optional array of evidence image URLs (uploaded to storage) */
   evidenceUrls?: string[];
+}
+
+/**
+ * Uploads the photos of a report that are not in `uploaded` yet and adds them to it.
+ * Returns the ones that failed, so the player can be told before the report is sent.
+ */
+export async function uploadReportPhotos(
+  uris: string[],
+  uploaded: Map<string, string>,
+  upload: (uri: string) => Promise<{ url: string | null }>
+): Promise<string[]> {
+  await Promise.all(
+    uris
+      .filter(uri => !uploaded.has(uri))
+      .map(async uri => {
+        const url = await upload(uri).then(
+          result => result.url,
+          () => null
+        );
+        if (url) uploaded.set(uri, url);
+      })
+  );
+  return uris.filter(uri => !uploaded.has(uri));
 }
 
 /**

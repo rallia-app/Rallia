@@ -88,19 +88,28 @@ export async function getUnreadCount(userId: string): Promise<number> {
 }
 
 /**
- * Get count of unread notifications for a user, filtered to the selected sport.
- * Counts notifications whose `payload->>sportName` matches the selected sport,
- * PLUS system/social notifications that have no `sportName` in payload.
+ * Get count of unread notifications for a user, leaving out the other sports they
+ * can switch to. A sport they turned off is counted: it has no switch to show it.
  */
-export async function getUnreadCountForSport(userId: string, sportName: string): Promise<number> {
-  const { count, error } = await supabase
+export async function getUnreadCountForSport(
+  userId: string,
+  otherSportNames: string[]
+): Promise<number> {
+  let query = supabase
     .from('notification')
     .select('*', { count: 'exact', head: true })
     .eq('user_id', userId)
     .is('organization_id', null)
     .is('read_at', null)
-    .or(`payload->>sportName.eq.${sportName},payload->>sportName.is.null`)
     .or('expires_at.is.null,expires_at.gt.now()');
+
+  if (otherSportNames.length > 0) {
+    query = query.or(
+      `payload->>sportName.is.null,payload->>sportName.not.in.(${otherSportNames.join(',')})`
+    );
+  }
+
+  const { count, error } = await query;
 
   if (error) {
     throw new Error(`Failed to get unread count for sport: ${error.message}`);

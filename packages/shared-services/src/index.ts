@@ -33,6 +33,7 @@ export * from './policy-consent';
 // Reports - explicit exports to avoid conflicts with admin/moderationService
 export {
   createReport as createUserReport,
+  uploadReportPhotos,
   getMyReports as getUserReports,
   REPORT_REASON_LABELS,
 } from './reports';

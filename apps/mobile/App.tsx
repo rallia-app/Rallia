@@ -398,7 +398,7 @@ function SplashGate({ children }: PropsWithChildren) {
 }
 
 function AuthenticatedProviders({ children }: PropsWithChildren) {
-  const { user } = useAuth();
+  const { user, session, loading: authLoading } = useAuth();
   const { syncLocaleToDatabase, isReady: isLocaleReady } = useLocale();
   const { setPendingMatchId } = useDeepLink();
   const { isSplashComplete } = useOverlay();
@@ -588,6 +588,7 @@ function AuthenticatedProviders({ children }: PropsWithChildren) {
   usePushNotifications(userId, true, {
     onMatchNotificationTapped: setPendingMatchId,
     isSplashComplete,
+    isSignedOut: !authLoading && !session,
   });
 
   // Subscribe to realtime notification updates

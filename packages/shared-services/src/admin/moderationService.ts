@@ -23,6 +23,8 @@ export type ReportType =
   | 'impersonation'
   | 'no_show'
   | 'unsportsmanlike'
+  | 'safety'
+  | 'misrepresented_level'
   | 'other';
 
 export type ReportStatus = 'pending' | 'under_review' | 'dismissed' | 'action_taken' | 'escalated';
@@ -41,7 +43,8 @@ export interface PlayerReport {
   reported_player_avatar: string | null;
   report_type: ReportType;
   description: string | null;
-  evidence_urls: string[];
+  /** Links that open for an hour; null for a photo that cannot be opened. */
+  evidence_urls: (string | null)[];
   related_match_id: string | null;
   status: ReportStatus;
   priority: ReportPriority;
@@ -159,6 +162,43 @@ export async function getPendingReportsCount(): Promise<ReportCounts> {
   }
 }
 
+const EVIDENCE_BUCKET = 'report-evidence';
+const EVIDENCE_LINK_SECONDS = 60 * 60;
+
+/** Reports keep the public address of each photo, from before the storage became private. */
+function evidencePath(url: string): string | null {
+  const marker = `/${EVIDENCE_BUCKET}/`;
+  const start = url.indexOf(marker);
+  return start === -1 ? null : url.slice(start + marker.length).split('?')[0] || null;
+}
+
+async function withEvidenceLinks(reports: PlayerReport[]): Promise<PlayerReport[]> {
+  const paths = [
+    ...new Set(
+      reports
+        .flatMap(report => report.evidence_urls ?? [])
+        .map(url => url && evidencePath(url))
+        .filter((path): path is string => !!path)
+    ),
+  ];
+  const links = new Map<string, string>();
+  if (paths.length > 0) {
+    const { data, error } = await supabase.storage
+      .from(EVIDENCE_BUCKET)
+      .createSignedUrls(paths, EVIDENCE_LINK_SECONDS);
+    if (error) Logger.error('Failed to open report photos', error);
+    data?.forEach(({ path, signedUrl }) => {
+      if (path && signedUrl) links.set(path, signedUrl);
+    });
+  }
+  return reports.map(report => ({
+    ...report,
+    evidence_urls: (report.evidence_urls ?? []).map(
+      url => links.get((url && evidencePath(url)) ?? '') ?? null
+    ),
+  }));
+}
+
 /**
  * Get player reports with pagination and filters
  */
@@ -179,7 +219,7 @@ export async function getPlayerReports(
 
     if (error) throw error;
 
-    return (data || []) as PlayerReport[];
+    return await withEvidenceLinks((data || []) as PlayerReport[]);
   } catch (error) {
     Logger.error('Failed to get player reports', error as Error);
     return [];
@@ -444,6 +484,8 @@ export function getReportTypeLabel(type: ReportType): string {
     impersonation: 'Impersonation',
     no_show: 'No-Show',
     unsportsmanlike: 'Unsportsmanlike',
+    safety: 'Safety concern',
+    misrepresented_level: 'Misrepresented level',
     other: 'Other',
   };
   return labels[type] || type;
@@ -461,6 +503,8 @@ export function getReportTypeIcon(type: ReportType): string {
     impersonation: 'person-outline',
     no_show: 'time-outline',
     unsportsmanlike: 'sad-outline',
+    safety: 'medkit-outline',
+    misrepresented_level: 'trending-down-outline',
     other: 'help-circle-outline',
   };
   return icons[type] || 'alert-circle-outline';

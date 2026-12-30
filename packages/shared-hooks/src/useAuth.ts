@@ -265,7 +265,8 @@ export const useAuth = (options?: UseAuthOptions) => {
    */
   const signOut = useCallback(async (): Promise<AuthResult> => {
     try {
-      const { error } = await supabase.auth.signOut();
+      // This browser only: the default would end the account's phones and their pushes too.
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) {
         console.error('Error signing out:', error);
         return { success: false, error };

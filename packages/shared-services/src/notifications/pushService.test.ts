@@ -14,12 +14,14 @@ jest.mock('../supabase', () => ({
 
 import { supabase } from '../supabase';
 
-import { registerPushToken } from './pushService';
+import { registerPushToken, releasePushToken } from './pushService';
 
 const mockFrom = supabase.from as jest.Mock;
+const mockRpc = supabase.rpc as jest.Mock;
 
 beforeEach(() => {
   mockFrom.mockReset();
+  mockRpc.mockReset();
 });
 
 function chain(result: { data: unknown; error: unknown }) {
@@ -89,5 +91,23 @@ describe('registerPushToken', () => {
     await expect(registerPushToken('user-1', 'ExponentPushToken[abc]')).resolves.toEqual({
       status: 'missing_player_row',
     });
+  });
+});
+
+describe('releasePushToken', () => {
+  it('lets go of this phone by its own address', async () => {
+    mockRpc.mockResolvedValue({ error: null });
+
+    await releasePushToken('ExponentPushToken[abc]');
+
+    expect(mockRpc).toHaveBeenCalledWith('release_push_token', {
+      p_push_token: 'ExponentPushToken[abc]',
+    });
+  });
+
+  it('throws when the server did not take it, so the caller tries again', async () => {
+    mockRpc.mockResolvedValue({ error: { message: 'offline' } });
+
+    await expect(releasePushToken('ExponentPushToken[abc]')).rejects.toThrow('offline');
   });
 });

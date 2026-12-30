@@ -454,7 +454,7 @@ export async function getMatchContextForFeedback(
     .filter(p => p.player_id !== reviewerId && p.status === 'joined')
     .map(p => {
       const profile = p.player?.profile;
-      return profile?.first_name || profile?.display_name || 'Player';
+      return getShortName(profile, profile?.display_name || 'Player');
     });
 
   return {

@@ -242,6 +242,8 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
         setIsLoading(false);
         return true;
       } else {
+        // The toast sits behind the keyboard.
+        Keyboard.dismiss();
         const friendlyError = signInErrorMessage(result.error);
         setErrorMessage(friendlyError);
         showError(friendlyError);
@@ -251,6 +253,7 @@ export function useAuthWizard(options: UseAuthWizardOptions = {}): UseAuthWizard
       }
     } catch (error) {
       Logger.error('Failed to send OTP', error as Error, { emailDomain: email.split('@')[1] });
+      Keyboard.dismiss();
       const friendlyError = signInErrorMessage(error);
       setErrorMessage(friendlyError);
       showError(friendlyError);

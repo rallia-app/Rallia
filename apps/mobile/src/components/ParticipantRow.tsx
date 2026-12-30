@@ -17,6 +17,7 @@ import type {
   ReputationDisplay,
   ReputationTier,
 } from '@rallia/shared-services';
+import { getHumanName } from '@rallia/shared-utils';
 
 import { useThemeStyles } from '#/hooks';
 
@@ -73,7 +74,7 @@ const ParticipantRow: React.FC<ParticipantRowProps> = ({
 }) => {
   const { isDark } = useThemeStyles();
 
-  const displayName = `${player.first_name || ''} ${player.last_name || ''}`.trim() || 'Unknown';
+  const displayName = getHumanName(player, 'Unknown');
   const reputationDisplay = reputationDisplayFor(player);
   const hasBadges = !!(player.rating || reputationDisplay);
   const actions = trailingActions ?? [];

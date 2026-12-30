@@ -47,8 +47,8 @@ export const notificationKeys = {
   list: (userId: string, options?: NotificationQueryOptions) =>
     [...notificationKeys.lists(), userId, options] as const,
   unreadCount: (userId: string) => [...notificationKeys.all, 'unreadCount', userId] as const,
-  unreadCountForSport: (userId: string, sportName: string) =>
-    [...notificationKeys.all, 'unreadCountForSport', userId, sportName] as const,
+  unreadCountForSport: (userId: string, otherSportNames: string[]) =>
+    [...notificationKeys.all, 'unreadCountForSport', userId, ...otherSportNames] as const,
   unreadCountBySport: (userId: string, sportName: string) =>
     [...notificationKeys.all, 'unreadCountBySport', userId, sportName] as const,
 };
@@ -109,17 +109,33 @@ export function useUnreadNotificationCount(userId: string | undefined) {
 }
 
 /**
- * Hook for fetching unread notification count filtered to the selected sport.
- * Counts notifications for the given sport + system/social notifications (no sportName in payload).
+ * The sports whose notices wait behind the sport switch. A sport the player turned
+ * off is not one of them, so its notices show whichever sport is selected.
  */
-export function useUnreadCountForSport(userId: string | undefined, sportName: string | undefined) {
+export function getOtherSportNames(
+  userSports: Array<{ name: string }>,
+  selectedSportName: string | undefined
+): string[] {
+  if (!selectedSportName) return [];
+  return userSports.map(s => s.name).filter(name => name !== selectedSportName);
+}
+
+/**
+ * Hook for fetching the unread notification count of the bell: everything except
+ * the other sports the player can switch to.
+ */
+export function useUnreadCountForSport(
+  userId: string | undefined,
+  otherSportNames: string[],
+  enabled: boolean = true
+) {
   return useQuery<number, Error>({
-    queryKey: notificationKeys.unreadCountForSport(userId ?? '', sportName ?? ''),
+    queryKey: notificationKeys.unreadCountForSport(userId ?? '', otherSportNames),
     queryFn: async () => {
-      if (!userId || !sportName) return 0;
-      return getUnreadCountForSport(userId, sportName);
+      if (!userId) return 0;
+      return getUnreadCountForSport(userId, otherSportNames);
     },
-    enabled: !!userId && !!sportName,
+    enabled: enabled && !!userId,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,

@@ -11,7 +11,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
-import { getCoverImageUrl, lightHaptic, getProfilePictureUrl } from '@rallia/shared-utils';
+import {
+  getCoverImageUrl,
+  getHumanName,
+  lightHaptic,
+  getProfilePictureUrl,
+} from '@rallia/shared-utils';
 import {
   useConversation,
   useMessages,
@@ -354,10 +359,7 @@ export default function ChatConversationScreen() {
     // For direct conversations, show the other participant's name
     if (conversation?.conversation_type === 'direct' && conversation.participants) {
       const otherParticipant = conversation.participants.find(p => p.player_id !== playerId);
-      if (otherParticipant?.player?.profile) {
-        const { first_name, last_name } = otherParticipant.player.profile;
-        return last_name ? `${first_name} ${last_name}` : first_name;
-      }
+      return getHumanName(otherParticipant?.player?.profile, t('common.formerPlayer'));
     }
 
     return t('chat.title');
@@ -637,7 +639,15 @@ export default function ChatConversationScreen() {
     blockUser,
     unblockUser,
   } = useBlockedStatus(playerId, otherUserId);
-  const closedByBlock = isDirectChat && isBlocked;
+  // Nobody can leave a one-to-one chat: alone in it, the other account is gone.
+  const otherParticipant = conversation?.participants?.find(p => p.player_id !== playerId);
+  const isFormerPlayer =
+    isDirectChat &&
+    (otherParticipant
+      ? otherParticipant.player?.profile?.account_status === 'deleted'
+      : conversation?.participants?.length === 1);
+  const closedByBlock = isDirectChat && isBlocked && !isFormerPlayer;
+  const isClosed = closedByBlock || isFormerPlayer;
 
   // Favorite status for direct chats
   const { isFavorite, toggleFavorite } = useFavoriteStatus(playerId, otherUserId);
@@ -852,7 +862,7 @@ export default function ChatConversationScreen() {
 
   const handleReact = useCallback(
     (messageId: string, emoji: string) => {
-      if (!playerId || closedByBlock) return;
+      if (!playerId || isClosed) return;
 
       toggleReactionMutation.mutate(
         {
@@ -869,7 +879,7 @@ export default function ChatConversationScreen() {
         }
       );
     },
-    [playerId, closedByBlock, conversationId, toggleReactionMutation, fetchReactions]
+    [playerId, isClosed, conversationId, toggleReactionMutation, fetchReactions]
   );
 
   // Open a player's profile when tapping their avatar in a message
@@ -984,6 +994,7 @@ export default function ChatConversationScreen() {
           onBack={handleBack}
           onTitlePress={handleTitlePress}
           isDirectChat={isDirectChat}
+          isFormerPlayer={isFormerPlayer}
           isMuted={isMuted}
           isBlocked={isBlocked}
           isFavorite={isFavorite}
@@ -1033,6 +1044,7 @@ export default function ChatConversationScreen() {
         onBack={handleBack}
         onTitlePress={handleTitlePress}
         isDirectChat={isDirectChat}
+        isFormerPlayer={isFormerPlayer}
         isMuted={isMuted}
         isBlocked={isBlocked}
         isFavorite={isFavorite}
@@ -1057,7 +1069,7 @@ export default function ChatConversationScreen() {
       )}
 
       {/* Prominent pinned entry point into the Match Organizer. */}
-      {canOrganizeMatch && !closedByBlock && <MatchOrganizerBanner onPress={handleOrganizeMatch} />}
+      {canOrganizeMatch && !isClosed && <MatchOrganizerBanner onPress={handleOrganizeMatch} />}
 
       {/* Community chats get the quick game instead: post an open game here. */}
       {canQuickCreateGame && <QuickGameBanner onPress={handleQuickCreateGame} />}
@@ -1088,8 +1100,8 @@ export default function ChatConversationScreen() {
         isLoadingMore={isFetchingNextPage}
         hasMore={hasNextPage || false}
         reactions={visibleReactions}
-        onReplyToMessage={closedByBlock ? undefined : handleReplyToMessage}
-        onLongPressMessage={closedByBlock ? undefined : handleLongPressMessage}
+        onReplyToMessage={isClosed ? undefined : handleReplyToMessage}
+        onLongPressMessage={isClosed ? undefined : handleLongPressMessage}
         onAvatarPress={handleAvatarPress}
         searchQuery={searchQuery}
         highlightedMessageIds={highlightedMessageIds}
@@ -1103,6 +1115,8 @@ export default function ChatConversationScreen() {
           onReport={handleReport}
           isUnblocking={isTogglingBlock}
         />
+      ) : isFormerPlayer ? (
+        <AnnouncementNotice formerPlayer />
       ) : isAnnouncement ? (
         <AnnouncementNotice />
       ) : poolComposerLocked ? (

@@ -79,6 +79,8 @@ import { ConversationActionsActionSheet } from '#/features/chat/components/Conve
 import { EditMessageActionSheet } from '#/features/chat/components/EditMessageModal';
 import { ReportUserActionSheet } from '#/features/chat/components/ReportUserModal';
 import { ChatAgreementActionSheet } from '#/features/chat/components/ChatAgreementModal';
+import type { AccountDeletionPlan } from '@rallia/shared-utils';
+import { DeleteAccountPlanSheet } from '#/features/profile/components/DeleteAccountPlanSheet';
 import { PaidEntryConfirmSheet } from '#/features/tournaments/components/PaidEntryConfirmSheet';
 import { AddMembersToChatActionSheet } from '#/features/chat/components/AddMembersToChatModal';
 import { CreateGroupChatActionSheet } from '#/features/chat/components/CreateGroupChatModal';
@@ -212,6 +214,15 @@ declare module 'react-native-actions-sheet' {
         /** Admins only, e.g. the report it comes from. */
         internalNote?: string;
         onSuspended?: () => void;
+      };
+    }>;
+    'delete-account-plan': SheetDefinition<{
+      payload: {
+        plan: AccountDeletionPlan;
+        /** Shown again because something moved after the first time. */
+        changed?: boolean;
+        onConfirm: () => void;
+        onSetUpPayouts: () => void;
       };
     }>;
     'paid-entry-confirm': SheetDefinition<{
@@ -1079,6 +1090,7 @@ export const Sheets = () => {
         'report-user': ReportUserActionSheet,
         'chat-agreement': ChatAgreementActionSheet,
         'suspend-player': SuspendPlayerActionSheet,
+        'delete-account-plan': DeleteAccountPlanSheet,
         'paid-entry-confirm': PaidEntryConfirmSheet,
         'add-members-to-chat': AddMembersToChatActionSheet,
         'create-group-chat': CreateGroupChatActionSheet,

@@ -1,69 +1,68 @@
+import { accountDeletionLines, type AccountDeletionPlan } from '@rallia/shared-utils';
+
 import type { createServiceRoleClient } from '@/lib/supabase/server';
 
 import { recordAdminAction, recordOutcome } from './audit';
 
 type AdminDb = ReturnType<typeof createServiceRoleClient>;
 
-export type DeletionResult = 'deleted' | 'anonymized' | 'blocked';
+export type DeletionOutcome =
+  | { result: 'anonymized' | 'pending' }
+  /** Nothing done: the admin has not seen what it does to events and money. */
+  | { result: 'confirm'; plan: AccountDeletionPlan };
 
-const USER_STORAGE_BUCKETS = [
-  'profile-pictures',
-  'rating-proof-images',
-  'rating-proof-documents',
-  'rating-proof-videos',
-  'feedback-screenshots',
-  'report-evidence',
-];
+export async function getDeletionPlan(
+  adminDb: AdminDb,
+  playerId: string
+): Promise<AccountDeletionPlan> {
+  const { data, error } = await adminDb.rpc('account_deletion_plan', { p_user_id: playerId });
+  if (error || !data) throw new Error(`account check failed: ${error?.message ?? 'no answer'}`);
+  return data as unknown as AccountDeletionPlan;
+}
 
 /**
- * Delete a player the way the delete-account function does it for the player:
- * refused during an active tournament or league, anonymized when past events
- * keep their results, deleted otherwise.
+ * Delete a player the way the delete-account function does it for the player.
+ * `token` comes from the plan the admin was shown; without it, only an account
+ * whose deletion needs no warning goes through.
  */
 export async function deletePlayer(
   adminDb: AdminDb,
   adminId: string,
-  playerId: string
-): Promise<DeletionResult> {
-  const { data: blockers, error: blockersError } = await adminDb.rpc('account_deletion_blockers', {
-    p_user_id: playerId,
-  });
-  const mode = (blockers as { mode?: string } | null)?.mode;
-  if (blockersError || !mode) {
-    throw new Error(`account check failed: ${blockersError?.message ?? 'no answer'}`);
+  playerId: string,
+  token?: string
+): Promise<DeletionOutcome> {
+  const plan = await getDeletionPlan(adminDb, playerId);
+  if (token ? token !== plan.token : accountDeletionLines(plan).length > 0) {
+    return { result: 'confirm', plan };
   }
-  if (mode === 'blocked') return 'blocked';
 
   const logId = await recordAdminAction(adminDb, {
     p_admin_id: adminId,
     p_action_type: 'delete',
     p_entity_type: 'player',
     p_entity_id: playerId,
-    p_metadata: { source: 'website', mode },
+    p_metadata: { source: 'website', events: plan.events.length },
     p_severity: 'warning',
   });
 
-  for (const bucket of USER_STORAGE_BUCKETS) {
-    try {
-      const { data: files } = await adminDb.storage.from(bucket).list(playerId);
-      if (files && files.length > 0) {
-        await adminDb.storage.from(bucket).remove(files.map(f => `${playerId}/${f.name}`));
-      }
-    } catch (storageError) {
-      console.error('Failed to clean up %s for %s:', bucket, playerId, storageError);
-    }
-  }
-
-  const { error } =
-    mode === 'anonymize'
-      ? await adminDb.rpc('anonymize_account', { p_user_id: playerId })
-      : await adminDb.auth.admin.deleteUser(playerId);
+  const { data, error } = await adminDb.rpc('request_account_deletion', {
+    p_user_id: playerId,
+    p_token: plan.token,
+  });
   if (error) {
     await recordOutcome(adminDb, logId, { result: 'failed' });
     throw new Error(error.message);
   }
 
-  const result = mode === 'anonymize' ? 'anonymized' : 'deleted';
+  const answer = data as unknown as {
+    result: 'deleted' | 'pending' | 'confirm';
+    plan: AccountDeletionPlan;
+  };
+  if (answer.result === 'confirm') {
+    await recordOutcome(adminDb, logId, { result: 'not_confirmed' });
+    return { result: 'confirm', plan: answer.plan };
+  }
+  const result = answer.result === 'pending' ? 'pending' : 'anonymized';
   await recordOutcome(adminDb, logId, { result });
-  return result;
+  return { result };
 }

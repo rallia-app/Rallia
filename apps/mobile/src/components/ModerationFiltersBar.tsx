@@ -75,6 +75,8 @@ const REPORT_TYPE_OPTIONS: (ReportType | '')[] = [
   'impersonation',
   'no_show',
   'unsportsmanlike',
+  'safety',
+  'misrepresented_level',
   'other',
 ];
 const PRIORITY_OPTIONS: (ReportPriority | '')[] = ['', 'urgent', 'high', 'normal', 'low'];
@@ -98,6 +100,8 @@ const REPORT_TYPE_LABEL_KEYS: Record<ReportType | '', TranslationKey> = {
   impersonation: 'admin.moderation.reportType.impersonation',
   no_show: 'admin.moderation.reportType.no_show',
   unsportsmanlike: 'admin.moderation.reportType.unsportsmanlike',
+  safety: 'admin.moderation.reportType.safety',
+  misrepresented_level: 'admin.moderation.reportType.misrepresented_level',
   other: 'admin.moderation.reportType.other',
 };
 

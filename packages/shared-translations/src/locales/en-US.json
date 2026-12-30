@@ -25,6 +25,7 @@
     "courtsAvailable": "{count} courts available"
   },
   "common": {
+    "formerPlayer": "Former player",
     "loading": "Loading...",
     "error": "Error",
     "rpcErrors": {
@@ -194,7 +195,8 @@
       "appleUnavailable": "Sign in with Apple is not available on this device.",
       "appleFailed": "Sign in with Apple failed. Please try again.",
       "connection": "Unable to connect. Check your internet connection.",
-      "timeout": "This is taking too long. Please try again."
+      "timeout": "This is taking too long. Please try again.",
+      "signupBlocked": "We can't create an account with this address. If you think this is a mistake, write to contact@rallia.ca."
     },
     "welcomeTitle": "Welcome to Rallia",
     "welcomeSubtitle": "Play More, Plan Less.",
@@ -767,13 +769,31 @@
     "logout": "Sign Out",
     "deleteAccount": "Delete Account",
     "deleteAccountConfirmTitle": "Delete Account?",
-    "deleteAccountConfirmMessage": "This will permanently delete your account and your data, including your profile, games, messages and communities. If you played in a tournament or league, your results stay in the event history without your name. This action cannot be undone.",
+    "deleteAccountConfirmMessage": "Your name, photo, messages and personal details will be erased. Games you host are cancelled, your place in other games is freed, and the other players are told. Games you already played stay in their history, without your name. This action cannot be undone.",
     "deleteAccountConfirmButton": "Delete My Account",
     "deleteAccountFinalTitle": "Are you absolutely sure?",
-    "deleteAccountFinalMessage": "All your data will be permanently removed. You will not be able to recover your account.",
+    "deleteAccountFinalMessage": "You will not be able to recover your account. You can come back with the same email, starting from zero.",
     "deleteAccountSuccess": "Your account has been deleted.",
-    "deleteAccountBlockedTitle": "You're in an active event",
-    "deleteAccountBlockedMessage": "You're registered in, or organizing, a tournament or league that isn't over yet. Withdraw or wait until it ends, then delete your account. Need help? Write to contact@rallia.ca.",
+    "deleteAccountPlan": {
+      "title": "Before you delete your account",
+      "intro": "This is what happens as soon as you confirm. It can't be undone.",
+      "leave": "{name}: you leave the event.",
+      "leaveRefund": "{name}: you leave the event and {amount} goes back to your card. Any service fee is not refunded.",
+      "leavePartner": "{name}: your team leaves the event and {amount} goes back to your partner, who paid the entry. Any service fee is not refunded.",
+      "kept": "{name}: {amount} of the entry is not refunded.",
+      "handOver": "{name}: {organizer} becomes the organizer. Players in the event: {players}.",
+      "cancel": "{name}: the event is cancelled. Players told: {players}.",
+      "cancelRefund": "{name}: the event is cancelled. Players told: {players}. Entries refunded: {entries}, for a total of {amount}.",
+      "cancelRefundCredit": "{name}: the event is cancelled. Players told: {players}. Entries refunded: {entries}, for a total of {amount} on cards and {credit} in Rallia credit.",
+      "credit": "You lose your unused Rallia credit: {amount}.",
+      "owed": "We owe you {amount} from your events, but your payout account isn't ready, so we can't send it. Set it up first to get paid. If you delete anyway, the amount stays on record as owed to you.",
+      "owedReady": "{amount} from your events will still be sent to your bank account.",
+      "payment": "A payment is still in progress. You lose access right away, and your account is deleted once that payment is settled.",
+      "setUpPayouts": "Set up my payouts",
+      "changed": "Something changed since you opened this. Check it again before you confirm.",
+      "payoutError": "We couldn't open the payout setup. Try again.",
+      "pending": "Your deletion is confirmed. We're settling a last payment, then your account is erased."
+    },
     "deleteAccountSessionExpiredTitle": "Session expired",
     "deleteAccountSessionExpiredMessage": "Your session expired before we could confirm it was you. Sign out, sign back in, then try deleting your account again.",
     "contactSupport": "Contact Support",
@@ -1545,6 +1565,7 @@
     "foundingMember": "Founding Member"
   },
   "playerProfile": {
+    "accountDeleted": "This account has been deleted.",
     "title": "Player Profile",
     "joined": "Joined",
     "inviteToMatch": "Invite to Match",
@@ -2304,6 +2325,7 @@
       "noDisrespect": "No disrespect!"
     },
     "title": "Chat",
+    "formerPlayerNotice": "This player deleted their account. You can no longer write to them.",
     "thisUser": "this user",
     "alerts": {
       "cannotReport": "Cannot Report",
@@ -2359,7 +2381,12 @@
       "addPhoto": "Add Photo",
       "maxPhotos": "{current}/{max} photos",
       "maxImages": "You can add up to 3 images",
-      "uploadingImages": "Uploading images..."
+      "uploadingImages": "Uploading images...",
+      "photosFailedTitle": "Some photos weren't added",
+      "photosFailedMessage": "{failed} of {total} photos couldn't be uploaded. Your report hasn't been sent yet.",
+      "sendWithoutPhotos": "Send without them",
+      "photosStillSent": "These photos will be sent with your report. Remove the ones you want to leave out.",
+      "removePhoto": "Remove photo"
     },
     "newConversation": "New Conversation",
     "selectAPlayer": "Select a player",
@@ -3884,7 +3911,8 @@
       "detailsLabel": "Additional details (optional)",
       "detailsPlaceholder": "Describe what happened...",
       "submit": "Submit Report",
-      "success": "Report submitted"
+      "success": "Report submitted",
+      "failed": "Your report wasn't sent. Check your connection and try again."
     },
     "success": "Feedback submitted successfully!"
   },
@@ -8262,6 +8290,7 @@
       "reporter": "Reporter",
       "evidence": "Evidence",
       "evidenceImage": "Evidence Image",
+      "photoUnavailable": "This photo can't be opened",
       "review": "Review",
       "ban": "Suspend",
       "dismiss": "Dismiss",
@@ -8286,6 +8315,8 @@
         "impersonation": "Impersonation",
         "no_show": "No Show",
         "unsportsmanlike": "Unsportsmanlike",
+        "safety": "Safety",
+        "misrepresented_level": "Misrepresented Level",
         "other": "Other"
       },
       "priority": {
@@ -9474,6 +9505,8 @@
             "impersonation": "Impersonation",
             "no_show": "No-Show",
             "unsportsmanlike": "Unsportsmanlike",
+            "safety": "Safety",
+            "misrepresented_level": "Misrepresented Level",
             "other": "Other"
           },
           "reportStatuses": {
@@ -9665,9 +9698,27 @@
           "cancel": "Cancel",
           "delete": "Delete",
           "deleteConfirmTitle": "Delete Player",
-          "deleteConfirmDescription": "Are you sure you want to permanently delete {name}? This action cannot be undone. All their data will be permanently removed.",
+          "deleteConfirmDescription": "Are you sure you want to permanently delete {name}? This action cannot be undone. Their past games and results stay, without a name.",
           "deleting": "Deleting...",
-          "error": "Action failed"
+          "error": "Action failed",
+          "deletePlan": {
+            "intro": "As soon as you confirm:",
+            "suspended": "This person is suspended: they can't sign up again with the same email address.",
+            "leave": "{name}: they leave the event.",
+            "leaveRefund": "{name}: they leave the event and {amount} goes back to their card.",
+            "leavePartner": "{name}: their team leaves the event and {amount} goes back to their partner, who paid.",
+            "kept": "{name}: {amount} of the entry is not refunded.",
+            "handOver": "{name}: {organizer} becomes the organizer. Players in the event: {players}.",
+            "cancel": "{name}: the event is cancelled. Players told: {players}.",
+            "cancelRefund": "{name}: the event is cancelled. Players told: {players}. Entries refunded: {entries}, for a total of {amount}.",
+            "cancelRefundCredit": "{name}: the event is cancelled. Players told: {players}. Entries refunded: {entries}, for a total of {amount} on cards and {credit} in Rallia credit.",
+            "credit": "They lose their unused credit: {amount}.",
+            "owed": "We owe them {amount} from their events and their payout account isn't ready. The amount stays on record and the team is told by email.",
+            "owedReady": "{amount} from their events will still be sent to their bank account.",
+            "payment": "A payment is still in progress. They lose access right away, and the account is deleted once that payment is settled.",
+            "loadError": "Couldn't check their events and payments. Close this and try again.",
+            "changed": "Something changed in the meantime. Check the list again before you confirm."
+          }
         }
       },
       "actions": {
@@ -9762,9 +9813,9 @@
           "reactivating": "Reactivating...",
           "delete": "Delete Selected",
           "deleteConfirmTitle": "Delete Players",
-          "deleteConfirmDescription": "Are you sure you want to permanently delete {count, plural, one {this player} other {these # players}}? This action cannot be undone. Results in past tournaments and leagues stay, without the player's name. A player in an active tournament or league is not deleted.",
+          "deleteConfirmDescription": "Are you sure you want to permanently delete {count, plural, one {this player} other {these # players}}? This action cannot be undone. Their past games and results stay, without a name. Games they host are cancelled and the other players are told. A player with an active event, a payment in progress, unused credit or money owed to them is not deleted: open their profile to see what would happen and confirm.",
           "deleteAnonymized": "{count, plural, one {# account closed. Its past results stay, without a name.} other {# accounts closed. Their past results stay, without names.}}",
-          "deleteBlocked": "{count, plural, one {# player not deleted: they are in an active tournament or league.} other {# players not deleted: they are in an active tournament or league.}}",
+          "deleteBlocked": "{count, plural, one {# player not deleted: an event or money needs your confirmation. Delete them from their profile.} other {# players not deleted: an event or money needs your confirmation. Delete them from their profiles.}}",
           "deleteFailed": "{count, plural, one {# player could not be deleted.} other {# players could not be deleted.}}",
           "confirmDelete": "Delete",
           "deleting": "Deleting..."
