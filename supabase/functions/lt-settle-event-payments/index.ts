@@ -17,6 +17,9 @@
  *     player is refunded with reverse_transfer:false — two calls, not one
  *     reverse_transfer:true refund; see _shared/lt-refund-logic.ts for why.
  *
+ *   LEFT with a refund that never reached the card (a deleted account, or a
+ *     request that stopped half way) → the amount promised on the day they left.
+ *
  * Refunds made by hand in the Stripe dashboard are recorded first; see
  * outside-refunds.ts.
  *
@@ -37,20 +40,15 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 
 import { requireSecretApikey } from '../_shared/auth.ts';
+import { disputeStatuses, hourKey, retrieveCharge } from '../_shared/lt-entry-refund.ts';
 import {
-  disputeStatuses,
-  executeEntryRefund,
-  hourKey,
-  retrieveCharge,
-} from '../_shared/lt-entry-refund.ts';
-import {
-  alertOverRefund,
   errorText,
   formatCents,
   raisePaymentAlert,
   sendPaymentAlerts,
 } from '../_shared/lt-payment-alerts.ts';
 
+import { claim, refundOwedEntries, rpcRows } from './owed-refunds.ts';
 import { recordOutsideRefunds } from './outside-refunds.ts';
 import {
   combineDisputes,
@@ -82,31 +80,8 @@ interface ReleaseRow {
   event_name: string;
 }
 
-interface CancelRow {
-  payment_id: string;
-  stripe_payment_intent_id: string | null;
-  stripe_charge_id: string | null;
-  entry_cents: number;
-  currency: string;
-}
-
 const DAY = 86_400;
 const daysAgo = (days: number) => Math.floor(Date.now() / 1000) - days * DAY;
-
-async function claim(admin: Admin, paymentId: string, action: string): Promise<boolean> {
-  const { data, error } = await admin.rpc('lt_claim_payment', {
-    p_payment_id: paymentId,
-    p_action: action,
-  });
-  if (error) throw error;
-  return data === true;
-}
-
-async function rpcRows<T>(admin: Admin, fn: string): Promise<T[]> {
-  const { data, error } = await admin.rpc(fn);
-  if (error) throw error;
-  return (data ?? []) as T[];
-}
 
 /**
  * Read each organizer account's recent payouts once: what was already sent for an
@@ -265,59 +240,6 @@ async function releaseCompleted(admin: Admin, stripe: Stripe): Promise<number> {
   return released;
 }
 
-async function refundCancelled(admin: Admin, stripe: Stripe): Promise<number> {
-  const candidates = await rpcRows<CancelRow>(admin, 'lt_cancel_refund_candidates');
-  let refunded = 0;
-
-  for (const row of candidates) {
-    try {
-      if (!(await claim(admin, row.payment_id, 'cancel_refund'))) continue;
-
-      // Nothing was paid by card for the entry (credit covered it): closing the
-      // row is what gives the credit back.
-      if (row.entry_cents > 0) {
-        if (!row.stripe_payment_intent_id) throw new Error('no Stripe payment on this entry');
-        // The entry sits in the organizer's connected balance; the executor claws
-        // it back with an explicit transfer reversal, then refunds the player.
-        // Rallia's service fee is kept either way.
-        const { overCents } = await executeEntryRefund(stripe, {
-          paymentId: row.payment_id,
-          paymentIntentId: row.stripe_payment_intent_id,
-          chargeId: row.stripe_charge_id,
-          refundableEntryCents: row.entry_cents,
-          reason: 'event_cancelled',
-          idempotencyPrefix: `lt-cancel-refund-${hourKey()}`,
-        });
-        if (overCents > 0) await alertOverRefund(admin, row.payment_id, overCents, row.currency);
-      }
-
-      const now = new Date().toISOString();
-      const { error } = await admin
-        .from('lt_registration_payment')
-        .update({
-          status: 'refunded',
-          refund_amount_cents: row.entry_cents,
-          refunded_at: now,
-          updated_at: now,
-        })
-        .eq('id', row.payment_id)
-        .in('status', ['succeeded', 'partially_refunded']);
-      if (error) throw error;
-      refunded += 1;
-    } catch (e) {
-      await raisePaymentAlert(admin, {
-        key: `cancel_refund:${row.payment_id}`,
-        kind: 'cancel_refund',
-        title: 'Refund failed after a cancellation or removal',
-        detail:
-          `${formatCents(row.entry_cents, row.currency)} owed to the player. ${errorText(e)}. ` +
-          `It is retried every hour. Payment ${row.payment_id}, Stripe ${row.stripe_payment_intent_id}.`,
-      });
-    }
-  }
-  return refunded;
-}
-
 interface LedgerEntry extends DisputedEntry {
   id: string;
   stripe_payment_intent_id: string;
@@ -462,13 +384,16 @@ Deno.serve(async req => {
     await step(admin, 'disputes', () => syncDisputes(admin, stripe));
     const released = await step(admin, 'payouts', () => releaseCompleted(admin, stripe));
     const refunded = await step(admin, 'cancellation refunds', () =>
-      refundCancelled(admin, stripe)
+      refundOwedEntries(admin, stripe, 'event_cancelled')
+    );
+    const refundedOnLeaving = await step(admin, 'refunds after leaving', () =>
+      refundOwedEntries(admin, stripe, 'withdraw')
     );
     await step(admin, 'bounced refunds', () => reportBouncedRefunds(admin, stripe));
     await step(admin, 'watchlist', () => reportWatchlist(admin));
     const alerted = await sendPaymentAlerts(admin, stripeSecretKey.includes('_test_'));
 
-    return new Response(JSON.stringify({ released, refunded, alerted }), {
+    return new Response(JSON.stringify({ released, refunded, refundedOnLeaving, alerted }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });

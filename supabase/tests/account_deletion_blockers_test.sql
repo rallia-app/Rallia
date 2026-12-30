@@ -11,7 +11,7 @@
 --   * the eight nullable audit columns now SET NULL on player delete
 --   * account_deletion_blockers() flags a tournament organizer and says why
 --   * deleting that organizer still fails with foreign_key_violation (RESTRICT kept)
---   * a player with no L&T footprint reports ok and the delete goes through
+--   * a player with no L&T footprint reports ok, and is anonymized like anyone else
 --   * an unknown id reports ok with zero counts
 --   * only service_role may execute the function
 --
@@ -87,7 +87,8 @@ BEGIN
   END;
 END $$;
 
--- 4. A player with no L&T footprint reports ok, and the delete really works.
+-- 4. A player with no L&T footprint reports ok and is never offered a hard delete.
+--    The cascade itself still works for a manual delete from the dashboard.
 DO $$
 DECLARE
   v_clean uuid;
@@ -102,6 +103,7 @@ BEGIN
 
   v_res := public.account_deletion_blockers(v_clean);
   ASSERT (v_res->>'ok')::boolean, format('clean player should be ok, got %s', v_res);
+  ASSERT v_res->>'mode' = 'anonymize', format('a deletion always anonymizes, got %s', v_res);
 
   DELETE FROM auth.users WHERE id = v_clean;
   ASSERT NOT EXISTS (SELECT 1 FROM public.player WHERE id = v_clean),

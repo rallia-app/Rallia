@@ -84,7 +84,8 @@ export interface UserContactInfo {
   email: string | null;
   phone: string | null;
   phone_verified: boolean;
-  expo_push_token: string | null;
+  /** One per phone. */
+  expo_push_tokens: string[];
   push_notifications_enabled: boolean;
   preferred_locale: string;
   account_status: string | null;

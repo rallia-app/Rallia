@@ -3,30 +3,20 @@
  * Uses Expo Push Notification API to send push notifications
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+import { isPhoneGone, readTickets } from '../../_shared/push-tickets.ts';
 import type { NotificationRecord, DeliveryResult } from '../types.ts';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
-/**
- * Expo ticket errors that mean the device token will never deliver again.
- * https://docs.expo.dev/push-notifications/sending-notifications/#push-ticket-errors
- */
-const FATAL_TOKEN_ERRORS = new Set(['DeviceNotRegistered', 'InvalidCredentials']);
-
-/**
- * Clear a stale Expo push token so we stop retrying.
- */
-async function clearStalePushToken(supabase: SupabaseClient, expoPushToken: string): Promise<void> {
-  const { error } = await supabase
-    .from('player_private')
-    .update({ expo_push_token: null, updated_at: new Date().toISOString() })
-    .eq('expo_push_token', expoPushToken);
+/** Forget a phone that can no longer be reached; the others stay. */
+async function forgetPhone(supabase: SupabaseClient, pushToken: string): Promise<void> {
+  const { error } = await supabase.from('player_push_device').delete().eq('push_token', pushToken);
   if (error) {
-    console.error('Failed to clear stale push token:', error);
+    console.error('Failed to forget a phone:', error);
   } else {
-    console.log('Cleared stale push token');
+    console.log('Forgot a phone that no longer gets pushes');
   }
 }
 
@@ -58,10 +48,8 @@ export interface PushOverride {
   body: string;
 }
 
-/**
- * Send a push notification via Expo
- */
-export async function sendPush(
+/** Send to one phone. */
+async function sendToPhone(
   notification: NotificationRecord,
   expoPushToken: string,
   badgeCount?: number,
@@ -81,8 +69,6 @@ export async function sendPush(
       };
     }
 
-    const pushPayload = buildPushPayload(notification, expoPushToken, badgeCount, override);
-
     const response = await fetch(EXPO_PUSH_URL, {
       method: 'POST',
       headers: {
@@ -90,7 +76,7 @@ export async function sendPush(
         'Accept-Encoding': 'gzip, deflate',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(pushPayload),
+      body: JSON.stringify(buildPushPayload(notification, expoPushToken, badgeCount, override)),
     });
 
     const data = await response.json();
@@ -104,18 +90,14 @@ export async function sendPush(
       };
     }
 
-    // Check for ticket errors
-    const ticket = data?.data?.[0];
+    const [ticket] = readTickets(data);
     if (ticket?.status === 'error') {
-      const errorCode = ticket?.details?.error as string | undefined;
-      if (errorCode && FATAL_TOKEN_ERRORS.has(errorCode) && supabase) {
-        await clearStalePushToken(supabase, expoPushToken);
-      }
+      if (isPhoneGone(ticket) && supabase) await forgetPhone(supabase, expoPushToken);
       return {
         channel: 'push',
         status: 'failed',
         errorMessage: ticket.message || 'Push ticket error',
-        providerResponse: ticket,
+        providerResponse: { ...ticket },
       };
     }
 
@@ -131,6 +113,38 @@ export async function sendPush(
       errorMessage: error instanceof Error ? error.message : 'Unknown error',
     };
   }
+}
+
+/**
+ * Send a push to every phone of an account, each on its own so that one bad
+ * phone can't stop the others. Delivered when at least one phone took it.
+ */
+export async function sendPush(
+  notification: NotificationRecord,
+  expoPushTokens: string[],
+  badgeCount?: number,
+  supabase?: SupabaseClient,
+  override?: PushOverride
+): Promise<DeliveryResult> {
+  const results = await Promise.all(
+    expoPushTokens.map(token => sendToPhone(notification, token, badgeCount, supabase, override))
+  );
+  const outcome = results.find(r => r.status === 'success') ?? results[0];
+  if (!outcome) {
+    return { channel: 'push', status: 'failed', errorMessage: 'No push token registered' };
+  }
+  if (results.length === 1) return outcome;
+  return {
+    ...outcome,
+    providerResponse: {
+      ...outcome.providerResponse,
+      phones: results.map(r => ({
+        status: r.status,
+        error: r.errorMessage,
+        ...r.providerResponse,
+      })),
+    },
+  };
 }
 
 /**
@@ -189,93 +203,4 @@ function buildPushPayload(
     // Mutable content for iOS rich notifications
     mutableContent: true,
   };
-}
-
-/**
- * Send push notifications to multiple tokens
- * Uses Expo's batch API for efficiency
- */
-export async function sendPushBatch(
-  notification: NotificationRecord,
-  expoPushTokens: string[],
-  badgeCount?: number,
-  supabase?: SupabaseClient
-): Promise<DeliveryResult[]> {
-  if (expoPushTokens.length === 0) {
-    return [];
-  }
-
-  try {
-    // Track which tokens we actually sent (in order) so we can map ticket
-    // results back to the originating token for stale-token cleanup.
-    const validTokens = expoPushTokens.filter(
-      token => token.startsWith('ExponentPushToken[') || token.startsWith('ExpoPushToken[')
-    );
-    const payloads = validTokens.map(token => buildPushPayload(notification, token, badgeCount));
-
-    if (payloads.length === 0) {
-      return expoPushTokens.map(() => ({
-        channel: 'push' as const,
-        status: 'failed' as const,
-        errorMessage: 'Invalid Expo push token format',
-      }));
-    }
-
-    const response = await fetch(EXPO_PUSH_URL, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Accept-Encoding': 'gzip, deflate',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payloads),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return expoPushTokens.map(() => ({
-        channel: 'push' as const,
-        status: 'failed' as const,
-        errorMessage: data?.errors?.[0]?.message || 'Failed to send push notification',
-        providerResponse: data,
-      }));
-    }
-
-    type Ticket = {
-      status: string;
-      message?: string;
-      id?: string;
-      details?: { error?: string };
-    };
-    const tickets: Ticket[] = data?.data || [];
-
-    return tickets.map((ticket, idx) => {
-      if (ticket.status === 'error') {
-        const errorCode = ticket?.details?.error;
-        const tokenForTicket = validTokens[idx];
-        if (errorCode && FATAL_TOKEN_ERRORS.has(errorCode) && supabase && tokenForTicket) {
-          // Fire-and-forget; surfacing failures via console.error inside helper.
-          void clearStalePushToken(supabase, tokenForTicket);
-        }
-        return {
-          channel: 'push' as const,
-          status: 'failed' as const,
-          errorMessage: ticket.message || 'Push ticket error',
-          providerResponse: ticket,
-        };
-      }
-      return {
-        channel: 'push' as const,
-        status: 'success' as const,
-        providerResponse: { ticketId: ticket.id },
-      };
-    });
-  } catch (error) {
-    return expoPushTokens.map(() => ({
-      channel: 'push' as const,
-      status: 'failed' as const,
-      errorMessage: error instanceof Error ? error.message : 'Unknown error',
-    }));
-  }
 }

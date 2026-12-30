@@ -21,6 +21,8 @@ import { Webhook } from 'https://esm.sh/svix@1';
 
 import { captureEvent } from '../_shared/posthog.ts';
 
+import { withoutAddresses } from './log-payload.ts';
+
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const webhookSecret = Deno.env.get('RESEND_WEBHOOK_SECRET');
@@ -198,14 +200,14 @@ async function logEvent(
   resendId: string,
   eventType: string,
   occurredAt: string,
-  payload: unknown
+  event: ResendEventBase
 ): Promise<void> {
   const { error } = await supabase.from('digest_event').insert({
     user_id: userId,
     resend_id: resendId,
     event_type: eventType,
     occurred_at: occurredAt,
-    payload: payload as Record<string, unknown>,
+    payload: withoutAddresses(event),
   });
   if (error) {
     console.warn(`[resend-webhook] digest_event insert failed: ${error.message}`);
