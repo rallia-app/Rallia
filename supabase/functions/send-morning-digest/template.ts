@@ -8,6 +8,9 @@ import {
 import { t } from '../_shared/email-translations.ts';
 import { formatIntuitiveDate } from '../_shared/intuitive-date.ts';
 
+/** Most games or suggestions one digest shows, across all sports. */
+export const MAX_DIGEST_ITEMS = 3;
+
 const DEFAULT_TIME_ZONE = 'America/Toronto';
 
 export interface DigestMatch {
@@ -55,7 +58,7 @@ export type DigestFeedItem =
 
 /**
  * One section per active sport. The edge function builds these via
- * `composeJustForYou` — matches first, suggestion-padded to MAX_PER_SECTION.
+ * `composeJustForYou` — matches first, suggestion-padded to MAX_DIGEST_ITEMS.
  */
 export interface DigestSection {
   sportId: string;
