@@ -33,27 +33,30 @@ interface AdminWithProfile {
   } | null;
 }
 
-interface PlayerWithProfile {
+// Starts from profile so signups who never reached the player step still show.
+interface ProfileWithPlayer {
   id: string;
-  gender: string | null;
-  playing_hand: string | null;
-  city: string | null;
-  province: string | null;
-  country: string | null;
-  reputation_score: number;
-  last_seen_at: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  display_name: string | null;
+  email: string;
+  phone: string | null;
+  is_active: boolean;
+  account_status: string | null;
+  onboarding_completed: boolean | null;
   created_at: string;
-  profile: {
-    first_name: string;
-    last_name: string | null;
-    display_name: string | null;
-    email: string;
-    phone: string | null;
-    is_active: boolean;
-    account_status: string | null;
-    onboarding_completed: boolean | null;
-  };
+  player: {
+    gender: string | null;
+    playing_hand: string | null;
+    city: string | null;
+    province: string | null;
+    country: string | null;
+    reputation_score: number;
+    last_seen_at: string | null;
+  } | null;
 }
+
+const PLAYER_SORT_FIELDS = ['reputation_score', 'last_seen_at'];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.users');
@@ -169,76 +172,96 @@ export default async function AdminUsersPage({
     }
 
     try {
-      const query = adminDb.from('player').select(
-        `
+      const query = adminDb
+        .from('profile')
+        .select(
+          `
           id,
-          gender,
-          playing_hand,
-          city,
-          province,
-          country,
-          reputation_score,
-          last_seen_at,
+          first_name,
+          last_name,
+          display_name,
+          email,
+          phone,
+          is_active,
+          account_status,
+          onboarding_completed,
           created_at,
-          profile!inner (
-            first_name,
-            last_name,
-            display_name,
-            email,
-            phone,
-            is_active,
-            account_status,
-            onboarding_completed
+          player!player_id_fkey (
+            gender,
+            playing_hand,
+            city,
+            province,
+            country,
+            reputation_score,
+            last_seen_at
           )
         `,
-        { count: 'exact' }
-      );
-      query.eq('profile.is_demo', false);
+          { count: 'exact' }
+        )
+        .eq('is_demo', false);
 
-      // Apply joined-field filters manually (buildTableQuery can't filter on joined tables)
-      const nameFilter = tableParams.filters?.name_like;
+      // Filters handled here; buildTableQuery only knows top-level columns
+      const nameFilter = tableParams.filters?.name_like?.replace(/[,()]/g, ' ').trim();
       if (nameFilter) {
-        query.or(`first_name.ilike.%${nameFilter}%,last_name.ilike.%${nameFilter}%`, {
-          referencedTable: 'profile',
-        });
-        // Remove from tableParams so buildTableQuery doesn't try to apply it
-        delete tableParams.filters.name_like;
+        query.or(
+          `first_name.ilike.%${nameFilter}%,last_name.ilike.%${nameFilter}%,email.ilike.%${nameFilter}%`
+        );
       }
+      delete tableParams.filters.name_like;
 
       const statusFilter = tableParams.filters?.account_status;
       if (statusFilter) {
         query.eq(
-          'profile.account_status',
+          'account_status',
           statusFilter as 'active' | 'suspended' | 'deleted' | 'pending_verification'
         );
         delete tableParams.filters.account_status;
       }
 
-      const result = await buildTableQuery<PlayerWithProfile>(query, tableParams, {
-        allowedSortFields: ['reputation_score', 'last_seen_at', 'created_at'],
-        allowedFilterFields: ['gender'],
+      const onboardingFilter = tableParams.filters?.onboarding;
+      if (onboardingFilter === 'completed') query.eq('onboarding_completed', true);
+      else if (onboardingFilter === 'incomplete') query.not('onboarding_completed', 'is', true);
+      delete tableParams.filters.onboarding;
+
+      const genderFilter = tableParams.filters?.gender;
+      if (genderFilter) {
+        query
+          .eq('player.gender', genderFilter as 'male' | 'female' | 'other')
+          .not('player', 'is', null);
+        delete tableParams.filters.gender;
+      }
+
+      if (tableParams.sortBy && PLAYER_SORT_FIELDS.includes(tableParams.sortBy)) {
+        query.order(`player(${tableParams.sortBy})`, {
+          ascending: tableParams.sortOrder === 'asc',
+          nullsFirst: false,
+        });
+      }
+
+      const result = await buildTableQuery<ProfileWithPlayer>(query, tableParams, {
+        allowedSortFields: ['created_at'],
       });
 
       playersResult = {
         ...result,
-        data: result.data.map(player => ({
-          id: player.id,
-          first_name: player.profile?.first_name || null,
-          last_name: player.profile?.last_name || null,
-          display_name: player.profile?.display_name || null,
-          email: player.profile?.email || '',
-          phone: player.profile?.phone || null,
-          gender: player.gender,
-          playing_hand: player.playing_hand,
-          city: player.city,
-          province: player.province,
-          country: player.country,
-          reputation_score: player.reputation_score,
-          is_active: player.profile?.is_active ?? true,
-          account_status: player.profile?.account_status || null,
-          onboarding_completed: player.profile?.onboarding_completed || null,
-          last_seen_at: player.last_seen_at,
-          created_at: player.created_at,
+        data: result.data.map(profile => ({
+          id: profile.id,
+          first_name: profile.first_name || null,
+          last_name: profile.last_name || null,
+          display_name: profile.display_name || null,
+          email: profile.email || '',
+          phone: profile.phone || null,
+          gender: profile.player?.gender ?? null,
+          playing_hand: profile.player?.playing_hand ?? null,
+          city: profile.player?.city ?? null,
+          province: profile.player?.province ?? null,
+          country: profile.player?.country ?? null,
+          reputation_score: profile.player?.reputation_score ?? 0,
+          is_active: profile.is_active ?? true,
+          account_status: profile.account_status || null,
+          onboarding_completed: profile.onboarding_completed ?? null,
+          last_seen_at: profile.player?.last_seen_at ?? null,
+          created_at: profile.created_at,
         })),
       };
     } catch (error) {
